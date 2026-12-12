@@ -61,6 +61,14 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private static android.media.MediaCodec.BufferInfo cloneInfo(android.media.MediaCodec.BufferInfo s) { android.media.MediaCodec.BufferInfo d = new android.media.MediaCodec.BufferInfo(); try { d.set(s.offset, s.size, s.presentationTimeUs, s.flags); } catch (Throwable ignored) {} return d; }
     private static final long DEFAULT_VSYNC_NS = 16_666_667L; // 60 Hz
     private volatile long vsyncPeriodNsCached = DEFAULT_VSYNC_NS;
+
+    // ADPF (Android 12+): performance hint session for the renderer thread (and, on Android 14+,
+    // the native thread that submits decode units). We report the real decode time of each frame
+    // (enqueue -> dequeue) against a target of one stream frame period, so the scheduler raises
+    // CPU clocks when MediaTek/low-power decoders fall behind instead of letting them idle down.
+    private volatile android.os.PerformanceHintManager.Session hintSession;
+    private volatile int hintRendererTid = -1;
+    private volatile boolean hintSubmitThreadAdded = false;
     private volatile long streamPeriodNsCached = DEFAULT_VSYNC_NS;
     // Latency profile: favor minimal end-to-end delay over absolute smoothness.
     // Set true to enable a 'latest-only' fast path in the render loop.
@@ -119,13 +127,49 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         Long enqNs = enqueueNsByPtsUs.get(presentationTimeUs);
         if (enqNs != null) {
             enqueueNsByPtsUs.delete(presentationTimeUs);
-            long decMs = (System.nanoTime() - enqNs) / 1_000_000L;
+            long decNs = System.nanoTime() - enqNs;
+            long decMs = decNs / 1_000_000L;
+            reportHintWorkDuration(decNs);
             if (decMs >= 0 && decMs < 1000) {
                 activeWindowVideoStats.decoderTimeMs += decMs;
                 if (!USE_FRAME_RENDER_TIME) {
                     activeWindowVideoStats.totalTimeMs += decMs;
                 }
             }
+        }
+    }
+
+    private void reportHintWorkDuration(long actualNs) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return;
+        }
+        android.os.PerformanceHintManager.Session hs = hintSession;
+        if (hs != null && actualNs > 0 && actualNs < 1_000_000_000L) {
+            try { hs.reportActualWorkDuration(actualNs); } catch (Throwable ignored) {}
+        }
+    }
+
+    // Called on the native decode-unit submit thread. Android 14+ can add a thread to an
+    // existing hint session; on older versions only the renderer thread is covered.
+    private void addSubmitThreadToHintSession() {
+        if (hintSubmitThreadAdded || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return;
+        }
+        android.os.PerformanceHintManager.Session hs = hintSession;
+        int rendererTid = hintRendererTid;
+        if (hs == null || rendererTid <= 0) {
+            return;
+        }
+        hintSubmitThreadAdded = true;
+        int submitTid = android.os.Process.myTid();
+        if (submitTid == rendererTid) {
+            return;
+        }
+        try {
+            hs.setThreads(new int[]{ rendererTid, submitTid });
+            LimeLog.info("PHM: added submit thread tid=" + submitTid);
+        } catch (Throwable t) {
+            LimeLog.info("PHM: setThreads failed: " + t);
         }
     }
 
@@ -795,6 +839,9 @@ android.media.MediaFormat __inF = null, __outF = null;
 
 
         MediaCodecHelper.applyFrameworkLowLatencyPostStart(videoDecoder);
+
+        // Log which vendor parameters this decoder really declares, and which of ours it ignores
+        try { MediaCodecHelper.logSupportedVendorParameters(videoDecoder, format); } catch (Throwable ignored) {}
 // Diagnostics: dump negotiated input/output formats and check vendor keys acceptance
         try {
             MediaFormat __inF = videoDecoder.getInputFormat();
@@ -1420,13 +1467,21 @@ this.initialWidth = invertResolution ? height : width;
                         if (phm != null) {
                             long rateNs = 0L;
                             try { rateNs = phm.getPreferredUpdateRateNanos(); } catch (Throwable ignored) {}
-                            if (rateNs > 0L) {
+                            if (rateNs <= 0L) {
+                                LimeLog.info("PHM: performance hints not supported on this device");
+                            }
+                            else {
                                 int tid = android.os.Process.myTid();
                                 android.os.PerformanceHintManager.Session hs =
                                         phm.createHintSession(new int[]{ tid }, targetWorkNs);
                                 if (hs != null) {
                                     try { hs.updateTargetWorkDuration(targetWorkNs); } catch (Throwable ignored) {}
-                                    LimeLog.info("PHM: session active (targetNs=" + targetWorkNs + ", rateNs=" + rateNs + ")");
+                                    // Keep the session so frames are reported to it and it gets closed on exit
+                                    __hs = hs;
+                                    hintRendererTid = tid;
+                                    hintSubmitThreadAdded = false;
+                                    hintSession = hs;
+                                    LimeLog.info("PHM: session active (tid=" + tid + ", targetNs=" + targetWorkNs + ", rateNs=" + rateNs + ")");
                                 }
                             }
                         }
@@ -1834,6 +1889,7 @@ if (preferLowerDelays) {
                 } catch (Throwable ignored) {}
 
 // Close PHM session if created and restore affinity
+                hintSession = null;
                 try { if (__hs != null) __hs.close(); } catch (Throwable ignored) {}
                 try {
                     com.limelight.utils.CpuAffinity.clearAllThreadsAffinityAllOnline();
@@ -2104,6 +2160,8 @@ if (preferLowerDelays) {
             // Don't bother if we're stopping
             return MoonBridge.DR_OK;
         }
+
+        addSubmitThreadToHintSession();
 
         if (lastFrameNumber == 0) {
             activeWindowVideoStats.measurementStartTimestamp = SystemClock.uptimeMillis();

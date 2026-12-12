@@ -3811,19 +3811,54 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             holder.getSurface().setFrameRate(desiredFrameRate,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+        }
 
-            // Hint the SoC to keep sustained clocks for smoother video decode/composition
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-                try { getWindow().setSustainedPerformanceMode(true); } catch (Throwable ignored) {}
+        updateSustainedPerformanceMode(true);
+    }
+
+    // Sustained performance mode keeps CPU/GPU clocks at a level the device can hold indefinitely
+    // instead of letting them ramp down between frames. It used to be enabled only on Android 11,
+    // so Android 7-10 TV boxes (Fire TV Stick 4K / 4K Max on Fire OS 6/7) and Android 12+ phones
+    // never got it.
+    //
+    // On Android 12+ the decoder renderer uses an ADPF performance hint session instead, which can
+    // also boost above the sustained level when decoding falls behind. Sustained mode caps peak
+    // clocks, so we only fall back to it there if the device has no ADPF support.
+    private void updateSustainedPerformanceMode(boolean enable) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            return;
+        }
+
+        try {
+            if (enable) {
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+                if (pm == null || !pm.isSustainedPerformanceModeSupported()) {
+                    LimeLog.info("Sustained performance mode not supported");
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && deviceSupportsPerformanceHints()) {
+                    LimeLog.info("Sustained performance mode skipped: using ADPF performance hints");
+                    return;
+                }
+                LimeLog.info("Enabling sustained performance mode");
             }
+            getWindow().setSustainedPerformanceMode(enable);
+        } catch (Throwable ignored) {}
+    }
+
+    @TargetApi(Build.VERSION_CODES.S)
+    private boolean deviceSupportsPerformanceHints() {
+        try {
+            android.os.PerformanceHintManager phm = getSystemService(android.os.PerformanceHintManager.class);
+            return phm != null && phm.getPreferredUpdateRateNanos() > 0;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
-            try { getWindow().setSustainedPerformanceMode(false); } catch (Throwable ignored) {}
-        }
+        updateSustainedPerformanceMode(false);
 
         if (!surfaceCreated) {
             throw new IllegalStateException("Surface destroyed before creation!");

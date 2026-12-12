@@ -1316,6 +1316,81 @@ public class MediaCodecHelper {
     }
 
     // Back-compat overload
+    /**
+     * Logs the vendor parameters that the decoder really declares (Android 12+), and which of the
+     * vendor.* keys we put in the MediaFormat are NOT declared by the decoder. Codec2 silently drops
+     * undeclared vendor keys, so those keys have no effect on that device.
+     *
+     * Useful on MediaTek (c2.mtk.*) phones and TVs, where most known low-latency keys are unverified.
+     * Logcat filter: "VendorParams".
+     */
+    public static void logSupportedVendorParameters(MediaCodec codec, MediaFormat configuredFormat) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || codec == null) {
+            return;
+        }
+
+        String name = "<unknown>";
+        try {
+            name = codec.getName();
+        } catch (Throwable ignored) {}
+
+        java.util.List<String> supported;
+        try {
+            supported = codec.getSupportedVendorParameters();
+        } catch (Throwable t) {
+            LimeLog.info("VendorParams: " + name + " getSupportedVendorParameters() failed: " + t);
+            return;
+        }
+
+        if (supported == null || supported.isEmpty()) {
+            LimeLog.info("VendorParams: " + name + " declares no vendor parameters");
+        }
+        else {
+            java.util.List<String> sorted = new java.util.ArrayList<>(supported);
+            java.util.Collections.sort(sorted);
+            LimeLog.info("VendorParams: " + name + " declares " + sorted.size() + " vendor parameters:");
+            for (String param : sorted) {
+                LimeLog.info("VendorParams:   " + param);
+            }
+        }
+
+        // Cross-check the vendor keys we set (MediaFormat.getKeys() is Android 10+, always true here)
+        if (configuredFormat != null) {
+            java.util.HashSet<String> supportedLower = new java.util.HashSet<>();
+            if (supported != null) {
+                for (String param : supported) {
+                    supportedLower.add(param.toLowerCase(java.util.Locale.US));
+                }
+            }
+
+            java.util.List<String> accepted = new java.util.ArrayList<>();
+            java.util.List<String> ignored = new java.util.ArrayList<>();
+            try {
+                for (String key : configuredFormat.getKeys()) {
+                    if (!key.startsWith("vendor.")) {
+                        continue;
+                    }
+                    // Vendor parameters are declared as "vendor.<ext>.<param>"; a key may also
+                    // name a sub-field ("vendor.<ext>.<param>.value"), so accept prefix matches.
+                    String keyLower = key.toLowerCase(java.util.Locale.US);
+                    boolean found = supportedLower.contains(keyLower);
+                    if (!found) {
+                        for (String param : supportedLower) {
+                            if (keyLower.startsWith(param + ".")) {
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+                    (found ? accepted : ignored).add(key);
+                }
+            } catch (Throwable ignored2) {}
+
+            LimeLog.info("VendorParams: " + name + " set+declared: " + accepted);
+            LimeLog.info("VendorParams: " + name + " set but NOT declared (no effect): " + ignored);
+        }
+    }
+
     public static void finalizeDecoderAudit(String decoderName, android.media.MediaCodec codec, android.media.MediaFormat finalFormat) {
         finalizeDecoderAudit(decoderName, codec, finalFormat, null, null);
     }
