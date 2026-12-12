@@ -723,6 +723,91 @@ public class MediaCodecHelper {
         return setNewOption;
     }
 
+    private static final java.util.Map<String, List<String>> declaredVendorParamsCache = new java.util.HashMap<>();
+
+    // Vendor parameters a decoder declares (Android 12+). Empty if unknown. Cached per decoder name,
+    // since probing needs a throwaway codec instance.
+    public static List<String> getDeclaredVendorParameters(String decoderName) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || decoderName == null) {
+            return new LinkedList<>();
+        }
+        synchronized (declaredVendorParamsCache) {
+            List<String> cached = declaredVendorParamsCache.get(decoderName);
+            if (cached != null) {
+                return cached;
+            }
+            List<String> result = new LinkedList<>();
+            MediaCodec testCodec = null;
+            try {
+                testCodec = MediaCodec.createByCodecName(decoderName);
+                result.addAll(testCodec.getSupportedVendorParameters());
+            } catch (Throwable t) {
+                LimeLog.info("VendorParams: probing " + decoderName + " failed: " + t);
+            } finally {
+                if (testCodec != null) {
+                    try { testCodec.release(); } catch (Throwable ignored) {}
+                }
+            }
+            declaredVendorParamsCache.put(decoderName, result);
+            return result;
+        }
+    }
+
+    private static final String MTK_C2_GAME_MODE = "vendor.mtk-codec2.game-mode";
+    private static final String MTK_C2_LOW_LATENCY_MODE = "vendor.mtk-codec2.low-latency-mode";
+
+    /**
+     * MediaTek Codec2 game mode for MediaTek TVs (Pentonic: TCL C6K/C7K/C8K, Philips 8xx, Sony Bravia 7...).
+     * On those TVs the picture pipeline can drop every other frame ("Drop input by factor 1/2" in
+     * logcat) so a 60 fps stream shows at 30. Users fixed it with these two keys set to 1, the
+     * standard low-latency key removed, and KEY_OPERATING_RATE set to the stream fps instead of
+     * the maximum (moonlight-stream/moonlight-android#1406). It may add about one frame of latency
+     * (pabragin/moonlight-tcl), so it's opt-in.
+     *
+     * On Android 12+ it's only applied when the decoder declares the keys, so it can't change
+     * anything on decoders that don't have them. Older Android can't be probed, so it's applied
+     * as requested there.
+     *
+     * @return true if the options were applied
+     */
+    public static boolean applyMtkCodec2GameMode(MediaFormat videoFormat, MediaCodecInfo decoderInfo, int streamFps) {
+        String name = decoderInfo.getName();
+        if (!isDecoderInList(mtkDecoderPrefixes, name)) {
+            LimeLog.info("MtkGameMode: " + name + " is not a MediaTek decoder, skipping");
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            List<String> declared = getDeclaredVendorParameters(name);
+            boolean hasGame = false, hasLowLat = false;
+            for (String p : declared) {
+                if (p.equalsIgnoreCase(MTK_C2_GAME_MODE)) hasGame = true;
+                if (p.equalsIgnoreCase(MTK_C2_LOW_LATENCY_MODE)) hasLowLat = true;
+            }
+            if (!hasGame && !hasLowLat) {
+                LimeLog.info("MtkGameMode: " + name + " does not declare " + MTK_C2_GAME_MODE + ", skipping");
+                return false;
+            }
+            if (hasGame) videoFormat.setInteger(MTK_C2_GAME_MODE, 1);
+            if (hasLowLat) videoFormat.setInteger(MTK_C2_LOW_LATENCY_MODE, 1);
+        }
+        else {
+            videoFormat.setInteger(MTK_C2_GAME_MODE, 1);
+            videoFormat.setInteger(MTK_C2_LOW_LATENCY_MODE, 1);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            videoFormat.removeKey("low-latency");
+        }
+        else {
+            videoFormat.setInteger("low-latency", 0);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && streamFps > 0) {
+            videoFormat.setInteger(MediaFormat.KEY_OPERATING_RATE, streamFps);
+        }
+        LimeLog.info("MtkGameMode: applied to " + name + " (operating rate " + streamFps + ")");
+        return true;
+    }
+
     public static boolean decoderSupportsFusedIdrFrame(MediaCodecInfo decoderInfo, String mimeType) {
         // If adaptive playback is supported, we can submit new CSD together with a keyframe
         try {

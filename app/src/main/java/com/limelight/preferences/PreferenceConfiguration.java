@@ -48,6 +48,7 @@ public class PreferenceConfiguration {
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
+    private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
     private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
     private static final String ENFORCE_DISPLAY_MODE_PREF_STRING = "checkbox_enforce_display_mode";
@@ -238,6 +239,8 @@ public class PreferenceConfiguration {
 //    public String customBitrate;
     public boolean forceTightThresholds = false; // default off
     public boolean enableUltraLowLatency;
+    // MediaTek Codec2 "game mode" (vendor.mtk-codec2.game-mode / low-latency-mode) for MediaTek TVs
+    public boolean mtkCodec2GameMode;
     public String customResolution;
     public String customRefreshRate;
     public int meteredBitrate;
@@ -573,9 +576,24 @@ public class PreferenceConfiguration {
 
     public static int getDefaultBitrate(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
-        return getDefaultBitrate(
+        int bitrate = getDefaultBitrate(
                 prefs.getString(RESOLUTION_PREF_STRING, DEFAULT_RESOLUTION),
                 prefs.getString(FPS_PREF_STRING, DEFAULT_FPS));
+        return capDefaultBitrateForDevice(context, bitrate);
+    }
+
+    // Fire TV decoders are specified for HEVC 4K60 at 35 Mbps (H.264 at 20 Mbps). Above that,
+    // decode latency on the 4K / 4K Max sticks climbs from ~5 ms to 10-27 ms
+    // (moonlight-stream/moonlight-android#1276), so don't suggest more by default.
+    // The user can still pick a higher value by hand.
+    public static int capDefaultBitrateForDevice(Context context, int bitrate) {
+        try {
+            if (context != null && com.limelight.utils.DeviceClass.isFireTv(context)) {
+                return Math.min(bitrate,
+                        com.limelight.utils.DeviceClass.getFireTvTier(context) == com.limelight.utils.DeviceClass.FireTvTier.LOW ? 20000 : 35000);
+            }
+        } catch (Throwable ignored) {}
+        return bitrate;
     }
 
     private static FormatOption getVideoFormatValue(Context context) {
@@ -705,6 +723,45 @@ private static int getFramePacingValue(Context context) {
                 Build.FINGERPRINT.contains("PPR1.180610.011/4079208_2235.1395");
     }
 
+    // First-run defaults for TVs, TV boxes and Fire TV sticks. They are written only when the user
+    // has never chosen a resolution, so existing settings are never overwritten.
+    // The phone default (720p60) is a poor fit for a TV, and the computed 4K bitrate is far above
+    // what Fire TV / low-end TV decoders handle with low latency (Amazon lists HEVC 4K60 at 35 Mbps).
+    private static void applyDeviceClassDefaults(Context context, SharedPreferences prefs) {
+        try {
+            if (context == null || prefs.contains(RESOLUTION_PREF_STRING) ||
+                    prefs.contains(LEGACY_RES_FPS_PREF_STRING) ||
+                    !com.limelight.utils.DeviceClass.isTv(context)) {
+                return;
+            }
+
+            String res = "1920x1080";
+            String fps = "60";
+            int bitrate;
+            com.limelight.utils.DeviceClass.FireTvTier tier = com.limelight.utils.DeviceClass.getFireTvTier(context);
+            if (tier == com.limelight.utils.DeviceClass.FireTvTier.LOW) {
+                bitrate = 15000;
+            }
+            else if (com.limelight.utils.DeviceClass.isLowEnd(context)) {
+                bitrate = 20000;
+            }
+            else {
+                bitrate = getDefaultBitrate(res, fps);
+            }
+
+            SharedPreferences.Editor ed = prefs.edit()
+                    .putString(RESOLUTION_PREF_STRING, res)
+                    .putString(FPS_PREF_STRING, fps);
+            if (!prefs.contains(BITRATE_PREF_STRING)) {
+                ed.putInt(BITRATE_PREF_STRING, bitrate);
+            }
+            ed.apply();
+            com.limelight.LimeLog.info("DeviceClass: applied first-run TV defaults " + res + "@" + fps + " " + bitrate + " kbps (fireTvTier=" + tier + ")");
+        } catch (Throwable t) {
+            com.limelight.LimeLog.warning("DeviceClass: could not apply TV defaults: " + t);
+        }
+    }
+
     public static PreferenceConfiguration readPreferences(Context context) {
         return readPreferences(context, null);
     }
@@ -714,6 +771,8 @@ private static int getFramePacingValue(Context context) {
             prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         }
         PreferenceConfiguration config = new PreferenceConfiguration();
+
+        applyDeviceClassDefaults(context, prefs);
 
         // Migrate legacy preferences to the new locations
         if (prefs.contains(LEGACY_ENABLE_51_SURROUND_PREF_STRING)) {
@@ -878,6 +937,7 @@ private static int getFramePacingValue(Context context) {
         config.enforceDisplayMode = prefs.getBoolean(ENFORCE_DISPLAY_MODE_PREF_STRING, DEFAULT_ENFORCE_DISPLAY_MODE);
         config.useVirtualDisplay = prefs.getBoolean(USE_VIRTUAL_DISPLAY_PREF_STRING, DEFAULT_USE_VIRTUAL_DISPLAY);
         config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY);
+        config.mtkCodec2GameMode = prefs.getBoolean(MTK_CODEC2_GAME_MODE_PREF_STRING, false);
         config.enableAsyncDecoder = prefs.getBoolean(CHECKBOX_ENABLE_ASYNC_DECODER, false);
         config.enableSops = prefs.getBoolean(SOPS_PREF_STRING, DEFAULT_SOPS);
         config.playHostAudio = prefs.getBoolean(HOST_AUDIO_PREF_STRING, DEFAULT_HOST_AUDIO);

@@ -447,6 +447,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
 
         MediaCodecInfo decoderInfo = MediaCodecHelper.findProbableSafeDecoder("video/av01", -1);
+        if (decoderInfo != null && context != null && com.limelight.utils.DeviceClass.isFireTv(context)) {
+            // Fire TV 4K Max decodes AV1 in ~20 ms per frame vs 2-4 ms for HEVC, and the Cube 3
+            // shows a black screen (moonlight-android#1263). Keep it only because it was forced.
+            LimeLog.warning("AV1 forced on Fire TV: HEVC usually has much lower decode latency here");
+        }
         if (decoderInfo != null) {
             if (!MediaCodecHelper.isDecoderWhitelistedForAv1(decoderInfo)) {
                 LimeLog.info("Found AV1 decoder, but it's not whitelisted - "+decoderInfo.getName());
@@ -966,6 +971,12 @@ MediaFormat mediaFormat = createBaseMediaFormat(mimeType);
             try { MediaCodecHelper.beginDecoderAudit(mediaFormat); } catch (Throwable ignored) {}
             // This will try low latency options until we find one that works (or we give up).
             boolean newFormat = MediaCodecHelper.setDecoderLowLatencyOptions(mediaFormat, selectedDecoderInfo, prefs.enableUltraLowLatency, tryNumber);
+            if (prefs.mtkCodec2GameMode) {
+                // Applied on every try: it's what the user asked for, and it's only set when the
+                // decoder declares the keys (Android 12+).
+                MediaCodecHelper.applyMtkCodec2GameMode(mediaFormat, selectedDecoderInfo,
+                        refreshRate > 0 ? refreshRate : Math.round(prefs.fps));
+            }
             //todo 色彩格式
 //            MediaCodecInfo.CodecCapabilities codecCapabilities = selectedDecoderInfo.getCapabilitiesForType(mimeType);
 //            int[] colorFormats=codecCapabilities.colorFormats;

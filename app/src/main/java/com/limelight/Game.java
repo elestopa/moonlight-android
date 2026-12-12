@@ -43,6 +43,7 @@ import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.ExternalControllerView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
+import com.limelight.utils.DeviceClass;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
 import com.limelight.utils.MouseModeOption;
@@ -196,6 +197,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private String appName;
     private NvApp app;
     private float desiredRefreshRate;
+    private boolean isTvDevice;
 
     private InputCaptureProvider inputCaptureProvider;
     private int modifierFlags = 0;
@@ -390,6 +392,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (currentDisplay == null) {
             currentDisplay = getWindowManager().getDefaultDisplay();
         }
+
+        isTvDevice = DeviceClass.isTv(this);
+        DeviceClass.log(this);
+        requestMinimalPostProcessing(currentDisplay);
 
         onExternelDisplay = currentDisplay.getDisplayId() != Display.DEFAULT_DISPLAY;
 
@@ -861,35 +867,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 try { streamSurfaceView.setZOrderOnTop(false); } catch (Throwable ignored) {}
                 try { streamSurfaceView.setZOrderMediaOverlay(false); } catch (Throwable ignored) {}
 
-                // 2) setFrameRate via reflection (compat < 30)
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                    float displayHz = 60f;
-                    try {
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                            displayHz = currentDisplay.getMode().getRefreshRate();
-                        } else {
-                            displayHz = currentDisplay.getRefreshRate();
-                        }
-                    } catch (Throwable ignored) {}
-
-                    float targetFps = (prefConfig != null && prefConfig.fps > 0) ? prefConfig.fps : displayHz;
-
-                    boolean isMTKDevice;
-                    try {
-                        String sum = (android.os.Build.MANUFACTURER + " " + android.os.Build.HARDWARE + " " + android.os.Build.BOARD)
-                                .toLowerCase(java.util.Locale.US);
-                        isMTKDevice = sum.contains("mtk") || sum.contains("mediatek");
-                    } catch (Throwable t) { isMTKDevice = false; }
-
-                    int compat = isMTKDevice
-                            ? Surface.FRAME_RATE_COMPATIBILITY_DEFAULT
-                            : Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE;
-
-                    try {
-                        java.lang.reflect.Method m = SurfaceView.class.getMethod("setFrameRate", float.class, int.class);
-                        m.invoke(streamSurfaceView, Math.min(targetFps, displayHz), compat);
-                    } catch (Throwable ignored) {}
-                }
+                // Frame rate is requested on the Surface in surfaceCreated(). A reflective
+                // SurfaceView.setFrameRate() call used to be here, but SurfaceView has no such method
+                // on the Android versions we target, so it never did anything.
             }
         } catch (Throwable ignored) {}
     }
@@ -1372,6 +1352,32 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         inputCaptureProvider.onWindowFocusChanged(hasFocus);
     }
 
+    // Asks the TV for ALLM / HDMI game content type (Android 11+, e.g. Fire OS 8, Google TV).
+    // The manifest already sets preferMinimalPostProcessing, but some TV ROMs only react to the
+    // runtime call, and logging support helps tell why a TV doesn't enter game mode.
+    private void requestMinimalPostProcessing(Display display) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            if (isTvDevice) {
+                LimeLog.info("ALLM: needs Android 11+ (Fire OS 8); enable the TV's game mode by hand");
+            }
+            return;
+        }
+        try {
+            getWindow().setPreferMinimalPostProcessing(true);
+            LimeLog.info("ALLM: requested; display supports minimal post-processing: " +
+                    (display != null && display.isMinimalPostProcessingSupported()));
+        } catch (Throwable t) {
+            LimeLog.info("ALLM: request failed: " + t);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isTvDevice) {
+            try {
+                int pref = getSystemService(DisplayManager.class).getMatchContentFrameRateUserPreference();
+                LimeLog.info("Match content frame rate user preference: " + pref +
+                        " (0=never, 1=seamless only, 2=always)");
+            } catch (Throwable ignored) {}
+        }
+    }
+
     private boolean isRefreshRateEqualMatch(float refreshRate) {
         return refreshRate >= prefConfig.fps &&
                 refreshRate <= prefConfig.fps + 3;
@@ -1511,6 +1517,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 // If we only changed refresh rate and we're on an OS that supports Surface.setFrameRate()
                 // use that instead of using preferredDisplayModeId to avoid the possibility of triggering
                 // bugs that can cause the system to switch from 4K60 to 4K24 on Chromecast 4K.
+                // Fire TV (Fire OS 6-8, API 25-30) always takes the preferredDisplayModeId path
+                // below, which is what Amazon documents for HDMI mode switches. On Android 12+
+                // TVs a refresh-only change goes through setFrameRate(), which avoids the
+                // Chromecast 4K60 -> 4K24 bug; "enforce display mode" forces the explicit path.
                 if (prefConfig.enforceDisplayMode ||
                         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                         currentDisplay.getMode().getPhysicalWidth() != bestMode.getPhysicalWidth() ||
@@ -3804,6 +3814,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // We want to change frame rate even if it's not seamless, since prepareDisplayForRendering()
             // will not set the display mode on S+ if it only differs by the refresh rate. It depends
             // on us to trigger the frame rate switch here.
+            // On Android TV the switch only happens if the user set "Match content frame rate"
+            // to Always (logged at startup as "Match content frame rate user preference").
             holder.getSurface().setFrameRate(desiredFrameRate,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
                     Surface.CHANGE_FRAME_RATE_ALWAYS);

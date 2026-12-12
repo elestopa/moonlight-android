@@ -719,5 +719,7 @@
 
         <string name="title_checkbox_snappy_input">Snappy Input</string>
         <string name="summary_checkbox_snappy_input">Offload input to a background thread and ignore tiny axis/trigger deltas for a smoother feel. </string>
+    <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
+    <string name="summary_checkbox_mtk_codec2_game_mode">For MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate. Uses the decoder\'s own game mode; may add about one frame of latency. Only applies if the decoder supports it.</string>
 </resources>
 
