@@ -944,15 +944,6 @@ public class MediaCodecHelper {
             return false;
         }
 
-        // Realtek Codec2 HEVC (c2.realtek.video.hevc.decoder on a TCL G10, RTD2875P, Android 14)
-        // stops producing output about one second into a stream: input buffers are never
-        // returned, no error is raised. H.264 and AV1 on the same decoder family run fine.
-        // Don't pick it automatically; "Force HEVC" still uses it.
-        if (decoderInfo.getName().toLowerCase(Locale.US).startsWith("c2.realtek")) {
-            LimeLog.info("Not using HEVC by default on Realtek Codec2 decoder (output stalls): " + decoderInfo.getName());
-            return false;
-        }
-
         // If this device is media performance class 12 or higher, we will assume any hardware
         // HEVC decoder present is fast and modern enough for streaming.
         //

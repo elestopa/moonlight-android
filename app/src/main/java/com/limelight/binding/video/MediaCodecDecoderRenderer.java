@@ -261,6 +261,15 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int codecRecoveryThreadQuiescedFlags = 0;
     private int codecRecoveryAttempts = 0;
 
+    // Output stall watchdog. Some TV decoders (c2.realtek HEVC on a TCL G10) stop returning
+    // output shortly after start: input buffers are never freed and no error is raised, so the
+    // normal recovery never runs and the picture freezes while audio continues. If the decoder
+    // has produced nothing for OUTPUT_STALL_NS while we're waiting for an input buffer, restart
+    // it through the usual codec recovery path (which also requests an IDR frame).
+    private static final long OUTPUT_STALL_NS = 1_500_000_000L;
+    private volatile long lastDecoderOutputNs = 0;
+    private volatile long decoderStartNs = 0;
+
     private MediaFormat inputFormat;
     private MediaFormat outputFormat;
     private MediaFormat configuredFormat;
@@ -1935,6 +1944,9 @@ if (preferLowerDelays) {
             // If we don't have an input buffer index yet, fetch one now
             while (nextInputBufferIndex < 0 && !stopping) {
                 nextInputBufferIndex = nextInputIndex(10000);
+                if (nextInputBufferIndex < 0 && checkOutputStall()) {
+                    break;
+                }
             }
 
             // Get the backing ByteBuffer for the input buffer index
@@ -1996,6 +2008,7 @@ if (preferLowerDelays) {
 
     @Override
     public void start() {
+        decoderStartNs = System.nanoTime();
         startRendererThread();
         startChoreographerThread();
     }
@@ -2096,6 +2109,24 @@ if (preferLowerDelays) {
                 codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_FLUSH, CR_RECOVERY_TYPE_RESTART);
             }
         }
+    }
+
+    // Returns true if a codec restart was requested because output stalled
+    private boolean checkOutputStall() {
+        final long now = System.nanoTime();
+        final long since = Math.max(lastDecoderOutputNs, decoderStartNs);
+        if (since == 0 || now - since < OUTPUT_STALL_NS) {
+            return false;
+        }
+        if (codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE, CR_RECOVERY_TYPE_RESTART) ||
+                codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_FLUSH, CR_RECOVERY_TYPE_RESTART)) {
+            LimeLog.warning("Decoder output stalled for " + ((now - since) / 1_000_000L) +
+                    " ms with no free input buffer; restarting decoder");
+            // Don't fire again until the restarted decoder has had time to produce output
+            decoderStartNs = now;
+            return true;
+        }
+        return codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE;
     }
 
     private boolean queueNextInputBuffer(long timestampUs, int codecFlags) {
@@ -2846,7 +2877,15 @@ if (preferLowerDelays) {
             return -1;
         }
     }
-    private int nextOutputIndex(android.media.MediaCodec.BufferInfo outInfo, int timeoutUs) {if (!useAsyncCodec) { return videoDecoder.dequeueOutputBuffer(outInfo, timeoutUs); }
+    private int nextOutputIndex(android.media.MediaCodec.BufferInfo outInfo, int timeoutUs) {
+        int idx = nextOutputIndexRaw(outInfo, timeoutUs);
+        if (idx >= 0) {
+            lastDecoderOutputNs = System.nanoTime();
+        }
+        return idx;
+    }
+
+    private int nextOutputIndexRaw(android.media.MediaCodec.BufferInfo outInfo, int timeoutUs) {if (!useAsyncCodec) { return videoDecoder.dequeueOutputBuffer(outInfo, timeoutUs); }
 
         if (!useAsyncCodec) {
             return videoDecoder.dequeueOutputBuffer(outInfo, timeoutUs);
