@@ -28,7 +28,7 @@ import java.net.URL;
  * CI publishes every build of the main branch as a GitHub release tagged "diana-N", where N is
  * the build number that is also compiled into BuildConfig.DIANA_BUILD. When the newest release
  * has a higher N than the running app, we offer to download the right APK: each release holds only
- * diana-tv.apk (armeabi-v7a) and diana-movil.apk (arm64-v8a).
+ * diana-tv.apk (universal: armeabi-v7a + arm64-v8a) and diana-movil.apk (arm64-v8a).
  *
  * All Diana builds are signed with the same key (kept in GitHub secrets), so the
  * downloaded APK installs over the current one and keeps the settings.
@@ -127,7 +127,7 @@ public class UpdateChecker {
     static final String APK_TV = "diana-tv.apk";
     static final String APK_MOBILE = "diana-movil.apk";
 
-    // TVs (Android TV, Google TV, Fire TV) and 32-bit-only devices get the armeabi-v7a build;
+    // TVs (Android TV, Google TV, Fire TV) and 32-bit-only devices get the universal TV build;
     // everything else gets the arm64 one.
     static String apkNameForThisDevice(Context context) {
         boolean has64BitArm = false;

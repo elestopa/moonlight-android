@@ -164,8 +164,11 @@ android {
         abi {
             enable true
             reset()
-            // Only the two ABIs we publish: diana-tv.apk (armeabi-v7a) and diana-movil.apk (arm64-v8a)
+            // Only the two ABIs we publish. diana-movil.apk is the arm64-v8a split; diana-tv.apk is
+            // the universal APK with both (installs on TVs with a 32-bit system such as Fire OS on
+            // the Fire TV 4K Max, and runs 64-bit where the system allows it).
             include "armeabi-v7a", "arm64-v8a"
+            universalApk true
         }
     }
 

@@ -85,16 +85,16 @@ jobs:
           APK_DIR=app/build/outputs/apk/nonRoot_game/release
           # Names look like app-nonRoot_game-arm64-v8a-release.apk. Only two APKs per release,
           # with stable names so these links always serve the newest build:
-          #   .../releases/latest/download/diana-tv.apk    (Android TV / Google TV / Fire TV, 32-bit;
-          #                                                 also runs on 64-bit TVs)
+          #   .../releases/latest/download/diana-tv.apk    (Android TV / Google TV / Fire TV:
+          #                                                 universal, armeabi-v7a + arm64-v8a)
           #   .../releases/latest/download/diana-movil.apk (phones, arm64)
           # The Downloader code 8141310 points to diana-tv.apk, so keep that name.
-          cp "$APK_DIR"/*-armeabi-v7a-*.apk release/diana-tv.apk
+          cp "$APK_DIR"/*-universal-*.apk release/diana-tv.apk
           cp "$APK_DIR"/*-arm64-v8a-*.apk release/diana-movil.apk
           cat > release/notes.md <<EOF
           Diana ${BUILD} · rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}
 
-          - **TV, Google TV y Fire TV:** \`diana-tv.apk\` (32 bits, vale también en TVs de 64 bits).
+          - **TV, Google TV y Fire TV:** \`diana-tv.apk\` (32 y 64 bits: usa 64 bits si el sistema lo permite).
             En la app *Downloader* escribe el código **8141310** (o abre \`aftv.news/8141310\` en un navegador).
           - **Móvil:** \`diana-movil.apk\` (arm64).
           EOF
