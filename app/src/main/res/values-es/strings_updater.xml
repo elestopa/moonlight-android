@@ -23,5 +23,10 @@
     <string name="updater_error_corrupt">La descarga llegó dañada y se ha borrado. Vuelve a probar.</string>
     <string name="updater_error_install">Android no instaló la actualización: %1$s</string>
     <string name="updater_error_storage">No hay espacio para instalar la actualización. Libera espacio y vuelve a probar.</string>
-    <string name="updater_error_signature">Esta Diana no se instaló desde las versiones oficiales, así que no puede actualizarse sola. Desinstálala e instala la última versión.</string>
+    <string name="updater_error_signature">Esta Diana está firmada con otra clave distinta a la de las versiones oficiales y Android no deja actualizarla. Desinstálala e instala la última versión una vez (en TV, código 8141310 de Downloader).</string>
+    <string name="updater_reinstall_title">Reinstala Diana una vez</string>
+    <string name="updater_reinstall_message">Está disponible %1$s, pero esta Diana se instaló desde una versión antigua firmada con otra clave, y Android no deja instalar la actualización encima. Hay que desinstalarla e instalar la nueva una vez. Se pierden los PCs emparejados y los ajustes, así que tendrás que volver a emparejar con el PIN. A partir de ahí Diana se actualiza sola.</string>
+    <string name="updater_reinstall_how_tv">Después de desinstalarla, abre Downloader y escribe el código 8141310.</string>
+    <string name="updater_reinstall_how_phone">Después de desinstalarla, descarga diana-movil.apk de github.com/elestopa/moonlight-android/releases.</string>
+    <string name="updater_reinstall_uninstall">Desinstalar</string>
 </resources>

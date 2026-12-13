@@ -54,6 +54,83 @@ public final class SelfUpdater {
 
     static final String ACTION_INSTALL_STATUS = "com.limelight.DIANA_UPDATE_STATUS";
 
+    // SHA-256 of the certificate that signs the published Diana releases (CI key "CN=Diana",
+    // the same since at least diana-36). An installed Diana signed with another key, such as
+    // an old build signed with a debug key, can't be updated in place: Android refuses it.
+    static final String RELEASE_CERT_SHA256 =
+            "1c3a5d17e4bfcb94a7dd549dd244e3770be0313abfca806913fb51b05703bec1";
+
+    /**
+     * True when this Diana is signed with the release key, false when it isn't, null when we
+     * can't tell (then we try the update and let Android decide).
+     */
+    static Boolean signedWithReleaseKey(Context context) {
+        try {
+            android.content.pm.PackageManager pm = context.getPackageManager();
+            android.content.pm.Signature[] sigs;
+            if (Build.VERSION.SDK_INT >= 28) {
+                android.content.pm.SigningInfo info = pm.getPackageInfo(context.getPackageName(),
+                        android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+                sigs = info == null ? null : info.getApkContentsSigners();
+            } else {
+                //noinspection deprecation
+                sigs = pm.getPackageInfo(context.getPackageName(),
+                        android.content.pm.PackageManager.GET_SIGNATURES).signatures;
+            }
+            if (sigs == null || sigs.length == 0) {
+                return null;
+            }
+            for (android.content.pm.Signature sig : sigs) {
+                String sha = toHex(MessageDigest.getInstance("SHA-256").digest(sig.toByteArray()));
+                if (RELEASE_CERT_SHA256.equals(sha)) {
+                    return true;
+                }
+                LimeLog.info("SelfUpdater: installed with certificate " + sha);
+            }
+            return false;
+        } catch (Exception e) {
+            LimeLog.info("SelfUpdater: can't read own signature: " + e);
+            return null;
+        }
+    }
+
+    /**
+     * This Diana was signed with another key, so the update can't go on top of it. Explain that
+     * it has to be uninstalled and installed again once, and offer to uninstall it.
+     */
+    static void showReinstallDialog(final Activity activity, UpdateChecker.Release release) {
+        int how = DeviceClass.isTv(activity) ? R.string.updater_reinstall_how_tv : R.string.updater_reinstall_how_phone;
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.updater_reinstall_title)
+                .setMessage(activity.getString(R.string.updater_reinstall_message, release.name) +
+                        "\n\n" + activity.getString(how))
+                .setPositiveButton(R.string.updater_reinstall_uninstall, (d, w) -> {
+                    try {
+                        //noinspection deprecation
+                        activity.startActivity(new Intent(Intent.ACTION_UNINSTALL_PACKAGE,
+                                Uri.parse("package:" + activity.getPackageName())));
+                    } catch (Exception e) {
+                        LimeLog.info("SelfUpdater: can't open uninstall: " + e);
+                        try {
+                            activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:" + activity.getPackageName())));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                })
+                .setNegativeButton(R.string.update_available_later, null)
+                .create();
+        // "Later" first: uninstalling loses the paired PCs, so it must be a deliberate choice
+        dialog.setOnShowListener(d -> {
+            Button b = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            if (b != null) {
+                b.setFocusable(true);
+                b.requestFocus();
+            }
+        });
+        dialog.show();
+    }
+
     // Release waiting for the user to grant "install unknown apps" in Settings
     private static UpdateChecker.Release pendingRelease;
     private static volatile boolean busy;
@@ -66,6 +143,11 @@ public final class SelfUpdater {
         if (release.apkUrl == null) {
             // No APK for this device in the release: fall back to the release page
             openInBrowser(activity, release.pageUrl);
+            return;
+        }
+        if (Boolean.FALSE.equals(signedWithReleaseKey(activity))) {
+            // Android would refuse it after the download: say so now
+            showReinstallDialog(activity, release);
             return;
         }
         if (!canInstall(activity)) {
