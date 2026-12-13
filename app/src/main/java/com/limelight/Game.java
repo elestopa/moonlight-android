@@ -46,6 +46,7 @@ import com.limelight.ui.StreamView;
 import com.limelight.utils.DeviceClass;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
+import com.limelight.utils.MiracastNotice;
 import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
 import com.limelight.utils.PerformanceDataTracker;
@@ -3659,6 +3660,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connected = true;
                 connecting = false;
                 updatePipAutoEnter();
+
+                // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
+                // stealing Wi-Fi airtime and causing stutter.
+                MiracastNotice.maybeShow(Game.this);
 
                 // Hide the mouse cursor now after a short delay.
                 // Doing it before dismissing the spinner seems to be undone
