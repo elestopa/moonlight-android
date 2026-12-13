@@ -7,6 +7,7 @@
     android:columnWidth="160dp"
     android:stretchMode="spacingWidthUniform"
     android:focusable="true"
+    android:listSelector="@drawable/grid_pc_selector"
     android:focusableInTouchMode="true"
     android:nextFocusLeft="@id/settingsButton"
     android:clipToPadding="false"

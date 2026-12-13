@@ -1,7 +1,6 @@
 package com.limelight.utils;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -79,19 +78,8 @@ public class StreamModeGuard {
      * override is null to use the current settings.
      */
     public static void check(Activity activity, String pcUuid, boolean gameRunning, Decision decision) {
-        Mode now = current(activity);
-        Mode last = gameRunning ? getLast(activity, pcUuid) : null;
-        if (last == null || last.sameAs(now)) {
-            decision.start(null);
-            return;
-        }
-
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.mode_guard_title)
-                .setMessage(activity.getString(R.string.mode_guard_msg, last.describe(activity), now.describe(activity)))
-                .setPositiveButton(R.string.mode_guard_keep, (d, w) -> decision.start(last))
-                .setNeutralButton(R.string.mode_guard_change, (d, w) -> decision.start(null))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        // The "the video driver may hang if you change resolution or frame rate" question was
+        // removed at the user's request: Diana always starts with the current settings.
+        decision.start(null);
     }
 }

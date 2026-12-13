@@ -7,6 +7,8 @@
     android:columnWidth="170dp"
     android:stretchMode="spacingWidthUniform"
     android:focusable="true"
+    android:listSelector="@android:color/transparent"
+    android:drawSelectorOnTop="false"
     android:focusableInTouchMode="true"
     android:clipToPadding="false"
     android:gravity="center"/>
