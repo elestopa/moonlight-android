@@ -22,7 +22,7 @@ public class SeekBarPreference extends Preference
 
     private AlertDialog dialog;
     private SeekBar seekBar;
-    private TextView valueText;
+    TextView valueText;
     private final Context context;
 
     private final String dialogMessage;
@@ -33,6 +33,8 @@ public class SeekBarPreference extends Preference
     private final int stepSize;
     private final int keyStepSize;
     private final int divisor;
+    // Shown instead of the number when the value is 0 (e.g. "Automatic"). May be null.
+    private final String zeroText;
     private int currentValue;
 
     private final int seekbarMax;
@@ -66,7 +68,18 @@ public class SeekBarPreference extends Preference
         stepSize = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "step", 1);
         divisor = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "divisor", 1);
         keyStepSize = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "keyStep", 0);
+        int zeroTextId = attrs.getAttributeResourceValue(SEEKBAR_SCHEMA_URL, "zeroText", 0);
+        zeroText = zeroTextId == 0 ? null : context.getString(zeroTextId);
         seekbarMax = maxValue - minValue;
+    }
+
+    private String formatValue(int value) {
+        if (value == 0 && zeroText != null) {
+            return zeroText;
+        }
+        String t = divisor != 1 ?
+                String.format((Locale)null, "%.1f", value / (float)divisor) : String.valueOf(value);
+        return suffix == null ? t : t.concat(suffix.length() > 1 ? " "+suffix : suffix);
     }
 
     protected AlertDialog getDialog() {
@@ -89,8 +102,6 @@ public class SeekBarPreference extends Preference
         valueText = new TextView(context);
         valueText.setGravity(Gravity.CENTER_HORIZONTAL);
         valueText.setTextSize(32);
-        // Default text for value; hides bug where OnSeekBarChangeListener isn't called when opacity is 0%
-        valueText.setText("0%");
         params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -112,15 +123,7 @@ public class SeekBarPreference extends Preference
                     return;
                 }
 
-                String t;
-                if (divisor != 1) {
-                    float floatValue = roundedValue / (float)divisor;
-                    t = String.format((Locale)null, "%.1f", floatValue);
-                }
-                else {
-                    t = String.valueOf(value);
-                }
-                valueText.setText(suffix == null ? t : t.concat(suffix.length() > 1 ? " "+suffix : suffix));
+                valueText.setText(formatValue(roundedValue));
             }
 
             @Override
@@ -141,6 +144,8 @@ public class SeekBarPreference extends Preference
             seekBar.setKeyProgressIncrement(keyStepSize);
         }
         seekBar.setProgress(currentValue - minValue);
+        // OnSeekBarChangeListener isn't called when the progress is already 0
+        valueText.setText(formatValue(currentValue));
 
         AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(context);
         dialogBuilder.setTitle(getTitle());

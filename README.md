@@ -94,7 +94,7 @@ Diana works at home without any of this. Only if you want to play from outside:
 - **Easiest: Tailscale or ZeroTier** on the PC and the phone. No ports to open, and it works even if your ISP uses CGNAT (shared public IP), where opening ports doesn't help.
 - **Without a VPN:** forward TCP 47984, 47989 and 48010, and UDP 47998–48000 on your router. Or enable UPnP in Apollo if your router supports it.
 - **If your IP changes**, a DDNS name (DuckDNS, No-IP…) lets Diana find the PC anyway. Add the PC using that name. If the name has both IPv4 and IPv6 it works, with slightly smaller packets.
-- Away from home the bitrate is capped automatically: it starts at 20 Mbps, goes up slowly after clean sessions and down after "slow connection" warnings. If you prefer a fixed value, set *Video bitrate over the Internet*.
+- Away from home the bitrate is capped automatically: it starts at 20 Mbps (10 on mobile data, where it never goes above 20), goes up slowly after clean sessions and down after "slow connection" warnings. If you prefer a fixed value, set *Video bitrate away from home*.
 
 ### Optional: waking the PC from outside (Wake-on-LAN over the Internet)
 Diana always sends the magic packet to every address it knows for the PC, including the Internet one, on UDP ports 9 and 47009. At home it just works. To make it work from outside, your router has to let it through:
@@ -143,7 +143,7 @@ If your router or ISP doesn't allow it (CGNAT, for example), use the router's ow
 
 ### Internet play
 - STUN fixed: Moonlight only looked up the public IP with a VPN active, so it couldn't find the PC from outside.
-- *Video bitrate over the Internet* option. On automatic it starts at 20 Mbps and learns from each Internet session with each PC.
+- *Video bitrate away from home* option, for Internet, VPN and mobile data. On automatic it starts at 20 Mbps (10 on mobile data) and learns from each Internet session with each PC.
 - Automatic profile per PC: one for home and one for away, applied when connecting.
 - Wake-on-LAN with optional address and port to wake the PC over the Internet.
 - Better local/remote detection: with Tailscale or ZeroTier at home, the LAN PC no longer counts as remote.

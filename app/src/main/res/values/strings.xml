@@ -188,8 +188,6 @@
     <string name="summary_fps_list">Increase for a smoother video stream. Decrease for better performance on lower end devices.</string>
     <string name="title_seekbar_bitrate">Video bitrate</string>
     <string name="summary_seekbar_bitrate">Increase for better image quality. Decrease to improve performance on slower connections.</string>
-    <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
-    <string name="summary_seekbar_metered_bitrate">High bitrates consume more data, lower bitrates improve smoothness in metered networks.\nSet 0 for ¼ of the above bitrate settings.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Resolution Scale Factor</string>
     <string name="summary_resolution_scale_factor">Server side requested virtual screen resolution will be multiplied by this factor. Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
@@ -717,8 +715,9 @@
         <string name="summary_checkbox_snappy_input">Offload input to a background thread and ignore tiny axis/trigger deltas for a smoother feel. </string>
     <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">For MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate. Uses the decoder\'s own game mode; may add about one frame of latency. Only applies if the decoder supports it.</string>
-    <string name="title_seekbar_remote_bitrate">Video bitrate over the Internet</string>
-    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming outside your home network (Internet, VPN like Tailscale/ZeroTier, or mobile data). Keep it below your PC\'s upload speed.\n0 = automatic: starts at 20 Mbps and adjusts per PC based on how previous sessions went.</string>
+    <string name="title_seekbar_remote_bitrate">Video bitrate away from home</string>
+    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming over the Internet, a VPN (Tailscale, ZeroTier) or mobile data. Your home network always uses the bitrate above.\nAutomatic (0): starts at 20 Mbps, or 10 on metered networks such as mobile data, and adjusts per PC based on how previous sessions went. On metered networks it never goes above 20.</string>
+    <string name="seekbar_automatic">Automatic</string>
     <string name="conn_remote_bitrate_capped">Remote connection: bitrate limited to %1$.1f Mbps</string>
     <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
     <string name="miracast_notice_message">This TV has its screen mirroring (Miracast) receiver enabled. While it waits for a phone it briefly takes the Wi-Fi off the network every second or so, which can cause stutter and lag spikes. If you don\'t use it, turn it off in the TV settings.</string>

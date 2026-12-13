@@ -259,6 +259,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     };
 
+    private boolean startedOnMeteredNetwork;
     // Session quality, used to adapt the Internet bitrate cap for the next session
     private int poorConnectionEvents = 0;
     private long streamStartedAtMs = 0;
@@ -403,10 +404,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (overrideFps > 0) {
             prefConfig.fps = overrideFps;
         }
+        startedOnMeteredNetwork = ((ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE))
+                .isActiveNetworkMetered();
         if (prefConfig.remoteBitrateAuto) {
             // Learned per PC from previous Internet sessions
             prefConfig.remoteBitrate = AdaptiveRemoteBitrate.getCap(this,
-                    getIntent().getStringExtra(EXTRA_PC_UUID), prefConfig.bitrate);
+                    getIntent().getStringExtra(EXTRA_PC_UUID), prefConfig.bitrate, startedOnMeteredNetwork);
         }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
@@ -794,7 +797,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .setResolutionScaleFactor(prefConfig.resolutionScaleFactor)
                 .setApp(app)
                 .setEnableUltraLowLatency(prefConfig.enableUltraLowLatency)
-                .setBitrate(isMetered ? prefConfig.meteredBitrate: prefConfig.bitrate)
+                .setBitrate(prefConfig.bitrate)
                 .setRemoteBitrate(prefConfig.remoteBitrate)
                 .setEnableSops(prefConfig.enableSops)
                 .enableLocalAudioPlayback(prefConfig.playHostAudio)
@@ -3469,7 +3472,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             if (connected && conn != null && prefConfig.remoteBitrateAuto && streamStartedAtMs > 0) {
                 AdaptiveRemoteBitrate.recordSession(this, getIntent().getStringExtra(EXTRA_PC_UUID),
                         conn.isRemoteConnection(), conn.getNegotiatedBitrate(), prefConfig.bitrate,
-                        SystemClock.elapsedRealtime() - streamStartedAtMs, poorConnectionEvents);
+                        SystemClock.elapsedRealtime() - streamStartedAtMs, poorConnectionEvents, startedOnMeteredNetwork);
                 streamStartedAtMs = 0;
             }
             connecting = connected = false;
