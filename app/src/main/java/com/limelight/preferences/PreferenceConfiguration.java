@@ -598,12 +598,13 @@ public class PreferenceConfiguration {
     // Fire TV decoders are specified for HEVC 4K60 at 35 Mbps (H.264 at 20 Mbps). Above that,
     // decode latency on the 4K / 4K Max sticks climbs from ~5 ms to 10-27 ms
     // (moonlight-stream/moonlight-android#1276), so don't suggest more by default.
+    // Low-end sticks (Lite, 3rd gen, 4K 2018) stay at 15 Mbps.
     // The user can still pick a higher value by hand.
     public static int capDefaultBitrateForDevice(Context context, int bitrate) {
         try {
             if (context != null && com.limelight.utils.DeviceClass.isFireTv(context)) {
                 return Math.min(bitrate,
-                        com.limelight.utils.DeviceClass.getFireTvTier(context) == com.limelight.utils.DeviceClass.FireTvTier.LOW ? 20000 : 35000);
+                        com.limelight.utils.DeviceClass.getFireTvTier(context) == com.limelight.utils.DeviceClass.FireTvTier.LOW ? 15000 : 35000);
             }
         } catch (Throwable ignored) {}
         return bitrate;
@@ -660,34 +661,185 @@ public class PreferenceConfiguration {
      * True on MediaTek SoCs (Dimensity phones, Fire TV Stick 4K / 4K Max, MediaTek TVs).
      */
     public static boolean isMediaTekSoc() {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    Build.SOC_MANUFACTURER != null &&
-                    Build.SOC_MANUFACTURER.toLowerCase(java.util.Locale.US).contains("mediatek")) {
-                return true;
-            }
-        } catch (Throwable ignored) {}
-        String hw = Build.HARDWARE != null ? Build.HARDWARE.toLowerCase(java.util.Locale.US) : "";
-        String board = Build.BOARD != null ? Build.BOARD.toLowerCase(java.util.Locale.US) : "";
-        return hw.startsWith("mt") || board.startsWith("mt") || hw.contains("mediatek");
+        return com.limelight.utils.DeviceClass.isMediaTek();
     }
+
+    // Set once the per-device defaults below have been considered, so they run a single time
+    private static final String DEVICE_DEFAULTS_APPLIED_PREF_STRING = "device_defaults_applied_v2";
 
     /**
      * Writes defaults that depend on the device, only for preferences the user has never set.
      * Must run before PreferenceManager.setDefaultValues(), which would otherwise store the
-     * generic XML default.
+     * generic XML defaults (720p60, auto codec) and hide the fact that nothing was chosen.
      *
      * Ultra Low Latency on MediaTek: measured on a Dimensity 8300 (c2.mtk.av1.decoder.lowlatency,
      * 2592x1220 @ 120 fps) it cut decode time from ~11.9 ms to ~7.0 ms and stutter from 27% to 2%,
      * because MediaTek decoders need the vendor keys that are skipped when only KEY_LOW_LATENCY is set.
+     *
+     * Resolution, frame rate and codec come from {@link #pickDeviceVideoDefaults}. The bitrate is
+     * never stored here: while the user hasn't moved it, it follows the resolution and frame rate.
      */
     public static void applyDeviceSpecificDefaults(Context context) {
         try {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+            SharedPreferences.Editor ed = prefs.edit();
+            boolean changed = false;
+
             if (!prefs.contains(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING) && isMediaTekSoc()) {
-                prefs.edit().putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true).apply();
+                ed.putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
+                changed = true;
+            }
+
+            if (!prefs.getBoolean(DEVICE_DEFAULTS_APPLIED_PREF_STRING, false)) {
+                ed.putBoolean(DEVICE_DEFAULTS_APPLIED_PREF_STRING, true);
+                changed = true;
+
+                // Fresh installs, and older installs whose video settings were never touched
+                // (still the XML 720p60 with no bitrate chosen). Anything else is the user's choice.
+                if (videoSettingsUntouched(prefs)) {
+                    String[] d = pickDeviceVideoDefaults(context);
+                    if (d != null) {
+                        ed.putString(RESOLUTION_PREF_STRING, d[0]);
+                        ed.putString(FPS_PREF_STRING, d[1]);
+                        if (d[2] != null) {
+                            ed.putString(VIDEO_FORMAT_PREF_STRING, d[2]);
+                        }
+                        com.limelight.LimeLog.info("DeviceClass: default video " + d[0] + "@" + d[1] +
+                                " codec=" + (d[2] != null ? d[2] : DEFAULT_VIDEO_FORMAT) +
+                                " bitrate=" + capDefaultBitrateForDevice(context, getDefaultBitrate(d[0], d[1])) + " kbps");
+                    }
+                }
+            }
+
+            if (changed) {
+                ed.apply();
+            }
+        } catch (Throwable t) {
+            com.limelight.LimeLog.warning("DeviceClass: could not apply device defaults: " + t);
+        }
+    }
+
+    private static boolean videoSettingsUntouched(SharedPreferences prefs) {
+        return !prefs.contains(LEGACY_RES_FPS_PREF_STRING) &&
+                !prefs.contains(BITRATE_PREF_STRING) &&
+                !prefs.contains(BITRATE_PREF_OLD_STRING) &&
+                DEFAULT_RESOLUTION.equals(prefs.getString(RESOLUTION_PREF_STRING, DEFAULT_RESOLUTION)) &&
+                DEFAULT_FPS.equals(prefs.getString(FPS_PREF_STRING, DEFAULT_FPS)) &&
+                DEFAULT_VIDEO_FORMAT.equals(prefs.getString(VIDEO_FORMAT_PREF_STRING, DEFAULT_VIDEO_FORMAT));
+    }
+
+    /**
+     * Best measured starting point for this device: {resolution, fps, codec or null for "auto"}.
+     * Null keeps the generic defaults.
+     *
+     * - TV, box, Fire TV: 1080p60 (bitrate then defaults to 20 Mbps, 15 on low-end Fire TV sticks).
+     *   Fire TV 4K Max (MT8696): HEVC/H.264 ~6 ms, AV1 ~24 ms. TCL G10 (Realtek RTD2875P): HEVC
+     *   7.8-8 ms, H.264 14 ms. So HEVC on Fire TV, MediaTek and Realtek TVs; AV1 is never offered
+     *   on TVs unless forced.
+     * - Dimensity phone: native resolution without the notch area, up to 120 fps, AV1 when there
+     *   is a hardware AV1 decoder. Poco X6 Pro (Dimensity 8300): 2592x1220 @ 120, ~47 Mbps,
+     *   117-118 fps with 6-7 ms decode.
+     * - Other phones and tablets that aren't low-end: 1080p60.
+     */
+    static String[] pickDeviceVideoDefaults(Context context) {
+        if (com.limelight.utils.DeviceClass.isTv(context)) {
+            String codec = null;
+            if ((com.limelight.utils.DeviceClass.isFireTv(context) || isMediaTekSoc() || isRealtekSoc()) &&
+                    com.limelight.utils.DeviceClass.hasHardwareDecoder("video/hevc")) {
+                codec = "forceh265";
+            }
+            return new String[] {RES_1080P, "60", codec};
+        }
+
+        if (com.limelight.utils.DeviceClass.isLowEnd(context)) {
+            return null;
+        }
+
+        int[] screen = getNativeResolutionWithoutCutout(context);
+        if (screen == null) {
+            return null;
+        }
+
+        if (com.limelight.utils.DeviceClass.isDimensity(context)) {
+            boolean av1 = com.limelight.utils.DeviceClass.hasHardwareDecoder("video/av01");
+            String mime = av1 ? "video/av01" : "video/hevc";
+            int maxFps = Math.round(getMaxDisplayRefreshRate(context));
+            int fps = 60;
+            for (int candidate : new int[] {120, 90}) {
+                if (maxFps >= candidate - 2 &&
+                        com.limelight.utils.DeviceClass.hardwareDecoderHandles(mime, screen[0], screen[1], candidate)) {
+                    fps = candidate;
+                    break;
+                }
+            }
+            return new String[] {screen[0] + "x" + screen[1], Integer.toString(fps), av1 ? "forceav1" : null};
+        }
+
+        // Screens of 1080 lines or more; smaller phones keep 720p
+        if (screen[1] >= 1080) {
+            return new String[] {RES_1080P, "60", null};
+        }
+        return null;
+    }
+
+    private static boolean isRealtekSoc() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Build.SOC_MANUFACTURER != null &&
+                    Build.SOC_MANUFACTURER.toLowerCase(java.util.Locale.US).contains("realtek")) {
+                return true;
             }
         } catch (Throwable ignored) {}
+        String hw = (Build.HARDWARE + " " + Build.BOARD).toLowerCase(java.util.Locale.US);
+        return hw.contains("realtek") || hw.contains("rtd");
+    }
+
+    private static Display getDefaultDisplay(Context context) {
+        android.hardware.display.DisplayManager dm =
+                (android.hardware.display.DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
+        return dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+    }
+
+    private static float getMaxDisplayRefreshRate(Context context) {
+        Display display = getDefaultDisplay(context);
+        if (display == null) {
+            return 60;
+        }
+        float max = display.getRefreshRate();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            for (Display.Mode mode : display.getSupportedModes()) {
+                max = Math.max(max, mode.getRefreshRate());
+            }
+        }
+        return max;
+    }
+
+    /**
+     * Landscape {width, height} of the screen minus the notch / camera cutout: the same value as the
+     * "Native" resolution entry in settings (not "Native full screen").
+     */
+    @SuppressWarnings("deprecation")
+    private static int[] getNativeResolutionWithoutCutout(Context context) {
+        Display display = getDefaultDisplay(context);
+        if (display == null) {
+            return null;
+        }
+        android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+        display.getRealMetrics(metrics);
+        int widthInsets = 0, heightInsets = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            android.view.DisplayCutout cutout = display.getCutout();
+            if (cutout != null) {
+                widthInsets = cutout.getSafeInsetLeft() + cutout.getSafeInsetRight();
+                heightInsets = cutout.getSafeInsetTop() + cutout.getSafeInsetBottom();
+            }
+        }
+        int w = Math.max(metrics.widthPixels - widthInsets, metrics.heightPixels - heightInsets);
+        int h = Math.min(metrics.widthPixels - widthInsets, metrics.heightPixels - heightInsets);
+        if (w <= 0 || h <= 0) {
+            return null;
+        }
+        // Decoders want even sizes
+        return new int[] {w & ~1, h & ~1};
     }
 
     public static boolean getPreferLowerDelays(Context context) {
@@ -781,45 +933,6 @@ private static int getFramePacingValue(Context context) {
                 Build.FINGERPRINT.contains("PPR1.180610.011/4079208_2235.1395");
     }
 
-    // First-run defaults for TVs, TV boxes and Fire TV sticks. They are written only when the user
-    // has never chosen a resolution, so existing settings are never overwritten.
-    // The phone default (720p60) is a poor fit for a TV, and the computed 4K bitrate is far above
-    // what Fire TV / low-end TV decoders handle with low latency (Amazon lists HEVC 4K60 at 35 Mbps).
-    private static void applyDeviceClassDefaults(Context context, SharedPreferences prefs) {
-        try {
-            if (context == null || prefs.contains(RESOLUTION_PREF_STRING) ||
-                    prefs.contains(LEGACY_RES_FPS_PREF_STRING) ||
-                    !com.limelight.utils.DeviceClass.isTv(context)) {
-                return;
-            }
-
-            String res = "1920x1080";
-            String fps = "60";
-            int bitrate;
-            com.limelight.utils.DeviceClass.FireTvTier tier = com.limelight.utils.DeviceClass.getFireTvTier(context);
-            if (tier == com.limelight.utils.DeviceClass.FireTvTier.LOW) {
-                bitrate = 15000;
-            }
-            else if (com.limelight.utils.DeviceClass.isLowEnd(context)) {
-                bitrate = 20000;
-            }
-            else {
-                bitrate = getDefaultBitrate(res, fps);
-            }
-
-            SharedPreferences.Editor ed = prefs.edit()
-                    .putString(RESOLUTION_PREF_STRING, res)
-                    .putString(FPS_PREF_STRING, fps);
-            if (!prefs.contains(BITRATE_PREF_STRING)) {
-                ed.putInt(BITRATE_PREF_STRING, bitrate);
-            }
-            ed.apply();
-            com.limelight.LimeLog.info("DeviceClass: applied first-run TV defaults " + res + "@" + fps + " " + bitrate + " kbps (fireTvTier=" + tier + ")");
-        } catch (Throwable t) {
-            com.limelight.LimeLog.warning("DeviceClass: could not apply TV defaults: " + t);
-        }
-    }
-
     public static PreferenceConfiguration readPreferences(Context context) {
         return readPreferences(context, null);
     }
@@ -829,8 +942,6 @@ private static int getFramePacingValue(Context context) {
             prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         }
         PreferenceConfiguration config = new PreferenceConfiguration();
-
-        applyDeviceClassDefaults(context, prefs);
 
         // Migrate legacy preferences to the new locations
         if (prefs.contains(LEGACY_ENABLE_51_SURROUND_PREF_STRING)) {

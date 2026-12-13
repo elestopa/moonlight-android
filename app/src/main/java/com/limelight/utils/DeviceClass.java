@@ -5,6 +5,8 @@ import android.app.UiModeManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.media.MediaCodecInfo;
+import android.media.MediaCodecList;
 import android.os.Build;
 
 import com.limelight.LimeLog;
@@ -121,6 +123,100 @@ public final class DeviceClass {
         return low;
     }
 
+    /**
+     * True on MediaTek SoCs (Dimensity phones, Fire TV Stick 4K / 4K Max, MediaTek TVs).
+     */
+    public static boolean isMediaTek() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    Build.SOC_MANUFACTURER != null &&
+                    Build.SOC_MANUFACTURER.toLowerCase(Locale.US).contains("mediatek")) {
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        String hw = Build.HARDWARE != null ? Build.HARDWARE.toLowerCase(Locale.US) : "";
+        String board = Build.BOARD != null ? Build.BOARD.toLowerCase(Locale.US) : "";
+        return hw.startsWith("mt") || board.startsWith("mt") || hw.contains("mediatek");
+    }
+
+    /**
+     * MediaTek Dimensity phone or tablet (MT68xx / MT69xx, e.g. Dimensity 8300 = MT6897).
+     * Helio chips (MT67xx) and TV chips (MT86xx, MT96xx) don't count.
+     */
+    public static boolean isDimensity(Context context) {
+        if (isTv(context) || !isMediaTek()) {
+            return false;
+        }
+        String soc = "";
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Build.SOC_MODEL != null) {
+                soc = Build.SOC_MODEL.toUpperCase(Locale.US);
+            }
+        } catch (Throwable ignored) {}
+        if (soc.isEmpty() || soc.equals("UNKNOWN")) {
+            soc = (Build.HARDWARE != null ? Build.HARDWARE : "").toUpperCase(Locale.US);
+        }
+        return soc.startsWith("MT68") || soc.startsWith("MT69");
+    }
+
+    /**
+     * A hardware (not software) decoder for this MIME type exists, e.g. "video/av01".
+     */
+    public static boolean hasHardwareDecoder(String mime) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return false;
+        }
+        try {
+            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+                if (info.isEncoder() || !info.isHardwareAccelerated() || info.isSoftwareOnly()) {
+                    continue;
+                }
+                String name = info.getName().toLowerCase(Locale.US);
+                if (name.contains("sw") || name.startsWith("c2.android") || name.startsWith("omx.google")) {
+                    continue;
+                }
+                for (String type : info.getSupportedTypes()) {
+                    if (type.equalsIgnoreCase(mime)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    /**
+     * Whether some hardware decoder for this MIME type says it handles this size and frame rate.
+     * Returns true when the decoder doesn't report it, so it only rules out what it clearly can't do.
+     */
+    public static boolean hardwareDecoderHandles(String mime, int width, int height, double fps) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return true;
+        }
+        boolean found = false;
+        try {
+            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+                if (info.isEncoder() || !info.isHardwareAccelerated() || info.isSoftwareOnly()) {
+                    continue;
+                }
+                for (String type : info.getSupportedTypes()) {
+                    if (!type.equalsIgnoreCase(mime)) {
+                        continue;
+                    }
+                    found = true;
+                    MediaCodecInfo.VideoCapabilities caps = info.getCapabilitiesForType(type).getVideoCapabilities();
+                    if (caps == null || caps.areSizeAndRateSupported(width, height, fps) ||
+                            caps.areSizeAndRateSupported(height, width, fps)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            return true;
+        }
+        return !found;
+    }
+
     public static String getSocDescription() {
         StringBuilder sb = new StringBuilder();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -138,6 +234,7 @@ public final class DeviceClass {
                     " tv=" + isTv(context) +
                     " fireTv=" + isFireTv(context) +
                     " fireTvTier=" + getFireTvTier(context) +
+                    " dimensity=" + isDimensity(context) +
                     " lowEnd=" + isLowEnd(context));
         } catch (Throwable ignored) {}
     }
