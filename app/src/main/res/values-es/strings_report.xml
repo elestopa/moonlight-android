@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_device_report">Informe para GitHub</string>
+    <string name="summary_device_report">Prepara un informe de dispositivo o de fallo. Lo ves antes de enviar nada.</string>
+    <string name="report_type_device">Informe de dispositivo (qué tal va)</string>
+    <string name="report_type_bug">Informe de fallo</string>
+    <string name="report_preview_intro">Esto es todo lo que lleva el informe. No incluye IPs, nombres de equipo, claves ni identificadores del dispositivo. No se envía nada hasta que abras GitHub, lo copies o lo compartas.</string>
+    <string name="report_open_github">Abrir en GitHub</string>
+    <string name="report_copy">Copiar</string>
+    <string name="report_share">Compartir</string>
+    <string name="report_copied">Informe copiado al portapapeles</string>
+    <string name="report_too_long_copied">El informe es demasiado largo para un enlace y se ha copiado. Pégalo en el campo \"Informe de la app\".</string>
+</resources>

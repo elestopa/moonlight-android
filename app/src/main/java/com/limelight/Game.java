@@ -50,6 +50,7 @@ import com.limelight.utils.ExternalDisplayControlActivity;
 import com.limelight.utils.MiracastNotice;
 import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
+import com.limelight.utils.DeviceReport;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
@@ -1773,6 +1774,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         if (conn != null) {
             int videoFormat = decoderRenderer.getActiveVideoFormat();
+            // Read before stopConnection() resets them
+            boolean wasRemoteStream = connected && conn.isRemoteConnection();
+            long streamDurationSec = streamStartedAtMs > 0 ?
+                    (SystemClock.elapsedRealtime() - streamStartedAtMs) / 1000 : 0;
+            int streamBitrate = conn.getNegotiatedBitrate() > 0 ? conn.getNegotiatedBitrate() : prefConfig.bitrate;
 
             displayedFailureDialog = true;
             stopConnection();
@@ -1828,6 +1834,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         .putInt("LastNotifiedCrashCount", 0)
                         .apply();
             }
+            // Kept for Settings > Report for GitHub. Only numbers and codec names, nothing about the host.
+            if (averageDecoderLat > 0) {
+                DeviceReport.saveLastSession(getApplicationContext(), selectedVideoFormat.trim(),
+                        decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
+                        streamBitrate, wasRemoteStream, averageDecoderLat, averageEndToEndLat,
+                        decoderRenderer.getFramesLostPercent(), streamDurationSec,
+                        PreferenceConfiguration.getSelectedFramePacingName(getBaseContext()));
+            }
+
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
                 new PerformanceDataTracker().savePerformanceStatistics(
                         getBaseContext(),

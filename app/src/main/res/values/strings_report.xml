@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_device_report">Report for GitHub</string>
+    <string name="summary_device_report">Prepare a device or bug report. You see it before anything is sent.</string>
+    <string name="report_type_device">Device report (how it runs)</string>
+    <string name="report_type_bug">Bug report</string>
+    <string name="report_preview_intro">This is everything the report holds. It has no IP addresses, host names, keys or device IDs. Nothing is sent until you open GitHub, copy or share it.</string>
+    <string name="report_open_github">Open on GitHub</string>
+    <string name="report_copy">Copy</string>
+    <string name="report_share">Share</string>
+    <string name="report_copied">Report copied to the clipboard</string>
+    <string name="report_too_long_copied">The report is too long for a link: it was copied. Paste it in the \"Report from the app\" field.</string>
+</resources>

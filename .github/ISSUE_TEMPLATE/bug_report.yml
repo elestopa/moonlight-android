@@ -1,174 +1,110 @@
-name: Bug report
-description: Follow the troubleshooting guide before reporting a bug
-title: "[Issue]: "
-labels: bug
+name: "Bug report / Informe de fallo"
+description: "Something does not work as expected / Algo no funciona como debería"
+title: "[Bug]: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to fill out this bug form!
+        Thanks for reporting! / ¡Gracias por avisar!
+        **Tip:** *Settings → Misc → Report for GitHub → Bug report* in the app fills your device details. / En la app, *Ajustes → Otros → Informe para GitHub → Informe de fallo* rellena los datos del dispositivo.
 
-        **READ ME FIRST!**
-        If you're here because something basic is not working (like gamepad input, video, or similar), it's probably something specific to your setup, so make sure you've gone through the Troubleshooting Guide first: https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting
-
+        ⚠️ Before pasting logs, remove IP addresses, host names, DDNS addresses, pairing certificates and keys. / Antes de pegar logs, quita IPs, nombres de equipo, direcciones DDNS, certificados y claves.
   - type: textarea
     id: describe-bug
     attributes:
-      label: Describe the bug
-      description: A clear and concise description of what the bug is.
+      label: "What happens? / ¿Qué pasa?"
     validations:
       required: true
   - type: textarea
     id: steps-reproduce
     attributes:
-      label: Steps to reproduce
-      description: Any special steps that are required for the bug to appear.
+      label: "Steps to reproduce / Pasos para reproducirlo"
+      placeholder: |
+        1. ...
+        2. ...
     validations:
       required: true
   - type: textarea
-    id: affected-games
+    id: expected
     attributes:
-      label: Affected games
-      description: List the games you've tried that exhibit the issue. To see if the issue is game-specific, try streaming Steam Big Picture with Moonlight and see if the issue persists there.
+      label: "What did you expect? / ¿Qué esperabas?"
     validations:
       required: false
   - type: dropdown
-    id: other-clients
+    id: frequency
     attributes:
-      label: Other Moonlight clients
-      description: Does the issue occur when using Moonlight on PC or iOS?
+      label: "How often? / ¿Con qué frecuencia?"
       options:
-        - "PC"
-        - "iOS"
-    validations:
-      required: false
-  - type: dropdown
-    id: settings-adjusted
-    attributes:
-      label: Moonlight adjusted settings
-      description: Have any settings been adjusted from defaults?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: false
-  - type: textarea
-    id: settings-adjusted-settings
-    attributes:
-      label: Moonlight adjusted settings (please complete the following information)
-      description: If the settings have been adjusted, which settings have been changed?
-    validations:
-      required: false
-  - type: dropdown
-    id: settings-default
-    attributes:
-      label: Moonlight default settings
-      description: Does the problem still occur after reverting settings back to default?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-connected
-    attributes:
-      label: Gamepad-related connection issue
-      description: Do you have any gamepads connected to your host PC directly?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-on-screen
-    attributes:
-      label: Gamepad-related input issue
-      description: If gamepad input is not working, does it work if you use Moonlight's on-screen controls?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-test
-    attributes:
-      label: Gamepad-related streaming issue
-      description: |
-        Does the problem still remain if you stream the desktop and use https://html5gamepad.com to test your gamepad?
-        Instructions for streaming the desktop can be found here: https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: input
-    id: android
-    attributes:
-      label: Android version
-      description: What is the Android version?
-      placeholder: e.g. Android 10
+        - "Always / Siempre"
+        - "Sometimes / A veces"
+        - "Once / Una vez"
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Device model
-      description: What is the device model?
-      placeholder: e.g. Samsung Galaxy S21
+      label: "Device model / Modelo"
     validations:
       required: true
   - type: input
-    id: server-os
+    id: android
     attributes:
-      label: Server PC OS version
-      description: What is the PC OS version?
-      placeholder: e.g. Windows 10 1809
+      label: "Android version / Versión de Android"
     validations:
       required: true
   - type: input
-    id: server-geforce
+    id: app-version
     attributes:
-      label: Server PC GeForce Experience version
-      description: What is the GeForce Experience version?
-      placeholder: e.g. 3.16.0.140
+      label: "Diana version / Versión de Diana"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: "Host (Apollo / Sunshine version, OS, GPU) / Equipo (versión de Apollo / Sunshine, sistema, GPU)"
+      placeholder: "e.g. Apollo 0.4.x, Windows 11, RTX 4070"
     validations:
       required: false
-  - type: input
-    id: server-driver
+  - type: dropdown
+    id: connection
     attributes:
-      label: Server PC Nvidia GPU driver version
-      description: What is the Nvidia GPU driver version?
-      placeholder: e.g. 417.35
+      label: "Connection / Conexión"
+      options:
+        - "Local network, Ethernet / Red local por cable"
+        - "Local network, Wi-Fi / Red local por Wi-Fi"
+        - "Internet or VPN / Internet o VPN"
+        - "Mobile data / Datos móviles"
     validations:
       required: false
-  - type: input
-    id: server-antivirus
+  - type: dropdown
+    id: settings-default
     attributes:
-      label: Server PC antivirus and firewall software
-      description: Which antivirus and firewall software are installed on the Server PC?
-      placeholder: e.g. Windows Defender and Windows Firewall
+      label: "Does it still happen with default settings? / ¿Sigue pasando con los ajustes por defecto?"
+      options:
+        - "Yes / Sí"
+        - "No"
+        - "Not tried / No lo he probado"
     validations:
       required: false
   - type: textarea
-    id: screenshots
+    id: report
     attributes:
-      label: Screenshots
-      description: If applicable, add screenshots to help explain your problem. If the issue is related to video glitching or poor quality, please include screenshots.
+      label: "Report from the app / Informe de la app"
+      render: text
     validations:
       required: false
   - type: textarea
     id: logs
     attributes:
-      label: Relevant log output
-      description: |
-        Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks.
-      render: Shell
+      label: "Logs (optional) / Logs (opcional)"
+      description: "Remove IPs, host names and keys first. / Quita antes IPs, nombres de equipo y claves."
+      render: shell
     validations:
       required: false
   - type: textarea
-    id: additional
+    id: screenshots
     attributes:
-      label: Additional context
-      description: Anything else you think may be relevant to the issue or special about your specific setup.
+      label: "Screenshots or video / Capturas o vídeo"
     validations:
       required: false

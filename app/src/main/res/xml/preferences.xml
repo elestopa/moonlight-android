@@ -1025,6 +1025,12 @@
             app:iconSpaceReserved="false" />
 
         <Preference
+            android:key="pref_device_report"
+            android:summary="@string/summary_device_report"
+            android:title="@string/title_device_report"
+            app:iconSpaceReserved="false" />
+
+        <Preference
             android:key="pref_debug_info"
             android:summary="@string/summary_debug_info"
             android:title="@string/title_debug_info"
