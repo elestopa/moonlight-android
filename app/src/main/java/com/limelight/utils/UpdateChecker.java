@@ -3,12 +3,11 @@ package com.limelight.utils;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Toast;
 
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
@@ -27,8 +26,9 @@ import java.net.URL;
  *
  * CI publishes every build of the main branch as a GitHub release tagged "diana-N", where N is
  * the build number that is also compiled into BuildConfig.DIANA_BUILD. When the newest release
- * has a higher N than the running app, we offer to download the right APK: each release holds only
- * diana-tv.apk (universal: armeabi-v7a + arm64-v8a) and diana-movil.apk (arm64-v8a).
+ * has a higher N than the running app, we offer to update: SelfUpdater downloads the right APK
+ * (each release holds only diana-tv.apk, universal: armeabi-v7a + arm64-v8a, and diana-movil.apk,
+ * arm64-v8a) and hands it to Android's installer, with no browser and no APK left behind.
  *
  * All Diana builds are signed with the same key (kept in GitHub secrets), so the
  * downloaded APK installs over the current one and keeps the settings.
@@ -56,6 +56,9 @@ public class UpdateChecker {
         checkedThisProcess = true;
         prefs.edit().putLong(KEY_LAST_CHECK_MS, now).apply();
 
+        // Once per app start: drop what an unfinished update may have left on the device
+        SelfUpdater.cleanUp(activity);
+
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -78,10 +81,44 @@ public class UpdateChecker {
         }, "UpdateChecker").start();
     }
 
-    private static class Release {
+    /** "Check for updates" in Settings: checks now and says so when Diana is up to date. */
+    public static void checkNow(final Activity activity) {
+        if (BuildConfig.UPDATE_REPO == null || BuildConfig.UPDATE_REPO.isEmpty()) {
+            return;
+        }
+        final SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Toast.makeText(activity, R.string.updater_checking, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            Release release = null;
+            boolean failed = false;
+            try {
+                release = fetchLatestRelease(activity);
+            } catch (Exception e) {
+                LimeLog.info("UpdateChecker: check failed: " + e);
+                failed = true;
+            }
+            final Release finalRelease = release;
+            final boolean finalFailed = failed;
+            new Handler(Looper.getMainLooper()).post(() -> {
+                if (finalRelease != null && finalRelease.build > BuildConfig.DIANA_BUILD) {
+                    // Asked by hand: offer it even if this version was skipped before
+                    showDialog(activity, prefs, finalRelease);
+                } else {
+                    Toast.makeText(activity, finalFailed ? R.string.updater_check_failed : R.string.updater_up_to_date,
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        }, "UpdateChecker").start();
+    }
+
+    static class Release {
         int build;
         String name;
-        String downloadUrl;
+        String pageUrl;
+        String apkUrl;
+        long apkSize;
+        // Lower-case hex, or null when GitHub doesn't give it
+        String apkSha256;
     }
 
     private static Release fetchLatestRelease(Context context) throws Exception {
@@ -114,10 +151,8 @@ public class UpdateChecker {
             Release release = new Release();
             release.build = Integer.parseInt(tag.substring(TAG_PREFIX.length()));
             release.name = json.optString("name", tag);
-            release.downloadUrl = pickApkForThisDevice(context, json.optJSONArray("assets"));
-            if (release.downloadUrl == null) {
-                release.downloadUrl = json.optString("html_url", null);
-            }
+            release.pageUrl = json.optString("html_url", null);
+            pickApkForThisDevice(context, json.optJSONArray("assets"), release);
             return release;
         } finally {
             conn.disconnect();
@@ -142,18 +177,24 @@ public class UpdateChecker {
         return (DeviceClass.isTv(context) || !has64BitArm) ? APK_TV : APK_MOBILE;
     }
 
-    private static String pickApkForThisDevice(Context context, JSONArray assets) {
+    private static void pickApkForThisDevice(Context context, JSONArray assets, Release release) {
         if (assets == null) {
-            return null;
+            return;
         }
         String wanted = apkNameForThisDevice(context);
         for (int i = 0; i < assets.length(); i++) {
             JSONObject asset = assets.optJSONObject(i);
             if (asset != null && wanted.equals(asset.optString("name", ""))) {
-                return asset.optString("browser_download_url", null);
+                release.apkUrl = asset.optString("browser_download_url", null);
+                release.apkSize = asset.optLong("size", 0);
+                // GitHub gives "sha256:<hex>" for release assets
+                String digest = asset.optString("digest", "");
+                if (digest.startsWith("sha256:")) {
+                    release.apkSha256 = digest.substring("sha256:".length()).toLowerCase(java.util.Locale.ROOT);
+                }
+                return;
             }
         }
-        return null;
     }
 
     private static void showDialog(final Activity activity, final SharedPreferences prefs, final Release release) {
@@ -161,20 +202,26 @@ public class UpdateChecker {
             return;
         }
 
-        new AlertDialog.Builder(activity)
+        // A Diana signed with another key can't be updated in place: say so from the start,
+        // instead of promising that settings are kept
+        if (Boolean.FALSE.equals(SelfUpdater.signedWithReleaseKey(activity))) {
+            SelfUpdater.showReinstallDialog(activity, release, () ->
+                    prefs.edit().putInt(KEY_SKIPPED_BUILD, release.build).apply());
+            return;
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.update_available_title)
-                .setMessage(activity.getString(R.string.update_available_message,
+                .setMessage(activity.getString(R.string.updater_available_message,
                         release.name, BuildConfig.DIANA_BUILD))
-                .setPositiveButton(R.string.update_available_download, (dialog, which) -> {
-                    try {
-                        activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl)));
-                    } catch (Exception e) {
-                        LimeLog.info("UpdateChecker: no app to open " + release.downloadUrl);
-                    }
-                })
-                .setNeutralButton(R.string.update_available_skip, (dialog, which) ->
+                .setPositiveButton(R.string.updater_update_now, (d, which) ->
+                        SelfUpdater.start(activity, release))
+                .setNeutralButton(R.string.update_available_skip, (d, which) ->
                         prefs.edit().putInt(KEY_SKIPPED_BUILD, release.build).apply())
                 .setNegativeButton(R.string.update_available_later, null)
-                .show();
+                .create();
+        // TV remotes: start on "Update" so a single OK press updates
+        SelfUpdater.focusPositiveOnShow(dialog);
+        dialog.show();
     }
 }
