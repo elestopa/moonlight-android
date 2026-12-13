@@ -758,5 +758,14 @@
     <string name="title_wol_port">Wake over the Internet: UDP port (optional)</string>
     <string name="summary_wol_port">The UDP port your router forwards to the PC for Wake-on-LAN, e.g. 9. Leave empty to use only the usual ports (9 and 47009).</string>
     <string name="summary_ull_no_effect">Has no effect on this device: its decoder lacks Android 11\'s low-latency mode, so Diana always sends the vendor keys anyway.</string>
+    <string name="toast_hdr_display_unsupported">This display doesn\'t support HDR10</string>
+    <string name="toast_hdr_needs_android7">HDR requires Android 7.0 or later</string>
+    <string name="toast_hdr_decoder_unsupported">The decoder doesn\'t support the HDR10 profile</string>
+    <string name="toast_no_hevc_decoder">No HEVC decoder found</string>
+    <string name="toast_no_av1_decoder">No AV1 decoder found</string>
+    <string name="toast_mouse_emulation_on">Mouse emulation: ON</string>
+    <string name="toast_mouse_emulation_off">Mouse emulation: OFF</string>
+    <string name="toast_language_reset">The language was reset to the default. Please restart the app.</string>
+    <string name="mode_guard_native">native @ %1$d fps</string>
 </resources>
 

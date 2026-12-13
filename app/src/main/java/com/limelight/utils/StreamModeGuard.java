@@ -30,9 +30,9 @@ public class StreamModeGuard {
             return other != null && width == other.width && height == other.height && fps == other.fps;
         }
 
-        public String describe() {
+        public String describe(Context context) {
             if (PreferenceConfiguration.isNativeResolution(width, height)) {
-                return "nativa @ " + fps + " fps";
+                return context.getString(R.string.mode_guard_native, fps);
             }
             return width + "x" + height + " @ " + fps + " fps";
         }
@@ -88,7 +88,7 @@ public class StreamModeGuard {
 
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.mode_guard_title)
-                .setMessage(activity.getString(R.string.mode_guard_msg, last.describe(), now.describe()))
+                .setMessage(activity.getString(R.string.mode_guard_msg, last.describe(activity), now.describe(activity)))
                 .setPositiveButton(R.string.mode_guard_keep, (d, w) -> decision.start(last))
                 .setNeutralButton(R.string.mode_guard_change, (d, w) -> decision.start(null))
                 .setNegativeButton(android.R.string.cancel, null)

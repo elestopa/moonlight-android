@@ -1,160 +1,162 @@
-# Diana: Moonlight para móviles MediaTek, Android TV, Fire TV y juego por Internet
+# Diana: Moonlight for MediaTek phones, Android TV, Fire TV and Internet play
 
-Diana es mi versión de Moonlight para Android. La uso con **Apollo** en el PC y la ajusto con pruebas reales en:
+[Español](README.es.md) · **English**
 
-- **Móvil:** Poco X6 Pro (MediaTek Dimensity 8300, pantalla de 120 Hz)
+Diana is my build of Moonlight for Android. I use it with **Apollo** on the PC and tune it with real tests on:
+
+- **Phone:** Poco X6 Pro (MediaTek Dimensity 8300, 120 Hz screen)
 - **TV:** TCL "Smart TV Pro" G10 (Realtek RTD2875P, Android 14)
-- **Stick:** Fire TV Stick 4K Max de 2021 (MediaTek MT8696, Fire OS 7)
+- **Stick:** Fire TV Stick 4K Max, 2021 (MediaTek MT8696, Fire OS 7)
 
-Se instala como **Diana** (paquete `com.limelight.noirdebug`), así que puede convivir con Moonlight o Artemis.
+It installs as **Diana** (package `com.limelight.noirdebug`), so it can live next to Moonlight or Artemis. The app is available in English and Spanish.
 
-Viene de [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → DerFlacco → **Diana**.
+Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → DerFlacco → **Diana**.
 
 ---
 
-## Instalar
+## Install
 
-### En la TV, Google TV o Fire TV (con Downloader)
-1. Instala la app **Downloader** desde la tienda de la TV.
-2. Dale permiso para instalar apps:
-   - **Fire TV:** Ajustes → Mi Fire TV → Opciones para desarrolladores → *Instalar aplicaciones desconocidas* → activa Downloader. Si no ves "Opciones para desarrolladores", ve a Mi Fire TV → Información y pulsa 7 veces sobre el nombre del dispositivo.
-   - **Google TV / Android TV:** Ajustes → Sistema → Información → pulsa 7 veces en "Compilación del SO" para activar el modo desarrollador. Después, Ajustes → Aplicaciones → Seguridad y restricciones → *Fuentes desconocidas* → activa Downloader.
-3. En Downloader escribe el código **8141310**. Siempre descarga la última versión para TV (`diana-tv.apk`).
-   También vale abrir `aftv.news/8141310` en cualquier navegador, o el enlace directo:
+### On a TV, Google TV or Fire TV (with Downloader)
+1. Install the **Downloader** app from the TV's store.
+2. Allow it to install apps:
+   - **Fire TV:** Settings → My Fire TV → Developer options → *Install unknown apps* → turn on Downloader. If you don't see "Developer options", go to My Fire TV → About and click the device name 7 times.
+   - **Google TV / Android TV:** Settings → System → About → click "Android TV OS build" 7 times to enable developer mode. Then Settings → Apps → Security & restrictions → *Unknown sources* → turn on Downloader.
+3. In Downloader, enter the code **8141310**. It always downloads the latest TV build (`diana-tv.apk`).
+   You can also open `aftv.news/8141310` in any browser, or use the direct link:
    https://github.com/elestopa/moonlight-android/releases/latest/download/diana-tv.apk
 
-`diana-tv.apk` lleva las versiones de 32 y de 64 bits. Se instala en cualquier TV, incluso en las que tienen el sistema en 32 bits (como el Fire TV 4K Max), y usa 64 bits cuando el aparato lo permite.
+`diana-tv.apk` contains both 32-bit and 64-bit code. It installs on any TV, including those with a 32-bit system (like the Fire TV 4K Max), and uses 64-bit when the device allows it.
 
-### En el móvil
-Descarga `diana-movil.apk` (solo arm64) desde **Releases** o con el enlace directo:
+### On a phone
+Download `diana-movil.apk` (arm64 only) from **Releases** or the direct link:
 https://github.com/elestopa/moonlight-android/releases/latest/download/diana-movil.apk
 
-### Actualizar
-- Al abrirse (como mucho cada 6 horas), Diana mira si hay una versión nueva y te ofrece el APK que le toca a tu aparato. Nunca se instala sola.
-- Todas las versiones se firman con la misma clave y se instalan encima conservando ajustes y emparejamiento.
-- **Si vienes de una Diana antigua firmada con otra clave**, Android dirá "la app no se ha instalado". Desinstálala primero y vuelve a emparejar con el PC.
+### Updating
+- When it opens (at most every 6 hours), Diana checks for a new version and offers the right APK for your device. It never installs by itself.
+- Every version is signed with the same key and installs over the previous one, keeping settings and pairing.
+- **If you come from an old Diana signed with another key**, Android will say "app not installed". Uninstall it first and pair with the PC again.
 
 ---
 
-## Viene configurada para tu aparato
+## Configured for your device out of the box
 
-**No hace falta tocar nada para empezar.** Al instalarla, Diana detecta el aparato (modelo, procesador, decodificador y si es TV o móvil) y aplica la configuración que mejor ha ido en pruebas reales. Si no reconoce el aparato, usa **valores seguros** (1080p60, códec automático, 20 Mbps) que funcionan casi en cualquier sitio.
+**You don't need to change anything to get started.** On install, Diana detects the device (model, processor, decoder, and whether it's a TV or a phone) and applies the settings that worked best in real tests. If it doesn't recognize the device, it uses **safe defaults** (1080p60, automatic codec, 20 Mbps) that work almost everywhere.
 
-Todo sigue siendo tuyo: lo que cambies a mano se respeta siempre y Diana no lo vuelve a tocar. Más abajo tienes qué ajustes conviene probar para bajar la latencia o ganar rendimiento.
+You stay in control: anything you change by hand is always kept, and Diana won't touch it again. Further down you'll find which settings are worth trying for lower latency or better performance.
 
-| Aparato | Resolución | Códec | Bitrate | Otros |
+| Device | Resolution | Codec | Bitrate | Other |
 |---|---|---|---|---|
-| Móvil MediaTek Dimensity (p. ej. Poco X6 Pro) | Nativa sin la zona de la cámara (2592x1220 en el Poco) | AV1 si el chip lo decodifica, si no HEVC | Automático según resolución (~47 Mbps a 2592x1220@120) | Hasta 120 fps si la pantalla y el decodificador pueden, Latencia ultrabaja activada, claves Codec2 de MediaTek y ADPF |
-| Fire TV 4K Max, 4K, 4K Plus | 1080p60 | HEVC | 20 Mbps | Nunca AV1 salvo que lo fuerces |
-| Fire TV Stick Lite, 3.ª gen., 4K de 2018 | 1080p60 | HEVC | 15 Mbps | |
-| TV o box con chip Realtek o MediaTek (TCL, Philips, Sony, Hisense…) | 1080p60 | HEVC | 20 Mbps | |
-| Otras TVs y boxes (no reconocidas) | 1080p60 | Automático | 20 Mbps | Valores seguros |
-| Otros móviles y tablets | 1080p60 (720p si la pantalla es menor) | Automático | Automático | |
+| MediaTek Dimensity phone (e.g. Poco X6 Pro) | Native minus the camera cutout (2592x1220 on the Poco) | AV1 if the chip decodes it, otherwise HEVC | Automatic by resolution (~47 Mbps at 2592x1220@120) | Up to 120 fps if screen and decoder allow it, Ultra Low Latency on, MediaTek Codec2 keys and ADPF |
+| Fire TV 4K Max, 4K, 4K Plus | 1080p60 | HEVC | 20 Mbps | Never AV1 unless you force it |
+| Fire TV Stick Lite, 3rd gen, 4K 2018 | 1080p60 | HEVC | 15 Mbps | |
+| TV or box with a Realtek or MediaTek chip (TCL, Philips, Sony, Hisense…) | 1080p60 | HEVC | 20 Mbps | |
+| Other TVs and boxes (not recognized) | 1080p60 | Automatic | 20 Mbps | Safe defaults |
+| Other phones and tablets | 1080p60 (720p on smaller screens) | Automatic | Automatic | |
 
-En todos: ritmo de fotogramas **Equilibrado** y, por Internet, un límite automático que empieza en **20 Mbps** y se ajusta solo para cada PC.
-La *Latencia ultrabaja* solo viene activada en móviles Dimensity, que es donde se midió la mejora. En TVs no se ha probado y en Android 10 o anterior no cambia nada; si tu dispositivo no la aprovecha, la opción aparece desactivada.
-El bitrate se recalcula cada vez que cambias la resolución o los fps. Si lo mueves a mano, ya no se toca.
+On every device: **Balanced** frame pacing and, over the Internet, an automatic cap that starts at **20 Mbps** and adjusts per PC.
+*Ultra Low Latency* is only on by default on Dimensity phones, where the gain was measured. It hasn't been tested on TVs and does nothing on Android 10 or older; if your device can't use it, the option is greyed out.
+The bitrate is recalculated whenever you change resolution or fps. Once you move it by hand, it's left alone.
 
-Lo que medí jugando a Avatar: Frontiers of Pandora a 1080p60 (tiempo de decodificación por fotograma, menos es mejor):
+What I measured playing Avatar: Frontiers of Pandora at 1080p60 (decode time per frame, lower is better):
 
 | | HEVC | H.264 | AV1 |
 |---|---|---|---|
-| Fire TV 4K Max | 6,0 ms | 6,0 ms | 23,7 ms |
-| TCL G10 | 7,8–8,0 ms | 14,3 ms | 8,7 ms |
-| Poco X6 Pro (2592x1220@120, con ULL) | 5,3 ms | | 6–7 ms (117–118 fps) |
+| Fire TV 4K Max | 6.0 ms | 6.0 ms | 23.7 ms |
+| TCL G10 | 7.8–8.0 ms | 14.3 ms | 8.7 ms |
+| Poco X6 Pro (2592x1220@120, with ULL) | 5.3 ms | | 6–7 ms (117–118 fps) |
 
-### Ajustes que puedes tocar para ir más fino
+### Settings you can tweak
 
-Son opcionales. Cambia uno cada vez y mira las estadísticas (*Estadísticas durante la transmisión*) para ver si mejora.
+All optional. Change one at a time and watch the stats (*Show performance stats while streaming*) to see if it helps.
 
-| Quieres… | Prueba | A cambio |
+| You want… | Try | Trade-off |
 |---|---|---|
-| Menos latencia | *Ritmo de fotogramas* → mínima latencia | Algún tirón más |
-| Menos latencia en móviles Snapdragon o Exynos | *Latencia ultrabaja del decodificador* | Si ves artefactos, desactívala |
-| Imagen más fluida | Sube los fps (120 en pantallas rápidas) | Más trabajo para el PC y la red |
-| Menos tirones en Wi-Fi | Baja el bitrate un 20–30 % | Algo menos de nitidez |
-| Que el decodificador vaya más rápido | Cambia de códec: HEVC suele ser el más rápido en TV, AV1 en Dimensity | Si la decodificación pasa de ~10 ms a 60 fps, ese códec no le va |
-| TV MediaTek a mitad de fps | *Modo juego del decodificador MediaTek (TV)* | Un fotograma más de retraso |
-| Distintos ajustes en casa y fuera | Crea dos perfiles y asígnalos en *Perfil automático* (pulsación larga sobre el PC) | Nada |
+| Lower latency | *Video frame pacing* → Prefer lowest latency | A bit more stutter |
+| Lower latency on Snapdragon or Exynos phones | *Decoder Ultra Low Latency* | Turn it off if you see artifacts |
+| Smoother picture | Raise fps (120 on fast screens) | More work for the PC and network |
+| Less stutter on Wi-Fi | Lower the bitrate by 20–30 % | Slightly less sharp |
+| Faster decoding | Switch codec: HEVC is usually fastest on TVs, AV1 on Dimensity | If decoding goes over ~10 ms at 60 fps, that codec doesn't suit the device |
+| MediaTek TV running at half fps | *MediaTek TV decoder game mode* | One extra frame of delay |
+| Different settings at home and away | Create two profiles and assign them in *Automatic profile…* (long-press the PC) | None |
 
 ---
 
-## Configurar el PC (Apollo)
+## PC setup (Apollo)
 
-- **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato, en vez de reescalar el monitor, y el ritmo de fotogramas mejora.
-- **No cambies la resolución de la pantalla virtual con un juego abierto.** A mí me dio un pantallazo azul con Avatar. Diana ahora avisa si vas a reanudar un juego con otra resolución o fps y te deja seguir con la anterior. Para usar la nueva, cierra el juego y ábrelo otra vez.
-- **Pulsa "Quit" (cerrar sesión) antes de cambiar de aparato.** Si no, el siguiente puede heredar la pantalla virtual del anterior, con otra resolución.
-- **Limita los fps del juego a los del stream** en juegos que exprimen la GPU: deja margen al codificador y evita tirones.
-- Deja `max_bitrate` de Apollo en 0. Es un límite global que también afecta en casa; el límite para Internet ya lo pone Diana.
+- **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps instead of scaling the monitor, and frame pacing improves.
+- **Don't change the virtual display resolution while a game is open.** It gave me a blue screen with Avatar. Diana now warns you if you're about to resume a game with a different resolution or fps and lets you keep the previous one. To use the new one, quit the game and start it again.
+- **Press "Quit" before switching devices.** Otherwise the next device may inherit the previous virtual display, with another resolution.
+- **Cap the game's fps to the stream's** in GPU-heavy games: it leaves headroom for the encoder and avoids stutter.
+- Leave Apollo's `max_bitrate` at 0. It's a global limit that also applies at home; Diana already sets the Internet cap.
 
-### Opcional: jugar fuera de casa
-Diana funciona en casa sin configurar nada de esto. Solo si quieres jugar desde fuera:
-- **Lo más fácil: Tailscale o ZeroTier** en el PC y en el móvil. No hay que abrir puertos y funciona aunque tu operador use CGNAT (IP pública compartida), donde abrir puertos no sirve.
-- **Sin VPN:** abre en el router TCP 47984, 47989 y 48010, y UDP 47998–48000. O activa UPnP en Apollo si tu router lo admite.
-- **Si tu IP cambia**, un DDNS (DuckDNS, No-IP…) hace que Diana encuentre el PC igualmente. Añade el PC con ese nombre. Si el nombre tiene IPv4 e IPv6, funciona, pero usa paquetes algo más pequeños.
-- Fuera de casa el bitrate se limita solo: empieza en 20 Mbps, sube poco a poco si las partidas van limpias y baja si hay avisos de "conexión lenta". Si prefieres un valor fijo, ponlo en *Bitrate de vídeo por Internet*.
+### Optional: playing away from home
+Diana works at home without any of this. Only if you want to play from outside:
+- **Easiest: Tailscale or ZeroTier** on the PC and the phone. No ports to open, and it works even if your ISP uses CGNAT (shared public IP), where opening ports doesn't help.
+- **Without a VPN:** forward TCP 47984, 47989 and 48010, and UDP 47998–48000 on your router. Or enable UPnP in Apollo if your router supports it.
+- **If your IP changes**, a DDNS name (DuckDNS, No-IP…) lets Diana find the PC anyway. Add the PC using that name. If the name has both IPv4 and IPv6 it works, with slightly smaller packets.
+- Away from home the bitrate is capped automatically: it starts at 20 Mbps, goes up slowly after clean sessions and down after "slow connection" warnings. If you prefer a fixed value, set *Video bitrate over the Internet*.
 
-### Opcional: encender el PC desde fuera (Wake-on-LAN por Internet)
-Diana siempre manda el "paquete mágico" a todas las direcciones que conoce del PC, también a la de Internet, por los puertos UDP 9 y 47009. Desde casa funciona sin más. Para que funcione desde fuera hace falta que tu router lo deje pasar:
+### Optional: waking the PC from outside (Wake-on-LAN over the Internet)
+Diana always sends the magic packet to every address it knows for the PC, including the Internet one, on UDP ports 9 and 47009. At home it just works. To make it work from outside, your router has to let it through:
 
-1. En la BIOS y en Windows (Administrador de dispositivos → tarjeta de red → *Administración de energía* y *Opciones avanzadas*), activa *Wake on LAN* / *Activar con Magic Packet*. Mejor por cable.
-2. En el router, reenvía un puerto **UDP** (por ejemplo, el 9) a la IP del PC. Muchos routers olvidan la dirección de un PC apagado al rato; si te pasa, reserva su IP por DHCP y, si el router lo permite, fija su MAC (ARP estático) o reenvía a la dirección de difusión de tu red (p. ej. 192.168.1.255).
-3. En Diana, en *Ajustes → Otros*, pon en *Encender por Internet: dirección* tu DDNS o IP pública, y en *puerto UDP* el que reenviaste si no es 9 ni 47009.
-4. Con el PC apagado, mantén pulsado el PC en Diana → *Enviar petición Wake-On-LAN*.
+1. In the BIOS and in Windows (Device Manager → network adapter → *Power Management* and *Advanced*), enable *Wake on LAN* / *Wake on Magic Packet*. Wired works best.
+2. On the router, forward a **UDP** port (e.g. 9) to the PC's IP. Many routers forget a sleeping PC's address after a while; if that happens, reserve its IP in DHCP and, if the router allows it, pin its MAC (static ARP) or forward to your network's broadcast address (e.g. 192.168.1.255).
+3. In Diana, under *Settings → Misc*, set *Wake over the Internet: address* to your DDNS name or public IP, and *UDP port* to the one you forwarded if it isn't 9 or 47009.
+4. With the PC off, long-press it in Diana → *Send Wake-On-LAN request*.
 
-Si tu router o tu operador no lo permiten (CGNAT, por ejemplo), otra opción es la función de encendido remoto del propio router o un aparato que esté siempre encendido en casa (Raspberry Pi, Home Assistant).
-
----
-
-## Consejos para que vaya fino
-
-- **TV por cable de red** siempre que puedas. Si es Wi-Fi, usa la banda de 5 GHz y el router cerca.
-- **Desactiva Miracast / "duplicar pantalla" / Wi-Fi Direct en la TV** si no lo usas. En la TCL cortaba el Wi-Fi cada 1,2 s: con él apagado pasé de 51 a 59 fps. Diana avisa al empezar si lo detecta.
-- **Activa el modo juego de la TV** (o ALLM). Diana lo pide sola en Android 11+, pero algunas teles lo tienen que tener permitido en sus ajustes de imagen.
-- **No fuerces AV1 en un Fire TV**: allí decodifica cuatro veces más lento que HEVC.
-- **Activa "Estadísticas durante la transmisión"** en los ajustes para ver los fps reales y el tiempo de decodificación. Si la decodificación pasa de unos 10 ms a 60 fps, baja el bitrate o cambia de códec.
-- **En el móvil**, quita el ahorro de batería y usa el modo juego del sistema si lo tiene. Con Wi-Fi 6 y a 120 fps, el Poco va mejor cerca del router.
-- **Si una TV MediaTek (TCL, Philips, Sony, Hisense) va a la mitad de fps**, prueba la opción *Modo juego del decodificador MediaTek (TV)*. Viene apagada porque añade un fotograma de retraso.
-- **Si la imagen se congela pero el sonido sigue**, espera un segundo: Diana reinicia sola el decodificador cuando se atasca (pasaba con HEVC en la TCL).
-
-### Copia de seguridad de los ajustes
-En *Ajustes → Otros → Exportar ajustes* se guarda un archivo con todos los ajustes, perfiles, controles en pantalla y teclas. Con *Importar ajustes* lo cargas en otro aparato o tras reinstalar. Los PCs emparejados no van en el archivo: emparejar de nuevo tarda unos segundos. En TVs sin selector de archivos (como Fire TV), el archivo se guarda en la carpeta de la app y la ruta aparece en pantalla.
+If your router or ISP doesn't allow it (CGNAT, for example), use the router's own remote wake feature or an always-on device at home (Raspberry Pi, Home Assistant).
 
 ---
 
-## Qué cambia respecto a Moonlight y DerFlacco
+## Tips
 
-### Móviles MediaTek / Dimensity
-- "Latencia ultrabaja" (Ultra Low Latency) activada por defecto en móviles Dimensity. En el Poco con AV1 la decodificación bajó de 11,9 a 7,0 ms y los tirones del 27 % al 2 %.
-- Ritmo de fotogramas "Equilibrado" por defecto y la opción de ritmo, por fin, se respeta (antes se sobrescribía). Equilibrado dio 117 fps con 1–2 % de tirones frente a 106–110 fps con 7–13 % en "mínima latencia". "Tight Vsync" ahora sí funciona.
-- ADPF arreglado: informa del tiempo real de decodificación de cada fotograma. Modo de rendimiento sostenido en Android 7+ (en 12+ solo si no hay ADPF).
-- Claves de MediaTek Codec2 corregidas, y el log (`VendorParams`) dice cuáles acepta de verdad cada decodificador.
-- El contador de fps del panel es correcto con LFR.
+- **Wire the TV** whenever you can. On Wi-Fi, use 5 GHz and keep the router close.
+- **Turn off Miracast / screen mirroring / Wi-Fi Direct on the TV** if you don't use it. On the TCL it dropped Wi-Fi every 1.2 s: turning it off took me from 51 to 59 fps. Diana warns you at stream start if it detects it.
+- **Enable the TV's game mode** (or ALLM). Diana requests it on Android 11+, but some TVs need it allowed in their picture settings.
+- **Don't force AV1 on a Fire TV**: it decodes four times slower there than HEVC.
+- **Turn on the performance stats** to see real fps and decode time. If decoding goes over ~10 ms at 60 fps, lower the bitrate or switch codec.
+- **On phones**, disable battery saver and use the system game mode if there is one. With Wi-Fi 6 at 120 fps, the Poco does better near the router.
+- **If a MediaTek TV (TCL, Philips, Sony, Hisense) runs at half fps**, try *MediaTek TV decoder game mode*. It's off by default because it adds a frame of delay.
+- **If the picture freezes but audio keeps going**, wait a second: Diana restarts a stuck decoder by itself (it happened with HEVC on the TCL).
 
-### Android TV, Google TV y Fire TV
-- Detección del aparato (`DeviceClass`): TV o box, modelo de Fire TV (AFTMM, AFTKA, AFTKM, AFTKRT…), chip y gama baja (2 GB de RAM o menos). Con eso se eligen los valores de la tabla de arriba.
-- Bitrate por defecto en Fire TV limitado a 35 Mbps, el máximo HEVC según Amazon (15 Mbps en los de gama baja). A mano puedes subirlo.
-- Vigilante del decodificador: si deja de sacar imagen 1,5 s con la entrada llena, se reinicia solo y pide un fotograma completo.
-- Realtek: no se le envía `vdec-lowlatency`, que es una clave de MediaTek/Amazon.
-- Aviso de Miracast al empezar a jugar, con acceso a los ajustes y "No volver a mostrar".
-- ALLM / modo juego HDMI pedido en Android 11+, con registro de si la TV lo admite.
-
-### Juego por Internet
-- STUN arreglado: Moonlight solo buscaba la IP pública con una VPN activa, así que fuera de casa no encontraba el PC.
-- Opción *Bitrate de vídeo por Internet*. En automático empieza en 20 Mbps y aprende de cada partida por Internet con cada PC.
-- Perfil automático por PC: uno para casa y otro para fuera, que se aplica solo al conectar.
-- Wake-on-LAN con dirección y puerto opcionales para encender el PC por Internet.
-- Mejor detección de local o remoto: con Tailscale o ZeroTier en casa, el PC de la LAN ya no cuenta como remoto.
-- Paquetes de 1184 bytes con IPv6 o una VPN que lo permita, unos 15 % menos paquetes por fotograma.
-
-### Compilación
-- GitHub Actions compila el APK en cada cambio y publica las versiones de la rama principal en *Releases* (guarda las 3 últimas).
+### Backing up your settings
+*Settings → Misc → Export settings* saves a file with every setting, profile, on-screen control and key map. *Import settings* loads it on another device or after reinstalling. Paired PCs aren't included: pairing again takes a few seconds. On TVs without a file picker (like Fire TV), the file goes to the app's folder and the path is shown on screen.
 
 ---
 
-## Créditos
-- Moonlight: Cameron Gutman y colaboradores.
+## What's different from Moonlight and DerFlacco
+
+### MediaTek / Dimensity phones
+- Ultra Low Latency on by default on Dimensity phones. On the Poco with AV1, decode time dropped from 11.9 to 7.0 ms and stutter from 27 % to 2 %.
+- Balanced frame pacing by default, and the pacing option is finally respected (it used to be overwritten). Balanced gave 117 fps with 1–2 % stutter versus 106–110 fps with 7–13 % in lowest-latency mode. "Tight Vsync" now actually works.
+- ADPF fixed: it reports the real decode time of each frame. Sustained performance mode on Android 7+ (on 12+ only without ADPF).
+- MediaTek Codec2 keys fixed, and the log (`VendorParams`) shows which ones each decoder really accepts.
+- The fps counter in the stats overlay is correct with LFR.
+
+### Android TV, Google TV and Fire TV
+- Device detection (`DeviceClass`): TV or box, Fire TV model (AFTMM, AFTKA, AFTKM, AFTKRT…), chip and low-end (2 GB RAM or less). That picks the defaults in the table above.
+- Default bitrate on Fire TV capped at 35 Mbps, Amazon's HEVC maximum (15 Mbps on low-end models). You can raise it by hand.
+- Decoder watchdog: if it stops producing frames for 1.5 s with a full input queue, it restarts and requests a full frame.
+- Realtek: `vdec-lowlatency`, a MediaTek/Amazon key, is no longer sent.
+- Miracast warning at stream start, with a shortcut to settings and "Don't show again".
+- ALLM / HDMI game mode requested on Android 11+, logging whether the TV supports it.
+
+### Internet play
+- STUN fixed: Moonlight only looked up the public IP with a VPN active, so it couldn't find the PC from outside.
+- *Video bitrate over the Internet* option. On automatic it starts at 20 Mbps and learns from each Internet session with each PC.
+- Automatic profile per PC: one for home and one for away, applied when connecting.
+- Wake-on-LAN with optional address and port to wake the PC over the Internet.
+- Better local/remote detection: with Tailscale or ZeroTier at home, the LAN PC no longer counts as remote.
+- 1184-byte packets over IPv6 or a VPN that allows it, about 15 % fewer packets per frame.
+
+### Build
+- GitHub Actions builds the APK on every change and publishes main-branch builds to *Releases* (keeping the last 3).
+
+---
+
+## Credits
+- Moonlight: Cameron Gutman and contributors.
 - Artemis: ClassicOldSong.
-- DerFlacco: RFI y claves MediaTek, LFR y afinidad de CPU.
+- DerFlacco: RFI and MediaTek keys, LFR and CPU affinity.
 
-Licencia GPLv3, igual que Moonlight.
+GPLv3, same as Moonlight.
