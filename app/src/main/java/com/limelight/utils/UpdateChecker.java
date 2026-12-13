@@ -23,14 +23,14 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * "New version available" notice for Diana (debug) builds.
+ * "New version available" notice for Diana builds published by CI.
  *
  * CI publishes every build of the main branch as a GitHub release tagged "diana-N", where N is
  * the build number that is also compiled into BuildConfig.DIANA_BUILD. When the newest release
  * has a higher N than the running app, we offer to download the right APK: each release holds only
  * diana-tv.apk (armeabi-v7a) and diana-movil.apk (arm64-v8a).
  *
- * All Diana builds are signed with the same debug key (app/diana-debug.keystore), so the
+ * All Diana builds are signed with the same key (kept in GitHub secrets), so the
  * downloaded APK installs over the current one and keeps the settings.
  */
 public class UpdateChecker {
@@ -43,7 +43,7 @@ public class UpdateChecker {
     private static boolean checkedThisProcess = false;
 
     public static void checkInBackground(final Activity activity) {
-        if (!BuildConfig.DEBUG || BuildConfig.UPDATE_REPO == null || BuildConfig.UPDATE_REPO.isEmpty()) {
+        if (BuildConfig.UPDATE_REPO == null || BuildConfig.UPDATE_REPO.isEmpty()) {
             return;
         }
 

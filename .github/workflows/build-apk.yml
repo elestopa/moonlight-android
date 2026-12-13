@@ -1,8 +1,10 @@
-name: Compilar APK (debug)
+name: Compilar APK
 
 on:
+  # main branch builds publish a release; other branches build through their PR
+  # (building on both push and pull_request ran CI twice per PR)
   push:
-    branches: ['**']
+    branches: [moonlight-noir]
   pull_request:
   workflow_dispatch:
 
@@ -57,16 +59,17 @@ jobs:
             echo "::warning::Sin secreto DIANA_KEYSTORE_B64: el APK no se podrá instalar encima de Diana"
           fi
 
-      - name: Compilar APK debug (nonRoot_game)
+      # Release build: optimized with R8 and not debuggable (faster and smaller than debug)
+      - name: Compilar APK release (nonRoot_game)
         env:
           DIANA_KEYSTORE_PASSWORD: ${{ secrets.DIANA_KEYSTORE_PASSWORD }}
-        run: ./gradlew --no-daemon assembleNonRoot_gameDebug -PdianaBuild=${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleNonRoot_gameRelease -PdianaBuild=${{ github.run_number }}
 
       - name: Subir APKs
         uses: actions/upload-artifact@v4
         with:
-          name: diana-debug-${{ github.run_number }}-${{ github.sha }}
-          path: app/build/outputs/apk/nonRoot_game/debug/*.apk
+          name: diana-${{ github.run_number }}-${{ github.sha }}
+          path: app/build/outputs/apk/nonRoot_game/release/*.apk
           if-no-files-found: error
 
       # Publish a GitHub release (tag diana-<run number>) that the app checks for its
@@ -79,8 +82,8 @@ jobs:
           BUILD: ${{ github.run_number }}
         run: |
           mkdir -p release
-          APK_DIR=app/build/outputs/apk/nonRoot_game/debug
-          # Names look like app-nonRoot_game-arm64-v8a-debug.apk. Only two APKs per release,
+          APK_DIR=app/build/outputs/apk/nonRoot_game/release
+          # Names look like app-nonRoot_game-arm64-v8a-release.apk. Only two APKs per release,
           # with stable names so these links always serve the newest build:
           #   .../releases/latest/download/diana-tv.apk    (Android TV / Google TV / Fire TV, 32-bit;
           #                                                 also runs on 64-bit TVs)
