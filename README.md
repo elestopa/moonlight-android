@@ -59,7 +59,7 @@ Diana works at home without any of this. Only if you want to play from outside:
 - **Easiest: Tailscale or ZeroTier** on the PC and the phone. No ports to open, and it works even if your ISP uses CGNAT (shared public IP), where opening ports doesn't help.
 - **Without a VPN:** forward TCP 47984, 47989 and 48010, and UDP 47998–48000 on your router. Or enable UPnP in Apollo if your router supports it.
 - **If your IP changes**, a DDNS name (DuckDNS, No-IP…) lets Diana find the PC anyway. Add the PC using that name. If the name has both IPv4 and IPv6 it works, with slightly smaller packets.
-- Away from home the bitrate is capped automatically: it starts at 20 Mbps (10 on mobile data, where it never goes above 20), goes up slowly after clean sessions and down after "slow connection" warnings. If you prefer a fixed value, set *Video bitrate away from home*.
+- Away from home the bitrate is capped automatically: it starts at up to 30 Mbps and, after a clean session, the next one goes up towards your normal bitrate. If there were dropouts, it goes down to what actually got through. It learns separately for each PC and network. On mobile data it starts at 10 and never goes above 20. If you prefer a fixed value, set *Video bitrate away from home*.
 
 ### Optional: waking the PC from outside (Wake-on-LAN over the Internet)
 Enable *Wake on LAN* in the BIOS and on the Windows network adapter, forward a UDP port (for example 9) to the PC's IP on the router, and put your DDNS name or public IP in *Settings → Misc → Wake over the Internet*. Then, with the PC off, long-press the PC in Diana → *Send Wake-On-LAN request*. It doesn't work behind CGNAT; use the router's own remote wake or an always-on device at home.

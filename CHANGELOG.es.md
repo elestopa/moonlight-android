@@ -4,6 +4,14 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `diana-N`. En TV, el código **8141310** de Downloader siempre baja la última.
 
+## Próxima versión
+
+### Bitrate fuera de casa
+- El modo automático ya no tiene un tope propio: con buena conexión llega a tu bitrate normal en una o dos partidas.
+- Si la conexión no da, la siguiente partida baja a lo que de verdad llegó, en vez de ir a tientas.
+- Aprende por separado para cada PC y cada red, así que una mala noche en un hotel no afecta a otra casa con fibra.
+- Los ajustes muestran el valor recomendado según tu última partida, y un aviso te dice si conviene bajar la resolución.
+
 ## Versión del 13 de diciembre de 2026
 
 ### Actualizar desde la propia app

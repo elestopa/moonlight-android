@@ -35,6 +35,7 @@ import org.xmlpull.v1.XmlPullParserException;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.nvstream.av.audio.AudioRenderer;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.http.ComputerDetails;
@@ -497,6 +498,14 @@ public class NvConnection {
             context.negotiatedBitrate = remoteBitrate;
             context.connListener.displayTransientMessage(
                     appContext.getString(R.string.conn_remote_bitrate_capped, remoteBitrate / 1000f));
+
+            // Far below what this resolution needs (e.g. 4K60 under 28 Mbps), a lower one looks better
+            if (remoteBitrate < PreferenceConfiguration.getDefaultBitrate(
+                    context.negotiatedWidth + "x" + context.negotiatedHeight,
+                    String.valueOf(context.streamConfig.getRefreshRate())) * 0.35) {
+                context.connListener.displayTransientMessage(
+                        appContext.getString(R.string.conn_remote_lower_resolution));
+            }
         }
 
         LimeLog.info("Connection type: " +
