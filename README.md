@@ -75,7 +75,7 @@ Lo que medí con Avatar a 1080p60:
 ## Instalar y actualizar
 - Descarga el APK de la última versión en la página **Releases** del repositorio (`diana-N-…`). Elige `arm64-v8a` para el móvil y `armeabi-v7a` para la TCL y el Fire TV, que son de 32 bits.
 - **Aviso de nueva versión:** Diana comprueba una vez al día si hay una versión más nueva en Releases y te ofrece descargarla e instalarla. Nunca se instala sola.
-- Todas las versiones se firman ahora con la misma clave de depuración del repositorio, así que se actualizan unas encima de otras. **La primera vez** que pases a una de estas versiones tienes que **desinstalar Diana**, porque las anteriores se firmaron con otra clave. Después hay que volver a emparejar con el PC.
+- Todas las versiones publicadas se firman con la misma clave, guardada en los secretos de GitHub (no está en el repositorio), así que se actualizan unas encima de otras. **La primera vez** que pases a una de estas versiones tienes que **desinstalar Diana**, porque las anteriores se firmaron con otra clave. Después hay que volver a emparejar con el PC.
 
 ---
 

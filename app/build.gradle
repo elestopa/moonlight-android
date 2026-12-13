@@ -22,15 +22,24 @@ android {
     // The app compares it with the newest GitHub release to show the "new version" notice.
     def dianaBuild = (project.findProperty('dianaBuild') ?: '0').toString().toInteger()
 
+    // Diana signing key: one key for CI and local builds, so APKs install over each other and
+    // keep settings (each CI runner otherwise signs with its own random debug key).
+    // The key is NOT in the repo. CI reads it from GitHub secrets; on a PC put the same values
+    // in ~/.gradle/gradle.properties (dianaKeystore, dianaKeystorePassword, dianaKeyAlias).
+    // Without them, debug builds fall back to the standard local debug key.
+    def dianaKeystore = System.getenv('DIANA_KEYSTORE') ?: project.findProperty('dianaKeystore')
+    def dianaKeystorePassword = System.getenv('DIANA_KEYSTORE_PASSWORD') ?: project.findProperty('dianaKeystorePassword')
+    def dianaKeyAlias = System.getenv('DIANA_KEY_ALIAS') ?: (project.findProperty('dianaKeyAlias') ?: 'diana')
+    def hasDianaKey = dianaKeystore && dianaKeystorePassword && file(dianaKeystore).exists()
+
     signingConfigs {
-        // Shared debug key kept in the repo, so APKs built by CI and on any PC can be
-        // installed over each other (each CI runner otherwise makes its own debug key).
-        // Debug-only: never use it for release builds.
-        dianaDebug {
-            storeFile file('diana-debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+        if (hasDianaKey) {
+            dianaDebug {
+                storeFile file(dianaKeystore)
+                storePassword dianaKeystorePassword
+                keyAlias dianaKeyAlias
+                keyPassword dianaKeystorePassword
+            }
         }
     }
 
@@ -111,7 +120,9 @@ android {
 
     buildTypes {
         debug {
-            signingConfig signingConfigs.dianaDebug
+            if (hasDianaKey) {
+                signingConfig signingConfigs.dianaDebug
+            }
             buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
             buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
             applicationIdSuffix ".noirdebug"
