@@ -100,4 +100,30 @@ public class SessionStatsTest {
         h.add(s("balanced", 105, 60));
         assertNull(SessionStats.decide(h, "balanced", "balanced"));
     }
+
+    @Test
+    public void notNowWaitsForTenNewerSessionsEvenWithAFullHistory() {
+        List<SessionStats.Session> h = new ArrayList<>();
+        for (int i = 1; i <= 60; i++) {
+            SessionStats.Session x = s("balanced", 105, 60);
+            x.when = i;
+            h.add(x);
+        }
+        assertTrue(SessionStats.snoozeOver(h, 0));
+        long mark = 60;
+        assertFalse(SessionStats.snoozeOver(h, mark));
+        // The history stays at 60: the oldest drop out as new ones arrive
+        for (int i = 61; i <= 69; i++) {
+            h.remove(0);
+            SessionStats.Session x = s("balanced", 105, 60);
+            x.when = i;
+            h.add(x);
+        }
+        assertFalse(SessionStats.snoozeOver(h, mark));
+        h.remove(0);
+        SessionStats.Session x = s("balanced", 105, 60);
+        x.when = 70;
+        h.add(x);
+        assertTrue(SessionStats.snoozeOver(h, mark));
+    }
 }

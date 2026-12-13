@@ -124,6 +124,7 @@ public final class AnonymousStats {
                 .put("frame_pacing", s.pacing)
                 .put("network", s.network)
                 .put("remote", s.remote)
+                .put("perf_overlay", s.overlay)
                 .put("latency_ms", Math.round(s.latencyMs * 10) / 10.0)
                 .put("decode_ms", s.decodeMs)
                 .put("shown_fps", Math.round(s.shownFps * 10) / 10.0)

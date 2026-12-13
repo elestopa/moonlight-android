@@ -1860,6 +1860,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.bitrateKbps = streamBitrate;
                 s.remote = wasRemoteStream;
                 s.network = com.limelight.preferences.SessionStats.networkType(this);
+                s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
                 float shownLat = decoderRenderer.getSessionArrivalToDisplayMs();
                 s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
                 s.decodeMs = averageDecoderLat;

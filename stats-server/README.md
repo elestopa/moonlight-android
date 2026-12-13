@@ -6,7 +6,7 @@ partida. El plan gratuito de Cloudflare basta de sobra.
 
 **Qué se guarda:** el día (no la hora), versión de Diana, fabricante, modelo y chip, tipo de
 aparato, versión de Android, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos,
-si era fuera de casa, latencia, tiempo de decodificación, fps mostrados, % de fotogramas perdidos y
+si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados, % de fotogramas perdidos y
 duración en minutos. **Qué no:** la IP (el Worker no la lee y los registros están desactivados),
 el nombre o la dirección del PC, los juegos ni ningún identificador. Cualquier campo de más o con un
 valor raro hace que se rechace el envío entero.
@@ -53,7 +53,7 @@ npx --yes wrangler@4 deploy
 
 # 5. Probar: debe responder {"ok": true} y luego un resumen vacío
 $base = "https://diana-stats.<subdominio>.workers.dev"
-Invoke-RestMethod -Method Post -Uri "$base/v1/session" -ContentType "application/json" -Body '{"schema":1,"app_version":"prueba","app_build":0,"manufacturer":"Amazon","model":"AFTKA","soc":"MT8696","device_type":"firetv","android_sdk":30,"resolution":"1920x1080","fps":60,"codec":"HEVC","bitrate_kbps":20000,"frame_pacing":"latency","network":"wifi","remote":false,"latency_ms":60,"decode_ms":7,"shown_fps":59.8,"lost_pct":0,"duration_min":20}'
+Invoke-RestMethod -Method Post -Uri "$base/v1/session" -ContentType "application/json" -Body '{"schema":1,"app_version":"prueba","app_build":0,"manufacturer":"Amazon","model":"AFTKA","soc":"MT8696","device_type":"firetv","android_sdk":30,"resolution":"1920x1080","fps":60,"codec":"HEVC","bitrate_kbps":20000,"frame_pacing":"latency","network":"wifi","remote":false,"perf_overlay":false,"latency_ms":60,"decode_ms":7,"shown_fps":59.8,"lost_pct":0,"duration_min":20}'
 Invoke-RestMethod "$base/v1/summary"
 npx --yes wrangler@4 d1 execute diana-stats --remote --yes --command "DELETE FROM sessions WHERE app_version='prueba'"
 

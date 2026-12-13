@@ -25,6 +25,7 @@ const FIELDS = {
   frame_pacing: { type: "text", maxLen: 16, pattern: /^[a-z0-9-]+$/ },
   network:      { type: "enum", values: ["wifi", "ethernet", "mobile", "other"] },
   remote:       { type: "bool" },
+  perf_overlay: { type: "bool" },
   latency_ms:   { type: "num", min: 0, max: 5000 },
   decode_ms:    { type: "int", min: 0, max: 5000 },
   shown_fps:    { type: "num", min: -1, max: 480 },
@@ -93,6 +94,7 @@ async function saveSession(request, env) {
 }
 
 async function summary(env) {
+  // Only sessions without the on-screen stats: drawing them adds latency
   const { results } = await env.DB.prepare(
     `SELECT model, soc, device_type, resolution, fps, codec, network, frame_pacing,
             COUNT(*) AS sessions,
@@ -100,7 +102,7 @@ async function summary(env) {
             ROUND(AVG(CASE WHEN shown_fps > 0 THEN shown_fps END), 1) AS shown_fps,
             ROUND(AVG(lost_pct), 2) AS lost_pct
        FROM sessions
-      WHERE day >= date('now', '-90 days')
+      WHERE day >= date('now', '-90 days') AND perf_overlay = 0
       GROUP BY model, soc, device_type, resolution, fps, codec, network, frame_pacing
      HAVING COUNT(*) >= 3
       ORDER BY model, resolution, fps, codec, network, latency_ms`

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   frame_pacing  TEXT    NOT NULL,  -- balanced, latency, warp, ...
   network       TEXT    NOT NULL,  -- wifi, ethernet, mobile, other
   remote        INTEGER NOT NULL,  -- 1 = fuera de casa
+  perf_overlay  INTEGER NOT NULL,  -- 1 = con las estadísticas en pantalla (añaden latencia)
   latency_ms    REAL    NOT NULL,  -- llegada del fotograma -> pantalla (media de la partida)
   decode_ms     INTEGER NOT NULL,
   shown_fps     REAL    NOT NULL,  -- -1 si el aparato no lo informa

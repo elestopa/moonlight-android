@@ -16,6 +16,8 @@ import androidx.preference.PreferenceManager;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.profiles.ProfilesManager;
+import com.limelight.profiles.SettingsProfile;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -50,7 +52,7 @@ public final class SessionStats {
     /** Sessions shorter than this say little (connection tests, quick checks). */
     static final long MIN_SESSION_SEC = 60;
     private static final int MAX_HISTORY = 60;
-    /** After "Not now", ask again about the same switch only after this many more sessions. */
+    /** After "Not now", ask again about the same switch only after this many newer sessions. */
     private static final int SNOOZE_SESSIONS = 10;
 
     /** One finished stream. Only numbers and setting names: nothing about the PC or the games. */
@@ -62,6 +64,8 @@ public final class SessionStats {
         public int bitrateKbps;
         public boolean remote;
         public String network = "other";
+        /** Performance overlay on: drawing it adds latency (~17 ms on a Fire TV), so compare apart */
+        public boolean overlay;
         /** Arrival to screen when the system reports it (Android 6+), otherwise Moonlight's end-to-end. */
         public float latencyMs;
         public int decodeMs;
@@ -73,13 +77,13 @@ public final class SessionStats {
         /** Same video settings and the same kind of connection, so latencies can be compared. */
         boolean sameContext(Session o) {
             return resolution.equals(o.resolution) && fps == o.fps && codec.equals(o.codec)
-                    && remote == o.remote && network.equals(o.network);
+                    && remote == o.remote && network.equals(o.network) && overlay == o.overlay;
         }
 
         JSONObject toJson() throws Exception {
             return new JSONObject()
                     .put("pacing", pacing).put("res", resolution).put("fps", fps).put("codec", codec)
-                    .put("kbps", bitrateKbps).put("remote", remote).put("net", network)
+                    .put("kbps", bitrateKbps).put("remote", remote).put("net", network).put("overlay", overlay)
                     .put("lat", latencyMs).put("dec", decodeMs).put("shown", shownFps)
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when);
         }
@@ -93,6 +97,7 @@ public final class SessionStats {
             s.bitrateKbps = j.optInt("kbps");
             s.remote = j.optBoolean("remote");
             s.network = j.optString("net", "other");
+            s.overlay = j.optBoolean("overlay");
             s.latencyMs = (float) j.optDouble("lat", 0);
             s.decodeMs = j.optInt("dec");
             s.shownFps = (float) j.optDouble("shown", -1);
@@ -335,10 +340,13 @@ public final class SessionStats {
             if (advice == null) {
                 return;
             }
+            // "Not now" stores the time of the newest session then. Times, not counts: the
+            // history is capped, so a count would stop growing at MAX_HISTORY.
             final String snoozeKey = SNOOZE_PREF_PREFIX + advice.from + ">" + advice.to;
-            if (history.size() < prefs.getInt(snoozeKey, 0)) {
+            if (!snoozeOver(history, readSnooze(prefs, snoozeKey))) {
                 return;
             }
+            final long newest = history.get(history.size() - 1).when;
 
             String fromName = pacingName(activity, advice.from);
             String toName = pacingName(activity, advice.to);
@@ -351,13 +359,11 @@ public final class SessionStats {
                     .setTitle(R.string.session_advice_title)
                     .setMessage(msg)
                     .setPositiveButton(R.string.session_advice_switch, (d, w) -> {
-                        SharedPreferences.Editor ed = prefs.edit();
-                        PreferenceConfiguration.putFramePacing(ed, advice.to);
-                        ed.apply();
+                        applyFramePacing(activity, prefs, advice.to);
                         LimeLog.info("SessionStats: frame pacing " + advice.from + " -> " + advice.to);
                     })
                     .setNegativeButton(R.string.session_advice_later, (d, w) ->
-                            prefs.edit().putInt(snoozeKey, history.size() + SNOOZE_SESSIONS).apply())
+                            prefs.edit().putLong(snoozeKey, newest).apply())
                     .setNeutralButton(R.string.session_advice_never, (d, w) ->
                             prefs.edit().putBoolean(ADVICE_PREF_STRING, false).apply())
                     .create();
@@ -365,6 +371,55 @@ public final class SessionStats {
             dialog.show();
         } catch (Throwable t) {
             LimeLog.warning("SessionStats: " + t);
+        }
+    }
+
+    /** Snooze mark, or 0. Builds before this stored an int (a session count): start over then. */
+    private static long readSnooze(SharedPreferences prefs, String key) {
+        try {
+            return prefs.getLong(key, 0);
+        } catch (ClassCastException e) {
+            prefs.edit().remove(key).apply();
+            return 0;
+        }
+    }
+
+    /** True once there are SNOOZE_SESSIONS sessions newer than the "Not now" mark (or no mark). */
+    static boolean snoozeOver(List<Session> history, long snoozedAt) {
+        if (snoozedAt <= 0) {
+            return true;
+        }
+        int newer = 0;
+        for (Session s : history) {
+            if (s.when > snoozedAt) {
+                newer++;
+            }
+        }
+        return newer >= SNOOZE_SESSIONS;
+    }
+
+    /**
+     * Writes the frame pacing where Game reads it: the normal settings and, if the active profile
+     * sets its own frame pacing (it wins over the normal settings), that profile too.
+     */
+    private static void applyFramePacing(Context context, SharedPreferences prefs, String value) {
+        SharedPreferences.Editor ed = prefs.edit();
+        PreferenceConfiguration.putFramePacing(ed, value);
+        ed.apply();
+        try {
+            ProfilesManager pm = ProfilesManager.getInstance();
+            SettingsProfile active = pm.getActive();
+            if (active != null && active.getOptions() != null &&
+                    active.getOptions().containsKey(PreferenceConfiguration.FRAME_PACING_PREF_STRING)) {
+                Map<String, Object> options = new LinkedHashMap<>(active.getOptions());
+                options.put(PreferenceConfiguration.FRAME_PACING_PREF_STRING, value);
+                active.setOptions(options);
+                active.setModifiedUtc(System.currentTimeMillis());
+                pm.update(active);
+                LimeLog.info("SessionStats: frame pacing also set in profile " + active.getName());
+            }
+        } catch (Throwable t) {
+            LimeLog.warning("SessionStats: profile not updated: " + t);
         }
     }
 
