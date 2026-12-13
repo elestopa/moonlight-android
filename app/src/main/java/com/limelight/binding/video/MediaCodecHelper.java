@@ -293,6 +293,10 @@ public class MediaCodecHelper {
         return isDecoderInList(qualcommDecoderPrefixes, decoderName);
     }
 
+    public static boolean isRealtekDecoder(String decoderName) {
+        return decoderName != null && isDecoderInList(realtekDecoderPrefixes, decoderName);
+    }
+
 
     private static boolean isPowerVR(String glRenderer) {
         return glRenderer.toLowerCase().contains("powervr");

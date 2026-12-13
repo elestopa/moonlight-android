@@ -715,4 +715,10 @@
     <string name="toast_language_reset">Se ha restablecido el idioma por defecto. Reinicia la app.</string>
     <string name="mode_guard_native">nativa @ %1$d fps</string>
     <string name="export_launcher_computer_details_incomplete">No se puede exportar: faltan datos del PC.</string>
+    <string name="title_vsync_present">Sincronizar fotogramas con la pantalla (Equilibrado)</string>
+    <string name="summary_vsync_present">Android 13 o superior. Cada fotograma se asigna a su propio refresco de pantalla en cuanto se decodifica, así el sistema no tira fotogramas y llegan antes a la pantalla. En automático se activa en las TV con Realtek.</string>
+    <string name="vsync_present_auto">Automático</string>
+    <string name="vsync_present_on">Siempre</string>
+    <string name="vsync_present_off">Nunca</string>
+    <string name="perf_overlay_displayed">Mostrados en pantalla: %1$.1f FPS · llegada a pantalla: %2$.1f ms</string>
 </resources>
