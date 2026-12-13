@@ -6,6 +6,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Diana aprende de tus partidas
+- Al acabar cada partida, Diana guarda en el aparato la latencia, los fps mostrados y los fotogramas perdidos. Si otra opción de *Ritmo de fotogramas* fue claramente más rápida con los mismos ajustes (por ejemplo, en el Fire TV 4K Max: unos 105 ms con Equilibrado y unos 60 con *Preferir la menor latencia posible*), te lo dice al volver a la lista y lo cambia si aceptas. No se envía nada.
+- Nueva casilla, desmarcada: *Enviar estadísticas anónimas para mejorar Diana*. Solo modelo, chip, versiones, ajustes y medidas; nunca la IP, el PC ni los juegos. Detalles en el README, apartado *Privacidad y estadísticas*.
+
 ### Bitrate fuera de casa
 - El modo automático ya no tiene un tope propio: con buena conexión llega a tu bitrate normal en una o dos partidas.
 - Si la conexión no da, la siguiente partida baja a lo que de verdad llegó, en vez de ir a tientas.

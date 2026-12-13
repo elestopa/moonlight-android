@@ -1033,6 +1033,26 @@
             android:title="@string/title_device_setup"
             app:iconSpaceReserved="false" />
 
+        <CheckBoxPreference
+            android:key="checkbox_session_advice"
+            android:defaultValue="true"
+            android:summary="@string/summary_session_advice"
+            android:title="@string/title_session_advice"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:key="checkbox_anonymous_stats"
+            android:defaultValue="false"
+            android:summary="@string/summary_anonymous_stats"
+            android:title="@string/title_anonymous_stats"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="pref_clear_session_stats"
+            android:summary="@string/summary_clear_session_stats"
+            android:title="@string/title_clear_session_stats"
+            app:iconSpaceReserved="false" />
+
         <Preference
             android:key="pref_device_report"
             android:summary="@string/summary_device_report"

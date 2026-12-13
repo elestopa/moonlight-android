@@ -8,7 +8,10 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import androidx.preference.PreferenceManager;
 import android.util.TypedValue;
+import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -116,7 +119,31 @@ public final class DeviceSetup {
         text.setFocusable(false);
         ScrollView scroll = new ScrollView(activity);
         scroll.setFocusable(true);
-        scroll.addView(text);
+        if (AnonymousStats.isAvailable()) {
+            // Opt-in, unticked by default. Inside the scrolling area so the D-pad reaches it
+            // after the text; it takes effect as soon as it's ticked.
+            LinearLayout content = new LinearLayout(activity);
+            content.setOrientation(LinearLayout.VERTICAL);
+            content.addView(text);
+            CheckBox stats = new CheckBox(activity);
+            stats.setText(R.string.title_anonymous_stats);
+            stats.setChecked(AnonymousStats.isEnabled(activity));
+            stats.setOnCheckedChangeListener((v, checked) -> AnonymousStats.setEnabled(activity, checked));
+            stats.setPadding(pad / 4, 0, pad / 2, 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(pad - pad / 4, pad / 4, pad, 0);
+            content.addView(stats, lp);
+            TextView what = new TextView(activity);
+            what.setText(R.string.summary_anonymous_stats);
+            what.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            what.setPadding(pad, 0, pad, pad / 2);
+            what.setFocusable(false);
+            content.addView(what);
+            scroll.addView(content);
+        } else {
+            scroll.addView(text);
+        }
 
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(allMatch ? R.string.device_setup_title_applied : R.string.device_setup_title_recommended)
@@ -152,7 +179,7 @@ public final class DeviceSetup {
         }
     }
 
-    private static void focusPositive(AlertDialog dialog) {
+    static void focusPositive(AlertDialog dialog) {
         Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         if (ok != null && !ok.hasFocus()) {
             ok.setFocusable(true);

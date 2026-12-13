@@ -91,6 +91,15 @@ All the details are in the [changelog](CHANGELOG.md).
 
 ---
 
+## Privacy and stats
+
+- **Measurements on the device (on):** after each session Diana keeps the latency, frames shown and frames lost on the device, with the video settings. If another *Frame pacing* option was clearly faster with the same settings, it tells you and offers to switch. Nothing leaves the device. Turn it off in **Settings → Other → Suggest settings after playing**; **Forget saved measurements** deletes the history.
+- **Anonymous stats (off unless you tick it):** the *Send anonymous stats to improve Diana* box is in the recommended settings window and in **Settings → Other**. When ticked, after each session Diana sends a small message with: device maker, model and chip, type (phone, tablet, TV or Fire TV), Android and Diana versions, resolution, fps, codec, bitrate, frame pacing, Wi-Fi/cable/mobile, whether it was away from home, latency, decode time, frames shown, percentage of frames lost and duration in minutes.
+- **Never sent:** your IP (the server doesn't store it), the PC name or address, games, accounts or any ID that links two sends. Only the day is kept, not the time.
+- It's used to improve the recommended settings for each model. The receiver's code is in [`stats-server/`](stats-server/README.md). Unticking the box stops sending and drops anything still pending.
+
+---
+
 ## Reporting a device or a bug
 
 In the app, open **Settings → Misc → Report for GitHub** and pick *Device report* or *Bug report*. You see the whole text before sending it, and it never includes IP addresses, host names, keys or device identifiers. You can also open a report in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).

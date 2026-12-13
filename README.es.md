@@ -91,6 +91,15 @@ Todos los detalles están en la [lista de cambios](CHANGELOG.es.md).
 
 ---
 
+## Privacidad y estadísticas
+
+- **Medidas en el propio aparato (activado):** al acabar cada partida, Diana guarda en el aparato la latencia, los fps mostrados y los fotogramas perdidos, junto con los ajustes de vídeo. Si otra opción de *Ritmo de fotogramas* fue claramente más rápida con los mismos ajustes, te lo dice y te ofrece cambiarla. No sale nada del aparato. Se desactiva en **Ajustes → Otros → Sugerir ajustes después de jugar**, y **Borrar las medidas guardadas** elimina el historial.
+- **Estadísticas anónimas (desactivado si no lo marcas):** la casilla *Enviar estadísticas anónimas para mejorar Diana* está en la ventana de ajustes recomendados y en **Ajustes → Otros**. Si la marcas, al acabar cada partida se envía un mensaje pequeño con: fabricante, modelo y chip del aparato, tipo (móvil, tablet, TV o Fire TV), versión de Android y de Diana, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos, si era fuera de casa, latencia, tiempo de decodificación, fps mostrados, porcentaje de fotogramas perdidos y duración en minutos.
+- **Nunca se envía:** tu IP (el servidor no la guarda), el nombre o la dirección del PC, los juegos, cuentas ni ningún identificador que una dos envíos. Solo se guarda el día, no la hora.
+- Sirve para mejorar los ajustes recomendados de cada modelo. El código del receptor está en [`stats-server/`](stats-server/README.md). Si desmarcas la casilla, se deja de enviar y se borra lo que estuviera pendiente.
+
+---
+
 ## Informar de un aparato o de un fallo
 
 En la app, abre **Ajustes → Otros → Informe para GitHub** y elige *Informe de dispositivo* o *Informe de fallo*. Ves el texto completo antes de enviarlo y nunca lleva IPs, nombres de equipo, claves ni identificadores. También puedes abrir un informe en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).

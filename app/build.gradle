@@ -32,6 +32,10 @@ android {
     // trim(): a secret set from a Windows file can carry a trailing CR/LF
     def dianaKeystorePassword = (System.getenv('DIANA_KEYSTORE_PASSWORD') ?: project.findProperty('dianaKeystorePassword'))?.toString()?.trim()
     def dianaKeyAlias = System.getenv('DIANA_KEY_ALIAS') ?: (project.findProperty('dianaKeyAlias') ?: 'diana')
+    // Address of the anonymous stats receiver (stats-server/, a Cloudflare Worker). Empty: the
+    // "Send anonymous stats" option is hidden and nothing is sent. CI reads the DIANA_STATS_URL
+    // repository variable; on a PC use -PdianaStatsUrl=https://... or gradle.properties.
+    def dianaStatsUrl = (System.getenv('DIANA_STATS_URL') ?: (project.findProperty('dianaStatsUrl') ?: '')).toString().trim()
     def hasDianaKey = dianaKeystore && dianaKeystorePassword && file(dianaKeystore).exists()
 
     signingConfigs {
@@ -127,6 +131,7 @@ android {
             }
             buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
             buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
+            buildConfigField "String", "STATS_URL", "\"${dianaStatsUrl}\""
             applicationIdSuffix ".noirdebug"
             resValue "string", "app_label", "Diana"
             resValue "string", "app_label_root", "Diana (Root)"
@@ -144,6 +149,7 @@ android {
             signingConfig hasDianaKey ? signingConfigs.dianaDebug : signingConfigs.debug
             buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
             buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
+            buildConfigField "String", "STATS_URL", "\"${dianaStatsUrl}\""
             applicationIdSuffix ".noirdebug"
             resValue "string", "app_label", "Diana"
             resValue "string", "app_label_root", "Diana (Root)"

@@ -906,6 +906,30 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            // Stats: suggestions from this device's own sessions, and opt-in anonymous sending
+            _pref = findPreference(AnonymousStats.PREF_STRING);
+            if (_pref != null) {
+                if (!AnonymousStats.isAvailable()) {
+                    // This build has no receiver address: nothing could be sent, so don't offer it
+                    if (_pref.getParent() != null) {
+                        _pref.getParent().removePreference(_pref);
+                    }
+                } else {
+                    _pref.setOnPreferenceChangeListener((preference, newValue) -> {
+                        AnonymousStats.setEnabled(preference.getContext(), Boolean.TRUE.equals(newValue));
+                        return true;
+                    });
+                }
+            }
+            _pref = findPreference("pref_clear_session_stats");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    SessionStats.clear(preference.getContext());
+                    Toast.makeText(preference.getContext(), R.string.session_stats_cleared, Toast.LENGTH_SHORT).show();
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_full_range_test");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {

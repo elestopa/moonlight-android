@@ -1849,6 +1849,27 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         PreferenceConfiguration.getSelectedFramePacingName(getBaseContext()));
             }
 
+            // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
+            // anonymously only if the user ticked "Send anonymous stats" (AnonymousStats)
+            if (averageEndToEndLat > 0 || decoderRenderer.getSessionArrivalToDisplayMs() > 0) {
+                com.limelight.preferences.SessionStats.Session s = new com.limelight.preferences.SessionStats.Session();
+                s.pacing = PreferenceConfiguration.getSelectedFramePacingName(getBaseContext());
+                s.resolution = prefConfig.width + "x" + prefConfig.height;
+                s.fps = prefConfig.fps;
+                s.codec = selectedVideoFormat.replace("[", "").replace("]", "").trim();
+                s.bitrateKbps = streamBitrate;
+                s.remote = wasRemoteStream;
+                s.network = com.limelight.preferences.SessionStats.networkType(this);
+                float shownLat = decoderRenderer.getSessionArrivalToDisplayMs();
+                s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
+                s.decodeMs = averageDecoderLat;
+                s.shownFps = decoderRenderer.getSessionDisplayedFps();
+                s.lostPercent = decoderRenderer.getFramesLostPercent();
+                s.durationSec = streamDurationSec;
+                s.when = System.currentTimeMillis();
+                com.limelight.preferences.SessionStats.record(this, s);
+            }
+
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
                 new PerformanceDataTracker().savePerformanceStatistics(
                         getBaseContext(),
