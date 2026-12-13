@@ -46,8 +46,13 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             # Accept base64 pasted from Windows: drop CR/LF/spaces and certutil's
             # "-----BEGIN/END CERTIFICATE-----" lines before decoding.
-            printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/diana.keystore"
-            echo "DIANA_KEYSTORE=$RUNNER_TEMP/diana.keystore" >> "$GITHUB_ENV"
+            if printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/diana.keystore" 2>/dev/null \
+                && [ -s "$RUNNER_TEMP/diana.keystore" ]; then
+              echo "DIANA_KEYSTORE=$RUNNER_TEMP/diana.keystore" >> "$GITHUB_ENV"
+            else
+              rm -f "$RUNNER_TEMP/diana.keystore"
+              echo "::warning::DIANA_KEYSTORE_B64 no es base64 válido: se compila sin la clave de Diana y no se publica release"
+            fi
           else
             echo "::warning::Sin secreto DIANA_KEYSTORE_B64: el APK no se podrá instalar encima de Diana"
           fi
