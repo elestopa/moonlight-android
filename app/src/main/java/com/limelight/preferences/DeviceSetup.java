@@ -7,7 +7,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import androidx.preference.PreferenceManager;
+import android.util.TypedValue;
 import android.widget.Button;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -103,9 +106,21 @@ public final class DeviceSetup {
             msg.append('\n').append(note);
         }
 
+        // Own scrolling text instead of setMessage(): on a Fire TV the message is taller than the
+        // dialog, and the D-pad can only scroll it if the ScrollView itself takes focus.
+        int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
+        TextView text = new TextView(activity);
+        text.setText(msg.toString().trim());
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        text.setPadding(pad, pad / 2, pad, pad / 2);
+        text.setFocusable(false);
+        ScrollView scroll = new ScrollView(activity);
+        scroll.setFocusable(true);
+        scroll.addView(text);
+
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(allMatch ? R.string.device_setup_title_applied : R.string.device_setup_title_recommended)
-                .setMessage(msg.toString().trim())
+                .setView(scroll)
                 .setNeutralButton(R.string.device_setup_change, (d, w) ->
                         activity.startActivity(new Intent(activity, StreamSettings.class)));
         if (allMatch) {
@@ -128,14 +143,26 @@ public final class DeviceSetup {
         }
 
         AlertDialog dialog = b.create();
-        dialog.setOnShowListener(d -> {
-            Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            if (ok != null) {
-                ok.setFocusable(true);
-                ok.requestFocus();
-            }
-        });
+        dialog.setOnShowListener(d -> focusPositive(dialog));
         dialog.show();
+        // Some TVs (TCL, Realtek) leave nothing focused after onShow: ask again once laid out
+        Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (ok != null) {
+            ok.post(() -> focusPositive(dialog));
+        }
+    }
+
+    private static void focusPositive(AlertDialog dialog) {
+        Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (ok != null && !ok.hasFocus()) {
+            ok.setFocusable(true);
+            // In touch mode (e.g. after starting from ADB) requestFocus() is ignored. Only on TVs:
+            // on a phone this would make the first tap just focus the button.
+            if (DeviceClass.isTv(dialog.getContext())) {
+                ok.setFocusableInTouchMode(true);
+            }
+            ok.requestFocus();
+        }
     }
 
     private static List<Item> buildItems(Context context, SharedPreferences prefs) {
