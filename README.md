@@ -42,7 +42,7 @@ Todo lo que añado aquí lo he medido en mis propios equipos. Las cifras de abaj
 - **Paquetes más grandes (1184)** con IPv6 o una VPN que lo permite: unos 15 % menos paquetes por fotograma. Con DDNS que tiene registros A y AAAA se queda en 1024.
 
 ### Compilación
-- **El APK se compila solo en GitHub Actions** en cada cambio. Se descarga desde la pestaña *Actions* del repositorio.
+- **El APK se compila solo en GitHub Actions** en cada cambio. Las versiones de la rama principal se publican en *Releases*, y la app avisa cuando hay una nueva.
 
 ---
 
@@ -73,8 +73,9 @@ Lo que medí con Avatar a 1080p60:
 ---
 
 ## Instalar y actualizar
-- Descarga el ZIP de la última compilación en *Actions* y elige el APK de tu equipo: `arm64-v8a` para el móvil, `armeabi-v7a` para la TCL y el Fire TV, que son de 32 bits.
-- Si cambia la firma con la que se compila el APK, por ejemplo al pasar a las versiones con aviso de actualización, hay que **desinstalar Diana una vez** antes de instalar la nueva. Después de eso tendrás que volver a emparejar con el PC.
+- Descarga el APK de la última versión en la página **Releases** del repositorio (`diana-N-…`). Elige `arm64-v8a` para el móvil y `armeabi-v7a` para la TCL y el Fire TV, que son de 32 bits.
+- **Aviso de nueva versión:** Diana comprueba una vez al día si hay una versión más nueva en Releases y te ofrece descargarla e instalarla. Nunca se instala sola.
+- Todas las versiones se firman ahora con la misma clave de depuración del repositorio, así que se actualizan unas encima de otras. **La primera vez** que pases a una de estas versiones tienes que **desinstalar Diana**, porque las anteriores se firmaron con otra clave. Después hay que volver a emparejar con el PC.
 
 ---
 
