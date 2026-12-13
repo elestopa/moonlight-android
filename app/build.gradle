@@ -28,7 +28,8 @@ android {
     // in ~/.gradle/gradle.properties (dianaKeystore, dianaKeystorePassword, dianaKeyAlias).
     // Without them, debug builds fall back to the standard local debug key.
     def dianaKeystore = System.getenv('DIANA_KEYSTORE') ?: project.findProperty('dianaKeystore')
-    def dianaKeystorePassword = System.getenv('DIANA_KEYSTORE_PASSWORD') ?: project.findProperty('dianaKeystorePassword')
+    // trim(): a secret set from a Windows file can carry a trailing CR/LF
+    def dianaKeystorePassword = (System.getenv('DIANA_KEYSTORE_PASSWORD') ?: project.findProperty('dianaKeystorePassword'))?.toString()?.trim()
     def dianaKeyAlias = System.getenv('DIANA_KEY_ALIAS') ?: (project.findProperty('dianaKeyAlias') ?: 'diana')
     def hasDianaKey = dianaKeystore && dianaKeystorePassword && file(dianaKeystore).exists()
 
