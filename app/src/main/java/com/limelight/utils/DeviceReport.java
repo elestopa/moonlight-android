@@ -17,6 +17,7 @@ import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -416,12 +417,16 @@ public final class DeviceReport {
         text.setText(activity.getString(R.string.report_preview_intro) + "\n\n" + report);
         text.setTypeface(Typeface.MONOSPACE);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        text.setTextIsSelectable(true);
+        // A selectable TextView grabs the D-pad and never lets it reach the buttons on a TV.
+        // The Copy button covers the same need, so the text is plain and the scroll takes focus instead.
+        text.setTextIsSelectable(false);
+        text.setFocusable(false);
         text.setPadding(pad, pad / 2, pad, pad / 2);
         ScrollView scroll = new ScrollView(activity);
+        scroll.setFocusable(true);
         scroll.addView(text);
 
-        new AlertDialog.Builder(activity)
+        AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(TEMPLATE_BUG.equals(template) ? R.string.report_type_bug : R.string.report_type_device)
                 .setView(scroll)
                 .setPositiveButton(R.string.report_open_github, (d, w) -> openIssue(activity, template, report))
@@ -430,6 +435,15 @@ public final class DeviceReport {
                     copy(activity, report);
                     Toast.makeText(activity, R.string.report_copied, Toast.LENGTH_SHORT).show();
                 })
-                .show();
+                .create();
+        dialog.setOnShowListener(d -> {
+            // Start on "Open on GitHub" so the remote or gamepad can send right away
+            Button send = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (send != null) {
+                send.setFocusable(true);
+                send.requestFocus();
+            }
+        });
+        dialog.show();
     }
 }

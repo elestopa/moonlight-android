@@ -48,9 +48,6 @@ public class PreferenceConfiguration {
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String REMOTE_BITRATE_PREF_STRING = "seekbar_remote_bitrate_kbps";
-    // Default cap for Internet/VPN streams when the user hasn't picked one. 20 Mbps fits
-    // 1080p60 HEVC/AV1 well and most home uploads and 4G/5G links can sustain it.
-    public static final int DEFAULT_REMOTE_BITRATE_CAP = 20000;
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
     private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
@@ -1072,12 +1069,9 @@ private static int getFramePacingValue(Context context) {
             config.bitrate = getDefaultBitrate(context);
         }
 
-        // 0 (the default) means "automatic": starts at 20 Mbps and adapts per PC (see AdaptiveRemoteBitrate)
+        // 0 (the default) means "automatic": Game then asks AdaptiveRemoteBitrate, which learns per PC and network
         config.remoteBitrate = prefs.getInt(REMOTE_BITRATE_PREF_STRING, 0);
         config.remoteBitrateAuto = config.remoteBitrate == 0;
-        if (config.remoteBitrate == 0) {
-            config.remoteBitrate = Math.min(config.bitrate, DEFAULT_REMOTE_BITRATE_CAP);
-        }
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
         if (audioConfig.equals("71")) {

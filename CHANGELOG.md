@@ -4,6 +4,14 @@
 
 Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `diana-N`. On a TV, Downloader code **8141310** always gets the latest one.
 
+## Next version
+
+### Bitrate away from home
+- Automatic no longer has a limit of its own: on a good connection it reaches your normal bitrate in one or two sessions.
+- If the connection can't keep up, the next session drops to what actually got through instead of guessing.
+- It learns separately for each PC and network, so a bad night at a hotel doesn't affect another home with fiber.
+- Settings show the recommended value after your last session, and a notice tells you when a lower resolution makes sense.
+
 ## Version of 13 December 2026
 
 ### Update from inside the app
