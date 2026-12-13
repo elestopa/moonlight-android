@@ -728,5 +728,11 @@
     <string name="miracast_notice_message">This TV has its screen mirroring (Miracast) receiver enabled. While it waits for a phone it briefly takes the Wi-Fi off the network every second or so, which can cause stutter and lag spikes. If you don\'t use it, turn it off in the TV settings.</string>
     <string name="miracast_notice_open_settings">Open settings</string>
     <string name="miracast_notice_dont_show">Don\'t show again</string>
+    <!-- New version notice (UpdateChecker) -->
+    <string name="update_available_title">New Diana version</string>
+    <string name="update_available_message">Build %1$s is available (installed: %2$d). Download it now? Android will ask to install it over this one, keeping your settings.</string>
+    <string name="update_available_download">Download</string>
+    <string name="update_available_later">Later</string>
+    <string name="update_available_skip">Skip this version</string>
 </resources>
 
