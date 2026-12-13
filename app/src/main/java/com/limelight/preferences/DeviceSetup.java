@@ -217,10 +217,10 @@ public final class DeviceSetup {
 
         // Dimensity: the MediaTek low latency keys (measured: 11.9 -> 7.0 ms decode)
         if (DeviceClass.isDimensity(context)) {
-            boolean cur = prefs.getBoolean(PreferenceConfiguration.ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
+            boolean cur = prefs.getBoolean(PreferenceConfiguration.ULTRA_LOW_LATENCY_KEY, true);
             items.add(new Item(context.getString(R.string.title_checkbox_ultra_low_latency),
                     onOff(context, true), onOff(context, cur), cur,
-                    ed -> ed.putBoolean(PreferenceConfiguration.ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true)));
+                    ed -> ed.putBoolean(PreferenceConfiguration.ULTRA_LOW_LATENCY_KEY, true)));
         }
 
         // MediaTek TVs: HDR still untested, so it stays off unless the user turns it on

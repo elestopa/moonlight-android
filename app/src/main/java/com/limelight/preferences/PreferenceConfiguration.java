@@ -51,7 +51,7 @@ public class PreferenceConfiguration {
     // Default cap for Internet/VPN streams when the user hasn't picked one. 20 Mbps fits
     // 1080p60 HEVC/AV1 well and most home uploads and 4G/5G links can sustain it.
     public static final int DEFAULT_REMOTE_BITRATE_CAP = 20000;
-    static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
+    private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
     private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
     private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
@@ -669,6 +669,9 @@ public class PreferenceConfiguration {
     public static boolean isMediaTekSoc() {
         return com.limelight.utils.DeviceClass.isMediaTek();
     }
+
+    // For DeviceSetup (kept apart from the private constant so it doesn't collide with other changes)
+    static final String ULTRA_LOW_LATENCY_KEY = ENABLE_ULTRA_LOW_LATENCY_PREF_STRING;
 
     // Set once the per-device defaults below have been considered, so they run a single time
     private static final String DEVICE_DEFAULTS_APPLIED_PREF_STRING = "device_defaults_applied_v2";
