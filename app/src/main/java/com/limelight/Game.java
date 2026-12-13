@@ -1855,7 +1855,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 com.limelight.preferences.SessionStats.Session s = new com.limelight.preferences.SessionStats.Session();
                 s.pacing = PreferenceConfiguration.getSelectedFramePacingName(getBaseContext());
                 s.resolution = prefConfig.width + "x" + prefConfig.height;
-                s.fps = prefConfig.fps;
+                s.fps = Math.round(prefConfig.fps);
                 s.codec = selectedVideoFormat.replace("[", "").replace("]", "").trim();
                 s.bitrateKbps = streamBitrate;
                 s.remote = wasRemoteStream;
