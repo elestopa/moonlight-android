@@ -719,5 +719,8 @@
 
         <string name="title_checkbox_snappy_input">Snappy Input</string>
         <string name="summary_checkbox_snappy_input">Offload input to a background thread and ignore tiny axis/trigger deltas for a smoother feel. </string>
+    <string name="title_seekbar_remote_bitrate">Video bitrate over the Internet</string>
+    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming outside your home network (Internet, VPN like Tailscale/ZeroTier, or mobile data). Keep it below your PC\'s upload speed.\nSet 0 for automatic (your normal bitrate, up to 20 Mbps).</string>
+    <string name="conn_remote_bitrate_capped">Remote connection: bitrate limited to %1$.1f Mbps</string>
 </resources>
 
