@@ -589,7 +589,11 @@ public class MediaCodecHelper {
             safeSet(videoFormat, "vendor.nvidia.disable-output-reorder", 1);
             setNewOption = true;
         }
-        if (tryNumber < 1) {
+        // Realtek's decoders don't advertise FEATURE_LowLatency. If we ask for it anyway, the HEVC
+        // decoder on the TCL G10 (RTD2875P, Android 14) switches to an internal tunnel mode and
+        // stops returning frames right after every start, in SDR and HDR. Restarting or resetting
+        // the codec doesn't help, because the Surface stays in that mode.
+        if (tryNumber < 1 && !isDecoderInList(realtekDecoderPrefixes, decoderInfo.getName())) {
             // Official Android 11+ low latency option (KEY_LOW_LATENCY).
             videoFormat.setInteger("low-latency", 1);
             setNewOption = true;
@@ -1603,6 +1607,8 @@ public class MediaCodecHelper {
     /** Apply framework low-latency after codec.start() on API 30+. */
     public static void applyFrameworkLowLatencyPostStart(final android.media.MediaCodec codec) {
         if (codec == null) return;
+        // See setDecoderLowLatencyOptions(): this mode hangs Realtek decoders
+        if (isDecoderInList(realtekDecoderPrefixes, codec.getName())) return;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             try {
                 android.os.Bundle b = new android.os.Bundle();
