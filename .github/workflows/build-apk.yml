@@ -80,7 +80,9 @@ jobs:
         run: |
           mkdir -p release
           for apk in app/build/outputs/apk/nonRoot_game/debug/*.apk; do
-            abi=$(basename "$apk" .apk | grep -oE '(arm64-v8a|armeabi-v7a|x86_64|x86)$' || echo universal)
+            # Names look like app-nonRoot_game-arm64-v8a-debug.apk: the ABI is not at the end
+            abi=$(basename "$apk" .apk | grep -oE '(arm64-v8a|armeabi-v7a|x86_64|x86)' | head -1)
+            [ -n "$abi" ] || abi=universal
             cp "$apk" "release/diana-${BUILD}-${abi}.apk"
           done
           gh release create "diana-${BUILD}" release/*.apk \
