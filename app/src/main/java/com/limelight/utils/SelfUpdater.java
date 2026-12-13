@@ -98,9 +98,9 @@ public final class SelfUpdater {
      * This Diana was signed with another key, so the update can't go on top of it. Explain that
      * it has to be uninstalled and installed again once, and offer to uninstall it.
      */
-    static void showReinstallDialog(final Activity activity, UpdateChecker.Release release) {
+    static void showReinstallDialog(final Activity activity, UpdateChecker.Release release, final Runnable onSkip) {
         int how = DeviceClass.isTv(activity) ? R.string.updater_reinstall_how_tv : R.string.updater_reinstall_how_phone;
-        AlertDialog dialog = new AlertDialog.Builder(activity)
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
                 .setTitle(R.string.updater_reinstall_title)
                 .setMessage(activity.getString(R.string.updater_reinstall_message, release.name) +
                         "\n\n" + activity.getString(how))
@@ -118,8 +118,11 @@ public final class SelfUpdater {
                         }
                     }
                 })
-                .setNegativeButton(R.string.update_available_later, null)
-                .create();
+                .setNegativeButton(R.string.update_available_later, null);
+        if (onSkip != null) {
+            builder.setNeutralButton(R.string.update_available_skip, (d, w) -> onSkip.run());
+        }
+        final AlertDialog dialog = builder.create();
         // "Later" first: uninstalling loses the paired PCs, so it must be a deliberate choice
         dialog.setOnShowListener(d -> {
             Button b = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
@@ -147,7 +150,7 @@ public final class SelfUpdater {
         }
         if (Boolean.FALSE.equals(signedWithReleaseKey(activity))) {
             // Android would refuse it after the download: say so now
-            showReinstallDialog(activity, release);
+            showReinstallDialog(activity, release, null);
             return;
         }
         if (!canInstall(activity)) {

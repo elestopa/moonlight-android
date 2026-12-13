@@ -202,6 +202,14 @@ public class UpdateChecker {
             return;
         }
 
+        // A Diana signed with another key can't be updated in place: say so from the start,
+        // instead of promising that settings are kept
+        if (Boolean.FALSE.equals(SelfUpdater.signedWithReleaseKey(activity))) {
+            SelfUpdater.showReinstallDialog(activity, release, () ->
+                    prefs.edit().putInt(KEY_SKIPPED_BUILD, release.build).apply());
+            return;
+        }
+
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.update_available_title)
                 .setMessage(activity.getString(R.string.updater_available_message,
