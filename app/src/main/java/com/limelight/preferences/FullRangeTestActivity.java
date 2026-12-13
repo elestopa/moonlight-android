@@ -3,6 +3,7 @@ package com.limelight.preferences;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
+import android.content.res.Configuration;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaExtractor;
@@ -53,6 +54,21 @@ public class FullRangeTestActivity extends AppCompatActivity implements SurfaceH
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_full_range_test);
+
+        // Settings normally does this first, but Android can recreate this activity on its own
+        MediaCodecHelper.initialize(this, GlPreferences.readPreferences(this).glRenderer);
+
+        // Three buttons side by side don't fit a phone in portrait: stack them there
+        if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
+            LinearLayout buttons = findViewById(R.id.full_range_buttons);
+            buttons.setOrientation(LinearLayout.VERTICAL);
+            int[] ids = {R.id.full_range_yes, R.id.full_range_no, R.id.full_range_unsure};
+            for (int id : ids) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                findViewById(id).setLayoutParams(lp);
+            }
+        }
 
         status = findViewById(R.id.full_range_status);
         SurfaceView surfaceView = findViewById(R.id.full_range_surface);

@@ -3,7 +3,7 @@
     <string name="title_full_range_test">Probar el rango completo en esta pantalla</string>
     <string name="summary_full_range_test">Reproduce un vídeo de prueba y activa o desactiva \"Forzar vídeo de rango completo\" según lo que veas. Son 10 segundos.</string>
     <string name="full_range_test_question">Fíjate en la fila blanca: ¿distingues los recuadros 4, 5 y 6 del fondo? Son muy suaves.</string>
-    <string name="full_range_test_hint">La fila negra es solo orientativa: en muchas pantallas LCD sus últimos recuadros no se ven aunque todo esté bien.</string>
+    <string name="full_range_test_hint">La fila negra es solo orientativa: en muchas pantallas LCD sus últimos recuadros no se ven aunque todo esté bien. En la TV, quita durante la prueba los modos de imagen como protección ocular, ahorro o contraste dinámico.</string>
     <string name="full_range_test_yes">Sí, los distingo</string>
     <string name="full_range_test_no">No, se funden con el blanco</string>
     <string name="full_range_test_unsure">No estoy seguro</string>
