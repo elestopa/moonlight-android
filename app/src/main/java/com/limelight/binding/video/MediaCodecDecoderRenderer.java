@@ -225,6 +225,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private Context context;
     private Activity activity;
     private MediaCodec videoDecoder;
+    private String activeDecoderName;
     private Thread rendererThread;
     private boolean needsSpsBitstreamFixup, isExynos4;
     private boolean adaptivePlayback, directSubmit, fusedIdrFrame;
@@ -878,6 +879,7 @@ android.media.MediaFormat __inF = null, __outF = null;
             videoDecoder = MediaCodec.createByCodecName(selectedDecoderInfo.getName());
             configureAndStartDecoder(format);
             LimeLog.info("Using codec " + selectedDecoderInfo.getName() + " for hardware decoding " + format.getString(MediaFormat.KEY_MIME));
+            activeDecoderName = selectedDecoderInfo.getName();
             configured = true;
         } catch (IllegalArgumentException e) {
             e.printStackTrace();
@@ -2670,6 +2672,17 @@ if (preferLowerDelays) {
             return 0;
         }
         return (int)(globalVideoStats.decoderTimeMs / globalVideoStats.totalFramesReceived);
+    }
+
+    public String getActiveDecoderName() {
+        return activeDecoderName;
+    }
+
+    public float getFramesLostPercent() {
+        if (globalVideoStats.totalFrames == 0) {
+            return 0;
+        }
+        return (float) globalVideoStats.framesLost / globalVideoStats.totalFrames * 100;
     }
 
     public Boolean performanceWasTracked() {

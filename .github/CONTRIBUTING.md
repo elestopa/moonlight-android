@@ -11,6 +11,20 @@ Thank you for your interest in contributing to this project! We welcome contribu
 - Provide clear, detailed descriptions with steps to reproduce bugs
 - Include relevant system information and logs when applicable
 
+### Device reports / Informes de dispositivo
+
+Diana aims to run well on as many devices as possible, so reports from real devices are very useful.
+In the app, open **Settings → Misc → Report for GitHub** and pick *Device report* or *Bug report*.
+The app shows the whole text first and fills the GitHub form for you. The report never includes
+IP addresses, host names, DDNS addresses, pairing certificates, keys or device identifiers.
+If you paste logs by hand, remove those first.
+
+Diana quiere ir bien en el mayor número posible de dispositivos, así que los informes de aparatos reales ayudan mucho.
+En la app, abre **Ajustes → Otros → Informe para GitHub** y elige *Informe de dispositivo* o *Informe de fallo*.
+La app te enseña el texto completo antes y rellena el formulario de GitHub. El informe nunca incluye
+IPs, nombres de equipo, direcciones DDNS, certificados de emparejamiento, claves ni identificadores del dispositivo.
+Si pegas logs a mano, quítalos antes.
+
 ### Code Contributions
 
 #### Getting Started
