@@ -248,14 +248,14 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                     // Let's check if the running app ID changed
                     if (details.runningGameId != lastRunningAppId) {
                         // Update the currently running game using the app ID
-                        lastRunningAppId = details.runningGameId;
+                        lastRunningAppId = details.runningGameId; if (computer != null) computer.runningGameId = details.runningGameId;
                         updateUiWithServerinfo(details);
                     }
 
                     return;
                 }
 
-                lastRunningAppId = details.runningGameId;
+                lastRunningAppId = details.runningGameId; if (computer != null) computer.runningGameId = details.runningGameId;
                 lastRawApplist = details.rawAppList;
 
                 try {

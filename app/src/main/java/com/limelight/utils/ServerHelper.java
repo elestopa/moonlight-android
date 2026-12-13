@@ -1,5 +1,7 @@
 package com.limelight.utils;
 
+import com.limelight.profiles.AutoProfileSwitcher;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -150,8 +152,27 @@ public class ServerHelper {
             return;
         }
 
-        Intent intent = createStartIntent(parent, app, computer, managerBinder, withVDisplay);
-        parent.startActivity(intent);
+        // Pick the profile the user tied to this PC and network (local or Internet), if any
+        AutoProfileSwitcher.apply(parent, computer);
+
+        StreamModeGuard.check(parent, computer.uuid, computer.runningGameId != 0, override -> {
+            Intent intent = createStartIntent(parent, app, computer, managerBinder, withVDisplay);
+            StreamModeGuard.Mode used = override != null ? override : StreamModeGuard.current(parent);
+            if (override != null) {
+                Intent gameIntent = intent.hasExtra(ExternalDisplayControlActivity.EXTRA_LAUNCH_INTENT) ?
+                        (Intent) intent.getParcelableExtra(ExternalDisplayControlActivity.EXTRA_LAUNCH_INTENT) : intent;
+                if (gameIntent != null) {
+                    gameIntent.putExtra(Game.EXTRA_OVERRIDE_WIDTH, override.width);
+                    gameIntent.putExtra(Game.EXTRA_OVERRIDE_HEIGHT, override.height);
+                    gameIntent.putExtra(Game.EXTRA_OVERRIDE_FPS, override.fps);
+                    if (gameIntent != intent) {
+                        intent.putExtra(ExternalDisplayControlActivity.EXTRA_LAUNCH_INTENT, gameIntent);
+                    }
+                }
+            }
+            StreamModeGuard.saveLast(parent, computer.uuid, used);
+            parent.startActivity(intent);
+        });
     }
 
     public static void doNetworkTest(final Activity parent) {

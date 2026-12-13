@@ -43,6 +43,7 @@ import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.ExternalControllerView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
+import com.limelight.utils.AdaptiveRemoteBitrate;
 import com.limelight.utils.DeviceClass;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
@@ -82,6 +83,7 @@ import android.net.ConnectivityManager;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.PersistableBundle;
@@ -256,6 +258,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     };
 
+    // Session quality, used to adapt the Internet bitrate cap for the next session
+    private int poorConnectionEvents = 0;
+    private long streamStartedAtMs = 0;
+
     public static final String EXTRA_HOST = "Host";
     public static final String EXTRA_PORT = "Port";
     public static final String EXTRA_HTTPS_PORT = "HttpsPort";
@@ -270,6 +276,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_VDISPLAY = "VirtualDisplay";
     public static final String EXTRA_SERVER_COMMANDS = "ServerCommands";
     public static final String EXTRA_DISPLAY_ID = "DisplayID";
+    // Set when the user chose to resume a running game with its previous resolution/fps
+    public static final String EXTRA_OVERRIDE_WIDTH = "OverrideWidth";
+    public static final String EXTRA_OVERRIDE_HEIGHT = "OverrideHeight";
+    public static final String EXTRA_OVERRIDE_FPS = "OverrideFps";
 
     public static final String CLIPBOARD_IDENTIFIER = "ArtemisStreaming";
 
@@ -382,6 +392,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
+        int overrideWidth = getIntent().getIntExtra(EXTRA_OVERRIDE_WIDTH, 0);
+        int overrideHeight = getIntent().getIntExtra(EXTRA_OVERRIDE_HEIGHT, 0);
+        int overrideFps = getIntent().getIntExtra(EXTRA_OVERRIDE_FPS, 0);
+        if (overrideWidth > 0 && overrideHeight > 0) {
+            prefConfig.width = overrideWidth;
+            prefConfig.height = overrideHeight;
+        }
+        if (overrideFps > 0) {
+            prefConfig.fps = overrideFps;
+        }
+        if (prefConfig.remoteBitrateAuto) {
+            // Learned per PC from previous Internet sessions
+            prefConfig.remoteBitrate = AdaptiveRemoteBitrate.getCap(this,
+                    getIntent().getStringExtra(EXTRA_PC_UUID), prefConfig.bitrate);
+        }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
         Display currentDisplay = null;
@@ -3426,6 +3451,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void stopConnection() {
         if (connecting || connected) {
+            if (connected && conn != null && prefConfig.remoteBitrateAuto && streamStartedAtMs > 0) {
+                AdaptiveRemoteBitrate.recordSession(this, getIntent().getStringExtra(EXTRA_PC_UUID),
+                        conn.isRemoteConnection(), conn.getNegotiatedBitrate(), prefConfig.bitrate,
+                        SystemClock.elapsedRealtime() - streamStartedAtMs, poorConnectionEvents);
+                streamStartedAtMs = 0;
+            }
             connecting = connected = false;
             updatePipAutoEnter();
 
@@ -3617,6 +3648,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void connectionStatusUpdate(final int connectionStatus) {
+        if (connectionStatus == MoonBridge.CONN_STATUS_POOR) {
+            poorConnectionEvents++;
+        }
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -3660,6 +3694,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connected = true;
                 connecting = false;
                 updatePipAutoEnter();
+                streamStartedAtMs = SystemClock.elapsedRealtime();
+                poorConnectionEvents = 0;
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
                 // stealing Wi-Fi airtime and causing stutter.

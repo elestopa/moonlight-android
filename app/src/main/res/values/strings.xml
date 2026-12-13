@@ -307,7 +307,7 @@
     <string name="summary_prevent_packet_loss">For devices that have packet loss for unknown reasons, you can try to enable this option.</string>
     <string name="title_enable_perf_overlay">Show performance stats while streaming</string>
     <string name="summary_enable_perf_overlay">Display real-time stream performance information while streaming</string>
-    <string name="title_enable_post_stream_toast">Show latency message after streaming</string>
+    <string name="title_enable_post_stream_toast">Show latency when the stream ends</string>
     <string name="summary_enable_post_stream_toast">Display a latency information message after the stream ends</string>
 
     <string name="category_help">Help</string>
@@ -542,8 +542,8 @@
     <string name="summary_checkbox_gamepad_enable_battery_report">Report gamepad battery status when possible.\nDisable this option might help if you experience stutter with touch screen/touch pad/stylus/mouse input occasionally.</string>
     <string name="title_checkbox_enforce_display_mode">Enforce Display Mode</string>
     <string name="summary_checkbox_enforce_display_mode">Force surface to use the optimal display mode.\nRequired by some systems (such as ColorOS) to set refresh rate/resolution properly.\nDo not enable on ChromeCast 4K as it might lead to bugs.</string>
-    <string name="title_checkbox_ultra_low_latency">Ultra Low Latency (experimental)</string>
-    <string name="summary_checkbox_ultra_low_latency">Only effective for SD8Gen2/8(s)Gen3/8Elite and MTK devices.</string>
+    <string name="title_checkbox_ultra_low_latency">Decoder Ultra Low Latency</string>
+    <string name="summary_checkbox_ultra_low_latency">Also sends the vendor low-latency keys (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) when the decoder already has Android 11\'s standard low-latency mode. Only matters on Android 11 or newer. On a Dimensity 8300 it cut decode time from ~12 to ~7 ms. On by default only on Dimensity phones; turn it off if you see artifacts or stutter.</string>
    	<string name="title_checkbox_forceTightThresholds">Tight Vsync (Experimental)</string>
     <string name="summary_checkbox_forceTightThresholds">Tighter VSYNC thresholds for lower latency; may increase drops.</string>
     <string name="title_checkbox_use_virtual_display">Use Virtual Display</string>
@@ -718,7 +718,7 @@
     <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">For MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate. Uses the decoder\'s own game mode; may add about one frame of latency. Only applies if the decoder supports it.</string>
     <string name="title_seekbar_remote_bitrate">Video bitrate over the Internet</string>
-    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming outside your home network (Internet, VPN like Tailscale/ZeroTier, or mobile data). Keep it below your PC\'s upload speed.\nSet 0 for automatic (your normal bitrate, up to 20 Mbps).</string>
+    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming outside your home network (Internet, VPN like Tailscale/ZeroTier, or mobile data). Keep it below your PC\'s upload speed.\n0 = automatic: starts at 20 Mbps and adjusts per PC based on how previous sessions went.</string>
     <string name="conn_remote_bitrate_capped">Remote connection: bitrate limited to %1$.1f Mbps</string>
     <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
     <string name="miracast_notice_message">This TV has its screen mirroring (Miracast) receiver enabled. While it waits for a phone it briefly takes the Wi-Fi off the network every second or so, which can cause stutter and lag spikes. If you don\'t use it, turn it off in the TV settings.</string>
@@ -730,5 +730,33 @@
     <string name="update_available_download">Download</string>
     <string name="update_available_later">Later</string>
     <string name="update_available_skip">Skip this version</string>
+    <string name="mode_guard_title">The game is still running</string>
+    <string name="mode_guard_msg">The game was started at %1$s and your settings now say %2$s.\n\nResizing the virtual display while a game is open can crash the PC\'s video driver (blue screen with NVIDIA).\n\nResuming with the previous resolution is safest. To use the new one, quit the game and start it again.</string>
+    <string name="mode_guard_keep">Resume with previous</string>
+    <string name="mode_guard_change">Change anyway</string>
+    <string name="pcview_menu_auto_profile">Automatic profile…</string>
+    <string name="auto_profile_title">Automatic profile for %1$s</string>
+    <string name="auto_profile_local">At home (local network): %1$s</string>
+    <string name="auto_profile_remote">Away (Internet or VPN): %1$s</string>
+    <string name="auto_profile_local_title">Profile at home</string>
+    <string name="auto_profile_remote_title">Profile when away</string>
+    <string name="auto_profile_dont_change">Don\'t change</string>
+    <string name="auto_profile_none">General settings (no profile)</string>
+    <string name="auto_profile_no_profiles">Create a profile first in Settings > Profiles.</string>
+    <string name="auto_profile_applied_local">Home profile: %1$s</string>
+    <string name="auto_profile_applied_remote">Away profile: %1$s</string>
+    <string name="title_export_settings">Export settings</string>
+    <string name="summary_export_settings">Saves every setting, profile, on-screen control and key map to a file. Paired PCs are not included.</string>
+    <string name="title_import_settings">Import settings</string>
+    <string name="summary_import_settings">Loads a file exported by Diana. Replaces the current settings.</string>
+    <string name="settings_exported">Settings exported</string>
+    <string name="settings_exported_to">This device has no file picker. Settings saved to %1$s</string>
+    <string name="settings_imported">Settings imported</string>
+    <string name="settings_import_no_picker">This device has no file picker. Copy the file to %1$s and try again.</string>
+    <string name="title_wol_host">Wake over the Internet: address (optional)</string>
+    <string name="summary_wol_host">Only if you want to wake your PC from outside home. Your DDNS name or public IP, e.g. myhome.duckdns.org. Leave empty if you don\'t use it. Needs router setup (see the README).</string>
+    <string name="title_wol_port">Wake over the Internet: UDP port (optional)</string>
+    <string name="summary_wol_port">The UDP port your router forwards to the PC for Wake-on-LAN, e.g. 9. Leave empty to use only the usual ports (9 and 47009).</string>
+    <string name="summary_ull_no_effect">Has no effect on this device: its decoder lacks Android 11\'s low-latency mode, so Diana always sends the vendor keys anyway.</string>
 </resources>
 

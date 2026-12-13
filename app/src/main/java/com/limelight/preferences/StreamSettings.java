@@ -54,6 +54,7 @@ import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControlle
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
+import com.limelight.utils.SettingsBackup;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.UiHelper;
 import org.json.JSONObject;
@@ -755,6 +756,57 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("checkbox_ultra_low_latency");
+            if (_pref != null && !com.limelight.binding.video.MediaCodecHelper.ultraLowLatencyHasEffect()) {
+                // Nothing to change on this decoder: say so instead of offering a dead switch
+                _pref.setEnabled(false);
+                _pref.setSummary(R.string.summary_ull_no_effect);
+            }
+
+            _pref = findPreference("pref_export_settings");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE, SettingsBackup.FILE_NAME);
+                    try {
+                        startActivityForResult(intent, EXPORT_SETTINGS_CODE);
+                    } catch (android.content.ActivityNotFoundException e) {
+                        // No file picker (Fire TV and some TVs): use the app's own folder
+                        java.io.File f = SettingsBackup.fallbackFile(requireContext());
+                        try (java.io.OutputStream out = new java.io.FileOutputStream(f)) {
+                            SettingsBackup.export(requireContext(), out);
+                            Toast.makeText(getActivity(), getString(R.string.settings_exported_to, f.getAbsolutePath()), Toast.LENGTH_LONG).show();
+                        } catch (Exception ex) {
+                            Toast.makeText(getActivity(), getString(R.string.pref_error_occurred) + ex.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    }
+                    return true;
+                });
+            }
+
+            _pref = findPreference("pref_import_settings");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    try {
+                        startActivityForResult(intent, IMPORT_SETTINGS_CODE);
+                    } catch (android.content.ActivityNotFoundException e) {
+                        java.io.File f = SettingsBackup.fallbackFile(requireContext());
+                        try (java.io.InputStream in = new java.io.FileInputStream(f)) {
+                            SettingsBackup.importFrom(requireContext(), in);
+                            onSettingsImported();
+                        } catch (Exception ex) {
+                            Toast.makeText(getActivity(), getString(R.string.settings_import_no_picker, f.getAbsolutePath()), Toast.LENGTH_LONG).show();
+                        }
+                    }
+                    return true;
+                });
+            }
+
             _pref = findPreference("import_special_button_file");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
@@ -991,12 +1043,37 @@ public class StreamSettings extends AppCompatActivity {
             }, 500);
         }
 
+        int EXPORT_SETTINGS_CODE = 1003;
+        int IMPORT_SETTINGS_CODE = 1004;
+
+        private void onSettingsImported() {
+            Toast.makeText(getActivity(), getString(R.string.settings_imported), Toast.LENGTH_LONG).show();
+            // Reload everything (language, profiles, every preference screen)
+            requireActivity().recreate();
+        }
+
         int READ_REQUEST_CODE = 1001;
         int READ_REQUEST_SPECIAL_CODE = 1002;
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            if ((requestCode == EXPORT_SETTINGS_CODE || requestCode == IMPORT_SETTINGS_CODE) &&
+                    resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                try {
+                    if (requestCode == EXPORT_SETTINGS_CODE) {
+                        SettingsBackup.export(requireContext(), data.getData());
+                        Toast.makeText(getActivity(), getString(R.string.settings_exported), Toast.LENGTH_LONG).show();
+                    } else {
+                        SettingsBackup.importFrom(requireContext(), data.getData());
+                        onSettingsImported();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Toast.makeText(getActivity(), getString(R.string.pref_error_occurred) + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
             if (requestCode == READ_REQUEST_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
                 try {
                     Uri uri = data.getData();

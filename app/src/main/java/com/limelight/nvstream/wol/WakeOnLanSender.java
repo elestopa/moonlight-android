@@ -1,5 +1,10 @@
 package com.limelight.nvstream.wol;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import androidx.preference.PreferenceManager;
+
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -21,9 +26,30 @@ public class WakeOnLanSender {
         47998, 47999, 48000, 48002, 48010, // Ports opened by GFE
     };
 
+    // Optional Wake-on-LAN port forwarded on the user's router (0 = none). Read from the
+    // settings before each send; see sendWolPacket(Context, ComputerDetails).
+    private static int extraPort = 0;
+
+    public static final String PREF_WOL_PORT = "edit_wol_port";
+    public static final String PREF_WOL_HOST = "edit_wol_host";
+
     private static void sendPacketsForAddress(InetAddress address, int httpPort, DatagramSocket sock, byte[] payload) throws IOException {
         IOException lastException = null;
         boolean sentWolPacket = false;
+
+        // Try the user's forwarded port first
+        if (extraPort > 0 && extraPort <= 65535) {
+            try {
+                DatagramPacket dp = new DatagramPacket(payload, payload.length);
+                dp.setAddress(address);
+                dp.setPort(extraPort);
+                sock.send(dp);
+                sentWolPacket = true;
+            } catch (IOException e) {
+                e.printStackTrace();
+                lastException = e;
+            }
+        }
 
         // Try the static ports
         for (int port : STATIC_PORTS_TO_TRY) {
@@ -58,7 +84,28 @@ public class WakeOnLanSender {
         }
     }
     
+    /**
+     * Sends the magic packet using the optional settings for waking the PC over the
+     * Internet: an extra UDP port forwarded on the router and an extra address
+     * (DDNS name or public IP). Both are empty by default.
+     */
+    public static void sendWolPacket(Context context, ComputerDetails computer) throws IOException {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        int port = 0;
+        try {
+            port = Integer.parseInt(prefs.getString(PREF_WOL_PORT, "0").trim());
+        } catch (NumberFormatException ignored) {
+        }
+        String host = prefs.getString(PREF_WOL_HOST, "").trim();
+        sendWolPacket(computer, host.isEmpty() ? null : host, port);
+    }
+
     public static void sendWolPacket(ComputerDetails computer) throws IOException {
+        sendWolPacket(computer, null, 0);
+    }
+
+    public static synchronized void sendWolPacket(ComputerDetails computer, String extraHost, int port) throws IOException {
+        extraPort = port;
         byte[] payload = createWolPayload(computer);
         IOException lastException = null;
         boolean sentWolPacket = false;
@@ -67,9 +114,16 @@ public class WakeOnLanSender {
             // Try all resolved remote and local addresses and broadcast addresses.
             // The broadcast address is required to avoid stale ARP cache entries
             // making the sleeping machine unreachable.
+            ComputerDetails.AddressTuple extraAddress = null;
+            if (extraHost != null) {
+                int httpPort = computer.manualAddress != null ? computer.manualAddress.port :
+                        computer.remoteAddress != null ? computer.remoteAddress.port : 47989;
+                extraAddress = new ComputerDetails.AddressTuple(extraHost, httpPort);
+            }
             for (ComputerDetails.AddressTuple address : new ComputerDetails.AddressTuple[] {
                     computer.localAddress, computer.remoteAddress,
                     computer.manualAddress, computer.ipv6Address,
+                    extraAddress,
             }) {
                 if (address == null) {
                     continue;
