@@ -23,13 +23,14 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * "New version available" notice for Diana (debug) builds.
+ * "New version available" notice for Diana builds published by CI.
  *
  * CI publishes every build of the main branch as a GitHub release tagged "diana-N", where N is
  * the build number that is also compiled into BuildConfig.DIANA_BUILD. When the newest release
- * has a higher N than the running app, we offer to download the APK for this device's ABI.
+ * has a higher N than the running app, we offer to download the right APK: each release holds only
+ * diana-tv.apk (armeabi-v7a) and diana-movil.apk (arm64-v8a).
  *
- * All Diana builds are signed with the same debug key (app/diana-debug.keystore), so the
+ * All Diana builds are signed with the same key (kept in GitHub secrets), so the
  * downloaded APK installs over the current one and keeps the settings.
  */
 public class UpdateChecker {
@@ -42,7 +43,7 @@ public class UpdateChecker {
     private static boolean checkedThisProcess = false;
 
     public static void checkInBackground(final Activity activity) {
-        if (!BuildConfig.DEBUG || BuildConfig.UPDATE_REPO == null || BuildConfig.UPDATE_REPO.isEmpty()) {
+        if (BuildConfig.UPDATE_REPO == null || BuildConfig.UPDATE_REPO.isEmpty()) {
             return;
         }
 
@@ -59,7 +60,7 @@ public class UpdateChecker {
             @Override
             public void run() {
                 try {
-                    final Release release = fetchLatestRelease();
+                    final Release release = fetchLatestRelease(activity);
                     if (release == null || release.build <= BuildConfig.DIANA_BUILD ||
                             release.build == prefs.getInt(KEY_SKIPPED_BUILD, -1)) {
                         return;
@@ -83,7 +84,7 @@ public class UpdateChecker {
         String downloadUrl;
     }
 
-    private static Release fetchLatestRelease() throws Exception {
+    private static Release fetchLatestRelease(Context context) throws Exception {
         URL url = new URL("https://api.github.com/repos/" + BuildConfig.UPDATE_REPO + "/releases/latest");
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         try {
@@ -113,7 +114,7 @@ public class UpdateChecker {
             Release release = new Release();
             release.build = Integer.parseInt(tag.substring(TAG_PREFIX.length()));
             release.name = json.optString("name", tag);
-            release.downloadUrl = pickApkForThisDevice(json.optJSONArray("assets"));
+            release.downloadUrl = pickApkForThisDevice(context, json.optJSONArray("assets"));
             if (release.downloadUrl == null) {
                 release.downloadUrl = json.optString("html_url", null);
             }
@@ -123,22 +124,33 @@ public class UpdateChecker {
         }
     }
 
-    // Asset names are diana-N-<abi>.apk; choose the first ABI this device supports
-    private static String pickApkForThisDevice(JSONArray assets) {
+    static final String APK_TV = "diana-tv.apk";
+    static final String APK_MOBILE = "diana-movil.apk";
+
+    // TVs (Android TV, Google TV, Fire TV) and 32-bit-only devices get the armeabi-v7a build;
+    // everything else gets the arm64 one.
+    static String apkNameForThisDevice(Context context) {
+        boolean has64BitArm = false;
+        if (Build.VERSION.SDK_INT >= 21) {
+            for (String abi : Build.SUPPORTED_64_BIT_ABIS) {
+                if ("arm64-v8a".equals(abi)) {
+                    has64BitArm = true;
+                    break;
+                }
+            }
+        }
+        return (DeviceClass.isTv(context) || !has64BitArm) ? APK_TV : APK_MOBILE;
+    }
+
+    private static String pickApkForThisDevice(Context context, JSONArray assets) {
         if (assets == null) {
             return null;
         }
-        String[] abis = Build.VERSION.SDK_INT >= 21 ? Build.SUPPORTED_ABIS : new String[]{ Build.CPU_ABI };
-        for (String abi : abis) {
-            for (int i = 0; i < assets.length(); i++) {
-                JSONObject asset = assets.optJSONObject(i);
-                if (asset == null) {
-                    continue;
-                }
-                String name = asset.optString("name", "");
-                if (name.endsWith("-" + abi + ".apk")) {
-                    return asset.optString("browser_download_url", null);
-                }
+        String wanted = apkNameForThisDevice(context);
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject asset = assets.optJSONObject(i);
+            if (asset != null && wanted.equals(asset.optString("name", ""))) {
+                return asset.optString("browser_download_url", null);
             }
         }
         return null;

@@ -45,3 +45,6 @@
 -keep class com.limelight.binding.input.InputSender
 # Keep CpuAffinity (public wrappers called via reflection in places)
 -keep class com.limelight.utils.CpuAffinity { *; }
+
+# Diana: Game reads PreferenceConfiguration fields by reflection (forceTightThresholds)
+-keep class com.limelight.preferences.PreferenceConfiguration { *; }

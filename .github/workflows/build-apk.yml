@@ -1,8 +1,10 @@
-name: Compilar APK (debug)
+name: Compilar APK
 
 on:
+  # main branch builds publish a release; other branches build through their PR
+  # (building on both push and pull_request ran CI twice per PR)
   push:
-    branches: ['**']
+    branches: [moonlight-noir]
   pull_request:
   workflow_dispatch:
 
@@ -57,16 +59,17 @@ jobs:
             echo "::warning::Sin secreto DIANA_KEYSTORE_B64: el APK no se podrá instalar encima de Diana"
           fi
 
-      - name: Compilar APK debug (nonRoot_game)
+      # Release build: optimized with R8 and not debuggable (faster and smaller than debug)
+      - name: Compilar APK release (nonRoot_game)
         env:
           DIANA_KEYSTORE_PASSWORD: ${{ secrets.DIANA_KEYSTORE_PASSWORD }}
-        run: ./gradlew --no-daemon assembleNonRoot_gameDebug -PdianaBuild=${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleNonRoot_gameRelease -PdianaBuild=${{ github.run_number }}
 
       - name: Subir APKs
         uses: actions/upload-artifact@v4
         with:
-          name: diana-debug-${{ github.run_number }}-${{ github.sha }}
-          path: app/build/outputs/apk/nonRoot_game/debug/*.apk
+          name: diana-${{ github.run_number }}-${{ github.sha }}
+          path: app/build/outputs/apk/nonRoot_game/release/*.apk
           if-no-files-found: error
 
       # Publish a GitHub release (tag diana-<run number>) that the app checks for its
@@ -79,20 +82,24 @@ jobs:
           BUILD: ${{ github.run_number }}
         run: |
           mkdir -p release
-          for apk in app/build/outputs/apk/nonRoot_game/debug/*.apk; do
-            # Names look like app-nonRoot_game-arm64-v8a-debug.apk: the ABI is not at the end
-            abi=$(basename "$apk" .apk | grep -oE '(arm64-v8a|armeabi-v7a|x86_64|x86)' | head -1)
-            [ -n "$abi" ] || abi=universal
-            cp "$apk" "release/diana-${BUILD}-${abi}.apk"
-          done
-          # Stable names (no version) so these links always serve the newest build:
-          #   .../releases/latest/download/diana-tv.apk    (Android TV / Fire TV, 32-bit)
+          APK_DIR=app/build/outputs/apk/nonRoot_game/release
+          # Names look like app-nonRoot_game-arm64-v8a-release.apk. Only two APKs per release,
+          # with stable names so these links always serve the newest build:
+          #   .../releases/latest/download/diana-tv.apk    (Android TV / Google TV / Fire TV, 32-bit;
+          #                                                 also runs on 64-bit TVs)
           #   .../releases/latest/download/diana-movil.apk (phones, arm64)
-          # Useful for the Downloader app codes on TV.
-          cp "release/diana-${BUILD}-armeabi-v7a.apk" release/diana-tv.apk
-          cp "release/diana-${BUILD}-arm64-v8a.apk" release/diana-movil.apk
-          gh release create "diana-${BUILD}" release/*.apk \
+          # The Downloader code 8141310 points to diana-tv.apk, so keep that name.
+          cp "$APK_DIR"/*-armeabi-v7a-*.apk release/diana-tv.apk
+          cp "$APK_DIR"/*-arm64-v8a-*.apk release/diana-movil.apk
+          cat > release/notes.md <<EOF
+          Diana ${BUILD} · rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}
+
+          - **TV, Google TV y Fire TV:** \`diana-tv.apk\` (32 bits, vale también en TVs de 64 bits).
+            En la app *Downloader* escribe el código **8141310** (o abre \`aftv.news/8141310\` en un navegador).
+          - **Móvil:** \`diana-movil.apk\` (arm64).
+          EOF
+          gh release create "diana-${BUILD}" release/diana-tv.apk release/diana-movil.apk \
             --target "${GITHUB_SHA}" \
             --title "Diana ${BUILD}" \
-            --notes "Rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Móvil: arm64-v8a. TV y Fire TV: armeabi-v7a." \
+            --notes-file release/notes.md \
             --latest
