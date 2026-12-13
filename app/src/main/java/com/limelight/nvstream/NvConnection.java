@@ -372,6 +372,19 @@ public class NvConnection {
         NetworkCapabilities netCaps = activeNetwork != null ? connMgr.getNetworkCapabilities(activeNetwork) : null;
 
         if (serverAddress instanceof Inet6Address) {
+            // With a hostname (e.g. DDNS) that has both A and AAAA records, moonlight-common-c
+            // does its own lookup and may end up on IPv4, so only trust IPv6 when the address
+            // is a literal or the name has no IPv4 records at all.
+            try {
+                for (InetAddress addr : InetAddress.getAllByName(context.serverAddress.address)) {
+                    if (addr instanceof Inet4Address) {
+                        return conservative;
+                    }
+                }
+            } catch (IOException e) {
+                return conservative;
+            }
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && linkProperties != null) {
                 IpPrefix nat64Prefix = linkProperties.getNat64Prefix();
                 if (nat64Prefix == null || !nat64Prefix.contains(serverAddress)) {
