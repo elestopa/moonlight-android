@@ -47,7 +47,6 @@ public class PreferenceConfiguration {
     static final String FPS_PREF_STRING = "list_fps";
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
-    private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String REMOTE_BITRATE_PREF_STRING = "seekbar_remote_bitrate_kbps";
     // Default cap for Internet/VPN streams when the user hasn't picked one. 20 Mbps fits
     // 1080p60 HEVC/AV1 well and most home uploads and 4G/5G links can sustain it.
@@ -254,7 +253,6 @@ public class PreferenceConfiguration {
     public boolean mtkCodec2GameMode;
     public String customResolution;
     public String customRefreshRate;
-    public int meteredBitrate;
     // Kbps cap applied only when the stream is detected as remote (Internet, VPN, cellular)
     public int remoteBitrate;
     // True when the Internet bitrate is left at 0: the cap is then learned per PC
@@ -1063,12 +1061,6 @@ private static int getFramePacingValue(Context context) {
         config.bitrate = prefs.getInt(BITRATE_PREF_STRING, prefs.getInt(BITRATE_PREF_OLD_STRING, 0) * 1000);
         if (config.bitrate == 0) {
             config.bitrate = getDefaultBitrate(context);
-        }
-
-        config.meteredBitrate = prefs.getInt((METERED_BITRATE_PREF_STRING), 0);
-        if (config.meteredBitrate == 0) {
-            config.meteredBitrate = config.bitrate / 4;
-            prefs.edit().putInt(METERED_BITRATE_PREF_STRING, 0).apply();
         }
 
         // 0 (the default) means "automatic": starts at 20 Mbps and adapts per PC (see AdaptiveRemoteBitrate)

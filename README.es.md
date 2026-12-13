@@ -94,7 +94,7 @@ Diana funciona en casa sin configurar nada de esto. Solo si quieres jugar desde 
 - **Lo más fácil: Tailscale o ZeroTier** en el PC y en el móvil. No hay que abrir puertos y funciona aunque tu operador use CGNAT (IP pública compartida), donde abrir puertos no sirve.
 - **Sin VPN:** abre en el router TCP 47984, 47989 y 48010, y UDP 47998–48000. O activa UPnP en Apollo si tu router lo admite.
 - **Si tu IP cambia**, un DDNS (DuckDNS, No-IP…) hace que Diana encuentre el PC igualmente. Añade el PC con ese nombre. Si el nombre tiene IPv4 e IPv6, funciona, pero usa paquetes algo más pequeños.
-- Fuera de casa el bitrate se limita solo: empieza en 20 Mbps, sube poco a poco si las partidas van limpias y baja si hay avisos de "conexión lenta". Si prefieres un valor fijo, ponlo en *Bitrate de vídeo por Internet*.
+- Fuera de casa el bitrate se limita solo: empieza en 20 Mbps (10 con datos móviles, donde nunca pasa de 20), sube poco a poco si las partidas van limpias y baja si hay avisos de "conexión lenta". Si prefieres un valor fijo, ponlo en *Bitrate de vídeo fuera de casa*.
 
 ### Opcional: encender el PC desde fuera (Wake-on-LAN por Internet)
 Diana siempre manda el "paquete mágico" a todas las direcciones que conoce del PC, también a la de Internet, por los puertos UDP 9 y 47009. Desde casa funciona sin más. Para que funcione desde fuera hace falta que tu router lo deje pasar:
@@ -143,7 +143,7 @@ En *Ajustes → Otros → Exportar ajustes* se guarda un archivo con todos los a
 
 ### Juego por Internet
 - STUN arreglado: Moonlight solo buscaba la IP pública con una VPN activa, así que fuera de casa no encontraba el PC.
-- Opción *Bitrate de vídeo por Internet*. En automático empieza en 20 Mbps y aprende de cada partida por Internet con cada PC.
+- Opción *Bitrate de vídeo fuera de casa*, para Internet, VPN y datos móviles. En automático empieza en 20 Mbps (10 con datos móviles) y aprende de cada partida por Internet con cada PC.
 - Perfil automático por PC: uno para casa y otro para fuera, que se aplica solo al conectar.
 - Wake-on-LAN con dirección y puerto opcionales para encender el PC por Internet.
 - Mejor detección de local o remoto: con Tailscale o ZeroTier en casa, el PC de la LAN ya no cuenta como remoto.
