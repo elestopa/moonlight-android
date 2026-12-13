@@ -667,6 +667,26 @@ public class PreferenceConfiguration {
         return com.limelight.utils.DeviceClass.isMediaTek();
     }
 
+    /**
+     * "Frame pacing" that suits this device. Measured over ADB at 1080p60:
+     * - Fire TV Stick 4K Max (AFTKA, MT8696): Balanced 103-112 ms whatever the codec,
+     *   "Prefer lowest latency" 50-69 ms (HEVC) / 58-63 ms (H.264), still ~60 fps.
+     * - TCL (Realtek RTD2875P): Balanced is smoother there (PR 15), so it stays.
+     * Other Fire TV and MediaTek TVs get the Fire TV result until measured otherwise.
+     */
+    static String recommendedFramePacing(Context context) {
+        if (com.limelight.utils.DeviceClass.isTv(context) && !isRealtekSoc() &&
+                (com.limelight.utils.DeviceClass.isFireTv(context) || isMediaTekSoc())) {
+            return "latency";
+        }
+        return DEFAULT_FRAME_PACING;
+    }
+
+    /** Stores a frame pacing choice so the one-time "latency to Balanced" migration leaves it alone. */
+    static void putFramePacing(SharedPreferences.Editor ed, String value) {
+        ed.putString(FRAME_PACING_PREF_STRING, value).putBoolean(FRAME_PACING_MIGRATED_PREF_STRING, true);
+    }
+
     // For DeviceSetup (kept apart from the private constant so it doesn't collide with other changes)
     static final String ULTRA_LOW_LATENCY_KEY = ENABLE_ULTRA_LOW_LATENCY_PREF_STRING;
 
@@ -696,6 +716,12 @@ public class PreferenceConfiguration {
             if (!prefs.contains(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING) &&
                     com.limelight.utils.DeviceClass.isDimensity(context)) {
                 ed.putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
+                changed = true;
+            }
+
+            if (!prefs.contains(FRAME_PACING_PREF_STRING) &&
+                    !DEFAULT_FRAME_PACING.equals(recommendedFramePacing(context))) {
+                putFramePacing(ed, recommendedFramePacing(context));
                 changed = true;
             }
 

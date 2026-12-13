@@ -198,11 +198,11 @@ public final class DeviceSetup {
                 mbps(recBitrate), mbps(curBitrate), curBitrate == recBitrate,
                 ed -> ed.remove(PreferenceConfiguration.BITRATE_PREF_STRING)));
 
+        final String pacing = PreferenceConfiguration.recommendedFramePacing(context);
         String curPacing = prefs.getString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, PreferenceConfiguration.DEFAULT_FRAME_PACING);
         items.add(new Item(context.getString(R.string.title_frame_pacing),
-                pacingLabel(context, PreferenceConfiguration.DEFAULT_FRAME_PACING), pacingLabel(context, curPacing),
-                PreferenceConfiguration.DEFAULT_FRAME_PACING.equals(curPacing),
-                ed -> ed.putString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, PreferenceConfiguration.DEFAULT_FRAME_PACING)));
+                pacingLabel(context, pacing), pacingLabel(context, curPacing), pacing.equals(curPacing),
+                ed -> PreferenceConfiguration.putFramePacing(ed, pacing)));
 
         boolean tv = DeviceClass.isTv(context);
 
