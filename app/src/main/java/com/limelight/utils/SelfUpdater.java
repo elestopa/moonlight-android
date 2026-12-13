@@ -94,6 +94,7 @@ public final class SelfUpdater {
             PackageInstaller installer = context.getPackageManager().getPackageInstaller();
             for (PackageInstaller.SessionInfo info : installer.getMySessions()) {
                 if (!busy) {
+                    LimeLog.info("SelfUpdater: abandoning leftover session " + info.getSessionId());
                     installer.abandonSession(info.getSessionId());
                 }
             }
@@ -233,6 +234,7 @@ public final class SelfUpdater {
         }
 
         busy = true;
+        LimeLog.info("SelfUpdater: downloading build " + release.build + " from " + release.apkUrl);
         final Context app = activity.getApplicationContext();
         final Handler main = new Handler(Looper.getMainLooper());
         final boolean[] cancelled = {false};
@@ -274,6 +276,7 @@ public final class SelfUpdater {
                 PendingIntent pi = PendingIntent.getBroadcast(app, sessionId, status, flags);
                 session.commit(pi.getIntentSender());
                 committed = true;
+                LimeLog.info("SelfUpdater: session " + sessionId + " committed for build " + release.build);
             } catch (InterruptedException e) {
                 LimeLog.info("SelfUpdater: cancelled");
             } catch (ChecksumException e) {
@@ -356,9 +359,13 @@ public final class SelfUpdater {
                 }
             }
 
-            if (release.apkSha256 != null && !release.apkSha256.equalsIgnoreCase(toHex(sha.digest()))) {
+            String got = toHex(sha.digest());
+            if (release.apkSha256 != null && !release.apkSha256.equalsIgnoreCase(got)) {
+                LimeLog.warning("SelfUpdater: SHA-256 mismatch, expected " + release.apkSha256 + " got " + got);
                 throw new ChecksumException();
             }
+            LimeLog.info("SelfUpdater: downloaded " + release.apkUrl + " sha256=" + got +
+                    (release.apkSha256 != null ? " (verified)" : " (no digest from GitHub)"));
         } finally {
             conn.disconnect();
         }

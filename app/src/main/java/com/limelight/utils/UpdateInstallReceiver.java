@@ -20,6 +20,8 @@ public class UpdateInstallReceiver extends BroadcastReceiver {
             return;
         }
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        LimeLog.info("SelfUpdater: install status " + status + " " +
+                intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
         switch (status) {
             case PackageInstaller.STATUS_PENDING_USER_ACTION: {
                 Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);

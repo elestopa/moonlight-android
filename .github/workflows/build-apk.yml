@@ -72,6 +72,30 @@ jobs:
           path: app/build/outputs/apk/nonRoot_game/release/*.apk
           if-no-files-found: error
 
+      # PRs only: the same app with build number 1, so it sees the latest published release as
+      # an update. Installing it lets the in-app updater (download, install, cleanup) be tested
+      # on a real device before merging. It updates the device to that published release.
+      - name: Compilar APK de prueba del actualizador
+        if: github.event_name == 'pull_request'
+        env:
+          DIANA_KEYSTORE_PASSWORD: ${{ secrets.DIANA_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/normal" && cp app/build/outputs/apk/nonRoot_game/release/*.apk "$RUNNER_TEMP/normal/"
+          ./gradlew --no-daemon assembleNonRoot_gameRelease -PdianaBuild=1
+          mkdir -p prueba-actualizador
+          cp app/build/outputs/apk/nonRoot_game/release/*-universal-*.apk prueba-actualizador/diana-tv-prueba-actualizador.apk
+          cp app/build/outputs/apk/nonRoot_game/release/*-arm64-v8a-*.apk prueba-actualizador/diana-movil-prueba-actualizador.apk
+          # Leave the normal APKs where later steps expect them
+          rm app/build/outputs/apk/nonRoot_game/release/*.apk && cp "$RUNNER_TEMP/normal/"*.apk app/build/outputs/apk/nonRoot_game/release/
+
+      - name: Subir APK de prueba del actualizador
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: diana-prueba-actualizador-${{ github.sha }}
+          path: prueba-actualizador/*.apk
+          if-no-files-found: error
+
       # Publish a GitHub release (tag diana-<run number>) that the app checks for its
       # "new version" notice. Only from the main branch, or when run by hand
       # (Actions > Compilar APK > Run workflow) on the branch to publish.
