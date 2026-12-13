@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_full_range_test">Probar el rango completo en esta pantalla</string>
+    <string name="summary_full_range_test">Reproduce un vídeo de prueba y activa o desactiva \"Forzar vídeo de rango completo\" según lo que veas. Son 10 segundos.</string>
+    <string name="full_range_test_question">Fíjate en la fila blanca: ¿distingues los recuadros 4, 5 y 6 del fondo? Son muy suaves.</string>
+    <string name="full_range_test_hint">La fila negra es solo orientativa: en muchas pantallas LCD sus últimos recuadros no se ven aunque todo esté bien. En la TV, quita durante la prueba los modos de imagen como protección ocular, ahorro o contraste dinámico.</string>
+    <string name="full_range_test_yes">Sí, los distingo</string>
+    <string name="full_range_test_no">No, se funden con el blanco</string>
+    <string name="full_range_test_unsure">No estoy seguro</string>
+    <string name="full_range_test_loading">Cargando el vídeo de prueba…</string>
+    <string name="full_range_test_decoder">Decodificado en %1$s con %2$s, igual que la transmisión</string>
+    <string name="full_range_test_failed">Este aparato no ha podido reproducir el vídeo de prueba. No se ha cambiado el ajuste.</string>
+    <string name="full_range_test_enabled">Vídeo de rango completo activado</string>
+    <string name="full_range_test_disabled">Vídeo de rango completo desactivado: esta pantalla muestra rango limitado</string>
+</resources>
