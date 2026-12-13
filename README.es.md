@@ -59,7 +59,7 @@ Diana funciona en casa sin configurar nada de esto. Solo si quieres jugar desde 
 - **Lo más fácil: Tailscale o ZeroTier** en el PC y en el móvil. No hay que abrir puertos y funciona aunque tu operador use CGNAT (IP pública compartida), donde abrir puertos no sirve.
 - **Sin VPN:** abre en el router TCP 47984, 47989 y 48010, y UDP 47998–48000. O activa UPnP en Apollo si tu router lo admite.
 - **Si tu IP cambia**, un DDNS (DuckDNS, No-IP…) hace que Diana encuentre el PC igualmente. Añade el PC con ese nombre. Si el nombre tiene IPv4 e IPv6, funciona, pero usa paquetes algo más pequeños.
-- Fuera de casa el bitrate se limita solo: empieza en 20 Mbps (10 con datos móviles, donde nunca pasa de 20), sube poco a poco si las partidas van limpias y baja si hay avisos de "conexión lenta". Si prefieres un valor fijo, ponlo en *Bitrate de vídeo fuera de casa*.
+- Fuera de casa el bitrate se limita solo: empieza en 30 Mbps como mucho y, si la partida va limpia, la siguiente sube hasta tu bitrate normal. Si hay cortes, baja a lo que de verdad llegó. Lo aprende por separado para cada PC y cada red. Con datos móviles empieza en 10 y nunca pasa de 20. Si prefieres un valor fijo, ponlo en *Bitrate de vídeo fuera de casa*.
 
 ### Opcional: encender el PC desde fuera (Wake-on-LAN por Internet)
 Activa *Wake on LAN* en la BIOS y en la tarjeta de red de Windows, reenvía un puerto UDP (por ejemplo, el 9) a la IP del PC en el router y pon tu DDNS o IP pública en *Ajustes → Otros → Encender por Internet*. Luego, con el PC apagado, mantén pulsado el PC en Diana → *Enviar petición Wake-On-LAN*. Con CGNAT no funciona; usa el encendido remoto del router o un aparato siempre encendido en casa.

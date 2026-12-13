@@ -906,6 +906,13 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("seekbar_remote_bitrate_kbps");
+            int recommended = com.limelight.utils.AdaptiveRemoteBitrate.getLastRecommended(requireContext());
+            if (_pref != null && recommended > 0) {
+                _pref.setSummary(_pref.getSummary() + "\n" +
+                        getString(R.string.remote_bitrate_recommended, recommended / 1000f));
+            }
+
             _pref = findPreference("pref_device_report");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {

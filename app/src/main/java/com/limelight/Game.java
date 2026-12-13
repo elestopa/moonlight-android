@@ -261,7 +261,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private boolean startedOnMeteredNetwork;
     // Session quality, used to adapt the Internet bitrate cap for the next session
-    private int poorConnectionEvents = 0;
+    private volatile AdaptiveRemoteBitrate.Meter connectionMeter = new AdaptiveRemoteBitrate.Meter();
+    private String remoteBitrateKey;
     private long streamStartedAtMs = 0;
 
     public static final String EXTRA_HOST = "Host";
@@ -407,9 +408,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         startedOnMeteredNetwork = ((ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE))
                 .isActiveNetworkMetered();
         if (prefConfig.remoteBitrateAuto) {
-            // Learned per PC from previous Internet sessions
-            prefConfig.remoteBitrate = AdaptiveRemoteBitrate.getCap(this,
-                    getIntent().getStringExtra(EXTRA_PC_UUID), prefConfig.bitrate, startedOnMeteredNetwork);
+            // Learned per PC and network from previous Internet sessions
+            remoteBitrateKey = AdaptiveRemoteBitrate.key(this, getIntent().getStringExtra(EXTRA_PC_UUID),
+                    startedOnMeteredNetwork);
+            prefConfig.remoteBitrate = AdaptiveRemoteBitrate.getCap(this, remoteBitrateKey,
+                    prefConfig.bitrate, startedOnMeteredNetwork);
         }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
@@ -3469,10 +3472,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void stopConnection() {
         if (connecting || connected) {
-            if (connected && conn != null && prefConfig.remoteBitrateAuto && streamStartedAtMs > 0) {
-                AdaptiveRemoteBitrate.recordSession(this, getIntent().getStringExtra(EXTRA_PC_UUID),
-                        conn.isRemoteConnection(), conn.getNegotiatedBitrate(), prefConfig.bitrate,
-                        SystemClock.elapsedRealtime() - streamStartedAtMs, poorConnectionEvents, startedOnMeteredNetwork);
+            if (connected && conn != null && prefConfig.remoteBitrateAuto && conn.isRemoteConnection() && streamStartedAtMs > 0) {
+                connectionMeter.setPoor(false);
+                AdaptiveRemoteBitrate.recordSession(this, remoteBitrateKey, conn.getNegotiatedBitrate(),
+                        SystemClock.elapsedRealtime() - streamStartedAtMs, connectionMeter, startedOnMeteredNetwork);
                 streamStartedAtMs = 0;
             }
             connecting = connected = false;
@@ -3666,9 +3669,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void connectionStatusUpdate(final int connectionStatus) {
-        if (connectionStatus == MoonBridge.CONN_STATUS_POOR) {
-            poorConnectionEvents++;
-        }
+        connectionMeter.setPoor(connectionStatus == MoonBridge.CONN_STATUS_POOR);
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -3679,7 +3680,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (connectionStatus == MoonBridge.CONN_STATUS_POOR) {
                     int activeBitrate = conn != null && conn.getNegotiatedBitrate() > 0 ?
                             conn.getNegotiatedBitrate() : prefConfig.bitrate;
-                    if (activeBitrate > 5000) {
+                    if (activeBitrate > 5000 && prefConfig.remoteBitrateAuto && conn != null && conn.isRemoteConnection()) {
+                        notificationOverlayView.setText(getResources().getString(R.string.slow_connection_auto_msg));
+                    }
+                    else if (activeBitrate > 5000) {
                         notificationOverlayView.setText(getResources().getString(R.string.slow_connection_msg));
                     }
                     else {
@@ -3713,7 +3717,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connecting = false;
                 updatePipAutoEnter();
                 streamStartedAtMs = SystemClock.elapsedRealtime();
-                poorConnectionEvents = 0;
+                connectionMeter = new AdaptiveRemoteBitrate.Meter();
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
                 // stealing Wi-Fi airtime and causing stutter.
