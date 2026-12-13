@@ -897,6 +897,15 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_full_range_test");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    startActivityForResult(new Intent(requireActivity(), FullRangeTestActivity.class),
+                            FULL_RANGE_TEST_CODE);
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_device_report");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
@@ -1053,6 +1062,7 @@ public class StreamSettings extends AppCompatActivity {
 
         int EXPORT_SETTINGS_CODE = 1003;
         int IMPORT_SETTINGS_CODE = 1004;
+        int FULL_RANGE_TEST_CODE = 1005;
 
         private void onSettingsImported() {
             Toast.makeText(getActivity(), getString(R.string.settings_imported), Toast.LENGTH_LONG).show();
@@ -1066,6 +1076,21 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            if (requestCode == FULL_RANGE_TEST_CODE) {
+                if (resultCode == Activity.RESULT_OK && data != null) {
+                    boolean fullRange = data.getBooleanExtra(FullRangeTestActivity.EXTRA_FULL_RANGE, false);
+                    // Through the preference so the checkbox updates and the active profile is written
+                    CheckBoxPreference fullRangePref = findPreference("checkbox_full_range");
+                    if (fullRangePref != null) {
+                        fullRangePref.setChecked(fullRange);
+                    } else {
+                        getPrefs().edit().putBoolean("checkbox_full_range", fullRange).apply();
+                    }
+                    Toast.makeText(getActivity(), fullRange ? R.string.full_range_test_enabled
+                            : R.string.full_range_test_disabled, Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
             if ((requestCode == EXPORT_SETTINGS_CODE || requestCode == IMPORT_SETTINGS_CODE) &&
                     resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
                 try {

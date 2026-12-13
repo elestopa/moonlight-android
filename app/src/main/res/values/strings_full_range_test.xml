@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_full_range_test">Test full range on this screen</string>
+    <string name="summary_full_range_test">Plays a short test video and turns \"Force full range video\" on or off based on what you see. Takes 10 seconds.</string>
+    <string name="full_range_test_question">Look at the white row: can you tell bars 4, 5 and 6 apart from the background? They are very faint.</string>
+    <string name="full_range_test_hint">The black row is only a reference: on many LCD screens its last bars can\'t be seen even when everything is fine.</string>
+    <string name="full_range_test_yes">Yes, I see them</string>
+    <string name="full_range_test_no">No, they blend into the white</string>
+    <string name="full_range_test_unsure">Not sure</string>
+    <string name="full_range_test_loading">Loading test video…</string>
+    <string name="full_range_test_decoder">Decoded as %1$s by %2$s, the same way as the stream</string>
+    <string name="full_range_test_failed">This device couldn\'t play the test video. The setting was not changed.</string>
+    <string name="full_range_test_enabled">Full range video turned on</string>
+    <string name="full_range_test_disabled">Full range video turned off: this screen shows limited range</string>
+</resources>
