@@ -103,3 +103,21 @@ jobs:
             --title "Diana ${BUILD}" \
             --notes-file release/notes.md \
             --latest
+
+      # Keep only the 3 newest releases, and drop any from the old format
+      # (versioned diana-N-<abi>.apk files). Deleting the tag too keeps the list clean.
+      - name: Limpiar releases antiguas
+        if: env.DIANA_KEYSTORE != '' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq '[.[] | select(.tag_name | test("^diana-[0-9]+$"))]
+                  | sort_by(.tag_name | ltrimstr("diana-") | tonumber) | reverse
+                  | to_entries[]
+                  | select(.key >= 3 or ([.value.assets[].name] | any(test("^diana-[0-9]+-"))))
+                  | .value.tag_name' |
+          while read -r tag; do
+            echo "Borrando $tag"
+            gh release delete "$tag" --cleanup-tag --yes || echo "::warning::No se pudo borrar $tag"
+          done
