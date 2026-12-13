@@ -1612,6 +1612,8 @@ if (preferLowerDelays) {
             // Present immediately (boolean path) to avoid timestamp scheduling black screens
             try {
                 videoDecoder.releaseOutputBuffer(toPresent, /*render*/ true);
+                // Count it, otherwise the overlay under-reports fps with LFR on
+                activeWindowVideoStats.totalFramesRendered++;
             } catch (Throwable ignored) {}
 
             // Lightly adapt micro-timeout: if we dropped, shrink; otherwise grow a bit

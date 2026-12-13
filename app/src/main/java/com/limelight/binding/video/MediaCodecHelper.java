@@ -662,6 +662,11 @@ public class MediaCodecHelper {
                     // Queue / timeouts (moderate)
                     safeSet(videoFormat, "vendor.mtk.vdec.buffer.fetch.timeout.ms", 4);
                     safeSet(videoFormat, "vendor.mtk.vdec.bq.guard.interval.time", 4);
+                    // Codec2 MediaTek decoders declare these parameters with a ".value" field
+                    // (confirmed on Dimensity 8300 via getSupportedVendorParameters()); the names
+                    // without the suffix are not declared and have no effect there.
+                    safeSet(videoFormat, "vendor.mtk.vdec.buffer.fetch.timeout.ms.value", 4);
+                    safeSet(videoFormat, "vendor.mtk.vdec.bq.guard.interval.time.value", 4);
                     safeSet(videoFormat, "vendor.mtk.vdec.input.max.queue.depth", 3);
                     safeSet(videoFormat, "vendor.mtk.vdec.output.max.queue.depth", 3);
 
