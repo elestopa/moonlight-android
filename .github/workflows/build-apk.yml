@@ -85,6 +85,12 @@ jobs:
             [ -n "$abi" ] || abi=universal
             cp "$apk" "release/diana-${BUILD}-${abi}.apk"
           done
+          # Stable names (no version) so these links always serve the newest build:
+          #   .../releases/latest/download/diana-tv.apk    (Android TV / Fire TV, 32-bit)
+          #   .../releases/latest/download/diana-movil.apk (phones, arm64)
+          # Useful for the Downloader app codes on TV.
+          cp "release/diana-${BUILD}-armeabi-v7a.apk" release/diana-tv.apk
+          cp "release/diana-${BUILD}-arm64-v8a.apk" release/diana-movil.apk
           gh release create "diana-${BUILD}" release/*.apk \
             --target "${GITHUB_SHA}" \
             --title "Diana ${BUILD}" \
