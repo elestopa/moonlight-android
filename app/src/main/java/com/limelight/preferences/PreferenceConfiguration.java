@@ -188,7 +188,12 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_TOUCHSCREEN_TRACKPAD = true;
     private static final String DEFAULT_AUDIO_CONFIG = "2"; // Stereo
     private static final boolean DEFAULT_LATENCY_TOAST = false;
-    private static final String DEFAULT_FRAME_PACING = "latency";
+    // Balanced: measured best on MediaTek Dimensity (117 fps, 1-2% stutter vs 106-110 fps,
+    // 7-13% stutter with "latency"). It is also what the app always used before, because the
+    // setting was overwritten with Balanced unless LFR was on.
+    private static final String DEFAULT_FRAME_PACING = "balanced";
+    // One-time migration flag: the "frame_pacing" value saved before it had any effect
+    private static final String FRAME_PACING_MIGRATED_PREF_STRING = "frame_pacing_effective_v1";
     private static final boolean DEFAULT_ABSOLUTE_MOUSE_MODE = false;
     private static final boolean DEFAULT_ENABLE_AUDIO_FX = false;
     private static final boolean DEFAULT_REDUCE_REFRESH_RATE = false;
@@ -676,6 +681,17 @@ private static int getFramePacingValue(Context context) {
                     .remove(LEGACY_DISABLE_FRAME_DROP_PREF_STRING)
                     .putString(FRAME_PACING_PREF_STRING, legacyNeverDropFrames ? "balanced" : "latency")
                     .apply();
+        }
+
+        // The stored value never had any effect until now (Balanced was always used without LFR),
+        // and installs got "latency" saved automatically as the old XML default. Move "latency"
+        // to Balanced once, so updating keeps the behavior users had; later choices are respected.
+        if (!prefs.getBoolean(FRAME_PACING_MIGRATED_PREF_STRING, false)) {
+            SharedPreferences.Editor editor = prefs.edit().putBoolean(FRAME_PACING_MIGRATED_PREF_STRING, true);
+            if ("latency".equals(prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING))) {
+                editor.putString(FRAME_PACING_PREF_STRING, "balanced");
+            }
+            editor.apply();
         }
 
         String str = prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING);
