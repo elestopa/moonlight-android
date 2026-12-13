@@ -1,0 +1,66 @@
+package com.limelight.utils;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import com.limelight.LimeLog;
+import com.limelight.preferences.PreferenceConfiguration;
+
+/**
+ * Automatic bitrate cap for Internet streams, learned per PC.
+ *
+ * Sunshine/Apollo can't change the bitrate mid-stream, so we adapt between sessions:
+ * a clean remote session raises next session's cap a little, a session with repeated
+ * "poor connection" warnings lowers it. Only used while the Internet bitrate setting
+ * is 0 (automatic); a manual value is always respected.
+ */
+public class AdaptiveRemoteBitrate {
+    private static final String PREFS = "diana_remote_bitrate";
+
+    static final int MIN_CAP = 5000;
+    static final int MAX_CAP = 100000;
+    static final int STEP_UP = 5000;
+    // Sessions shorter than this say too little about the connection
+    static final long MIN_SESSION_MS = 2 * 60 * 1000;
+
+    public static int getCap(Context context, String pcUuid, int userBitrate) {
+        int fallback = Math.min(userBitrate, PreferenceConfiguration.DEFAULT_REMOTE_BITRATE_CAP);
+        if (pcUuid == null) {
+            return fallback;
+        }
+        int learned = prefs(context).getInt(pcUuid, 0);
+        return learned > 0 ? Math.min(learned, userBitrate) : fallback;
+    }
+
+    public static void recordSession(Context context, String pcUuid, boolean remote, int usedBitrate,
+                                     int userBitrate, long durationMs, int poorEvents) {
+        if (pcUuid == null || !remote || durationMs < MIN_SESSION_MS || usedBitrate <= 0) {
+            return;
+        }
+        int next = nextCap(usedBitrate, userBitrate, durationMs, poorEvents);
+        LimeLog.info("Adaptive remote bitrate: " + usedBitrate + " -> " + next + " Kbps (" +
+                poorEvents + " poor events in " + (durationMs / 1000) + " s)");
+        prefs(context).edit().putInt(pcUuid, next).apply();
+    }
+
+    static int nextCap(int usedBitrate, int userBitrate, long durationMs, int poorEvents) {
+        // Warnings per 10 minutes of play
+        double rate = poorEvents * 600000.0 / durationMs;
+        int next = usedBitrate;
+        if (poorEvents == 0) {
+            next = usedBitrate + STEP_UP;
+        } else if (rate >= 3) {
+            next = usedBitrate * 3 / 4;
+        }
+        next = Math.min(next, Math.min(userBitrate, MAX_CAP));
+        return Math.max(next, Math.min(MIN_CAP, userBitrate));
+    }
+
+    public static void reset(Context context) {
+        prefs(context).edit().clear().apply();
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+}

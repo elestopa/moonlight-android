@@ -26,6 +26,7 @@ import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
+import com.limelight.profiles.AutoProfileSwitcher;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.UiHelper;
@@ -135,6 +136,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
+    private final static int AUTO_PROFILE_ID = 21;
     private final static int PAIR_ID_OTP = 21;
 
     private void initializeViews() {
@@ -458,6 +460,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             }
 
             menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
+            menu.add(Menu.NONE, AUTO_PROFILE_ID, 4, getResources().getString(R.string.pcview_menu_auto_profile));
         }
 
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
@@ -648,7 +651,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             public void run() {
                 String message;
                 try {
-                    WakeOnLanSender.sendWolPacket(computer);
+                    WakeOnLanSender.sendWolPacket(PcView.this, computer);
                     message = getResources().getString(R.string.wol_waking_msg);
                 } catch (IOException e) {
                     message = getResources().getString(R.string.wol_fail);
@@ -800,6 +803,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                                 new NvApp("app", null, 0, false), managerBinder, null);
                     }
                 }, null);
+                return true;
+
+            case AUTO_PROFILE_ID:
+                AutoProfileSwitcher.showConfigDialog(PcView.this, computer.details);
                 return true;
 
             case VIEW_DETAILS_ID:

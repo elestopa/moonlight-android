@@ -257,6 +257,8 @@ public class PreferenceConfiguration {
     public int meteredBitrate;
     // Kbps cap applied only when the stream is detected as remote (Internet, VPN, cellular)
     public int remoteBitrate;
+    // True when the Internet bitrate is left at 0: the cap is then learned per PC
+    public boolean remoteBitrateAuto;
     public FormatOption videoFormat;
     public int framePacingWarpFactor = 0;
     public int deadzonePercentage;
@@ -675,6 +677,8 @@ public class PreferenceConfiguration {
      * Ultra Low Latency on MediaTek: measured on a Dimensity 8300 (c2.mtk.av1.decoder.lowlatency,
      * 2592x1220 @ 120 fps) it cut decode time from ~11.9 ms to ~7.0 ms and stutter from 27% to 2%,
      * because MediaTek decoders need the vendor keys that are skipped when only KEY_LOW_LATENCY is set.
+     * Only Dimensity phones/tablets get it by default: MediaTek TV chips (Fire TV MT8696) were never
+     * measured with those keys, and on Android 10 and older the option changes nothing anyway.
      *
      * Resolution, frame rate and codec come from {@link #pickDeviceVideoDefaults}. The bitrate is
      * never stored here: while the user hasn't moved it, it follows the resolution and frame rate.
@@ -685,7 +689,8 @@ public class PreferenceConfiguration {
             SharedPreferences.Editor ed = prefs.edit();
             boolean changed = false;
 
-            if (!prefs.contains(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING) && isMediaTekSoc()) {
+            if (!prefs.contains(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING) &&
+                    com.limelight.utils.DeviceClass.isDimensity(context)) {
                 ed.putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
                 changed = true;
             }
@@ -1066,8 +1071,9 @@ private static int getFramePacingValue(Context context) {
             prefs.edit().putInt(METERED_BITRATE_PREF_STRING, 0).apply();
         }
 
-        // 0 (the default) means "automatic": the normal bitrate, capped at 20 Mbps
+        // 0 (the default) means "automatic": starts at 20 Mbps and adapts per PC (see AdaptiveRemoteBitrate)
         config.remoteBitrate = prefs.getInt(REMOTE_BITRATE_PREF_STRING, 0);
+        config.remoteBitrateAuto = config.remoteBitrate == 0;
         if (config.remoteBitrate == 0) {
             config.remoteBitrate = Math.min(config.bitrate, DEFAULT_REMOTE_BITRATE_CAP);
         }
@@ -1111,7 +1117,7 @@ private static int getFramePacingValue(Context context) {
         config.disableWarnings = prefs.getBoolean(DISABLE_TOASTS_PREF_STRING, DEFAULT_DISABLE_TOASTS);
         config.enforceDisplayMode = prefs.getBoolean(ENFORCE_DISPLAY_MODE_PREF_STRING, DEFAULT_ENFORCE_DISPLAY_MODE);
         config.useVirtualDisplay = prefs.getBoolean(USE_VIRTUAL_DISPLAY_PREF_STRING, DEFAULT_USE_VIRTUAL_DISPLAY);
-        config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY || isMediaTekSoc());
+        config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY || com.limelight.utils.DeviceClass.isDimensity(context));
         config.mtkCodec2GameMode = prefs.getBoolean(MTK_CODEC2_GAME_MODE_PREF_STRING, false);
         // "Tight Vsync" was shown in settings but never read
         config.forceTightThresholds = prefs.getBoolean(FORCE_TIGHT_THRESHOLDS_PREF_STRING, false);

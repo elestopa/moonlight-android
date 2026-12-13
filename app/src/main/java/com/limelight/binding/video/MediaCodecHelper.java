@@ -481,6 +481,36 @@ public class MediaCodecHelper {
         return false;
     }
 
+    /**
+     * Ultra Low Latency only changes anything on a hardware decoder that supports Android 11's
+     * standard low-latency mode: without the option we'd use that mode alone, with it we add
+     * the vendor keys on top. Elsewhere the vendor keys are always sent, so the option does nothing.
+     */
+    public static boolean ultraLowLatencyHasEffect() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return false;
+        }
+        try {
+            String[] mimes = {"video/avc", "video/hevc", "video/av01"};
+            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+                if (info.isEncoder() || !info.isHardwareAccelerated()) {
+                    continue;
+                }
+                for (String type : info.getSupportedTypes()) {
+                    for (String mime : mimes) {
+                        if (mime.equalsIgnoreCase(type) && decoderSupportsAndroidRLowLatency(info, mime)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Unknown: keep the option available
+            return true;
+        }
+        return false;
+    }
+
     private static boolean decoderSupportsAndroidRLowLatency(MediaCodecInfo decoderInfo, String mimeType) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             try {
