@@ -14,6 +14,8 @@ import android.net.RouteInfo;
 import android.os.Build;
 
 import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -32,6 +34,7 @@ import javax.crypto.SecretKey;
 import org.xmlpull.v1.XmlPullParserException;
 
 import com.limelight.LimeLog;
+import com.limelight.R;
 import com.limelight.nvstream.av.audio.AudioRenderer;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.http.ComputerDetails;
@@ -104,7 +107,18 @@ public class NvConnection {
         connectionAllowed.release();
     }
 
+    // Cached result of resolveServerAddress() so connection type detection doesn't
+    // perform the DNS lookup and TCP probe more than once per stream start.
+    private InetAddress resolvedServerAddress;
+
     private InetAddress resolveServerAddress() throws IOException {
+        if (resolvedServerAddress == null) {
+            resolvedServerAddress = resolveServerAddressUncached();
+        }
+        return resolvedServerAddress;
+    }
+
+    private InetAddress resolveServerAddressUncached() throws IOException {
         // Try to find an address that works for this host
         InetAddress[] addrs = InetAddress.getAllByName(context.serverAddress.address);
         for (InetAddress addr : addrs) {
@@ -127,6 +141,70 @@ public class NvConnection {
         }
     }
 
+    private static boolean routeIsOnLink(RouteInfo route) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return !route.hasGateway();
+        }
+        InetAddress gateway = route.getGateway();
+        return gateway == null || gateway.isAnyLocalAddress();
+    }
+
+    private boolean isServerOnLinkOnUnderlyingNetwork(ConnectivityManager connMgr) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return false;
+        }
+
+        InetAddress serverAddress;
+        try {
+            serverAddress = resolveServerAddress();
+        } catch (IOException e) {
+            return false;
+        }
+
+        // Only LAN addresses can be reached outside of the tunnel. This also excludes
+        // Tailscale's 100.64.0.0/10 addresses, which always go through the VPN.
+        if (!isPrivateNetworkAddress(serverAddress)) {
+            return false;
+        }
+
+        // If the VPN itself routes this address (e.g. a Tailscale subnet router for the home LAN
+        // while we're on a remote network that happens to use the same subnet), the traffic
+        // goes through the tunnel and must be treated as remote.
+        Network activeNetwork = connMgr.getActiveNetwork();
+        LinkProperties vpnProps = activeNetwork != null ? connMgr.getLinkProperties(activeNetwork) : null;
+        if (vpnProps != null) {
+            for (RouteInfo route : vpnProps.getRoutes()) {
+                if (route.getDestination().getPrefixLength() > 0 && route.matches(serverAddress)) {
+                    return false;
+                }
+            }
+        }
+
+        for (Network net : connMgr.getAllNetworks()) {
+            NetworkCapabilities caps = connMgr.getNetworkCapabilities(net);
+            if (caps == null || caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ||
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
+                continue;
+            }
+
+            LinkProperties props = connMgr.getLinkProperties(net);
+            if (props == null) {
+                continue;
+            }
+
+            for (RouteInfo route : props.getRoutes()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && route.getType() != RouteInfo.RTN_UNICAST) {
+                    continue;
+                }
+                if (route.matches(serverAddress) && routeIsOnLink(route)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private int detectServerConnectionType() {
         ConnectivityManager connMgr = (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -136,6 +214,14 @@ public class NvConnection {
                 if (netCaps != null) {
                     if (netCaps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ||
                             !netCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+                        // An always-on VPN like Tailscale or ZeroTier stays the active network
+                        // even at home. If the PC's LAN address is on-link on an underlying
+                        // Wi-Fi/Ethernet network, the traffic doesn't go through the tunnel,
+                        // so don't apply remote limits to a LAN stream.
+                        if (isServerOnLinkOnUnderlyingNetwork(connMgr)) {
+                            return StreamConfiguration.STREAM_CFG_LOCAL;
+                        }
+
                         // VPNs are treated as remote connections
                         return StreamConfiguration.STREAM_CFG_REMOTE;
                     }
@@ -221,7 +307,110 @@ public class NvConnection {
         // If we can't determine the connection type, let moonlight-common-c decide.
         return StreamConfiguration.STREAM_CFG_AUTO;
     }
+
+    // Mirrors isPrivateNetworkAddress() in moonlight-common-c so the Java side reaches the
+    // same local/remote verdict that the native code would, but early enough to apply
+    // remote-only settings (bitrate cap, packet size) before the stream starts.
+    static boolean isPrivateNetworkAddress(InetAddress addr) {
+        byte[] b = addr.getAddress();
+        if (addr instanceof Inet4Address) {
+            int a0 = b[0] & 0xFF, a1 = b[1] & 0xFF;
+            return a0 == 10 ||                              // 10.0.0.0/8
+                    (a0 == 172 && (a1 & 0xF0) == 16) ||     // 172.16.0.0/12
+                    (a0 == 192 && a1 == 168) ||             // 192.168.0.0/16
+                    (a0 == 169 && a1 == 254) ||             // 169.254.0.0/16
+                    addr.isLoopbackAddress();
+        }
+        else if (addr instanceof Inet6Address) {
+            int a0 = b[0] & 0xFF, a1 = b[1] & 0xFF;
+            return (a0 == 0xFE && (a1 & 0xC0) == 0x80) ||   // fe80::/10
+                    (a0 == 0xFE && (a1 & 0xC0) == 0xC0) ||  // fec0::/10
+                    (a0 & 0xFE) == 0xFC ||                  // fc00::/7
+                    addr.isLoopbackAddress();
+        }
+        return false;
+    }
+
+    // Called when detectServerConnectionType() couldn't decide. This is the common case when
+    // playing over the Internet on Wi-Fi: the server only matches the default route, which
+    // has a gateway, so the route check above is inconclusive.
+    private int classifyByServerAddress() {
+        InetAddress serverAddress;
+        try {
+            serverAddress = resolveServerAddress();
+        } catch (IOException e) {
+            return StreamConfiguration.STREAM_CFG_AUTO;
+        }
+
+        if (serverAddress instanceof Inet6Address && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            // We can't rule out a NAT64-synthesized address without getNat64Prefix(),
+            // so leave the decision to moonlight-common-c.
+            return StreamConfiguration.STREAM_CFG_AUTO;
+        }
+
+        return isPrivateNetworkAddress(serverAddress) ?
+                StreamConfiguration.STREAM_CFG_LOCAL : StreamConfiguration.STREAM_CFG_REMOTE;
+    }
+
+    // Packet size for remote streams. 1024 bytes is the conservative IPv4 default. We can
+    // safely use 1184 when the path guarantees a 1280 byte MTU: native IPv6 (minimum MTU
+    // 1280 per RFC 8200) or a VPN tunnel interface with MTU >= 1280 (Tailscale/WireGuard
+    // use 1280, ZeroTier 2800). Bigger packets mean ~15% fewer packets per frame, so less
+    // per-packet overhead and fewer FEC shards lost to a single burst.
+    private int getRemotePacketSize() {
+        final int conservative = 1024;
+        final int mtu1280Safe = 1184;
+
+        InetAddress serverAddress = resolvedServerAddress;
+        if (serverAddress == null) {
+            return conservative;
+        }
+
+        ConnectivityManager connMgr = (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+        Network activeNetwork = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? connMgr.getActiveNetwork() : null;
+        LinkProperties linkProperties = activeNetwork != null ? connMgr.getLinkProperties(activeNetwork) : null;
+        NetworkCapabilities netCaps = activeNetwork != null ? connMgr.getNetworkCapabilities(activeNetwork) : null;
+
+        if (serverAddress instanceof Inet6Address) {
+            // With a hostname (e.g. DDNS) that has both A and AAAA records, moonlight-common-c
+            // does its own lookup and may end up on IPv4, so only trust IPv6 when the address
+            // is a literal or the name has no IPv4 records at all.
+            try {
+                for (InetAddress addr : InetAddress.getAllByName(context.serverAddress.address)) {
+                    if (addr instanceof Inet4Address) {
+                        return conservative;
+                    }
+                }
+            } catch (IOException e) {
+                return conservative;
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && linkProperties != null) {
+                IpPrefix nat64Prefix = linkProperties.getNat64Prefix();
+                if (nat64Prefix == null || !nat64Prefix.contains(serverAddress)) {
+                    return mtu1280Safe;
+                }
+            }
+            return conservative;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && netCaps != null && linkProperties != null &&
+                netCaps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+                linkProperties.getMtu() >= 1280) {
+            return mtu1280Safe;
+        }
+
+        return conservative;
+    }
     
+    public int getNegotiatedBitrate() {
+        return context.negotiatedBitrate;
+    }
+
+    public boolean isRemoteConnection() {
+        return context.negotiatedRemoteStreaming == StreamConfiguration.STREAM_CFG_REMOTE;
+    }
+
     private boolean startApp() throws XmlPullParserException, IOException
     {
         NvHTTP h = new NvHTTP(context.serverAddress, context.httpsPort, uniqueId, context.serverCert, cryptoProvider);
@@ -285,14 +474,36 @@ public class NvConnection {
         // We will perform some connection type detection if the caller asked for it
         if (context.streamConfig.getRemote() == StreamConfiguration.STREAM_CFG_AUTO) {
             context.negotiatedRemoteStreaming = detectServerConnectionType();
+            if (context.negotiatedRemoteStreaming == StreamConfiguration.STREAM_CFG_AUTO) {
+                context.negotiatedRemoteStreaming = classifyByServerAddress();
+            }
             context.negotiatedPacketSize =
                     context.negotiatedRemoteStreaming == StreamConfiguration.STREAM_CFG_REMOTE ?
-                            1024 : context.streamConfig.getMaxPacketSize();
+                            getRemotePacketSize() : context.streamConfig.getMaxPacketSize();
         }
         else {
             context.negotiatedRemoteStreaming = context.streamConfig.getRemote();
             context.negotiatedPacketSize = context.streamConfig.getMaxPacketSize();
         }
+
+        // Apply the remote bitrate cap. Over the Internet the bottleneck is usually the host's
+        // upload or the client's mobile/hotel link, not the LAN, and Sunshine/Apollo can't
+        // change the bitrate mid-stream, so starting too high means a whole session of
+        // packet loss and frame drops.
+        context.negotiatedBitrate = context.streamConfig.getBitrate();
+        int remoteBitrate = context.streamConfig.getRemoteBitrate();
+        if (context.negotiatedRemoteStreaming == StreamConfiguration.STREAM_CFG_REMOTE &&
+                remoteBitrate > 0 && remoteBitrate < context.negotiatedBitrate) {
+            context.negotiatedBitrate = remoteBitrate;
+            context.connListener.displayTransientMessage(
+                    appContext.getString(R.string.conn_remote_bitrate_capped, remoteBitrate / 1000f));
+        }
+
+        LimeLog.info("Connection type: " +
+                (context.negotiatedRemoteStreaming == StreamConfiguration.STREAM_CFG_REMOTE ? "remote" :
+                        context.negotiatedRemoteStreaming == StreamConfiguration.STREAM_CFG_LOCAL ? "local" : "auto") +
+                ", packet size: " + context.negotiatedPacketSize +
+                ", bitrate: " + context.negotiatedBitrate + " Kbps");
         
         //
         // Video stream format will be decided during the RTSP handshake
@@ -460,7 +671,7 @@ public class NvConnection {
                             context.serverAppVersion, context.serverGfeVersion, context.rtspSessionUrl,
                             context.serverCodecModeSupport,
                             context.negotiatedWidth, context.negotiatedHeight,
-                            context.streamConfig.getRefreshRate(), context.streamConfig.getBitrate(),
+                            context.streamConfig.getRefreshRate(), context.negotiatedBitrate,
                             context.negotiatedPacketSize, context.negotiatedRemoteStreaming,
                             context.streamConfig.getAudioConfiguration().toInt(),
                             context.streamConfig.getSupportedVideoFormats(),
