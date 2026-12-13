@@ -136,7 +136,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
-    private final static int AUTO_PROFILE_ID = 21;
+    private final static int AUTO_PROFILE_ID = 22;
     private final static int PAIR_ID_OTP = 21;
 
     private void initializeViews() {
