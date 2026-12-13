@@ -46,6 +46,7 @@ public class MediaCodecHelper {
     private static final List<String> kirinDecoderPrefixes;
     private static final List<String> exynosDecoderPrefixes;
     private static final List<String> amlogicDecoderPrefixes;
+    private static final List<String> realtekDecoderPrefixes;
     private static final List<String> knownVendorLowLatencyOptions;
 
     public static final boolean SHOULD_BYPASS_SOFTWARE_BLOCK =
@@ -273,6 +274,10 @@ public class MediaCodecHelper {
     }
 
     static {
+        realtekDecoderPrefixes = new LinkedList<>();
+        realtekDecoderPrefixes.add("omx.realtek");
+        realtekDecoderPrefixes.add("c2.realtek");
+
         amlogicDecoderPrefixes = new LinkedList<>();
 
         amlogicDecoderPrefixes.add("omx.amlogic");
@@ -568,7 +573,10 @@ public class MediaCodecHelper {
             // ALONSOJR1980: "low-latency" is not enough, continuing to add specific extensions
         }
 
+        // vdec-lowlatency is a MediaTek/Amazon ACodec extension. Realtek's Codec2 decoders
+        // (TCL G10 / RTD2875P) are not built on that ACodec, so don't send it there.
         if (tryNumber < 2 &&
+                !isDecoderInList(realtekDecoderPrefixes, decoderInfo.getName()) &&
                 (!Build.MANUFACTURER.equalsIgnoreCase("xiaomi") || Build.VERSION.SDK_INT > Build.VERSION_CODES.M)) {
             // MediaTek decoders don't use vendor-defined keys for low latency mode. Instead, they have a modified
             // version of AOSP's ACodec.cpp which supports the "vdec-lowlatency" option. This option is passed down
@@ -933,6 +941,15 @@ public class MediaCodecHelper {
         }
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && (!decoderInfo.isHardwareAccelerated() || decoderInfo.isSoftwareOnly())) {
             LimeLog.info("Disallowing HEVC on software decoder: " + decoderInfo.getName());
+            return false;
+        }
+
+        // Realtek Codec2 HEVC (c2.realtek.video.hevc.decoder on a TCL G10, RTD2875P, Android 14)
+        // stops producing output about one second into a stream: input buffers are never
+        // returned, no error is raised. H.264 and AV1 on the same decoder family run fine.
+        // Don't pick it automatically; "Force HEVC" still uses it.
+        if (decoderInfo.getName().toLowerCase(Locale.US).startsWith("c2.realtek")) {
+            LimeLog.info("Not using HEVC by default on Realtek Codec2 decoder (output stalls): " + decoderInfo.getName());
             return false;
         }
 
