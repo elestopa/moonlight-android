@@ -1036,10 +1036,9 @@
             android:title="@string/title_debug_info"
             app:iconSpaceReserved="false" />
 
-        <com.limelight.preferences.WebLauncherPreference
-            url="https://github.com/elestopa/moonlight-android/releases"
+        <com.limelight.preferences.CheckUpdatePreference
             android:key="option_software_release"
-            android:summary="@string/summary_software_update"
+            android:summary="@string/updater_pref_summary"
             android:title="@string/title_software_update"
             app:iconSpaceReserved="false" />
 
