@@ -1604,6 +1604,10 @@ public class MediaCodecHelper {
             safeSet(videoFormat, MediaFormat.KEY_PRIORITY, 0);
             }
         }
+    public static boolean isMediaTekDecoder(String decoderName) {
+        return isDecoderInList(mtkDecoderPrefixes, decoderName);
+    }
+
     /** Apply framework low-latency after codec.start() on API 30+. */
     public static void applyFrameworkLowLatencyPostStart(final android.media.MediaCodec codec) {
         if (codec == null) return;

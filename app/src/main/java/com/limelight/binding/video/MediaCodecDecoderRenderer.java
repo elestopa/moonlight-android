@@ -560,6 +560,13 @@ this.prefs = prefs;
 
         if (hevcDecoder != null) {
             refFrameInvalidationHevc = MediaCodecHelper.decoderSupportsRefFrameInvalidationHevc(hevcDecoder);
+            if (refFrameInvalidationHevc && requestedHdr && MediaCodecHelper.isMediaTekDecoder(hevcDecoder.getName()) &&
+                    com.limelight.utils.DeviceClass.isTv(activity) && !com.limelight.utils.DeviceClass.isFireTv(activity)) {
+                // Precaution, not reproduced: an unknown TCL TV smeared colours in HDR over the Internet.
+                // Recover from packet loss with a full IDR frame there instead of reference invalidation.
+                LimeLog.info("Not using reference frame invalidation for HDR on this MediaTek TV");
+                refFrameInvalidationHevc = false;
+            }
             hevcOptimalSlicesPerFrame = MediaCodecHelper.getDecoderOptimalSlicesPerFrame(hevcDecoder.getName());
 
             if (refFrameInvalidationHevc) {
