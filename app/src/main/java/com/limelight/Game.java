@@ -4397,15 +4397,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                                     com.limelight.preferences.PreferenceConfiguration prefConfig) {
         try {
             final boolean lfrOn = (prefConfig != null && prefConfig.preferLowerDelays);
+            final boolean tightOn = (prefConfig != null && prefConfig.forceTightThresholds);
 
-            if (prefConfig != null) {
-                prefConfig.framePacing = lfrOn
-                        ? PreferenceConfiguration.FRAME_PACING_MIN_LATENCY
-                        : PreferenceConfiguration.FRAME_PACING_BALANCED;
+            // LFR needs minimum-latency pacing. Otherwise keep the user's "Frame pacing" choice:
+            // it used to be overwritten with Balanced here, so the setting had no effect.
+            if (prefConfig != null && lfrOn) {
+                prefConfig.framePacing = PreferenceConfiguration.FRAME_PACING_MIN_LATENCY;
             }
 
             decoderRenderer.applyLatencyProfile(lfrOn);
-            decoderRenderer.setForceTightThresholds(lfrOn);
+            // "Tight Vsync" applies on its own too, not only together with LFR
+            decoderRenderer.setForceTightThresholds(lfrOn || tightOn);
         } catch (Throwable ignored) {}
         }
     }

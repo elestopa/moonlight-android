@@ -147,6 +147,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             setShouldDockBigOverlays(false);
         }
 
+        // Device-specific defaults must be written before the XML defaults fill in the rest
+        PreferenceConfiguration.applyDeviceSpecificDefaults(this);
+
         // Set default preferences if we've never been run
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
 
