@@ -1,0 +1,501 @@
+package com.limelight.utils;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.PendingIntent;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInstaller;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.limelight.LimeLog;
+import com.limelight.R;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+import java.util.Locale;
+
+/**
+ * Downloads a Diana release APK and installs it over the running app, without a browser.
+ *
+ * The APK is streamed straight into a PackageInstaller session, so no APK file is ever stored
+ * where the user can see it, and the device needs room for only one copy (Fire TV sticks and
+ * cheap TVs are often almost full). Android discards the session data once the install ends or
+ * the session is abandoned, which is the "delete the APK after installing" step.
+ *
+ * Safety: the session is locked to our own package name (setAppPackageName), so Android refuses
+ * any APK that is not Diana; as an update, Android also refuses an APK signed with another key.
+ * When GitHub gives the asset's SHA-256 we check it before committing, so a broken download
+ * is never offered for install.
+ *
+ * Android always shows its own "install this update?" screen for apps installed outside a store
+ * (no silent install without root or device owner), and, the first time, the app needs the
+ * "install unknown apps" permission. Both screens work with a TV remote.
+ */
+public final class SelfUpdater {
+    private SelfUpdater() {}
+
+    static final String ACTION_INSTALL_STATUS = "com.limelight.DIANA_UPDATE_STATUS";
+
+    // SHA-256 of the certificate that signs the published Diana releases (CI key "CN=Diana",
+    // the same since at least diana-36). An installed Diana signed with another key, such as
+    // an old build signed with a debug key, can't be updated in place: Android refuses it.
+    static final String RELEASE_CERT_SHA256 =
+            "1c3a5d17e4bfcb94a7dd549dd244e3770be0313abfca806913fb51b05703bec1";
+
+    /**
+     * True when this Diana is signed with the release key, false when it isn't, null when we
+     * can't tell (then we try the update and let Android decide).
+     */
+    static Boolean signedWithReleaseKey(Context context) {
+        try {
+            android.content.pm.PackageManager pm = context.getPackageManager();
+            android.content.pm.Signature[] sigs;
+            if (Build.VERSION.SDK_INT >= 28) {
+                android.content.pm.SigningInfo info = pm.getPackageInfo(context.getPackageName(),
+                        android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+                sigs = info == null ? null : info.getApkContentsSigners();
+            } else {
+                //noinspection deprecation
+                sigs = pm.getPackageInfo(context.getPackageName(),
+                        android.content.pm.PackageManager.GET_SIGNATURES).signatures;
+            }
+            if (sigs == null || sigs.length == 0) {
+                return null;
+            }
+            for (android.content.pm.Signature sig : sigs) {
+                String sha = toHex(MessageDigest.getInstance("SHA-256").digest(sig.toByteArray()));
+                if (RELEASE_CERT_SHA256.equals(sha)) {
+                    return true;
+                }
+                LimeLog.info("SelfUpdater: installed with certificate " + sha);
+            }
+            return false;
+        } catch (Exception e) {
+            LimeLog.info("SelfUpdater: can't read own signature: " + e);
+            return null;
+        }
+    }
+
+    /**
+     * This Diana was signed with another key, so the update can't go on top of it. Explain that
+     * it has to be uninstalled and installed again once, and offer to uninstall it.
+     */
+    static void showReinstallDialog(final Activity activity, UpdateChecker.Release release, final Runnable onSkip) {
+        int how = DeviceClass.isTv(activity) ? R.string.updater_reinstall_how_tv : R.string.updater_reinstall_how_phone;
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
+                .setTitle(R.string.updater_reinstall_title)
+                .setMessage(activity.getString(R.string.updater_reinstall_message, release.name) +
+                        "\n\n" + activity.getString(how))
+                .setPositiveButton(R.string.updater_reinstall_uninstall, (d, w) -> {
+                    try {
+                        //noinspection deprecation
+                        activity.startActivity(new Intent(Intent.ACTION_UNINSTALL_PACKAGE,
+                                Uri.parse("package:" + activity.getPackageName())));
+                    } catch (Exception e) {
+                        LimeLog.info("SelfUpdater: can't open uninstall: " + e);
+                        try {
+                            activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:" + activity.getPackageName())));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                })
+                .setNegativeButton(R.string.update_available_later, null);
+        if (onSkip != null) {
+            builder.setNeutralButton(R.string.update_available_skip, (d, w) -> onSkip.run());
+        }
+        final AlertDialog dialog = builder.create();
+        // "Later" first: uninstalling loses the paired PCs, so it must be a deliberate choice
+        dialog.setOnShowListener(d -> {
+            Button b = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            if (b != null) {
+                b.setFocusable(true);
+                b.requestFocus();
+            }
+        });
+        dialog.show();
+    }
+
+    // Release waiting for the user to grant "install unknown apps" in Settings
+    private static UpdateChecker.Release pendingRelease;
+    private static volatile boolean busy;
+
+    /** Called from the "Update" button of the new-version dialog. */
+    static void start(Activity activity, UpdateChecker.Release release) {
+        if (busy) {
+            return;
+        }
+        if (release.apkUrl == null) {
+            // No APK for this device in the release: fall back to the release page
+            openInBrowser(activity, release.pageUrl);
+            return;
+        }
+        if (Boolean.FALSE.equals(signedWithReleaseKey(activity))) {
+            // Android would refuse it after the download: say so now
+            showReinstallDialog(activity, release, null);
+            return;
+        }
+        if (!canInstall(activity)) {
+            pendingRelease = release;
+            showPermissionDialog(activity);
+            return;
+        }
+        download(activity, release);
+    }
+
+    /**
+     * Called from PcView.onResume: when the user comes back from Settings after allowing
+     * "install unknown apps", go on with the update they asked for.
+     */
+    public static void onResume(Activity activity) {
+        UpdateChecker.Release release = pendingRelease;
+        if (release != null && canInstall(activity)) {
+            pendingRelease = null;
+            download(activity, release);
+        }
+    }
+
+    /** Drops install sessions and APK files left by an update that never finished. */
+    static void cleanUp(Context context) {
+        try {
+            PackageInstaller installer = context.getPackageManager().getPackageInstaller();
+            for (PackageInstaller.SessionInfo info : installer.getMySessions()) {
+                if (!busy) {
+                    LimeLog.info("SelfUpdater: abandoning leftover session " + info.getSessionId());
+                    installer.abandonSession(info.getSessionId());
+                }
+            }
+        } catch (Exception e) {
+            LimeLog.info("SelfUpdater: cleanup failed: " + e);
+        }
+        // Leftovers of an older Diana that downloaded to cache
+        File[] old = context.getCacheDir().listFiles((dir, name) -> name.endsWith(".apk"));
+        if (old != null) {
+            for (File f : old) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }
+    }
+
+    private static boolean canInstall(Context context) {
+        return Build.VERSION.SDK_INT < 26 || context.getPackageManager().canRequestPackageInstalls();
+    }
+
+    private static void showPermissionDialog(final Activity activity) {
+        int steps;
+        if (DeviceClass.isFireTv(activity)) {
+            steps = R.string.updater_permission_steps_firetv;
+        } else if (DeviceClass.isTv(activity)) {
+            steps = R.string.updater_permission_steps_tv;
+        } else {
+            steps = R.string.updater_permission_steps_phone;
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.updater_permission_title)
+                .setMessage(activity.getString(R.string.updater_permission_message) + "\n\n" +
+                        activity.getString(steps))
+                .setPositiveButton(R.string.updater_permission_open, (d, w) -> openInstallSettings(activity))
+                .setNegativeButton(R.string.update_available_later, (d, w) -> pendingRelease = null)
+                .setOnCancelListener(d -> pendingRelease = null)
+                .create();
+        focusPositiveOnShow(dialog);
+        dialog.show();
+    }
+
+    private static void openInstallSettings(Activity activity) {
+        // The per-app screen exists on phones and most TVs (Android 8+); some TV and Fire TV
+        // builds lack it, so fall back to the security screen, then to Settings itself.
+        Intent[] candidates = new Intent[] {
+                Build.VERSION.SDK_INT >= 26 ?
+                        new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + activity.getPackageName())) : null,
+                new Intent(Settings.ACTION_SECURITY_SETTINGS),
+                new Intent(Settings.ACTION_SETTINGS),
+        };
+        for (Intent intent : candidates) {
+            if (intent == null) {
+                continue;
+            }
+            try {
+                activity.startActivity(intent);
+                return;
+            } catch (ActivityNotFoundException | SecurityException e) {
+                LimeLog.info("SelfUpdater: no settings screen for " + intent.getAction());
+            }
+        }
+        Toast.makeText(activity, R.string.updater_permission_manual, Toast.LENGTH_LONG).show();
+    }
+
+    private static final class ProgressUi {
+        final AlertDialog dialog;
+        final ProgressBar bar;
+        final TextView text;
+
+        ProgressUi(Activity activity, Runnable onCancel) {
+            int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
+            LinearLayout layout = new LinearLayout(activity);
+            layout.setOrientation(LinearLayout.VERTICAL);
+            layout.setPadding(pad, pad / 2, pad, 0);
+
+            bar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+            bar.setMax(100);
+            bar.setIndeterminate(true);
+            layout.addView(bar, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            text = new TextView(activity);
+            text.setGravity(Gravity.END);
+            layout.addView(text);
+
+            dialog = new AlertDialog.Builder(activity)
+                    .setTitle(R.string.updater_downloading)
+                    .setView(layout)
+                    .setCancelable(false)
+                    .setNegativeButton(android.R.string.cancel, (d, w) -> onCancel.run())
+                    .create();
+            dialog.setOnShowListener(d -> {
+                // The only button: give it focus so the remote's OK/Back act on it
+                Button cancel = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+                if (cancel != null) {
+                    cancel.setFocusable(true);
+                    cancel.requestFocus();
+                }
+            });
+        }
+
+        void update(long done, long total) {
+            if (total > 0) {
+                bar.setIndeterminate(false);
+                bar.setProgress((int) (done * 100 / total));
+                text.setText(String.format(Locale.ROOT, "%.1f / %.1f MB", done / 1048576.0, total / 1048576.0));
+            } else {
+                text.setText(String.format(Locale.ROOT, "%.1f MB", done / 1048576.0));
+            }
+        }
+
+        void dismiss() {
+            try {
+                dialog.dismiss();
+            } catch (Exception ignored) {
+                // Activity already gone
+            }
+        }
+    }
+
+    private static void download(final Activity activity, final UpdateChecker.Release release) {
+        if (busy || activity.isFinishing()) {
+            return;
+        }
+
+        // Room for one copy of the APK plus a margin for the install itself
+        if (release.apkSize > 0) {
+            long free = Environment.getDataDirectory().getUsableSpace();
+            long needed = release.apkSize * 2 + 20L * 1024 * 1024;
+            if (free < needed) {
+                showError(activity, activity.getString(R.string.updater_no_space,
+                        (needed - free) / 1048576 + 1));
+                return;
+            }
+        }
+
+        busy = true;
+        LimeLog.info("SelfUpdater: downloading build " + release.build + " from " + release.apkUrl);
+        final Context app = activity.getApplicationContext();
+        final Handler main = new Handler(Looper.getMainLooper());
+        final boolean[] cancelled = {false};
+        final ProgressUi ui = new ProgressUi(activity, () -> cancelled[0] = true);
+        ui.dialog.show();
+
+        new Thread(() -> {
+            PackageInstaller installer = app.getPackageManager().getPackageInstaller();
+            int sessionId = -1;
+            PackageInstaller.Session session = null;
+            String error = null;
+            boolean committed = false;
+            try {
+                PackageInstaller.SessionParams params =
+                        new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                params.setAppPackageName(app.getPackageName());
+                if (release.apkSize > 0) {
+                    params.setSize(release.apkSize);
+                }
+                if (Build.VERSION.SDK_INT >= 31) {
+                    // Updating ourselves: Android 12+ can skip its prompt when it allows it
+                    params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+                }
+                sessionId = installer.createSession(params);
+                session = installer.openSession(sessionId);
+
+                streamApk(release, session, cancelled, (done, total) -> main.post(() -> ui.update(done, total)));
+
+                if (cancelled[0]) {
+                    throw new InterruptedException();
+                }
+
+                Intent status = new Intent(app, UpdateInstallReceiver.class).setAction(ACTION_INSTALL_STATUS);
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                if (Build.VERSION.SDK_INT >= 31) {
+                    // The installer fills in the status extras
+                    flags |= PendingIntent.FLAG_MUTABLE;
+                }
+                PendingIntent pi = PendingIntent.getBroadcast(app, sessionId, status, flags);
+                session.commit(pi.getIntentSender());
+                committed = true;
+                LimeLog.info("SelfUpdater: session " + sessionId + " committed for build " + release.build);
+            } catch (InterruptedException e) {
+                LimeLog.info("SelfUpdater: cancelled");
+            } catch (ChecksumException e) {
+                error = app.getString(R.string.updater_error_corrupt);
+            } catch (Exception e) {
+                LimeLog.warning("SelfUpdater: download failed: " + e);
+                error = app.getString(R.string.updater_error_download, String.valueOf(e.getMessage()));
+            } finally {
+                if (session != null) {
+                    session.close();
+                }
+                if (!committed && sessionId >= 0) {
+                    // Discards the partial APK
+                    try {
+                        installer.abandonSession(sessionId);
+                    } catch (Exception ignored) {
+                    }
+                }
+                busy = false;
+            }
+
+            final String finalError = error;
+            final boolean finalCommitted = committed;
+            main.post(() -> {
+                ui.dismiss();
+                if (finalError != null) {
+                    showError(activity, finalError);
+                } else if (finalCommitted) {
+                    Toast.makeText(app, R.string.updater_installing, Toast.LENGTH_LONG).show();
+                }
+            });
+        }, "SelfUpdater").start();
+    }
+
+    private interface ProgressListener {
+        void onProgress(long done, long total);
+    }
+
+    private static final class ChecksumException extends IOException {
+        ChecksumException() {
+            super("SHA-256 mismatch");
+        }
+    }
+
+    private static void streamApk(UpdateChecker.Release release, PackageInstaller.Session session,
+                                  boolean[] cancelled, ProgressListener listener) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(release.apkUrl).openConnection();
+        try {
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", "Diana-Updater");
+            if (conn.getResponseCode() != 200) {
+                throw new IOException("HTTP " + conn.getResponseCode());
+            }
+            long total = conn.getContentLength() > 0 ? conn.getContentLength() : release.apkSize;
+
+            MessageDigest sha = MessageDigest.getInstance("SHA-256");
+            try (InputStream in = conn.getInputStream();
+                 OutputStream out = session.openWrite("diana.apk", 0, total > 0 ? total : -1)) {
+                byte[] buf = new byte[64 * 1024];
+                long done = 0, lastReport = 0;
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    if (cancelled[0]) {
+                        return;
+                    }
+                    out.write(buf, 0, n);
+                    sha.update(buf, 0, n);
+                    done += n;
+                    if (done - lastReport >= 256 * 1024) {
+                        lastReport = done;
+                        listener.onProgress(done, total);
+                    }
+                }
+                session.fsync(out);
+                listener.onProgress(done, total);
+                if (total > 0 && done != total) {
+                    throw new IOException("incomplete download (" + done + "/" + total + ")");
+                }
+            }
+
+            String got = toHex(sha.digest());
+            if (release.apkSha256 != null && !release.apkSha256.equalsIgnoreCase(got)) {
+                LimeLog.warning("SelfUpdater: SHA-256 mismatch, expected " + release.apkSha256 + " got " + got);
+                throw new ChecksumException();
+            }
+            LimeLog.info("SelfUpdater: downloaded " + release.apkUrl + " sha256=" + got +
+                    (release.apkSha256 != null ? " (verified)" : " (no digest from GitHub)"));
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private static String toHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(String.format(Locale.ROOT, "%02x", b));
+        }
+        return sb.toString();
+    }
+
+    static void showError(Activity activity, String message) {
+        if (activity.isFinishing() || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) {
+            Toast.makeText(activity.getApplicationContext(), message, Toast.LENGTH_LONG).show();
+            return;
+        }
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.updater_error_title)
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, null)
+                .create();
+        focusPositiveOnShow(dialog);
+        dialog.show();
+    }
+
+    static void focusPositiveOnShow(final AlertDialog dialog) {
+        dialog.setOnShowListener(d -> {
+            Button b = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (b != null) {
+                b.setFocusable(true);
+                b.requestFocus();
+            }
+        });
+    }
+
+    static void openInBrowser(Activity activity, String url) {
+        if (url == null) {
+            return;
+        }
+        try {
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            LimeLog.info("SelfUpdater: no app to open " + url);
+        }
+    }
+}

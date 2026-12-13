@@ -1,0 +1,76 @@
+# Changelog
+
+[Español](CHANGELOG.es.md) · **English** · [Back to the README](README.md)
+
+Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `diana-N`. On a TV, Downloader code **8141310** always gets the latest one.
+
+## Version of 13 December 2026
+
+### Update from inside the app
+- The new version notice no longer sends you to GitHub: the **Update** button downloads the right APK (TV or phone) with a progress bar and opens Android's installer. Designed to be used with a TV and Fire TV remote.
+- No APK is left on the device. Before installing, the file is checked against the published one.
+- The first time, it explains how to allow app installs on Fire TV, Android/Google TV and phones. If space is short, it tells you how many MB to free.
+- If your Diana was installed from an old build signed with another key, it explains the one-time reinstall, and from then on it updates by itself.
+- *Settings → Updates* checks and installs right away.
+
+### Bitrate away from home
+- Fixed: the Internet bitrate showed 47 Mbps by default (the home value). It's now **Automatic**.
+- One setting, *Video bitrate away from home*, for Internet, VPN and mobile data. It replaces *Bitrate on metered networks*.
+- On mobile data, automatic starts at 10 Mbps and never goes above 20.
+
+### Full range test
+- Next to *Force full range video* there's a visual test: a pattern played through the same decoder as the stream. If you can tell all the white boxes apart, the setting is turned on; if they blend, it's turned off.
+
+### Realtek and MediaTek TVs
+- Realtek TVs (like the TCL Smart TV Pro G10): decoder low latency is no longer forced. With it, HEVC stalled and flickered black after each start. Without it, zero stalls at 1080p and 4K, with and without HDR.
+- MediaTek TVs with HDR (not Fire TV): after data loss, a full frame (IDR) is requested instead of RFI. This is a precaution, not yet tested on a MediaTek device.
+
+### Smoother TV playback
+- With *Video frame pacing: Balanced*, each frame is scheduled for its own screen refresh instead of being released late, so Android no longer drops frames silently (Android 13+). On the TCL Smart TV Pro G10, repeated frames dropped from 11 % to under 3 % and latency from about 77 to 54 ms.
+- New setting *Sync frames to the screen (Balanced)*: Automatic (Realtek TVs only), Always or Never.
+- The full stats overlay shows the FPS that actually reach the screen and how long each frame takes to get there.
+
+## diana-56
+- **Settings → Misc → Report for GitHub** button: prepares a device or bug report without private data and shows it to you before sending.
+- New GitHub Issues forms for device and bug reports.
+
+## diana-54
+- README in English and Spanish, and missing app texts translated.
+
+## diana-52
+- Warning when you're about to resume a game with a different resolution or fps (changing it with the game open can crash the PC).
+- Automatic profile per PC: one for home and one for away, applied when connecting.
+- Export and import settings, profiles, on-screen controls and key mappings.
+- Adaptive Internet bitrate: starts at 20 Mbps and learns from each session with each PC.
+- Wake the PC over the Internet (Wake-on-LAN) with optional address and port.
+
+## diana-49
+- `diana-tv.apk` contains 32-bit and 64-bit code: it installs on TVs with a 32-bit system like the Fire TV 4K Max.
+- Defaults per device (resolution, codec and bitrate) for Dimensity phones, Fire TV and Realtek or MediaTek TVs.
+
+## diana-45 and diana-47
+- Only two APKs per version: `diana-tv.apk` and `diana-movil.apk`. The 3 most recent versions are kept.
+- Release build, polished texts and translation.
+
+## diana-41
+- Install on TV and Fire TV with Downloader (code 8141310).
+
+## diana-37 (first Diana version)
+**MediaTek / Dimensity phones**
+- Decoder ultra low latency on by default. On the Poco X6 Pro with AV1, decoding went from 11.9 to 7.0 ms and stutter from 27 % to 2 %.
+- *Balanced* frame pacing by default, and the frame pacing setting is finally respected. *Tight Vsync* works again.
+- ADPF and sustained performance mode fixed. MediaTek Codec2 keys corrected.
+
+**Android TV, Google TV and Fire TV**
+- Device type and Fire TV model detection to pick good values.
+- Automatic decoder restart if it freezes.
+- HDMI game mode (ALLM) on Android 11+ and decoder game mode for MediaTek TVs.
+- Warning at start if Miracast is on in the TV.
+
+**Internet play**
+- STUN fixed: Diana finds the PC away from home without a VPN.
+- Bitrate cap away from home and better home/away detection (Tailscale and ZeroTier at home now count as local).
+
+**Other**
+- Own name, icon and TV banner. Installs next to Moonlight or Artemis.
+- New version notice and builds published automatically in Releases.

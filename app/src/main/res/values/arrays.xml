@@ -136,6 +136,17 @@
         <item>smoothness</item>
     </string-array>
 
+    <string-array name="vsync_present_names">
+        <item>@string/vsync_present_auto</item>
+        <item>@string/vsync_present_on</item>
+        <item>@string/vsync_present_off</item>
+    </string-array>
+    <string-array name="vsync_present_values" translatable="false">
+        <item>auto</item>
+        <item>on</item>
+        <item>off</item>
+    </string-array>
+
     <string-array name="analog_scrolling_names">
         <item>@string/analogscroll_none</item>
         <item>@string/analogscroll_right</item>

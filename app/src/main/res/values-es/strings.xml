@@ -297,8 +297,9 @@
     <string name="title_edit_profile">Editar perfil</string>
     <string name="title_checkbox_mtk_codec2_game_mode">Modo juego del decodificador MediaTek (TV)</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">Para TVs MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps. Usa el modo juego del propio decodificador; puede añadir alrededor de un frame de latencia. Solo se aplica si el decodificador lo admite.</string>
-    <string name="title_seekbar_remote_bitrate">Bitrate de vídeo por Internet</string>
-    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar fuera de casa (Internet, VPN como Tailscale/ZeroTier o datos móviles). Mantenlo por debajo de la velocidad de subida de tu PC.\n0 = automático: empieza en 20 Mbps y se ajusta solo para cada PC según cómo fueron las partidas anteriores.</string>
+    <string name="title_seekbar_remote_bitrate">Bitrate de vídeo fuera de casa</string>
+    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar por Internet, VPN (Tailscale, ZeroTier) o datos móviles. En la red de casa siempre se usa el bitrate de arriba.\nAutomático (0): empieza en 20 Mbps, o en 10 con redes de uso medido como los datos móviles, y se ajusta solo para cada PC según cómo fueron las partidas anteriores. En redes de uso medido nunca pasa de 20.</string>
+    <string name="seekbar_automatic">Automático</string>
     <string name="conn_remote_bitrate_capped">Conexión remota: bitrate limitado a %1$.1f Mbps</string>
     <string name="miracast_notice_title">La duplicación de pantalla puede causar tirones</string>
     <string name="miracast_notice_message">Esta TV tiene activado el receptor de duplicación de pantalla (Miracast). Mientras espera a un móvil, desconecta el Wi-Fi un instante cada segundo más o menos, y eso puede causar tirones y picos de latencia. Si no lo usas, desactívalo en los ajustes de la TV.</string>
@@ -342,8 +343,6 @@
     <string name="applist_menu_export_launcher">Exportar acceso directo</string>
     <string name="category_general_settings">Ajustes generales</string>
     <string name="category_video_settings">Ajustes de vídeo</string>
-    <string name="title_seekbar_metered_bitrate">Bitrate en redes de datos limitados</string>
-    <string name="summary_seekbar_metered_bitrate">Un bitrate alto gasta más datos; uno bajo mejora la fluidez en redes limitadas.\nPon 0 para usar ¼ del bitrate de arriba.</string>
     <string name="title_resolution_scale_factor">Factor de escala de resolución</string>
     <string name="summary_resolution_scale_factor">La resolución de la pantalla virtual que se pide al servidor se multiplica por este factor. No cambia la resolución de la transmisión.\nPor ejemplo, 120% convierte 2000x1000 en 2400x1200.\nUn factor mayor mejora la imagen en algunos juegos.\nRequiere Apollo.</string>
     <string name="resolution_prefix_custom">Personalizada</string>
@@ -715,4 +714,10 @@
     <string name="toast_language_reset">Se ha restablecido el idioma por defecto. Reinicia la app.</string>
     <string name="mode_guard_native">nativa @ %1$d fps</string>
     <string name="export_launcher_computer_details_incomplete">No se puede exportar: faltan datos del PC.</string>
+    <string name="title_vsync_present">Sincronizar fotogramas con la pantalla (Equilibrado)</string>
+    <string name="summary_vsync_present">Android 13 o superior. Cada fotograma se asigna a su propio refresco de pantalla en cuanto se decodifica, así el sistema no tira fotogramas y llegan antes a la pantalla. En automático se activa en las TV con Realtek.</string>
+    <string name="vsync_present_auto">Automático</string>
+    <string name="vsync_present_on">Siempre</string>
+    <string name="vsync_present_off">Nunca</string>
+    <string name="perf_overlay_displayed">Mostrados en pantalla: %1$.1f FPS · llegada a pantalla: %2$.1f ms</string>
 </resources>

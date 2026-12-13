@@ -1,0 +1,76 @@
+# Lista de cambios
+
+**Español** · [English](CHANGELOG.md) · [Volver al README](README.es.md)
+
+Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `diana-N`. En TV, el código **8141310** de Downloader siempre baja la última.
+
+## Versión del 13 de diciembre de 2026
+
+### Actualizar desde la propia app
+- El aviso de nueva versión ya no te manda a GitHub: el botón **Actualizar** descarga el APK que toca (TV o móvil) con barra de progreso y abre el instalador de Android. Pensado para manejarlo con el mando de la TV y Fire TV.
+- No queda ningún APK guardado en el aparato. Antes de instalar se comprueba que el archivo es el publicado.
+- La primera vez te explica cómo dar permiso para instalar apps en Fire TV, Android/Google TV y móvil. Si falta espacio, te dice cuántos MB liberar.
+- Si tu Diana se instaló desde una versión antigua firmada con otra clave, te explica que hay que reinstalarla una vez y desde ahí se actualiza sola.
+- *Ajustes → Actualizaciones* busca e instala en el momento.
+
+### Bitrate fuera de casa
+- Arreglado: el bitrate para Internet enseñaba 47 Mbps por defecto (el valor de casa). Ahora viene en **Automático**.
+- Un solo ajuste, *Bitrate de vídeo fuera de casa*, para Internet, VPN y datos móviles. Sustituye a *Bitrate en redes de datos limitados*.
+- Con datos móviles, en automático empieza en 10 Mbps y nunca pasa de 20.
+
+### Prueba de rango completo
+- Junto a *Forzar vídeo de rango completo* hay una prueba visual: un patrón que se reproduce con el mismo decodificador que la transmisión. Si distingues todos los recuadros blancos, el ajuste se activa; si se funden, se desactiva.
+
+### TVs Realtek y MediaTek
+- TVs Realtek (como la TCL Smart TV Pro G10): ya no se fuerza la baja latencia del decodificador. Con ella, el HEVC se atascaba y daba parpadeos negros tras cada inicio. Sin ella, cero atascos a 1080p y 4K, con y sin HDR.
+- TVs MediaTek con HDR (que no son Fire TV): tras una pérdida de datos se pide una imagen completa (IDR) en vez de RFI. Es una precaución, aún sin probar en un aparato MediaTek.
+
+### Más fluidez en la TV
+- En *Ritmo de fotogramas: Equilibrado*, cada fotograma se programa para su propio refresco de pantalla en vez de soltarse tarde, así Android ya no tira fotogramas sin avisar (Android 13+). En la TCL Smart TV Pro G10 los fotogramas repetidos bajaron del 11 % a menos del 3 % y la latencia de unos 77 a 54 ms.
+- Ajuste nuevo *Sincronizar fotogramas con la pantalla (Equilibrado)*: Automático (solo en TVs Realtek), Siempre o Nunca.
+- El panel de estadísticas completo muestra los FPS que salen de verdad en pantalla y cuánto tarda cada fotograma en llegar.
+
+## diana-56
+- Botón **Ajustes → Otros → Informe para GitHub**: prepara un informe de dispositivo o de fallo sin datos privados y te lo enseña antes de enviarlo.
+- Formularios nuevos en GitHub Issues para informes de dispositivo y de fallo.
+
+## diana-54
+- README en español e inglés, y textos de la app que faltaban traducidos.
+
+## diana-52
+- Aviso si vas a reanudar un juego con otra resolución o fps (cambiarla con el juego abierto puede colgar el PC).
+- Perfil automático por PC: uno para casa y otro para fuera, que se aplica solo al conectar.
+- Exportar e importar ajustes, perfiles, controles en pantalla y teclas.
+- Bitrate por Internet adaptativo: empieza en 20 Mbps y aprende de cada partida con cada PC.
+- Encender el PC por Internet (Wake-on-LAN) con dirección y puerto opcionales.
+
+## diana-49
+- `diana-tv.apk` lleva 32 y 64 bits: se instala en TVs con sistema de 32 bits como el Fire TV 4K Max.
+- Valores por defecto según el aparato (resolución, códec y bitrate) para móviles Dimensity, Fire TV y TVs Realtek o MediaTek.
+
+## diana-45 y diana-47
+- Solo dos APKs por versión: `diana-tv.apk` y `diana-movil.apk`. Se guardan las 3 versiones más recientes.
+- Compilación release, textos pulidos y traducción.
+
+## diana-41
+- Instalación en TV y Fire TV con Downloader (código 8141310).
+
+## diana-37 (primera versión de Diana)
+**Móviles MediaTek / Dimensity**
+- Latencia ultrabaja del decodificador activada por defecto. En el Poco X6 Pro con AV1 la decodificación bajó de 11,9 a 7,0 ms y los tirones del 27 % al 2 %.
+- Ritmo de fotogramas *Equilibrado* por defecto, y el ajuste de ritmo por fin se respeta. *Tight Vsync* vuelve a funcionar.
+- ADPF y modo de rendimiento sostenido arreglados. Claves Codec2 de MediaTek corregidas.
+
+**Android TV, Google TV y Fire TV**
+- Detección del tipo de aparato y del modelo de Fire TV para elegir buenos valores.
+- Reinicio automático del decodificador si se queda congelado.
+- Modo juego HDMI (ALLM) en Android 11+ y modo juego del decodificador para TVs MediaTek.
+- Aviso al empezar si Miracast está activado en la TV.
+
+**Juego por Internet**
+- Arreglado STUN: Diana encuentra el PC fuera de casa sin VPN.
+- Límite de bitrate fuera de casa y mejor detección de casa o fuera (Tailscale y ZeroTier en casa ya cuentan como red local).
+
+**Otros**
+- Nombre, icono y banner de TV propios. Se instala junto a Moonlight o Artemis.
+- Aviso de nueva versión y versiones publicadas automáticamente en Releases.

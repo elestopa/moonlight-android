@@ -47,7 +47,6 @@ public class PreferenceConfiguration {
     static final String FPS_PREF_STRING = "list_fps";
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
-    private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String REMOTE_BITRATE_PREF_STRING = "seekbar_remote_bitrate_kbps";
     // Default cap for Internet/VPN streams when the user hasn't picked one. 20 Mbps fits
     // 1080p60 HEVC/AV1 well and most home uploads and 4G/5G links can sustain it.
@@ -57,6 +56,11 @@ public class PreferenceConfiguration {
     private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
     private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
+    // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (Realtek TV decoders), on, off
+    private static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
+    public static final String VSYNC_PRESENT_AUTO = "auto";
+    public static final String VSYNC_PRESENT_ON = "on";
+    public static final String VSYNC_PRESENT_OFF = "off";
     private static final String ENFORCE_DISPLAY_MODE_PREF_STRING = "checkbox_enforce_display_mode";
     private static final String USE_VIRTUAL_DISPLAY_PREF_STRING = "checkbox_use_virtual_display";
     private static final String AUTO_INVERT_VIDEO_RESOLUTION_PREF_STRING = "checkbox_auto_invert_video_resolution";
@@ -254,7 +258,6 @@ public class PreferenceConfiguration {
     public boolean mtkCodec2GameMode;
     public String customResolution;
     public String customRefreshRate;
-    public int meteredBitrate;
     // Kbps cap applied only when the stream is detected as remote (Internet, VPN, cellular)
     public int remoteBitrate;
     // True when the Internet bitrate is left at 0: the cap is then learned per PC
@@ -377,6 +380,7 @@ public class PreferenceConfiguration {
     public boolean rememberMouseMode;
     public boolean unlockFps;
     public boolean preferBigCores;
+    public String vsyncPresentMode = VSYNC_PRESENT_AUTO;
     public boolean preferLowerDelays;
 
     public boolean vibrateOsc;
@@ -1065,12 +1069,6 @@ private static int getFramePacingValue(Context context) {
             config.bitrate = getDefaultBitrate(context);
         }
 
-        config.meteredBitrate = prefs.getInt((METERED_BITRATE_PREF_STRING), 0);
-        if (config.meteredBitrate == 0) {
-            config.meteredBitrate = config.bitrate / 4;
-            prefs.edit().putInt(METERED_BITRATE_PREF_STRING, 0).apply();
-        }
-
         // 0 (the default) means "automatic": starts at 20 Mbps and adapts per PC (see AdaptiveRemoteBitrate)
         config.remoteBitrate = prefs.getInt(REMOTE_BITRATE_PREF_STRING, 0);
         config.remoteBitrateAuto = config.remoteBitrate == 0;
@@ -1096,6 +1094,7 @@ private static int getFramePacingValue(Context context) {
         config.preferLowerDelays = getPreferLowerDelays(context);
         // Big cores preference (non-root)
         config.preferBigCores = prefs.getBoolean(PREFER_BIG_CORES_PREF_STRING, false);
+        config.vsyncPresentMode = prefs.getString(VSYNC_PRESENT_PREF_STRING, VSYNC_PRESENT_AUTO);
 
 
         String warpFactorStr = prefs.getString(FRAME_PACING_PREF_STRING, "");

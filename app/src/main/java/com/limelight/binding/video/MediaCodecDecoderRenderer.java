@@ -320,6 +320,251 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     private int targetFps = 0;
 
+    // --- Vsync-targeted presentation (Balanced pacing, Android 13+) ---
+    // Releasing a decoded frame with a timestamp that is already in the past (what Balanced did
+    // with the Choreographer frame time) makes every queued buffer "due" for SurfaceFlinger. If
+    // two buffers reach the BufferQueue before one latch, SurfaceFlinger silently drops the older
+    // one, and the next refresh has nothing new: a repeated frame that our own counters never
+    // see. Measured on a TCL Google TV (Realtek): 60 frames released per second, ~51 shown.
+    // Here each frame is released as soon as it is decoded, aimed at the expected presentation
+    // time of the earliest refresh whose latch deadline it can still make, and never at a refresh
+    // that already holds a frame. When frames bunch up, the later one moves one refresh forward
+    // (instead of being dropped); if that keeps us one refresh behind for a while, we let one
+    // frame replace the previous one to win the latency back.
+    private static final long VSYNC_RELEASE_MARGIN_NS = 2_000_000L;
+    private static final long VSYNC_SNAPSHOT_MAX_AGE_NS = 100_000_000L;
+    private static final int VSYNC_CATCHUP_FRAMES = 30;
+    private boolean vsyncTargetedPresent;
+    private volatile VsyncSnapshot vsyncSnapshot;
+    private Object vsyncCallback; // Choreographer.VsyncCallback, API 33+
+    private long vsyncLastTargetNs;
+    private int vsyncBehindStreak;
+    private volatile int vsyncDeferred, vsyncCatchups, vsyncFallbacks;
+
+    private static final class VsyncSnapshot {
+        final long presentNs;   // expected presentation time of the earliest frame timeline
+        final long deadlineNs;  // latch deadline for that presentation
+        final long periodNs;
+        final long capturedNs;
+        VsyncSnapshot(long presentNs, long deadlineNs, long periodNs, long capturedNs) {
+            this.presentNs = presentNs; this.deadlineNs = deadlineNs;
+            this.periodNs = periodNs; this.capturedNs = capturedNs;
+        }
+    }
+
+    // Returns the render timestamp to pass to releaseOutputBuffer(), or -1 to use the old path.
+    // Renderer thread only.
+    private long pickVsyncTargetNs(long nowNs) {
+        VsyncSnapshot snap = vsyncSnapshot;
+        if (snap == null || nowNs - snap.capturedNs > VSYNC_SNAPSHOT_MAX_AGE_NS) {
+            return -1;
+        }
+        final long p = snap.periodNs;
+        final long minDeadline = nowNs + VSYNC_RELEASE_MARGIN_NS;
+        long k = 0;
+        if (snap.deadlineNs < minDeadline) {
+            k = (minDeadline - snap.deadlineNs + p - 1) / p;
+        }
+        final long earliest = snap.presentNs + k * p;
+        long target = earliest;
+        if (vsyncLastTargetNs != 0 && earliest < vsyncLastTargetNs + p / 2) {
+            // That refresh already has a frame queued for it
+            if (vsyncBehindStreak >= VSYNC_CATCHUP_FRAMES) {
+                // Let this frame replace the previous one to get back to the earliest refresh
+                vsyncBehindStreak = 0;
+                vsyncCatchups++;
+            } else {
+                target = earliest + p;
+                vsyncDeferred++;
+            }
+        }
+        if (target > earliest) {
+            vsyncBehindStreak++;
+        } else if (vsyncLastTargetNs == 0 || earliest >= vsyncLastTargetNs + p / 2) {
+            vsyncBehindStreak = 0;
+        }
+        vsyncLastTargetNs = target;
+        // Aim a quarter period early: SurfaceFlinger shows a buffer once its timestamp is not
+        // after the refresh it is composing, so a few microseconds of prediction error must not
+        // push the frame to the next refresh. The previous refresh is still a full period away.
+        return target - p / 4;
+    }
+
+    @TargetApi(33)
+    private final class VsyncTracker implements Choreographer.VsyncCallback {
+        @Override
+        public void onVsync(Choreographer.FrameData frameData) {
+            if (stopping) {
+                return;
+            }
+            try {
+                Choreographer.FrameTimeline[] tl = frameData.getFrameTimelines();
+                if (tl != null && tl.length > 0) {
+                    long period = 0;
+                    if (tl.length > 1) {
+                        period = tl[1].getExpectedPresentationTimeNanos() - tl[0].getExpectedPresentationTimeNanos();
+                    }
+                    if (period < 4_000_000L || period > 50_000_000L) {
+                        period = vsyncPeriodNsCached;
+                    }
+                    vsyncSnapshot = new VsyncSnapshot(tl[0].getExpectedPresentationTimeNanos(),
+                            tl[0].getDeadlineNanos(), period, System.nanoTime());
+                }
+            } catch (Throwable ignored) {}
+
+            long frameTimeNanos = frameData.getFrameTimeNanos();
+            try {
+                frameTimeNanos -= activity.getWindowManager().getDefaultDisplay().getAppVsyncOffsetNanos();
+            } catch (Throwable ignored) {}
+            // Frames that arrived before the first vsync snapshot went through the queue
+            renderQueuedFrame(frameTimeNanos);
+
+            doCodecRecoveryIfRequired(CR_FLAG_CHOREOGRAPHER);
+            Choreographer.getInstance().postVsyncCallback(this);
+        }
+    }
+
+    // --- What really reaches the screen (OnFrameRenderedListener, Android 6+) ---
+    // Our "rendered" counter only says we released a buffer; the system can still drop it.
+    // The listener reports the time each frame was actually shown.
+    private static final int RELEASE_RING = 64;
+    private final long[] releaseRingPts = new long[RELEASE_RING];
+    private final long[] releaseRingNs = new long[RELEASE_RING];
+    private int releaseRingPos;
+    private final long[] queuedPtsByIndex = new long[BUFFER_INFO_SLOTS];
+    private final Object displayStatsLock = new Object();
+    private int dispFrames, dispRelCount;
+    private long dispArrivalSumNs, dispReleaseSumNs;
+    private int logFrames, logRelCount, logReleased;
+    private long logArrivalSumNs, logReleaseSumNs, logStartNs;
+    private volatile float lastDisplayedFps = -1f, lastArrivalToDisplayMs = -1f;
+    private long dispWindowStartNs;
+
+    private void noteRelease(long ptsUs, long nowNs) {
+        synchronized (displayStatsLock) {
+            releaseRingPts[releaseRingPos] = ptsUs;
+            releaseRingNs[releaseRingPos] = nowNs;
+            releaseRingPos = (releaseRingPos + 1) % RELEASE_RING;
+            logReleased++;
+        }
+    }
+
+    private void onFrameShown(long ptsUs, long shownNs) {
+        synchronized (displayStatsLock) {
+            dispFrames++;
+            logFrames++;
+            // PTS is the monotonic time (ms) the frame was fully received, same clock as nanoTime
+            long arrival = shownNs - ptsUs * 1000L;
+            if (arrival > 0 && arrival < 1_000_000_000L) {
+                dispArrivalSumNs += arrival;
+                logArrivalSumNs += arrival;
+            }
+            for (int i = 0; i < RELEASE_RING; i++) {
+                if (releaseRingPts[i] == ptsUs && releaseRingNs[i] != 0) {
+                    long rel = shownNs - releaseRingNs[i];
+                    releaseRingNs[i] = 0;
+                    if (rel > 0 && rel < 1_000_000_000L) {
+                        dispReleaseSumNs += rel;
+                        dispRelCount++;
+                        logReleaseSumNs += rel;
+                        logRelCount++;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    // Called once per stats window (about every second) from the decode-unit thread
+    private void flipDisplayStatsWindow() {
+        final long now = System.nanoTime();
+        synchronized (displayStatsLock) {
+            if (dispWindowStartNs != 0 && now > dispWindowStartNs) {
+                float secs = (now - dispWindowStartNs) / 1e9f;
+                lastDisplayedFps = dispFrames / secs;
+                lastArrivalToDisplayMs = dispFrames > 0 ? (dispArrivalSumNs / 1e6f) / dispFrames : -1f;
+            }
+            dispWindowStartNs = now;
+            dispFrames = 0;
+            dispArrivalSumNs = 0;
+            dispReleaseSumNs = 0;
+            dispRelCount = 0;
+
+            if (logStartNs == 0) {
+                logStartNs = now;
+            } else if (now - logStartNs >= 5_000_000_000L) {
+                float secs = (now - logStartNs) / 1e9f;
+                VsyncSnapshot snap = vsyncSnapshot;
+                LimeLog.info(String.format(java.util.Locale.US,
+                        "FramePacing: pacing=%d vsyncTarget=%s released=%.1f/s shown=%.1f/s "
+                                + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz",
+                        prefs.framePacing, vsyncTargetedPresent ? "on" : "off",
+                        logReleased / secs, logFrames / secs,
+                        logFrames > 0 ? (logArrivalSumNs / 1e6f) / logFrames : -1f,
+                        logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
+                        vsyncDeferred, vsyncCatchups, vsyncFallbacks,
+                        snap != null ? 1e9 / snap.periodNs : -1.0));
+                logStartNs = now;
+                logFrames = 0;
+                logRelCount = 0;
+                logReleased = 0;
+                logArrivalSumNs = 0;
+                logReleaseSumNs = 0;
+                vsyncDeferred = 0;
+                vsyncCatchups = 0;
+                vsyncFallbacks = 0;
+            }
+        }
+    }
+
+    private void logDisplayDiagnostics() {
+        try {
+            android.view.Display d = activity.getWindowManager().getDefaultDisplay();
+            StringBuilder sb = new StringBuilder("DisplayDiag:");
+            sb.append(" refresh=").append(d.getRefreshRate());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                android.view.Display.Mode m = d.getMode();
+                sb.append(" mode=").append(m.getPhysicalWidth()).append('x').append(m.getPhysicalHeight())
+                        .append('@').append(m.getRefreshRate());
+            }
+            sb.append(" appVsyncOffsetNs=").append(d.getAppVsyncOffsetNanos());
+            sb.append(" presentationDeadlineNs=").append(d.getPresentationDeadlineNanos());
+            try {
+                String mime = configuredFormat != null ? configuredFormat.getString(MediaFormat.KEY_MIME) : null;
+                MediaCodecInfo ci = videoDecoder.getCodecInfo();
+                if (mime != null && ci != null) {
+                    MediaCodecInfo.CodecCapabilities caps = ci.getCapabilitiesForType(mime);
+                    sb.append(" decoder=").append(ci.getName());
+                    sb.append(" tunneled=").append(caps.isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_TunneledPlayback));
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        sb.append(" lowLatencyFeature=").append(caps.isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_LowLatency));
+                    }
+                }
+            } catch (Throwable ignored) {}
+            sb.append(" pacing=").append(prefs.framePacing);
+            sb.append(" vsyncPresentPref=").append(prefs.vsyncPresentMode);
+            sb.append(" vsyncTarget=").append(vsyncTargetedPresent);
+            LimeLog.info(sb.toString());
+        } catch (Throwable ignored) {}
+    }
+
+    private boolean shouldUseVsyncTargetedPresent() {
+        if (Build.VERSION.SDK_INT < 33 || prefs == null ||
+                prefs.framePacing != PreferenceConfiguration.FRAME_PACING_BALANCED) {
+            return false;
+        }
+        String mode = prefs.vsyncPresentMode != null ? prefs.vsyncPresentMode : PreferenceConfiguration.VSYNC_PRESENT_AUTO;
+        if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode)) {
+            return true;
+        }
+        if (PreferenceConfiguration.VSYNC_PRESENT_OFF.equals(mode)) {
+            return false;
+        }
+        String name = null;
+        try { name = videoDecoder.getName(); } catch (Throwable ignored) {}
+        return MediaCodecHelper.isRealtekDecoder(name);
+    }
+
     private MediaCodecInfo findAvcDecoder() {
         MediaCodecInfo decoder = MediaCodecHelper.findProbableSafeDecoder("video/avc", MediaCodecInfo.CodecProfileLevel.AVCProfileHigh);
         if (decoder == null) {
@@ -560,6 +805,13 @@ this.prefs = prefs;
 
         if (hevcDecoder != null) {
             refFrameInvalidationHevc = MediaCodecHelper.decoderSupportsRefFrameInvalidationHevc(hevcDecoder);
+            if (refFrameInvalidationHevc && requestedHdr && MediaCodecHelper.isMediaTekDecoder(hevcDecoder.getName()) &&
+                    com.limelight.utils.DeviceClass.isTv(activity) && !com.limelight.utils.DeviceClass.isFireTv(activity)) {
+                // Precaution, not reproduced: an unknown TCL TV smeared colours in HDR over the Internet.
+                // Recover from packet loss with a full IDR frame there instead of reference invalidation.
+                LimeLog.info("Not using reference frame invalidation for HDR on this MediaTek TV");
+                refFrameInvalidationHevc = false;
+            }
             hevcOptimalSlicesPerFrame = MediaCodecHelper.getDecoderOptimalSlicesPerFrame(hevcDecoder.getName());
 
             if (refFrameInvalidationHevc) {
@@ -1006,6 +1258,18 @@ MediaFormat mediaFormat = createBaseMediaFormat(mimeType);
             }
         }
 
+        if (!USE_FRAME_RENDER_TIME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                videoDecoder.setOnFrameRenderedListener(new MediaCodec.OnFrameRenderedListener() {
+                    @Override
+                    public void onFrameRendered(MediaCodec mediaCodec, long presentationTimeUs, long renderTimeNanos) {
+                        onFrameShown(presentationTimeUs, renderTimeNanos);
+                    }
+                }, null);
+            } catch (Throwable t) {
+                LimeLog.info("OnFrameRenderedListener unavailable: " + t);
+            }
+        }
         if (USE_FRAME_RENDER_TIME && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             videoDecoder.setOnFrameRenderedListener(new MediaCodec.OnFrameRenderedListener() {
                 @Override
@@ -1060,6 +1324,8 @@ this.initialWidth = invertResolution ? height : width;
                 nextInputBuffer = null;
                 nextInputBufferIndex = -1;
                 outputBufferQueue.clear();
+                vsyncLastTargetNs = 0;
+                vsyncBehindStreak = 0;
 
                 // If we just need a flush, do so now with all threads quiesced.
                 if (codecRecoveryType.get() == CR_RECOVERY_TYPE_FLUSH) {
@@ -1316,6 +1582,17 @@ this.initialWidth = invertResolution ? height : width;
             frameTimeNanos -= activity.getWindowManager().getDefaultDisplay().getAppVsyncOffsetNanos();
         }
 
+        renderQueuedFrame(frameTimeNanos);
+
+        // Attempt codec recovery even if we have nothing to render right now. Recovery can still
+        // be required even if the codec died before giving any output.
+        doCodecRecoveryIfRequired(CR_FLAG_CHOREOGRAPHER);
+
+        // Request another callback for next frame
+        Choreographer.getInstance().postFrameCallback(this);
+    }
+
+    private void renderQueuedFrame(long frameTimeNanos) {
         // Don't render unless a new frame is due. This prevents microstutter when streaming
         // at a frame rate that doesn't match the display (such as 60 FPS on 120 Hz).
         long actualFrameTimeDeltaNs = frameTimeNanos - lastRenderedFrameTimeNanos;
@@ -1346,6 +1623,7 @@ this.initialWidth = invertResolution ? height : width;
                         }
                     }
 
+                    noteRelease(queuedPtsByIndex[nextOutputBuffer % BUFFER_INFO_SLOTS], System.nanoTime());
                     lastRenderedFrameTimeNanos = frameTimeNanos;
                     activeWindowVideoStats.totalFramesRendered++;
                 } catch (IllegalStateException ignored) {
@@ -1360,13 +1638,6 @@ this.initialWidth = invertResolution ? height : width;
                 }
             }
         }
-
-        // Attempt codec recovery even if we have nothing to render right now. Recovery can still
-        // be required even if the codec died before giving any output.
-        doCodecRecoveryIfRequired(CR_FLAG_CHOREOGRAPHER);
-
-        // Request another callback for next frame
-        Choreographer.getInstance().postFrameCallback(this);
     }
 
     private void startChoreographerThread() {
@@ -1384,7 +1655,13 @@ this.initialWidth = invertResolution ? height : width;
         choreographerHandler.post(new Runnable() {
             @Override
             public void run() {
-                Choreographer.getInstance().postFrameCallback(MediaCodecDecoderRenderer.this);
+                if (vsyncTargetedPresent && Build.VERSION.SDK_INT >= 33) {
+                    VsyncTracker tracker = new VsyncTracker();
+                    vsyncCallback = tracker;
+                    Choreographer.getInstance().postVsyncCallback(tracker);
+                } else {
+                    Choreographer.getInstance().postFrameCallback(MediaCodecDecoderRenderer.this);
+                }
             }
         });
     }
@@ -1634,6 +1911,7 @@ if (preferLowerDelays) {
             // Present immediately (boolean path) to avoid timestamp scheduling black screens
             try {
                 videoDecoder.releaseOutputBuffer(toPresent, /*render*/ true);
+                noteRelease((toPresent == first) ? firstPtsUs : lfrInfo.presentationTimeUs, System.nanoTime());
                 // Count it, otherwise the overlay under-reports fps with LFR on
                 activeWindowVideoStats.totalFramesRendered++;
             } catch (Throwable ignored) {}
@@ -1747,6 +2025,7 @@ if (preferLowerDelays) {
 
 // Present per policy (near-now o TS=0 in smoothness/cap)
                                         releaseWithPolicy(lastIndex, nowNs);
+                                        noteRelease(presentationTimeUs, nowNs);
                                         lastPresentNs = nowNs;
                                         recentDrops = Math.max(0, recentDrops - 1);
 // [STATS] update subito dopo il present
@@ -1816,6 +2095,7 @@ if (preferLowerDelays) {
                                         }
 
                                         releaseWithPolicy(lastIndex, nowNs);
+                                        noteRelease(presentationTimeUs, nowNs);
                                         lastPresentNs = nowNs;
                                         if (!isLate) lateStreak = 0;
                                         recentDrops = Math.max(0, recentDrops - 1);
@@ -1863,8 +2143,23 @@ if (preferLowerDelays) {
                                     }
                                 }
 
+                                // Vsync-targeted path: release now, aimed at a refresh of its own
+                                long __target = -1;
+                                if (vsyncTargetedPresent && outputBufferQueue.isEmpty()) {
+                                    __target = pickVsyncTargetNs(System.nanoTime());
+                                    if (__target < 0) {
+                                        vsyncFallbacks++;
+                                    }
+                                }
+                                if (__target >= 0) {
+                                    videoDecoder.releaseOutputBuffer(lastIndex, __target);
+                                    noteRelease(presentationTimeUs, System.nanoTime());
+                                    activeWindowVideoStats.totalFramesRendered++;
+                                } else {
                                 // Add this buffer
+                                queuedPtsByIndex[lastIndex % BUFFER_INFO_SLOTS] = presentationTimeUs;
                                 outputBufferQueue.add(lastIndex);
+                                }
                                 // NB: in BALANCED non presentiamo qui; lasciamo il fallback stats sotto
                             }
 
@@ -2013,6 +2308,8 @@ if (preferLowerDelays) {
     @Override
     public void start() {
         decoderStartNs = System.nanoTime();
+        vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
+        logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();
     }
@@ -2043,6 +2340,9 @@ if (preferLowerDelays) {
 
                     // Deregister the frame callback (if registered)
                     Choreographer.getInstance().removeFrameCallback(MediaCodecDecoderRenderer.this);
+                    if (Build.VERSION.SDK_INT >= 33 && vsyncCallback != null) {
+                        Choreographer.getInstance().removeVsyncCallback((Choreographer.VsyncCallback) vsyncCallback);
+                    }
                 }
             });
         }
@@ -2306,6 +2606,10 @@ if (preferLowerDelays) {
                                 (float)lastTwo.totalHostProcessingLatency / 10 / lastTwo.framesWithHostProcessingLatency)).append('\n');
                     }
                     sb.append(context.getString(R.string.perf_overlay_dectime, decodeTimeMs));
+                    if (lastDisplayedFps >= 0) {
+                        sb.append('\n').append(context.getString(R.string.perf_overlay_displayed,
+                                lastDisplayedFps, Math.max(0f, lastArrivalToDisplayMs)));
+                    }
                 }
                 String fullLog = sb.toString();
                 if(prefs.enablePerfOverlay) {
@@ -2318,6 +2622,7 @@ if (preferLowerDelays) {
                     minDecodeTimeFullLog = fullLog;
                 }
             }
+            flipDisplayStatsWindow();
             globalVideoStats.add(activeWindowVideoStats);
             lastWindowVideoStats.copy(activeWindowVideoStats);
             activeWindowVideoStats.clear();
