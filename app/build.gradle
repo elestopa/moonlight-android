@@ -187,7 +187,8 @@ android {
         abi {
             enable true
             reset()
-            include "x86", "x86_64", "armeabi-v7a", "arm64-v8a"
+            // Only the two ABIs we publish: diana-tv.apk (armeabi-v7a) and diana-movil.apk (arm64-v8a)
+            include "armeabi-v7a", "arm64-v8a"
         }
     }
 
