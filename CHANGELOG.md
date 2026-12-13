@@ -26,7 +26,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - MediaTek TVs with HDR (not Fire TV): after data loss, a full frame (IDR) is requested instead of RFI. This is a precaution, not yet tested on a MediaTek device.
 
 ### Smoother TV playback
-- With *Frame pacing: Balanced*, each frame is scheduled for its own screen refresh instead of being released late, so Android no longer drops frames silently (Android 13+). On the TCL Smart TV Pro G10, repeated frames dropped from 11 % to under 3 % and latency from about 77 to 54 ms.
+- With *Video frame pacing: Balanced*, each frame is scheduled for its own screen refresh instead of being released late, so Android no longer drops frames silently (Android 13+). On the TCL Smart TV Pro G10, repeated frames dropped from 11 % to under 3 % and latency from about 77 to 54 ms.
 - New setting *Sync frames to the screen (Balanced)*: Automatic (Realtek TVs only), Always or Never.
 - The full stats overlay shows the FPS that actually reach the screen and how long each frame takes to get there.
 
