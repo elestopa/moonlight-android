@@ -51,13 +51,13 @@ public class PreferenceConfiguration {
     // Default cap for Internet/VPN streams when the user hasn't picked one. 20 Mbps fits
     // 1080p60 HEVC/AV1 well and most home uploads and 4G/5G links can sustain it.
     public static final int DEFAULT_REMOTE_BITRATE_CAP = 20000;
-    private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
+    static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
     private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
     private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
     // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (Realtek TV decoders), on, off
-    private static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
+    static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
     public static final String VSYNC_PRESENT_AUTO = "auto";
     public static final String VSYNC_PRESENT_ON = "on";
     public static final String VSYNC_PRESENT_OFF = "off";
@@ -77,13 +77,13 @@ public class PreferenceConfiguration {
     private static final String MULTI_CONTROLLER_PREF_STRING = "checkbox_multi_controller";
     static final String AUDIO_CONFIG_PREF_STRING = "list_audio_config";
     private static final String USB_DRIVER_PREF_SRING = "checkbox_usb_driver";
-    private static final String VIDEO_FORMAT_PREF_STRING = "video_format";
+    static final String VIDEO_FORMAT_PREF_STRING = "video_format";
     private static final String ONSCREEN_CONTROLLER_PREF_STRING = "checkbox_show_onscreen_controls";
     private static final String CHECKBOX_HIDE_OSC_WHEN_HAS_GAMEPAD = "checkbox_hide_osc_when_has_gamepad";
     private static final String ONLY_L3_R3_PREF_STRING = "checkbox_only_show_L3R3";
     private static final String SHOW_GUIDE_BUTTON_PREF_STRING = "checkbox_show_guide_button";
     private static final String LEGACY_DISABLE_FRAME_DROP_PREF_STRING = "checkbox_disable_frame_drop";
-    private static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
+    static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
     private static final String CHECKBOX_ENABLE_ASYNC_DECODER = "checkbox_enable_async_decoder";
 
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
@@ -101,7 +101,7 @@ public class PreferenceConfiguration {
     private static final String FLIP_FACE_BUTTONS_PREF_STRING = "checkbox_flip_face_buttons";
 //    static final String TOUCHSCREEN_TRACKPAD_PREF_STRING = "checkbox_touchscreen_trackpad";
     private static final String LATENCY_TOAST_PREF_STRING = "checkbox_enable_post_stream_toast";
-    private static final String FRAME_PACING_PREF_STRING = "frame_pacing";
+    static final String FRAME_PACING_PREF_STRING = "frame_pacing";
     private static final String LOW_LATENCY_FRAME_BALANCE_PREF_STRING = "pref_low_latency_frame_balance";
     private static final String ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode";
     private static final String ENABLE_AUDIO_FX_PREF_STRING = "checkbox_enable_audiofx";
@@ -172,7 +172,7 @@ public class PreferenceConfiguration {
     public static final String DEFAULT_LANGUAGE = "default";
     private static final boolean DEFAULT_MULTI_CONTROLLER = true;
     private static final boolean DEFAULT_USB_DRIVER = true;
-    private static final String DEFAULT_VIDEO_FORMAT = "auto";
+    static final String DEFAULT_VIDEO_FORMAT = "auto";
 
     private static final boolean DEFAULT_ONSCREEN_CONTROLLER = false;
     private static final boolean DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD = true;
@@ -200,7 +200,7 @@ public class PreferenceConfiguration {
     // Balanced: measured best on MediaTek Dimensity (117 fps, 1-2% stutter vs 106-110 fps,
     // 7-13% stutter with "latency"). It is also what the app always used before, because the
     // setting was overwritten with Balanced unless LFR was on.
-    private static final String DEFAULT_FRAME_PACING = "balanced";
+    static final String DEFAULT_FRAME_PACING = "balanced";
     // One-time migration flag: the "frame_pacing" value saved before it had any effect
     private static final String FRAME_PACING_MIGRATED_PREF_STRING = "frame_pacing_effective_v1";
     private static final boolean DEFAULT_ABSOLUTE_MOUSE_MODE = false;
@@ -791,7 +791,7 @@ public class PreferenceConfiguration {
         return null;
     }
 
-    private static boolean isRealtekSoc() {
+    static boolean isRealtekSoc() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Build.SOC_MANUFACTURER != null &&
                     Build.SOC_MANUFACTURER.toLowerCase(java.util.Locale.US).contains("realtek")) {
