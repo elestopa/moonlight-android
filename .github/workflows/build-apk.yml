@@ -44,7 +44,9 @@ jobs:
           KEYSTORE_B64: ${{ secrets.DIANA_KEYSTORE_B64 }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/diana.keystore"
+            # Accept base64 pasted from Windows: drop CR/LF/spaces and certutil's
+            # "-----BEGIN/END CERTIFICATE-----" lines before decoding.
+            printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/diana.keystore"
             echo "DIANA_KEYSTORE=$RUNNER_TEMP/diana.keystore" >> "$GITHUB_ENV"
           else
             echo "::warning::Sin secreto DIANA_KEYSTORE_B64: el APK no se podrá instalar encima de Diana"
