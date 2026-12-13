@@ -8,6 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_margin="10dp"
+        android:foreground="@drawable/grid_card_focus"
         app:cardCornerRadius="12dp"
         app:cardElevation="8dp"
         app:cardMaxElevation="8dp">

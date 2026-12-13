@@ -243,7 +243,7 @@
     <string name="summary_disable_frame_drop">Puede reducir micro-tartamudeos (Stuttering) en algunos dispositivos , pero puede incrementar latencia</string>
     <string name="title_enable_hdr">HDR (experimental)</string>
     <string name="summary_enable_hdr">Transmite en HDR si el juego, el PC y la pantalla lo admiten. La GPU del PC debe codificar HEVC Main 10 o AV1 10 bits.</string>
-    <string name="summary_enable_perf_overlay">Muestra en directo la latencia, los fps, el decodificador y la pérdida de paquetes.</string>
+    <string name="summary_enable_perf_overlay">Muestra en directo la latencia, los fps, el decodificador y la pérdida de paquetes.\nOjo: dibujarlas añade algo de latencia (unos 17 ms medidos en un Fire TV). Desactívalas para jugar.</string>
     <string name="title_enable_post_stream_toast">Mostrar latencia al terminar</string>
     <string name="category_help">Ayuda</string>
     <string name="title_setup_guide">Guía para la Configuración</string>
