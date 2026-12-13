@@ -73,6 +73,7 @@ Lo que medí con Avatar a 1080p60:
 ---
 
 ## Instalar y actualizar
+- **En la TV o el Fire TV con Downloader:** abre la app *Downloader*, escribe el código **8141310** y se descargará la última versión para TV (`diana-tv.apk`, de 32 bits). También vale con poner `aftv.news/8141310` en cualquier navegador. El código siempre lleva a la versión más reciente: https://github.com/elestopa/moonlight-android/releases/latest/download/diana-tv.apk
 - Descarga el APK de la última versión en la página **Releases** del repositorio (`diana-N-…`). Elige `arm64-v8a` para el móvil y `armeabi-v7a` para la TCL y el Fire TV, que son de 32 bits.
 - **Aviso de nueva versión:** Diana comprueba una vez al día si hay una versión más nueva en Releases y te ofrece descargarla e instalarla. Nunca se instala sola.
 - Todas las versiones publicadas se firman con la misma clave, guardada en los secretos de GitHub (no está en el repositorio), así que se actualizan unas encima de otras. **La primera vez** que pases a una de estas versiones tienes que **desinstalar Diana**, porque las anteriores se firmaron con otra clave. Después hay que volver a emparejar con el PC.
