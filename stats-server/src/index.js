@@ -1,7 +1,8 @@
 // Receptor de las estadísticas anónimas de Diana.
 //
 // POST /v1/session  -> guarda una partida (lo que manda AnonymousStats.java)
-// GET  /v1/summary  -> medias por modelo y ajuste, solo grupos con 3 o más partidas
+// GET  /v1/summary  -> medias por modelo y ajuste, solo grupos con 3 o más partidas (público:
+//                      nunca devuelve filas sueltas; lo lee cada semana .github/workflows/stats-summary.yml)
 //
 // No lee ni guarda la IP (CF-Connecting-IP) ni ninguna otra cabecera, y no pone cookies.
 
@@ -104,7 +105,17 @@ async function summary(env) {
      HAVING COUNT(*) >= 3
       ORDER BY model, resolution, fps, codec, network, latency_ms`
   ).all();
-  return json({ days: 90, groups: results });
+  const total = await env.DB.prepare(
+    `SELECT COUNT(*) AS sessions, COUNT(DISTINCT model) AS models
+       FROM sessions WHERE day >= date('now', '-90 days')`
+  ).first();
+  return json({
+    days: 90,
+    generated: new Date().toISOString().slice(0, 10),
+    total_sessions: total ? total.sessions : 0,
+    total_models: total ? total.models : 0,
+    groups: results,
+  });
 }
 
 export default {

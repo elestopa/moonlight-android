@@ -1,0 +1,72 @@
+name: Resumen semanal de estadísticas
+
+# Each Monday, reads the anonymous stats summary from the Cloudflare Worker (aggregates only,
+# never single sessions) and commits it to the "estadisticas" branch as stats/resumen.md and
+# stats/resumen.json. A separate branch because moonlight-noir is protected (required CI).
+# Uses the workflow's own GITHUB_TOKEN: no GitHub key is stored in Cloudflare.
+# Needs the DIANA_STATS_URL repository variable (stats-server/README.md).
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: stats-summary
+  cancel-in-progress: false
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - name: Comprobar la dirección del receptor
+        id: url
+        env:
+          STATS_URL: ${{ vars.DIANA_STATS_URL }}
+        run: |
+          if [ -z "$STATS_URL" ]; then
+            echo "::notice::Sin variable DIANA_STATS_URL: aún no hay receptor, nada que resumir"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "summary=${STATS_URL%/v1/session}/v1/summary" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.url.outputs.skip != 'true'
+        uses: actions/checkout@v4
+
+      - name: Descargar el resumen
+        if: steps.url.outputs.skip != 'true'
+        env:
+          SUMMARY_URL: ${{ steps.url.outputs.summary }}
+        run: |
+          curl -fsS --retry 3 --max-time 30 "$SUMMARY_URL" -o "$RUNNER_TEMP/resumen.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert isinstance(d.get('groups'), list)" "$RUNNER_TEMP/resumen.json"
+          python3 stats-server/summary_to_md.py "$RUNNER_TEMP/resumen.json" "$RUNNER_TEMP/resumen.md"
+
+      - name: Publicar en la rama estadisticas
+        if: steps.url.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin estadisticas > /dev/null; then
+            git fetch --depth 1 origin estadisticas
+            git checkout -B estadisticas FETCH_HEAD
+          else
+            git checkout --orphan estadisticas
+            git rm -rfq .
+            printf '# Estadísticas de Diana\n\nResumen semanal automático: [stats/resumen.md](stats/resumen.md).\n' > README.md
+            git add README.md
+          fi
+          mkdir -p stats
+          cp "$RUNNER_TEMP/resumen.json" stats/resumen.json
+          cp "$RUNNER_TEMP/resumen.md" stats/resumen.md
+          git add stats
+          if git diff --cached --quiet; then
+            echo "Sin cambios desde la semana pasada"
+          else
+            git commit -qm "Resumen de estadísticas $(date -u +%F)"
+            git push origin estadisticas
+          fi
