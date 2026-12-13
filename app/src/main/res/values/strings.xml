@@ -766,5 +766,11 @@
     <string name="toast_mouse_emulation_off">Mouse emulation: OFF</string>
     <string name="toast_language_reset">The language was reset to the default. Please restart the app.</string>
     <string name="mode_guard_native">native @ %1$d fps</string>
+    <string name="title_vsync_present">Sync frames to the screen (Balanced)</string>
+    <string name="summary_vsync_present">Android 13+. Each frame is aimed at its own screen refresh as soon as it is decoded, so the system does not throw frames away and they reach the screen sooner. Automatic turns it on for Realtek TVs.</string>
+    <string name="vsync_present_auto">Automatic</string>
+    <string name="vsync_present_on">Always</string>
+    <string name="vsync_present_off">Never</string>
+    <string name="perf_overlay_displayed">Shown on screen: %1$.1f FPS · arrival to screen: %2$.1f ms</string>
 </resources>
 
