@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import androidx.preference.PreferenceManager;
 import android.view.Display;
 
 import com.limelight.nvstream.jni.MoonBridge;
@@ -47,7 +48,13 @@ public class PreferenceConfiguration {
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
+    private static final String REMOTE_BITRATE_PREF_STRING = "seekbar_remote_bitrate_kbps";
+    // Default cap for Internet/VPN streams when the user hasn't picked one. 20 Mbps fits
+    // 1080p60 HEVC/AV1 well and most home uploads and 4G/5G links can sustain it.
+    public static final int DEFAULT_REMOTE_BITRATE_CAP = 20000;
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
+    private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
+    private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
     private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
     private static final String ENFORCE_DISPLAY_MODE_PREF_STRING = "checkbox_enforce_display_mode";
@@ -186,7 +193,12 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_TOUCHSCREEN_TRACKPAD = true;
     private static final String DEFAULT_AUDIO_CONFIG = "2"; // Stereo
     private static final boolean DEFAULT_LATENCY_TOAST = false;
-    private static final String DEFAULT_FRAME_PACING = "latency";
+    // Balanced: measured best on MediaTek Dimensity (117 fps, 1-2% stutter vs 106-110 fps,
+    // 7-13% stutter with "latency"). It is also what the app always used before, because the
+    // setting was overwritten with Balanced unless LFR was on.
+    private static final String DEFAULT_FRAME_PACING = "balanced";
+    // One-time migration flag: the "frame_pacing" value saved before it had any effect
+    private static final String FRAME_PACING_MIGRATED_PREF_STRING = "frame_pacing_effective_v1";
     private static final boolean DEFAULT_ABSOLUTE_MOUSE_MODE = false;
     private static final boolean DEFAULT_ENABLE_AUDIO_FX = false;
     private static final boolean DEFAULT_REDUCE_REFRESH_RATE = false;
@@ -238,9 +250,13 @@ public class PreferenceConfiguration {
 //    public String customBitrate;
     public boolean forceTightThresholds = false; // default off
     public boolean enableUltraLowLatency;
+    // MediaTek Codec2 "game mode" (vendor.mtk-codec2.game-mode / low-latency-mode) for MediaTek TVs
+    public boolean mtkCodec2GameMode;
     public String customResolution;
     public String customRefreshRate;
     public int meteredBitrate;
+    // Kbps cap applied only when the stream is detected as remote (Internet, VPN, cellular)
+    public int remoteBitrate;
     public FormatOption videoFormat;
     public int framePacingWarpFactor = 0;
     public int deadzonePercentage;
@@ -573,9 +589,24 @@ public class PreferenceConfiguration {
 
     public static int getDefaultBitrate(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
-        return getDefaultBitrate(
+        int bitrate = getDefaultBitrate(
                 prefs.getString(RESOLUTION_PREF_STRING, DEFAULT_RESOLUTION),
                 prefs.getString(FPS_PREF_STRING, DEFAULT_FPS));
+        return capDefaultBitrateForDevice(context, bitrate);
+    }
+
+    // Fire TV decoders are specified for HEVC 4K60 at 35 Mbps (H.264 at 20 Mbps). Above that,
+    // decode latency on the 4K / 4K Max sticks climbs from ~5 ms to 10-27 ms
+    // (moonlight-stream/moonlight-android#1276), so don't suggest more by default.
+    // The user can still pick a higher value by hand.
+    public static int capDefaultBitrateForDevice(Context context, int bitrate) {
+        try {
+            if (context != null && com.limelight.utils.DeviceClass.isFireTv(context)) {
+                return Math.min(bitrate,
+                        com.limelight.utils.DeviceClass.getFireTvTier(context) == com.limelight.utils.DeviceClass.FireTvTier.LOW ? 20000 : 35000);
+            }
+        } catch (Throwable ignored) {}
+        return bitrate;
     }
 
     private static FormatOption getVideoFormatValue(Context context) {
@@ -625,6 +656,40 @@ public class PreferenceConfiguration {
     }
 
     
+    /**
+     * True on MediaTek SoCs (Dimensity phones, Fire TV Stick 4K / 4K Max, MediaTek TVs).
+     */
+    public static boolean isMediaTekSoc() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    Build.SOC_MANUFACTURER != null &&
+                    Build.SOC_MANUFACTURER.toLowerCase(java.util.Locale.US).contains("mediatek")) {
+                return true;
+            }
+        } catch (Throwable ignored) {}
+        String hw = Build.HARDWARE != null ? Build.HARDWARE.toLowerCase(java.util.Locale.US) : "";
+        String board = Build.BOARD != null ? Build.BOARD.toLowerCase(java.util.Locale.US) : "";
+        return hw.startsWith("mt") || board.startsWith("mt") || hw.contains("mediatek");
+    }
+
+    /**
+     * Writes defaults that depend on the device, only for preferences the user has never set.
+     * Must run before PreferenceManager.setDefaultValues(), which would otherwise store the
+     * generic XML default.
+     *
+     * Ultra Low Latency on MediaTek: measured on a Dimensity 8300 (c2.mtk.av1.decoder.lowlatency,
+     * 2592x1220 @ 120 fps) it cut decode time from ~11.9 ms to ~7.0 ms and stutter from 27% to 2%,
+     * because MediaTek decoders need the vendor keys that are skipped when only KEY_LOW_LATENCY is set.
+     */
+    public static void applyDeviceSpecificDefaults(Context context) {
+        try {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+            if (!prefs.contains(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING) && isMediaTekSoc()) {
+                prefs.edit().putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true).apply();
+            }
+        } catch (Throwable ignored) {}
+    }
+
     public static boolean getPreferLowerDelays(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         // default true: favor lower delay unless user opts out
@@ -640,6 +705,17 @@ private static int getFramePacingValue(Context context) {
                     .remove(LEGACY_DISABLE_FRAME_DROP_PREF_STRING)
                     .putString(FRAME_PACING_PREF_STRING, legacyNeverDropFrames ? "balanced" : "latency")
                     .apply();
+        }
+
+        // The stored value never had any effect until now (Balanced was always used without LFR),
+        // and installs got "latency" saved automatically as the old XML default. Move "latency"
+        // to Balanced once, so updating keeps the behavior users had; later choices are respected.
+        if (!prefs.getBoolean(FRAME_PACING_MIGRATED_PREF_STRING, false)) {
+            SharedPreferences.Editor editor = prefs.edit().putBoolean(FRAME_PACING_MIGRATED_PREF_STRING, true);
+            if ("latency".equals(prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING))) {
+                editor.putString(FRAME_PACING_PREF_STRING, "balanced");
+            }
+            editor.apply();
         }
 
         String str = prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING);
@@ -705,6 +781,45 @@ private static int getFramePacingValue(Context context) {
                 Build.FINGERPRINT.contains("PPR1.180610.011/4079208_2235.1395");
     }
 
+    // First-run defaults for TVs, TV boxes and Fire TV sticks. They are written only when the user
+    // has never chosen a resolution, so existing settings are never overwritten.
+    // The phone default (720p60) is a poor fit for a TV, and the computed 4K bitrate is far above
+    // what Fire TV / low-end TV decoders handle with low latency (Amazon lists HEVC 4K60 at 35 Mbps).
+    private static void applyDeviceClassDefaults(Context context, SharedPreferences prefs) {
+        try {
+            if (context == null || prefs.contains(RESOLUTION_PREF_STRING) ||
+                    prefs.contains(LEGACY_RES_FPS_PREF_STRING) ||
+                    !com.limelight.utils.DeviceClass.isTv(context)) {
+                return;
+            }
+
+            String res = "1920x1080";
+            String fps = "60";
+            int bitrate;
+            com.limelight.utils.DeviceClass.FireTvTier tier = com.limelight.utils.DeviceClass.getFireTvTier(context);
+            if (tier == com.limelight.utils.DeviceClass.FireTvTier.LOW) {
+                bitrate = 15000;
+            }
+            else if (com.limelight.utils.DeviceClass.isLowEnd(context)) {
+                bitrate = 20000;
+            }
+            else {
+                bitrate = getDefaultBitrate(res, fps);
+            }
+
+            SharedPreferences.Editor ed = prefs.edit()
+                    .putString(RESOLUTION_PREF_STRING, res)
+                    .putString(FPS_PREF_STRING, fps);
+            if (!prefs.contains(BITRATE_PREF_STRING)) {
+                ed.putInt(BITRATE_PREF_STRING, bitrate);
+            }
+            ed.apply();
+            com.limelight.LimeLog.info("DeviceClass: applied first-run TV defaults " + res + "@" + fps + " " + bitrate + " kbps (fireTvTier=" + tier + ")");
+        } catch (Throwable t) {
+            com.limelight.LimeLog.warning("DeviceClass: could not apply TV defaults: " + t);
+        }
+    }
+
     public static PreferenceConfiguration readPreferences(Context context) {
         return readPreferences(context, null);
     }
@@ -714,6 +829,8 @@ private static int getFramePacingValue(Context context) {
             prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         }
         PreferenceConfiguration config = new PreferenceConfiguration();
+
+        applyDeviceClassDefaults(context, prefs);
 
         // Migrate legacy preferences to the new locations
         if (prefs.contains(LEGACY_ENABLE_51_SURROUND_PREF_STRING)) {
@@ -838,6 +955,12 @@ private static int getFramePacingValue(Context context) {
             prefs.edit().putInt(METERED_BITRATE_PREF_STRING, 0).apply();
         }
 
+        // 0 (the default) means "automatic": the normal bitrate, capped at 20 Mbps
+        config.remoteBitrate = prefs.getInt(REMOTE_BITRATE_PREF_STRING, 0);
+        if (config.remoteBitrate == 0) {
+            config.remoteBitrate = Math.min(config.bitrate, DEFAULT_REMOTE_BITRATE_CAP);
+        }
+
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
         if (audioConfig.equals("71")) {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_71_SURROUND;
@@ -877,7 +1000,10 @@ private static int getFramePacingValue(Context context) {
         config.disableWarnings = prefs.getBoolean(DISABLE_TOASTS_PREF_STRING, DEFAULT_DISABLE_TOASTS);
         config.enforceDisplayMode = prefs.getBoolean(ENFORCE_DISPLAY_MODE_PREF_STRING, DEFAULT_ENFORCE_DISPLAY_MODE);
         config.useVirtualDisplay = prefs.getBoolean(USE_VIRTUAL_DISPLAY_PREF_STRING, DEFAULT_USE_VIRTUAL_DISPLAY);
-        config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY);
+        config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY || isMediaTekSoc());
+        config.mtkCodec2GameMode = prefs.getBoolean(MTK_CODEC2_GAME_MODE_PREF_STRING, false);
+        // "Tight Vsync" was shown in settings but never read
+        config.forceTightThresholds = prefs.getBoolean(FORCE_TIGHT_THRESHOLDS_PREF_STRING, false);
         config.enableAsyncDecoder = prefs.getBoolean(CHECKBOX_ENABLE_ASYNC_DECODER, false);
         config.enableSops = prefs.getBoolean(SOPS_PREF_STRING, DEFAULT_SOPS);
         config.playHostAudio = prefs.getBoolean(HOST_AUDIO_PREF_STRING, DEFAULT_HOST_AUDIO);

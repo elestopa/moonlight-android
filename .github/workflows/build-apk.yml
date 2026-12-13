@@ -1,0 +1,92 @@
+name: Compilar APK (debug)
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 60
+    steps:
+      - name: Checkout (con submódulos)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Instalar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle (con caché)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Instalar NDK
+        run: |
+          NDK_VERSION=$(grep -oP 'ndkVersion\s+"\K[^"]+' app/build.gradle)
+          echo "NDK requerido: $NDK_VERSION"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+
+      # Signing key from GitHub secrets (DIANA_KEYSTORE_B64, DIANA_KEYSTORE_PASSWORD).
+      # Without them (forks, PRs from forks) the build uses a throwaway debug key.
+      - name: Preparar clave de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.DIANA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            # Accept base64 pasted from Windows: drop CR/LF/spaces and certutil's
+            # "-----BEGIN/END CERTIFICATE-----" lines before decoding.
+            if printf '%s' "$KEYSTORE_B64" | sed '/^-----/d' | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/diana.keystore" 2>/dev/null \
+                && [ -s "$RUNNER_TEMP/diana.keystore" ]; then
+              echo "DIANA_KEYSTORE=$RUNNER_TEMP/diana.keystore" >> "$GITHUB_ENV"
+            else
+              rm -f "$RUNNER_TEMP/diana.keystore"
+              echo "::warning::DIANA_KEYSTORE_B64 no es base64 válido: se compila sin la clave de Diana y no se publica release"
+            fi
+          else
+            echo "::warning::Sin secreto DIANA_KEYSTORE_B64: el APK no se podrá instalar encima de Diana"
+          fi
+
+      - name: Compilar APK debug (nonRoot_game)
+        env:
+          DIANA_KEYSTORE_PASSWORD: ${{ secrets.DIANA_KEYSTORE_PASSWORD }}
+        run: ./gradlew --no-daemon assembleNonRoot_gameDebug -PdianaBuild=${{ github.run_number }}
+
+      - name: Subir APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: diana-debug-${{ github.run_number }}-${{ github.sha }}
+          path: app/build/outputs/apk/nonRoot_game/debug/*.apk
+          if-no-files-found: error
+
+      # Publish a GitHub release (tag diana-<run number>) that the app checks for its
+      # "new version" notice. Only from the main branch, or when run by hand
+      # (Actions > Compilar APK > Run workflow) on the branch to publish.
+      - name: Publicar release
+        if: env.DIANA_KEYSTORE != '' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          mkdir -p release
+          for apk in app/build/outputs/apk/nonRoot_game/debug/*.apk; do
+            # Names look like app-nonRoot_game-arm64-v8a-debug.apk: the ABI is not at the end
+            abi=$(basename "$apk" .apk | grep -oE '(arm64-v8a|armeabi-v7a|x86_64|x86)' | head -1)
+            [ -n "$abi" ] || abi=universal
+            cp "$apk" "release/diana-${BUILD}-${abi}.apk"
+          done
+          gh release create "diana-${BUILD}" release/*.apk \
+            --target "${GITHUB_SHA}" \
+            --title "Diana ${BUILD}" \
+            --notes "Rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Móvil: arm64-v8a. TV y Fire TV: armeabi-v7a." \
+            --latest

@@ -18,6 +18,32 @@ android {
         ndk.debugSymbolLevel = 'FULL'
     }
 
+    // Build number of CI builds (GitHub Actions run number, -PdianaBuild=N); 0 for local builds.
+    // The app compares it with the newest GitHub release to show the "new version" notice.
+    def dianaBuild = (project.findProperty('dianaBuild') ?: '0').toString().toInteger()
+
+    // Diana signing key: one key for CI and local builds, so APKs install over each other and
+    // keep settings (each CI runner otherwise signs with its own random debug key).
+    // The key is NOT in the repo. CI reads it from GitHub secrets; on a PC put the same values
+    // in ~/.gradle/gradle.properties (dianaKeystore, dianaKeystorePassword, dianaKeyAlias).
+    // Without them, debug builds fall back to the standard local debug key.
+    def dianaKeystore = System.getenv('DIANA_KEYSTORE') ?: project.findProperty('dianaKeystore')
+    // trim(): a secret set from a Windows file can carry a trailing CR/LF
+    def dianaKeystorePassword = (System.getenv('DIANA_KEYSTORE_PASSWORD') ?: project.findProperty('dianaKeystorePassword'))?.toString()?.trim()
+    def dianaKeyAlias = System.getenv('DIANA_KEY_ALIAS') ?: (project.findProperty('dianaKeyAlias') ?: 'diana')
+    def hasDianaKey = dianaKeystore && dianaKeystorePassword && file(dianaKeystore).exists()
+
+    signingConfigs {
+        if (hasDianaKey) {
+            dianaDebug {
+                storeFile file(dianaKeystore)
+                storePassword dianaKeystorePassword
+                keyAlias dianaKeyAlias
+                keyPassword dianaKeystorePassword
+            }
+        }
+    }
+
     flavorDimensions.add("root")
 
     buildFeatures {
@@ -95,6 +121,11 @@ android {
 
     buildTypes {
         debug {
+            if (hasDianaKey) {
+                signingConfig signingConfigs.dianaDebug
+            }
+            buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
+            buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
             applicationIdSuffix ".noirdebug"
             resValue "string", "app_label", "Diana"
             resValue "string", "app_label_root", "Diana (Root)"
@@ -104,6 +135,8 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
         release {
+            buildConfigField "int", "DIANA_BUILD", "0"
+            buildConfigField "String", "UPDATE_REPO", "\"\""
             // To whomever is releasing/using an APK in release mode with
             // Moonlight's official application ID, please stop. I see every
             // single one of your crashes in my Play Console and it makes

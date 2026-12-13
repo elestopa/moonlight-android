@@ -294,4 +294,19 @@
     <string name="title_checkbox_remember_zoom_pan">Recordar zoom y desplazamiento</string>
     <string name="summary_checkbox_remember_zoom_pan">Guarda la posición de zoom y desplazamiento entre sesiones.</string>
     <string name="title_edit_profile">Editar perfil</string>
+    <string name="title_checkbox_mtk_codec2_game_mode">Modo juego del decodificador MediaTek (TV)</string>
+    <string name="summary_checkbox_mtk_codec2_game_mode">Para TVs MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps. Usa el modo juego del propio decodificador; puede añadir alrededor de un frame de latencia. Solo se aplica si el decodificador lo admite.</string>
+    <string name="title_seekbar_remote_bitrate">Bitrate de vídeo por Internet</string>
+    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar fuera de casa (Internet, VPN como Tailscale/ZeroTier o datos móviles). Mantenlo por debajo de la velocidad de subida de tu PC.\n0 = automático (tu bitrate normal, hasta 20 Mbps).</string>
+    <string name="conn_remote_bitrate_capped">Conexión remota: bitrate limitado a %1$.1f Mbps</string>
+    <string name="miracast_notice_title">La duplicación de pantalla puede causar tirones</string>
+    <string name="miracast_notice_message">Esta TV tiene activado el receptor de duplicación de pantalla (Miracast). Mientras espera a un móvil, desconecta el Wi-Fi un instante cada segundo más o menos, y eso puede causar tirones y picos de latencia. Si no lo usas, desactívalo en los ajustes de la TV.</string>
+    <string name="miracast_notice_open_settings">Abrir ajustes</string>
+    <string name="miracast_notice_dont_show">No volver a mostrar</string>
+    <!-- New version notice (UpdateChecker) -->
+    <string name="update_available_title">Nueva versión de Diana</string>
+    <string name="update_available_message">Está disponible %1$s (tienes la %2$d). ¿La descargas ahora? Android te pedirá instalarla encima de esta, conservando tus ajustes.</string>
+    <string name="update_available_download">Descargar</string>
+    <string name="update_available_later">Más tarde</string>
+    <string name="update_available_skip">Omitir esta versión</string>
 </resources>

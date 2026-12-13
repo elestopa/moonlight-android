@@ -49,9 +49,21 @@
             seekbar:keyStep="1000"
             seekbar:min="0"
             seekbar:step="500" />
+        <com.limelight.preferences.SeekBarPreference
+            android:dialogMessage="@string/summary_seekbar_remote_bitrate"
+            android:key="seekbar_remote_bitrate_kbps"
+            android:max="300000"
+            android:summary="@string/summary_seekbar_remote_bitrate"
+            android:text="@string/suffix_seekbar_bitrate_mbps"
+            android:title="@string/title_seekbar_remote_bitrate"
+            app:iconSpaceReserved="false"
+            seekbar:divisor="1000"
+            seekbar:keyStep="1000"
+            seekbar:min="0"
+            seekbar:step="500" />
 
         <ListPreference
-            android:defaultValue="latency"
+            android:defaultValue="balanced"
             android:entries="@array/video_frame_pacing_names"
             android:entryValues="@array/video_frame_pacing_values"
             android:key="frame_pacing"
@@ -70,6 +82,12 @@
             android:key="checkbox_ultra_low_latency"
             android:summary="@string/summary_checkbox_ultra_low_latency"
             android:title="@string/title_checkbox_ultra_low_latency"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_mtk_codec2_game_mode"
+            android:summary="@string/summary_checkbox_mtk_codec2_game_mode"
+            android:title="@string/title_checkbox_mtk_codec2_game_mode"
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"

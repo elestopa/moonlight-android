@@ -147,6 +147,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             setShouldDockBigOverlays(false);
         }
 
+        // Device-specific defaults must be written before the XML defaults fill in the rest
+        PreferenceConfiguration.applyDeviceSpecificDefaults(this);
+
         // Set default preferences if we've never been run
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
 
@@ -373,6 +376,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
+
+        // Diana builds: tell the user when a newer build has been published
+        com.limelight.utils.UpdateChecker.checkInBackground(this);
 
         refreshProfileButton();
 

@@ -311,7 +311,8 @@ public class StreamSettings extends AppCompatActivity {
 
             prefs.edit()
                     .putInt(PreferenceConfiguration.BITRATE_PREF_STRING,
-                            PreferenceConfiguration.getDefaultBitrate(res, fps))
+                            PreferenceConfiguration.capDefaultBitrateForDevice(getActivity(),
+                                    PreferenceConfiguration.getDefaultBitrate(res, fps)))
                     .apply();
         }
 

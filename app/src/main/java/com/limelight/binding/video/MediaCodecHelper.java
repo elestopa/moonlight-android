@@ -46,6 +46,7 @@ public class MediaCodecHelper {
     private static final List<String> kirinDecoderPrefixes;
     private static final List<String> exynosDecoderPrefixes;
     private static final List<String> amlogicDecoderPrefixes;
+    private static final List<String> realtekDecoderPrefixes;
     private static final List<String> knownVendorLowLatencyOptions;
 
     public static final boolean SHOULD_BYPASS_SOFTWARE_BLOCK =
@@ -273,6 +274,10 @@ public class MediaCodecHelper {
     }
 
     static {
+        realtekDecoderPrefixes = new LinkedList<>();
+        realtekDecoderPrefixes.add("omx.realtek");
+        realtekDecoderPrefixes.add("c2.realtek");
+
         amlogicDecoderPrefixes = new LinkedList<>();
 
         amlogicDecoderPrefixes.add("omx.amlogic");
@@ -568,7 +573,10 @@ public class MediaCodecHelper {
             // ALONSOJR1980: "low-latency" is not enough, continuing to add specific extensions
         }
 
+        // vdec-lowlatency is a MediaTek/Amazon ACodec extension. Realtek's Codec2 decoders
+        // (TCL G10 / RTD2875P) are not built on that ACodec, so don't send it there.
         if (tryNumber < 2 &&
+                !isDecoderInList(realtekDecoderPrefixes, decoderInfo.getName()) &&
                 (!Build.MANUFACTURER.equalsIgnoreCase("xiaomi") || Build.VERSION.SDK_INT > Build.VERSION_CODES.M)) {
             // MediaTek decoders don't use vendor-defined keys for low latency mode. Instead, they have a modified
             // version of AOSP's ACodec.cpp which supports the "vdec-lowlatency" option. This option is passed down
@@ -662,6 +670,11 @@ public class MediaCodecHelper {
                     // Queue / timeouts (moderate)
                     safeSet(videoFormat, "vendor.mtk.vdec.buffer.fetch.timeout.ms", 4);
                     safeSet(videoFormat, "vendor.mtk.vdec.bq.guard.interval.time", 4);
+                    // Codec2 MediaTek decoders declare these parameters with a ".value" field
+                    // (confirmed on Dimensity 8300 via getSupportedVendorParameters()); the names
+                    // without the suffix are not declared and have no effect there.
+                    safeSet(videoFormat, "vendor.mtk.vdec.buffer.fetch.timeout.ms.value", 4);
+                    safeSet(videoFormat, "vendor.mtk.vdec.bq.guard.interval.time.value", 4);
                     safeSet(videoFormat, "vendor.mtk.vdec.input.max.queue.depth", 3);
                     safeSet(videoFormat, "vendor.mtk.vdec.output.max.queue.depth", 3);
 
@@ -721,6 +734,91 @@ public class MediaCodecHelper {
             }
         } catch (Throwable ignored) {}
         return setNewOption;
+    }
+
+    private static final java.util.Map<String, List<String>> declaredVendorParamsCache = new java.util.HashMap<>();
+
+    // Vendor parameters a decoder declares (Android 12+). Empty if unknown. Cached per decoder name,
+    // since probing needs a throwaway codec instance.
+    public static List<String> getDeclaredVendorParameters(String decoderName) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || decoderName == null) {
+            return new LinkedList<>();
+        }
+        synchronized (declaredVendorParamsCache) {
+            List<String> cached = declaredVendorParamsCache.get(decoderName);
+            if (cached != null) {
+                return cached;
+            }
+            List<String> result = new LinkedList<>();
+            MediaCodec testCodec = null;
+            try {
+                testCodec = MediaCodec.createByCodecName(decoderName);
+                result.addAll(testCodec.getSupportedVendorParameters());
+            } catch (Throwable t) {
+                LimeLog.info("VendorParams: probing " + decoderName + " failed: " + t);
+            } finally {
+                if (testCodec != null) {
+                    try { testCodec.release(); } catch (Throwable ignored) {}
+                }
+            }
+            declaredVendorParamsCache.put(decoderName, result);
+            return result;
+        }
+    }
+
+    private static final String MTK_C2_GAME_MODE = "vendor.mtk-codec2.game-mode";
+    private static final String MTK_C2_LOW_LATENCY_MODE = "vendor.mtk-codec2.low-latency-mode";
+
+    /**
+     * MediaTek Codec2 game mode for MediaTek TVs (Pentonic: TCL C6K/C7K/C8K, Philips 8xx, Sony Bravia 7...).
+     * On those TVs the picture pipeline can drop every other frame ("Drop input by factor 1/2" in
+     * logcat) so a 60 fps stream shows at 30. Users fixed it with these two keys set to 1, the
+     * standard low-latency key removed, and KEY_OPERATING_RATE set to the stream fps instead of
+     * the maximum (moonlight-stream/moonlight-android#1406). It may add about one frame of latency
+     * (pabragin/moonlight-tcl), so it's opt-in.
+     *
+     * On Android 12+ it's only applied when the decoder declares the keys, so it can't change
+     * anything on decoders that don't have them. Older Android can't be probed, so it's applied
+     * as requested there.
+     *
+     * @return true if the options were applied
+     */
+    public static boolean applyMtkCodec2GameMode(MediaFormat videoFormat, MediaCodecInfo decoderInfo, int streamFps) {
+        String name = decoderInfo.getName();
+        if (!isDecoderInList(mtkDecoderPrefixes, name)) {
+            LimeLog.info("MtkGameMode: " + name + " is not a MediaTek decoder, skipping");
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            List<String> declared = getDeclaredVendorParameters(name);
+            boolean hasGame = false, hasLowLat = false;
+            for (String p : declared) {
+                if (p.equalsIgnoreCase(MTK_C2_GAME_MODE)) hasGame = true;
+                if (p.equalsIgnoreCase(MTK_C2_LOW_LATENCY_MODE)) hasLowLat = true;
+            }
+            if (!hasGame && !hasLowLat) {
+                LimeLog.info("MtkGameMode: " + name + " does not declare " + MTK_C2_GAME_MODE + ", skipping");
+                return false;
+            }
+            if (hasGame) videoFormat.setInteger(MTK_C2_GAME_MODE, 1);
+            if (hasLowLat) videoFormat.setInteger(MTK_C2_LOW_LATENCY_MODE, 1);
+        }
+        else {
+            videoFormat.setInteger(MTK_C2_GAME_MODE, 1);
+            videoFormat.setInteger(MTK_C2_LOW_LATENCY_MODE, 1);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            videoFormat.removeKey("low-latency");
+        }
+        else {
+            videoFormat.setInteger("low-latency", 0);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && streamFps > 0) {
+            videoFormat.setInteger(MediaFormat.KEY_OPERATING_RATE, streamFps);
+        }
+        LimeLog.info("MtkGameMode: applied to " + name + " (operating rate " + streamFps + ")");
+        return true;
     }
 
     public static boolean decoderSupportsFusedIdrFrame(MediaCodecInfo decoderInfo, String mimeType) {
@@ -1316,6 +1414,81 @@ public class MediaCodecHelper {
     }
 
     // Back-compat overload
+    /**
+     * Logs the vendor parameters that the decoder really declares (Android 12+), and which of the
+     * vendor.* keys we put in the MediaFormat are NOT declared by the decoder. Codec2 silently drops
+     * undeclared vendor keys, so those keys have no effect on that device.
+     *
+     * Useful on MediaTek (c2.mtk.*) phones and TVs, where most known low-latency keys are unverified.
+     * Logcat filter: "VendorParams".
+     */
+    public static void logSupportedVendorParameters(MediaCodec codec, MediaFormat configuredFormat) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || codec == null) {
+            return;
+        }
+
+        String name = "<unknown>";
+        try {
+            name = codec.getName();
+        } catch (Throwable ignored) {}
+
+        java.util.List<String> supported;
+        try {
+            supported = codec.getSupportedVendorParameters();
+        } catch (Throwable t) {
+            LimeLog.info("VendorParams: " + name + " getSupportedVendorParameters() failed: " + t);
+            return;
+        }
+
+        if (supported == null || supported.isEmpty()) {
+            LimeLog.info("VendorParams: " + name + " declares no vendor parameters");
+        }
+        else {
+            java.util.List<String> sorted = new java.util.ArrayList<>(supported);
+            java.util.Collections.sort(sorted);
+            LimeLog.info("VendorParams: " + name + " declares " + sorted.size() + " vendor parameters:");
+            for (String param : sorted) {
+                LimeLog.info("VendorParams:   " + param);
+            }
+        }
+
+        // Cross-check the vendor keys we set (MediaFormat.getKeys() is Android 10+, always true here)
+        if (configuredFormat != null) {
+            java.util.HashSet<String> supportedLower = new java.util.HashSet<>();
+            if (supported != null) {
+                for (String param : supported) {
+                    supportedLower.add(param.toLowerCase(java.util.Locale.US));
+                }
+            }
+
+            java.util.List<String> accepted = new java.util.ArrayList<>();
+            java.util.List<String> ignored = new java.util.ArrayList<>();
+            try {
+                for (String key : configuredFormat.getKeys()) {
+                    if (!key.startsWith("vendor.")) {
+                        continue;
+                    }
+                    // Vendor parameters are declared as "vendor.<ext>.<param>"; a key may also
+                    // name a sub-field ("vendor.<ext>.<param>.value"), so accept prefix matches.
+                    String keyLower = key.toLowerCase(java.util.Locale.US);
+                    boolean found = supportedLower.contains(keyLower);
+                    if (!found) {
+                        for (String param : supportedLower) {
+                            if (keyLower.startsWith(param + ".")) {
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+                    (found ? accepted : ignored).add(key);
+                }
+            } catch (Throwable ignored2) {}
+
+            LimeLog.info("VendorParams: " + name + " set+declared: " + accepted);
+            LimeLog.info("VendorParams: " + name + " set but NOT declared (no effect): " + ignored);
+        }
+    }
+
     public static void finalizeDecoderAudit(String decoderName, android.media.MediaCodec codec, android.media.MediaFormat finalFormat) {
         finalizeDecoderAudit(decoderName, codec, finalFormat, null, null);
     }

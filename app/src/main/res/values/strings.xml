@@ -709,7 +709,7 @@
     <string name="rename">Rename</string>
     <string name="save">Save</string>
     <string name="title_low_latency_frame_balance">LFR (Experimental)</string>
-    <string name="summary_low_latency_frame_balance">Minimizes delay by dropping queued frames.</string>
+    <string name="summary_low_latency_frame_balance">Minimizes delay by dropping queued frames. Can increase stutter: on MediaTek Dimensity it was worse than Ultra Low Latency alone.</string>
     <string name="category_perf_monitor_settings">Performance Monitor</string>
     <string name="title_checkbox_enable_async_decoder">Use async video decoder (experimental)</string>
     <string name="summary_checkbox_enable_async_decoder">Enable MediaCodec callback mode to reduce blocking on the app thread. Recommended on recent Snapdragon devices.</string>
@@ -719,5 +719,20 @@
 
         <string name="title_checkbox_snappy_input">Snappy Input</string>
         <string name="summary_checkbox_snappy_input">Offload input to a background thread and ignore tiny axis/trigger deltas for a smoother feel. </string>
+    <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
+    <string name="summary_checkbox_mtk_codec2_game_mode">For MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate. Uses the decoder\'s own game mode; may add about one frame of latency. Only applies if the decoder supports it.</string>
+    <string name="title_seekbar_remote_bitrate">Video bitrate over the Internet</string>
+    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming outside your home network (Internet, VPN like Tailscale/ZeroTier, or mobile data). Keep it below your PC\'s upload speed.\nSet 0 for automatic (your normal bitrate, up to 20 Mbps).</string>
+    <string name="conn_remote_bitrate_capped">Remote connection: bitrate limited to %1$.1f Mbps</string>
+    <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
+    <string name="miracast_notice_message">This TV has its screen mirroring (Miracast) receiver enabled. While it waits for a phone it briefly takes the Wi-Fi off the network every second or so, which can cause stutter and lag spikes. If you don\'t use it, turn it off in the TV settings.</string>
+    <string name="miracast_notice_open_settings">Open settings</string>
+    <string name="miracast_notice_dont_show">Don\'t show again</string>
+    <!-- New version notice (UpdateChecker) -->
+    <string name="update_available_title">New Diana version</string>
+    <string name="update_available_message">Build %1$s is available (installed: %2$d). Download it now? Android will ask to install it over this one, keeping your settings.</string>
+    <string name="update_available_download">Download</string>
+    <string name="update_available_later">Later</string>
+    <string name="update_available_skip">Skip this version</string>
 </resources>
 

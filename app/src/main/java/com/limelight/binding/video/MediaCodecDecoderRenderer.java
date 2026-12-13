@@ -61,6 +61,14 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private static android.media.MediaCodec.BufferInfo cloneInfo(android.media.MediaCodec.BufferInfo s) { android.media.MediaCodec.BufferInfo d = new android.media.MediaCodec.BufferInfo(); try { d.set(s.offset, s.size, s.presentationTimeUs, s.flags); } catch (Throwable ignored) {} return d; }
     private static final long DEFAULT_VSYNC_NS = 16_666_667L; // 60 Hz
     private volatile long vsyncPeriodNsCached = DEFAULT_VSYNC_NS;
+
+    // ADPF (Android 12+): performance hint session for the renderer thread (and, on Android 14+,
+    // the native thread that submits decode units). We report the real decode time of each frame
+    // (enqueue -> dequeue) against a target of one stream frame period, so the scheduler raises
+    // CPU clocks when MediaTek/low-power decoders fall behind instead of letting them idle down.
+    private volatile android.os.PerformanceHintManager.Session hintSession;
+    private volatile int hintRendererTid = -1;
+    private volatile boolean hintSubmitThreadAdded = false;
     private volatile long streamPeriodNsCached = DEFAULT_VSYNC_NS;
     // Latency profile: favor minimal end-to-end delay over absolute smoothness.
     // Set true to enable a 'latest-only' fast path in the render loop.
@@ -119,13 +127,49 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         Long enqNs = enqueueNsByPtsUs.get(presentationTimeUs);
         if (enqNs != null) {
             enqueueNsByPtsUs.delete(presentationTimeUs);
-            long decMs = (System.nanoTime() - enqNs) / 1_000_000L;
+            long decNs = System.nanoTime() - enqNs;
+            long decMs = decNs / 1_000_000L;
+            reportHintWorkDuration(decNs);
             if (decMs >= 0 && decMs < 1000) {
                 activeWindowVideoStats.decoderTimeMs += decMs;
                 if (!USE_FRAME_RENDER_TIME) {
                     activeWindowVideoStats.totalTimeMs += decMs;
                 }
             }
+        }
+    }
+
+    private void reportHintWorkDuration(long actualNs) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return;
+        }
+        android.os.PerformanceHintManager.Session hs = hintSession;
+        if (hs != null && actualNs > 0 && actualNs < 1_000_000_000L) {
+            try { hs.reportActualWorkDuration(actualNs); } catch (Throwable ignored) {}
+        }
+    }
+
+    // Called on the native decode-unit submit thread. Android 14+ can add a thread to an
+    // existing hint session; on older versions only the renderer thread is covered.
+    private void addSubmitThreadToHintSession() {
+        if (hintSubmitThreadAdded || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return;
+        }
+        android.os.PerformanceHintManager.Session hs = hintSession;
+        int rendererTid = hintRendererTid;
+        if (hs == null || rendererTid <= 0) {
+            return;
+        }
+        hintSubmitThreadAdded = true;
+        int submitTid = android.os.Process.myTid();
+        if (submitTid == rendererTid) {
+            return;
+        }
+        try {
+            hs.setThreads(new int[]{ rendererTid, submitTid });
+            LimeLog.info("PHM: added submit thread tid=" + submitTid);
+        } catch (Throwable t) {
+            LimeLog.info("PHM: setThreads failed: " + t);
         }
     }
 
@@ -216,6 +260,15 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private static final int CR_FLAG_ALL = CR_FLAG_INPUT_THREAD | CR_FLAG_RENDER_THREAD | CR_FLAG_CHOREOGRAPHER;
     private int codecRecoveryThreadQuiescedFlags = 0;
     private int codecRecoveryAttempts = 0;
+
+    // Output stall watchdog. Some TV decoders (c2.realtek HEVC on a TCL G10) stop returning
+    // output shortly after start: input buffers are never freed and no error is raised, so the
+    // normal recovery never runs and the picture freezes while audio continues. If the decoder
+    // has produced nothing for OUTPUT_STALL_NS while we're waiting for an input buffer, restart
+    // it through the usual codec recovery path (which also requests an IDR frame).
+    private static final long OUTPUT_STALL_NS = 1_500_000_000L;
+    private volatile long lastDecoderOutputNs = 0;
+    private volatile long decoderStartNs = 0;
 
     private MediaFormat inputFormat;
     private MediaFormat outputFormat;
@@ -403,6 +456,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
 
         MediaCodecInfo decoderInfo = MediaCodecHelper.findProbableSafeDecoder("video/av01", -1);
+        if (decoderInfo != null && context != null && com.limelight.utils.DeviceClass.isFireTv(context)) {
+            // Fire TV 4K Max decodes AV1 in ~20 ms per frame vs 2-4 ms for HEVC, and the Cube 3
+            // shows a black screen (moonlight-android#1263). Keep it only because it was forced.
+            LimeLog.warning("AV1 forced on Fire TV: HEVC usually has much lower decode latency here");
+        }
         if (decoderInfo != null) {
             if (!MediaCodecHelper.isDecoderWhitelistedForAv1(decoderInfo)) {
                 LimeLog.info("Found AV1 decoder, but it's not whitelisted - "+decoderInfo.getName());
@@ -795,6 +853,9 @@ android.media.MediaFormat __inF = null, __outF = null;
 
 
         MediaCodecHelper.applyFrameworkLowLatencyPostStart(videoDecoder);
+
+        // Log which vendor parameters this decoder really declares, and which of ours it ignores
+        try { MediaCodecHelper.logSupportedVendorParameters(videoDecoder, format); } catch (Throwable ignored) {}
 // Diagnostics: dump negotiated input/output formats and check vendor keys acceptance
         try {
             MediaFormat __inF = videoDecoder.getInputFormat();
@@ -919,6 +980,12 @@ MediaFormat mediaFormat = createBaseMediaFormat(mimeType);
             try { MediaCodecHelper.beginDecoderAudit(mediaFormat); } catch (Throwable ignored) {}
             // This will try low latency options until we find one that works (or we give up).
             boolean newFormat = MediaCodecHelper.setDecoderLowLatencyOptions(mediaFormat, selectedDecoderInfo, prefs.enableUltraLowLatency, tryNumber);
+            if (prefs.mtkCodec2GameMode) {
+                // Applied on every try: it's what the user asked for, and it's only set when the
+                // decoder declares the keys (Android 12+).
+                MediaCodecHelper.applyMtkCodec2GameMode(mediaFormat, selectedDecoderInfo,
+                        refreshRate > 0 ? refreshRate : Math.round(prefs.fps));
+            }
             //todo 色彩格式
 //            MediaCodecInfo.CodecCapabilities codecCapabilities = selectedDecoderInfo.getCapabilitiesForType(mimeType);
 //            int[] colorFormats=codecCapabilities.colorFormats;
@@ -1420,13 +1487,21 @@ this.initialWidth = invertResolution ? height : width;
                         if (phm != null) {
                             long rateNs = 0L;
                             try { rateNs = phm.getPreferredUpdateRateNanos(); } catch (Throwable ignored) {}
-                            if (rateNs > 0L) {
+                            if (rateNs <= 0L) {
+                                LimeLog.info("PHM: performance hints not supported on this device");
+                            }
+                            else {
                                 int tid = android.os.Process.myTid();
                                 android.os.PerformanceHintManager.Session hs =
                                         phm.createHintSession(new int[]{ tid }, targetWorkNs);
                                 if (hs != null) {
                                     try { hs.updateTargetWorkDuration(targetWorkNs); } catch (Throwable ignored) {}
-                                    LimeLog.info("PHM: session active (targetNs=" + targetWorkNs + ", rateNs=" + rateNs + ")");
+                                    // Keep the session so frames are reported to it and it gets closed on exit
+                                    __hs = hs;
+                                    hintRendererTid = tid;
+                                    hintSubmitThreadAdded = false;
+                                    hintSession = hs;
+                                    LimeLog.info("PHM: session active (tid=" + tid + ", targetNs=" + targetWorkNs + ", rateNs=" + rateNs + ")");
                                 }
                             }
                         }
@@ -1557,6 +1632,8 @@ if (preferLowerDelays) {
             // Present immediately (boolean path) to avoid timestamp scheduling black screens
             try {
                 videoDecoder.releaseOutputBuffer(toPresent, /*render*/ true);
+                // Count it, otherwise the overlay under-reports fps with LFR on
+                activeWindowVideoStats.totalFramesRendered++;
             } catch (Throwable ignored) {}
 
             // Lightly adapt micro-timeout: if we dropped, shrink; otherwise grow a bit
@@ -1834,6 +1911,7 @@ if (preferLowerDelays) {
                 } catch (Throwable ignored) {}
 
 // Close PHM session if created and restore affinity
+                hintSession = null;
                 try { if (__hs != null) __hs.close(); } catch (Throwable ignored) {}
                 try {
                     com.limelight.utils.CpuAffinity.clearAllThreadsAffinityAllOnline();
@@ -1868,6 +1946,9 @@ if (preferLowerDelays) {
             // If we don't have an input buffer index yet, fetch one now
             while (nextInputBufferIndex < 0 && !stopping) {
                 nextInputBufferIndex = nextInputIndex(10000);
+                if (nextInputBufferIndex < 0 && checkOutputStall()) {
+                    break;
+                }
             }
 
             // Get the backing ByteBuffer for the input buffer index
@@ -1929,6 +2010,7 @@ if (preferLowerDelays) {
 
     @Override
     public void start() {
+        decoderStartNs = System.nanoTime();
         startRendererThread();
         startChoreographerThread();
     }
@@ -2031,6 +2113,24 @@ if (preferLowerDelays) {
         }
     }
 
+    // Returns true if a codec restart was requested because output stalled
+    private boolean checkOutputStall() {
+        final long now = System.nanoTime();
+        final long since = Math.max(lastDecoderOutputNs, decoderStartNs);
+        if (since == 0 || now - since < OUTPUT_STALL_NS) {
+            return false;
+        }
+        if (codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE, CR_RECOVERY_TYPE_RESTART) ||
+                codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_FLUSH, CR_RECOVERY_TYPE_RESTART)) {
+            LimeLog.warning("Decoder output stalled for " + ((now - since) / 1_000_000L) +
+                    " ms with no free input buffer; restarting decoder");
+            // Don't fire again until the restarted decoder has had time to produce output
+            decoderStartNs = now;
+            return true;
+        }
+        return codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE;
+    }
+
     private boolean queueNextInputBuffer(long timestampUs, int codecFlags) {
         boolean codecRecovered;
 
@@ -2104,6 +2204,8 @@ if (preferLowerDelays) {
             // Don't bother if we're stopping
             return MoonBridge.DR_OK;
         }
+
+        addSubmitThreadToHintSession();
 
         if (lastFrameNumber == 0) {
             activeWindowVideoStats.measurementStartTimestamp = SystemClock.uptimeMillis();
@@ -2777,7 +2879,15 @@ if (preferLowerDelays) {
             return -1;
         }
     }
-    private int nextOutputIndex(android.media.MediaCodec.BufferInfo outInfo, int timeoutUs) {if (!useAsyncCodec) { return videoDecoder.dequeueOutputBuffer(outInfo, timeoutUs); }
+    private int nextOutputIndex(android.media.MediaCodec.BufferInfo outInfo, int timeoutUs) {
+        int idx = nextOutputIndexRaw(outInfo, timeoutUs);
+        if (idx >= 0) {
+            lastDecoderOutputNs = System.nanoTime();
+        }
+        return idx;
+    }
+
+    private int nextOutputIndexRaw(android.media.MediaCodec.BufferInfo outInfo, int timeoutUs) {if (!useAsyncCodec) { return videoDecoder.dequeueOutputBuffer(outInfo, timeoutUs); }
 
         if (!useAsyncCodec) {
             return videoDecoder.dequeueOutputBuffer(outInfo, timeoutUs);

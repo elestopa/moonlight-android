@@ -43,6 +43,11 @@
         android:name="android.hardware.type.pc"
         android:required="false"/>
 
+    <!-- Built-in screen mirroring receivers checked by MiracastNotice -->
+    <queries>
+        <package android:name="com.tcl.miracast" />
+    </queries>
+
     <application
         android:name=".ArtemisApplication"
         android:allowBackup="true"
