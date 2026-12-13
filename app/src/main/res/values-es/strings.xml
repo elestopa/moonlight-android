@@ -303,4 +303,10 @@
     <string name="miracast_notice_message">Esta TV tiene activado el receptor de duplicación de pantalla (Miracast). Mientras espera a un móvil, desconecta el Wi-Fi un instante cada segundo más o menos, y eso puede causar tirones y picos de latencia. Si no lo usas, desactívalo en los ajustes de la TV.</string>
     <string name="miracast_notice_open_settings">Abrir ajustes</string>
     <string name="miracast_notice_dont_show">No volver a mostrar</string>
+    <!-- New version notice (UpdateChecker) -->
+    <string name="update_available_title">Nueva versión de Diana</string>
+    <string name="update_available_message">Está disponible %1$s (tienes la %2$d). ¿La descargas ahora? Android te pedirá instalarla encima de esta, conservando tus ajustes.</string>
+    <string name="update_available_download">Descargar</string>
+    <string name="update_available_later">Más tarde</string>
+    <string name="update_available_skip">Omitir esta versión</string>
 </resources>

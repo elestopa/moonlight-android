@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 60
     steps:
       - name: Checkout (con submódulos)
@@ -36,7 +38,7 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
 
       - name: Compilar APK debug (nonRoot_game)
-        run: ./gradlew --no-daemon assembleNonRoot_gameDebug
+        run: ./gradlew --no-daemon assembleNonRoot_gameDebug -PdianaBuild=${{ github.run_number }}
 
       - name: Subir APKs
         uses: actions/upload-artifact@v4
@@ -44,3 +46,23 @@ jobs:
           name: diana-debug-${{ github.run_number }}-${{ github.sha }}
           path: app/build/outputs/apk/nonRoot_game/debug/*.apk
           if-no-files-found: error
+
+      # Publish a GitHub release (tag diana-<run number>) that the app checks for its
+      # "new version" notice. Only from the main branch, or when run by hand
+      # (Actions > Compilar APK > Run workflow) on the branch to publish.
+      - name: Publicar release
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          mkdir -p release
+          for apk in app/build/outputs/apk/nonRoot_game/debug/*.apk; do
+            abi=$(basename "$apk" .apk | grep -oE '(arm64-v8a|armeabi-v7a|x86_64|x86)$' || echo universal)
+            cp "$apk" "release/diana-${BUILD}-${abi}.apk"
+          done
+          gh release create "diana-${BUILD}" release/*.apk \
+            --target "${GITHUB_SHA}" \
+            --title "Diana ${BUILD}" \
+            --notes "Rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Móvil: arm64-v8a. TV y Fire TV: armeabi-v7a." \
+            --latest

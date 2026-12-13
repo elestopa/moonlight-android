@@ -377,6 +377,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
 
+        // Diana builds: tell the user when a newer build has been published
+        com.limelight.utils.UpdateChecker.checkInBackground(this);
+
         refreshProfileButton();
 
         inForeground = true;
