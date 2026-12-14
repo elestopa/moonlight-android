@@ -207,7 +207,7 @@
         android:title="@string/category_audio_settings"
         app:iconSpaceReserved="false">
         <ListPreference
-            android:defaultValue="2"
+            android:defaultValue="auto"
             android:entries="@array/audio_config_names"
             android:entryValues="@array/audio_config_values"
             android:key="list_audio_config"
@@ -880,7 +880,7 @@
             android:title="@string/title_enable_perf_overlay"
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:dependency="checkbox_enable_perf_overlay"
             android:key="checkbox_enable_perf_overlay_lite"
             android:summary="@string/summary_checkbox_enable_perf_overlay_lite"
