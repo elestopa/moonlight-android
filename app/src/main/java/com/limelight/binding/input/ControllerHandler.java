@@ -71,6 +71,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private static final int EMULATING_SELECT = 0x2;
     private static final int EMULATING_TOUCHPAD = 0x4;
 
+    // Diana gamepad shortcuts: Select + Start + one bumper, acted on when every button is up
+    private static final int SHORTCUT_NONE = 0;
+    private static final int SHORTCUT_MENU = 1;
+    private static final int SHORTCUT_STATS = 2;
+    private static final int SHORTCUT_BUTTONS = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG |
+            ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG | ControllerPacket.SPECIAL_BUTTON_FLAG |
+            ControllerPacket.TOUCHPAD_FLAG;
+
     private static final short MAX_GAMEPADS = 16; // Limited by bits in activeGamepadMask
 
     private static final int BATTERY_RECHECK_INTERVAL_MS = 120 * 1000;
@@ -1290,6 +1298,10 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
             rightStickX |= maxByMagnitude(rightStickX, defaultContext.rightStickX);
             rightStickY |= maxByMagnitude(rightStickY, defaultContext.rightStickY);
         }
+
+        // While a shortcut combo is held, the PC sees those buttons as released so the game
+        // doesn't pause or open its overlay
+        inputMap &= ~originalContext.shortcutSuppressMask;
 
         if (originalContext.mouseEmulationActive) {
             int changedMask = inputMap ^  originalContext.mouseEmulationLastInputMap;
@@ -2551,7 +2563,9 @@ if (inputSender != null) {
             // Sometimes we'll get a spurious key up event on controller disconnect.
             // Make sure it's real by checking that the key is actually down before taking
             // any action.
+            // Not when Start was part of a shortcut or quit combo held for a while
             if ((context.inputMap & ControllerPacket.PLAY_FLAG) != 0 &&
+                    context.shortcutSuppressMask == 0 && !context.pendingExit &&
                     context.startUpTime - context.startDownTime > ControllerHandler.START_DOWN_TIME_MOUSE_MODE_MS) {
                 if (prefConfig.enableBackMenu && context.backMenuPending){
                     //todo 展示快捷菜单
@@ -2749,6 +2763,18 @@ if (inputSender != null) {
             // All buttons from the quit combo are lifted. Finish the activity now.
             activityContext.finish();
         }
+        else if (context.shortcutSuppressMask != 0 && context.inputMap == 0) {
+            // All buttons from a shortcut combo are lifted: stop hiding them and run it
+            int shortcut = context.pendingShortcut;
+            context.pendingShortcut = SHORTCUT_NONE;
+            context.shortcutSuppressMask = 0;
+            if (shortcut == SHORTCUT_MENU) {
+                gestures.showShortcutsMenu(context);
+            }
+            else if (shortcut == SHORTCUT_STATS) {
+                gestures.toggleStatsOverlay();
+            }
+        }
 
         return true;
     }
@@ -2932,6 +2958,8 @@ if (inputSender != null) {
             context.pendingExit = true;
         }
 
+        checkShortcutCombo(context);
+
         // Start+LB acts like select for controllers with one button
         if (!context.hasSelect) {
             if (context.inputMap == (ControllerPacket.PLAY_FLAG | ControllerPacket.LB_FLAG) ||
@@ -2986,6 +3014,50 @@ if (inputSender != null) {
         // devices, so we just send them all and deal with some duplicates.
         sendControllerInputPacket(context);
         return true;
+    }
+
+    /**
+     * Select + Start + L1 opens the shortcuts menu, Select + Start + R1 shows or hides the stats.
+     * Three buttons that no game uses together, so it can't fire by accident in the middle of a
+     * game. Works in any order: Select + Start may already have been turned into Guide, and
+     * Select + L1 into the touchpad click, by the emulation below.
+     */
+    private void checkShortcutCombo(InputDeviceContext context) {
+        if (!prefConfig.gamepadShortcuts || !context.hasSelect) {
+            return;
+        }
+
+        int physical = context.inputMap;
+        if ((context.emulatingButtonFlags & ControllerHandler.EMULATING_SPECIAL) != 0) {
+            physical = (physical & ~ControllerPacket.SPECIAL_BUTTON_FLAG) |
+                    ControllerPacket.PLAY_FLAG | ControllerPacket.BACK_FLAG;
+        }
+        if ((context.emulatingButtonFlags & ControllerHandler.EMULATING_TOUCHPAD) != 0) {
+            physical = (physical & ~ControllerPacket.TOUCHPAD_FLAG) |
+                    ControllerPacket.BACK_FLAG | ControllerPacket.LB_FLAG;
+        }
+
+        final int base = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG;
+        if (physical == (base | ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
+            // The quit combo, reached in an order the exact check above misses
+            context.pendingExit = true;
+            context.pendingShortcut = SHORTCUT_NONE;
+        }
+        else if (context.pendingExit) {
+            return;
+        }
+        else if (physical == (base | ControllerPacket.LB_FLAG)) {
+            context.pendingShortcut = SHORTCUT_MENU;
+        }
+        else if (physical == (base | ControllerPacket.RB_FLAG)) {
+            context.pendingShortcut = SHORTCUT_STATS;
+        }
+        else {
+            return;
+        }
+
+        // From now until everything is released, the PC doesn't see these buttons
+        context.shortcutSuppressMask = SHORTCUT_BUTTONS;
     }
 
     public void reportOscState(int buttonFlags,
@@ -3092,6 +3164,7 @@ if (inputSender != null) {
         public short controllerNumber;
 
         public int inputMap = 0;
+        public int shortcutSuppressMask = 0;
         public byte leftTrigger = 0x00;
         public byte rightTrigger = 0x00;
         public short rightStickX = 0x0000;
@@ -3216,6 +3289,7 @@ if (inputSender != null) {
         public boolean ignoreBack;
         public boolean hasJoystickAxes;
         public boolean pendingExit;
+        public int pendingShortcut = SHORTCUT_NONE;
         public boolean isDualShockStandaloneTouchpad;
 
         public int emulatingButtonFlags = 0;

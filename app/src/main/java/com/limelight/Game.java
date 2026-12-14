@@ -1965,6 +1965,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         break;
 
                     // Toggle cursor visibility
+                    // Show or hide the stats, as in Moonlight for PC
+                    case KeyEvent.KEYCODE_S:
+                        toggleHUD();
+                        break;
+
                     case KeyEvent.KEYCODE_C:
                         if (!grabbedInput) {
                             inputCaptureProvider.enableCapture();
@@ -1995,6 +2000,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 case KeyEvent.KEYCODE_Z:
                 case KeyEvent.KEYCODE_Q:
                 case KeyEvent.KEYCODE_C:
+                case KeyEvent.KEYCODE_S:
                     // Remember that a special key combo was activated, so we can consume all key
                     // events until the modifiers come up
                     specialKeyCode = androidKeyCode;
@@ -4298,6 +4304,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Always exit zoom mode if mouse mode has changed
         isPanZoomMode = false;
         updateZoomButtonAppearance();
+    }
+
+    @Override
+    public void toggleStatsOverlay() {
+        toggleHUD();
+    }
+
+    @Override
+    public void showShortcutsMenu(GameInputDevice device) {
+        if (isOnExternalDisplay() || !(gameMenuCallbacks instanceof GameMenu)) {
+            showGameMenu(device);
+        } else {
+            ((GameMenu) gameMenuCallbacks).showShortcutsMenu(device);
+        }
     }
 
     public void toggleHUD() {

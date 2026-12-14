@@ -897,6 +897,14 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_shortcuts_help");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    com.limelight.utils.ShortcutsHelp.show(requireActivity());
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_device_setup");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
