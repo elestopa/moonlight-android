@@ -46,8 +46,8 @@ public class XboxOneController extends AbstractXboxController {
             new InitPacket(0x0000, 0x0000, FW2015_INIT),
             new InitPacket(0x045e, 0x02ea, ONE_S_INIT),//Xbox Wireless Controller, HWID Model 1708
             new InitPacket(0x045e, 0x0b00, ONE_S_INIT),
-            new InitPacket(0x045e, 0x0b05, ONE_S_INIT),//Xbox Elite Series 2 (from Moonlight #1478)
-            new InitPacket(0x045e, 0x0b13, ONE_S_INIT),//Xbox Series X|S, Bluetooth-capable (from Moonlight #1478)
+            new InitPacket(0x045e, 0x0b05, ONE_S_INIT),//Xbox Elite Series 2, Bluetooth (from Moonlight #1478)
+            new InitPacket(0x045e, 0x0b13, ONE_S_INIT),//Xbox Series X|S, BLE (from Moonlight #1478)
             new InitPacket(0x0e6f, 0x0000, PDP_INIT1),
             new InitPacket(0x0e6f, 0x0000, PDP_INIT2),
             new InitPacket(0x24c6, 0x541a, RUMBLE_INIT1),

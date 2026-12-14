@@ -255,13 +255,9 @@ Java_com_limelight_nvstream_jni_MoonBridge_guessControllerType(JNIEnv *env, jcla
                 case k_eControllerType_Switch2InputOnlyController:
                     return LI_CTYPE_NINTENDO;
 
-                case k_eControllerType_SteamController:
-                case k_eControllerType_SteamControllerV2:
-                case k_eControllerType_SteamControllerNeptune:
-                case k_eControllerType_SteamControllerTriton:
-                case k_eControllerType_HoriSteamController:
-                case k_eControllerType_UnknownSteamController:
-                    return LI_CTYPE_STEAM;
+                // Upstream Moonlight maps Steam controllers to LI_CTYPE_STEAM, but the
+                // Artemis moonlight-common-c that Diana builds against has no such type
+                // yet, so they stay LI_CTYPE_UNKNOWN as before.
 
                 default:
                     return LI_CTYPE_UNKNOWN;
