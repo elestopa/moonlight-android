@@ -401,11 +401,11 @@ public final class DeviceReport {
                 activity.getString(R.string.report_type_device),
                 activity.getString(R.string.report_type_bug)
         };
-        new AlertDialog.Builder(activity)
+        TvFocus.style(new AlertDialog.Builder(activity)
                 .setTitle(R.string.title_device_report)
                 .setItems(choices, (dialog, which) ->
                         showPreview(activity, which == 1 ? TEMPLATE_BUG : TEMPLATE_DEVICE))
-                .show();
+                .show());
     }
 
     private static void showPreview(final Activity activity, final String template) {
@@ -445,5 +445,6 @@ public final class DeviceReport {
             }
         });
         dialog.show();
+        TvFocus.style(dialog);
     }
 }

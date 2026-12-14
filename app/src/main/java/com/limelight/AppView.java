@@ -22,6 +22,7 @@ import com.limelight.utils.Dialog;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
+import com.limelight.utils.TvFocus;
 import com.limelight.utils.UiHelper;
 
 import android.app.Activity;
@@ -742,6 +743,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
     @Override
     public void receiveAbsListView(AbsListView listView) {
+        TvFocus.styleGrid(listView);
         listView.setAdapter(appGridAdapter);
         listView.setOnItemClickListener(new OnItemClickListener() {
             @Override

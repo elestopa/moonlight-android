@@ -66,14 +66,14 @@ public final class MiracastNotice {
             }
             LimeLog.info("MiracastNotice: screen mirroring receiver enabled: " + pkg);
 
-            new AlertDialog.Builder(activity)
+            TvFocus.style(new AlertDialog.Builder(activity)
                     .setTitle(R.string.miracast_notice_title)
                     .setMessage(R.string.miracast_notice_message)
                     .setPositiveButton(R.string.miracast_notice_open_settings, (d, w) -> openSettings(activity, pkg))
                     .setNeutralButton(R.string.miracast_notice_dont_show, (d, w) ->
                             prefs.edit().putBoolean(PREF_DISMISSED, true).apply())
                     .setNegativeButton(android.R.string.ok, null)
-                    .show();
+                    .show());
         } catch (Throwable t) {
             LimeLog.info("MiracastNotice: not shown: " + t);
         }

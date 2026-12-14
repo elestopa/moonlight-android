@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.utils.DeviceClass;
@@ -145,6 +146,7 @@ public final class DeviceSetup {
         AlertDialog dialog = b.create();
         dialog.setOnShowListener(d -> focusPositive(dialog));
         dialog.show();
+        TvFocus.style(dialog);
         // Some TVs (TCL, Realtek) leave nothing focused after onShow: ask again once laid out
         Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         if (ok != null) {

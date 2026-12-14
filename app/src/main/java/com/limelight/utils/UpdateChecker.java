@@ -223,5 +223,6 @@ public class UpdateChecker {
         // TV remotes: start on "Update" so a single OK press updates
         SelfUpdater.focusPositiveOnShow(dialog);
         dialog.show();
+        TvFocus.style(dialog);
     }
 }

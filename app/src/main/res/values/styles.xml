@@ -23,6 +23,13 @@
         <item name="android:navigationBarColor">#1A1A1A</item>
         <item name="android:colorBackground">#1A1A1A</item>
         <item name="android:windowBackground">#1A1A1A</item>
+        <!-- Diana focus style for menus and context menus (TV, D-pad, gamepad) -->
+        <item name="android:listViewStyle">@style/Diana.ListView</item>
+    </style>
+
+    <style name="Diana.ListView" parent="@android:style/Widget.Material.ListView">
+        <item name="android:listSelector">@drawable/diana_focus_list</item>
+        <item name="android:drawSelectorOnTop">false</item>
     </style>
 
     <style name="StreamBaseTheme" parent="AppBaseTheme">

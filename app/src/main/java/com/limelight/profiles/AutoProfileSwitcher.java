@@ -10,6 +10,7 @@ import android.net.NetworkCapabilities;
 import android.os.Build;
 import android.widget.Toast;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.R;
 import com.limelight.nvstream.http.ComputerDetails;
 
@@ -128,11 +129,11 @@ public class AutoProfileSwitcher {
                 activity.getString(R.string.auto_profile_local, describe(activity, computer.uuid, false)),
                 activity.getString(R.string.auto_profile_remote, describe(activity, computer.uuid, true)),
         };
-        new AlertDialog.Builder(activity)
+        TvFocus.style(new AlertDialog.Builder(activity)
                 .setTitle(activity.getString(R.string.auto_profile_title, computer.name))
                 .setItems(items, (d, which) -> pick(activity, computer, which == 1))
                 .setNegativeButton(android.R.string.ok, null)
-                .show();
+                .show());
     }
 
     private static void pick(Activity activity, ComputerDetails computer, boolean remote) {
@@ -154,7 +155,7 @@ public class AutoProfileSwitcher {
                 checked = i;
             }
         }
-        new AlertDialog.Builder(activity)
+        TvFocus.style(new AlertDialog.Builder(activity)
                 .setTitle(remote ? R.string.auto_profile_remote_title : R.string.auto_profile_local_title)
                 .setSingleChoiceItems(names, checked, (d, which) -> {
                     SharedPreferences.Editor e = prefs(activity).edit();
@@ -167,7 +168,7 @@ public class AutoProfileSwitcher {
                     d.dismiss();
                     showConfigDialog(activity, computer);
                 })
-                .show();
+                .show());
     }
 
     private static String describe(Context context, String pcUuid, boolean remote) {

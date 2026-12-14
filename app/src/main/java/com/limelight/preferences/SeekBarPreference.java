@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.R;
 
 import java.util.Locale;
@@ -200,6 +201,7 @@ public class SeekBarPreference extends Preference
         AlertDialog dialog = getDialog();
         updateSeekbar();
         dialog.show();
+        TvFocus.style(dialog);
     }
 
     @Override
