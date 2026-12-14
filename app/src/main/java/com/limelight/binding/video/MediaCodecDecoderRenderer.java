@@ -439,6 +439,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private long logArrivalSumNs, logReleaseSumNs, logStartNs;
     private volatile float lastDisplayedFps = -1f, lastArrivalToDisplayMs = -1f;
     private long dispWindowStartNs;
+    // Whole-stream totals of the same measure, for the per-session stats (SessionStats)
+    private int sessShownFrames, sessArrivalFrames;
+    private long sessArrivalSumNs, sessFirstShownNs, sessLastShownNs;
 
     private void noteRelease(long ptsUs, long nowNs) {
         synchronized (displayStatsLock) {
@@ -458,7 +461,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             if (arrival > 0 && arrival < 1_000_000_000L) {
                 dispArrivalSumNs += arrival;
                 logArrivalSumNs += arrival;
+                sessArrivalSumNs += arrival;
+                sessArrivalFrames++;
             }
+            if (sessShownFrames++ == 0) {
+                sessFirstShownNs = shownNs;
+            }
+            sessLastShownNs = shownNs;
             for (int i = 0; i < RELEASE_RING; i++) {
                 if (releaseRingPts[i] == ptsUs && releaseRingNs[i] != 0) {
                     long rel = shownNs - releaseRingNs[i];
@@ -2981,6 +2990,21 @@ if (preferLowerDelays) {
 
     public String getActiveDecoderName() {
         return activeDecoderName;
+    }
+
+    /** Average time from a frame fully arriving to it being on screen, whole stream; -1 if unknown. */
+    public float getSessionArrivalToDisplayMs() {
+        synchronized (displayStatsLock) {
+            return sessArrivalFrames >= 60 ? (sessArrivalSumNs / 1e6f) / sessArrivalFrames : -1f;
+        }
+    }
+
+    /** Frames per second the system really showed, whole stream; -1 if unknown. */
+    public float getSessionDisplayedFps() {
+        synchronized (displayStatsLock) {
+            long ns = sessLastShownNs - sessFirstShownNs;
+            return sessShownFrames >= 60 && ns > 0 ? (sessShownFrames - 1) * 1e9f / ns : -1f;
+        }
     }
 
     public float getFramesLostPercent() {

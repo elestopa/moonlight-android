@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Turns the Worker's /v1/summary JSON into stats/resumen.md (used by stats-summary.yml).
+
+Usage: summary_to_md.py resumen.json resumen.md
+Only aggregates (groups of 3+ sessions) ever reach this script.
+"""
+import json
+import sys
+
+PACING = {
+    "warp2": "Warp 2",
+    "warp": "Warp",
+    "latency": "Menor latencia posible",
+    "balanced": "Equilibrado",
+    "cap-fps": "Equilibrado (alt.)",
+    "smoothness": "Fluidez",
+}
+DEVICE = {"phone": "móvil", "tablet": "tablet", "tv": "TV", "firetv": "Fire TV"}
+NETWORK = {"wifi": "wifi", "ethernet": "cable", "mobile": "datos", "other": "otra"}
+
+
+def num(v, fmt="{:.0f}"):
+    return "-" if v is None else fmt.format(v)
+
+
+def main(src, dst):
+    with open(src, encoding="utf-8") as f:
+        data = json.load(f)
+    groups = data.get("groups", [])
+
+    # Best pacing per model + video settings + network: the lowest average latency
+    best = {}
+    for g in groups:
+        key = (g["model"], g["soc"], g["device_type"], g["resolution"], g["fps"], g["codec"], g["network"])
+        if key not in best or g["latency_ms"] < best[key]["latency_ms"]:
+            best[key] = g
+
+    out = []
+    out.append("# Estadísticas anónimas de Diana")
+    out.append("")
+    out.append(
+        f"Resumen de los últimos {data.get('days', 90)} días, generado el {data.get('generated', '?')}: "
+        f"{data.get('total_sessions', 0)} partidas de {data.get('total_models', 0)} modelos. "
+        "Solo se publican grupos con 3 partidas o más. Así se recogen: "
+        "[Privacidad y estadísticas](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/README.es.md#privacidad-y-estadísticas)."
+    )
+    out.append("")
+    if not groups:
+        out.append("Todavía no hay datos suficientes.")
+    else:
+        out.append("## Mejor ritmo de fotogramas por aparato")
+        out.append("")
+        out.append("| Modelo | Chip | Tipo | Vídeo | Códec | Red | Mejor ritmo | Latencia | FPS mostrados | Perdidos |")
+        out.append("|---|---|---|---|---|---|---|---|---|---|")
+        for key in sorted(best):
+            g = best[key]
+            out.append(
+                f"| {g['model']} | {g['soc']} | {DEVICE.get(g['device_type'], g['device_type'])} "
+                f"| {g['resolution']}@{g['fps']} | {g['codec']} | {NETWORK.get(g['network'], g['network'])} "
+                f"| {PACING.get(g['frame_pacing'], g['frame_pacing'])} | {num(g['latency_ms'])} ms "
+                f"| {num(g['shown_fps'], '{:.1f}')} | {num(g['lost_pct'], '{:.2f}')} % |"
+            )
+        out.append("")
+        out.append("## Todos los grupos")
+        out.append("")
+        out.append("| Modelo | Vídeo | Códec | Red | Ritmo | Partidas | Latencia | FPS mostrados | Perdidos |")
+        out.append("|---|---|---|---|---|---|---|---|---|")
+        for g in groups:
+            out.append(
+                f"| {g['model']} | {g['resolution']}@{g['fps']} | {g['codec']} "
+                f"| {NETWORK.get(g['network'], g['network'])} | {PACING.get(g['frame_pacing'], g['frame_pacing'])} "
+                f"| {g['sessions']} | {num(g['latency_ms'])} ms | {num(g['shown_fps'], '{:.1f}')} "
+                f"| {num(g['lost_pct'], '{:.2f}')} % |"
+            )
+    out.append("")
+    with open(dst, "w", encoding="utf-8") as f:
+        f.write("\n".join(out))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

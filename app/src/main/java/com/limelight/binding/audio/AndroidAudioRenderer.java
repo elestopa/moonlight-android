@@ -29,6 +29,9 @@ private static void bumpAudioPriority() {
     private final boolean enableAudioFx;
 
     private AudioTrack track;
+    // Set by stop(): no more writes. A blocking write() on a stuck track used to keep the audio
+    // thread (and so stopAudioStream / the next connection) waiting until a force stop.
+    private volatile boolean stopped;
 
     public AndroidAudioRenderer(Context context, boolean enableAudioFx) {
         this.context = context;
@@ -76,6 +79,7 @@ private static void bumpAudioPriority() {
 
     @Override
     public int setup(MoonBridge.AudioConfiguration audioConfiguration, int sampleRate, int samplesPerFrame) {
+        stopped = false;
         int channelConfig;
         int bytesPerFrame;
 
@@ -197,6 +201,9 @@ private static void bumpAudioPriority() {
 
     @Override
     public void playDecodedAudio(short[] audioData) {
+        if (stopped) {
+            return;
+        }
         // Only queue up to 40 ms of pending audio data in addition to what AudioTrack is buffering for us.
         if (MoonBridge.getPendingAudioDuration() < 40) {
             // This will block until the write is completed. That can cause a backlog
@@ -224,6 +231,16 @@ private static void bumpAudioPriority() {
 
     @Override
     public void stop() {
+        stopped = true;
+        // pause() makes a write() blocked in another thread return at once; flush() drops what's
+        // queued so nothing plays after the stream ends
+        try {
+            track.pause();
+            track.flush();
+        } catch (IllegalStateException e) {
+            LimeLog.warning("Audio stop: " + e);
+        }
+
         if (enableAudioFx) {
             // Close our audio effect control session when we're stopping
             Intent i = new Intent(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION);
@@ -235,9 +252,14 @@ private static void bumpAudioPriority() {
 
     @Override
     public void cleanup() {
-        // Immediately drop all pending data
-        track.pause();
-        track.flush();
+        // Immediately drop all pending data (already done in stop() when it ran)
+        stopped = true;
+        try {
+            track.pause();
+            track.flush();
+        } catch (IllegalStateException e) {
+            LimeLog.warning("Audio cleanup: " + e);
+        }
 
         track.release();
     }

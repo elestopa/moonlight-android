@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_session_advice">Sugerir ajustes después de jugar</string>
+    <string name="summary_session_advice">Diana guarda en este aparato la latencia y los fps de cada partida y te avisa si otra opción iría claramente más rápida. No se envía nada.</string>
+    <string name="title_anonymous_stats">Enviar estadísticas anónimas para mejorar Diana</string>
+    <string name="summary_anonymous_stats">Al acabar cada partida: modelo y chip del aparato, versión de Android y de Diana, ajustes de vídeo, latencia, fps, fotogramas perdidos y si va por wifi o por cable. Nunca tu IP, el nombre del PC ni los juegos.</string>
+    <string name="title_clear_session_stats">Borrar las medidas guardadas</string>
+    <string name="summary_clear_session_stats">Borra el historial de partidas que se guarda en este aparato.</string>
+    <string name="session_stats_cleared">Medidas borradas</string>
+    <string name="session_advice_title">Hay una opción más rápida</string>
+    <string name="session_advice_measured">Con \"%1$s\" tus partidas aquí iban con unos %2$d ms de latencia. Con \"%3$s\" iban con unos %4$d ms, %5$d ms menos, igual de fluidas.\n\n¿Cambio a \"%3$s\"?</string>
+    <string name="session_advice_try">Con \"%1$s\" tus partidas aquí van con unos %2$d ms de latencia. En este aparato Diana recomienda \"%3$s\", que suele bajarla mucho.\n\n¿Lo pruebo? Puedes volver a cambiarlo en Ajustes.</string>
+    <string name="session_advice_switch">Cambiar</string>
+    <string name="session_advice_later">Ahora no</string>
+    <string name="session_advice_never">No avisar más</string>
+    <string name="title_miracast_reactivate">Reactivar la duplicación de pantalla (experimental)</string>
+    <string name="summary_miracast_reactivate">Vuelve a poner en marcha la duplicación de pantalla (Miracast) de la tele si la paraste por el aviso. Aún no está probado duplicando un móvil.</string>
+</resources>
