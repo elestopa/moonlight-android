@@ -343,6 +343,8 @@ public final class DeviceSetup {
     private static String vsyncLabel(Context context, String value) {
         if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(value)) {
             return context.getString(R.string.vsync_present_on);
+        } else if (PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(value)) {
+            return context.getString(R.string.vsync_present_fast);
         } else if (PreferenceConfiguration.VSYNC_PRESENT_OFF.equals(value)) {
             return context.getString(R.string.vsync_present_off);
         }
