@@ -149,6 +149,24 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 
+    /**
+     * Frames arrive on the native thread that reads the video socket, created with normal priority.
+     * On a busy TV it can wait tens of ms for a core in the middle of a frame, and the frame is late.
+     */
+    private void boostReceiveThread() {
+        final int tid = android.os.Process.myTid();
+        if (tid == boostedReceiveTid) {
+            return;
+        }
+        boostedReceiveTid = tid;
+        try {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY - 2);
+            LimeLog.info("Video receive thread priority: " + android.os.Process.getThreadPriority(tid));
+        } catch (Throwable t) {
+            LimeLog.warning("Could not raise the video receive thread priority: " + t);
+        }
+    }
+
     // Called on the native decode-unit submit thread. Android 14+ can add a thread to an
     // existing hint session; on older versions only the renderer thread is covered.
     private void addSubmitThreadToHintSession() {
@@ -233,6 +251,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private boolean refFrameInvalidationAvc, refFrameInvalidationHevc, refFrameInvalidationAv1;
     private byte optimalSlicesPerFrame;
     private boolean refFrameInvalidationActive;
+    private int boostedReceiveTid;
     private int initialWidth, initialHeight;
     private boolean invertResolution;
     private int videoFormat;
@@ -2494,6 +2513,7 @@ if (preferLowerDelays) {
             return MoonBridge.DR_OK;
         }
 
+        boostReceiveThread();
         addSubmitThreadToHintSession();
 
         if (lastFrameNumber == 0) {

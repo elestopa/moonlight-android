@@ -7,10 +7,9 @@ package com.limelight.binding.video;
  *
  * Two ways of working:
  *
- * - Smooth ("Always"): when two frames fall on the same refresh, the second one moves to the next.
- *   From then on every frame waits one extra refresh until a late frame uses that slack up, or
- *   until 1200 frames in a row (20 s at 60 fps) have waited. A shorter wait gives the slack up
- *   between two network hiccups, and each time costs a skipped frame now and a repeated one later.
+ * - Smooth ("Always"): one frame per refresh. When a frame comes late, every frame after it waits
+ *   one refresh more, so the next late one is not seen. That wait is delay, so it is given up (one
+ *   skipped frame) as soon as the last 20 s say that it would have hidden one late frame at most.
  *
  * - Intermediate ("Less delay", automatic on Realtek): the same, with one frame waiting at most,
  *   and two things that take the extra wait away sooner:
@@ -24,7 +23,12 @@ package com.limelight.binding.video;
  */
 final class VsyncPresentPolicy {
     static final long SMOOTH_MARGIN_NS = 2_000_000L;
-    private static final int SMOOTH_CATCHUP_FRAMES = 1200;
+    /** How many frames are remembered to decide whether the extra wait is needed. 20 s at 60 fps. */
+    private static final int SMOOTH_HISTORY = 1200;
+    private static final int SMOOTH_HISTORY_MIN = 60;
+    /** Late frames this close together count as one. Also the least time before giving up a wait. */
+    private static final int SMOOTH_LATE_GAP = 10;
+    private static final int SMOOTH_LATE_ALLOWED = 1;
     /** Frames may wait this many refreshes at most, so a burst does not pile up delay. */
     private static final int SMOOTH_MAX_WAIT = 2;
 
@@ -51,6 +55,12 @@ final class VsyncPresentPolicy {
     private long lastCatchupNs;
     private int deferred, catchups;
 
+    // Smooth. The slot goes up one every time a refresh is left without a frame, and down one every
+    // time a frame is skipped. For each frame, the lowest slot that would have shown it on time.
+    private int slot;
+    private final int[] neededSlots = new int[SMOOTH_HISTORY];
+    private int neededCount, neededNext;
+
     // One frame at a time is followed to the screen: either a probe or a reference
     private long watchedPtsUs = -1, watchedTargetNs, watchedPeriodNs;
     private boolean watchedIsProbe;
@@ -64,6 +74,7 @@ final class VsyncPresentPolicy {
     /** The decoder was flushed: nothing is queued any more. What was learned about the screen stays. */
     synchronized void reset() {
         lastTargetNs = 0;
+        neededCount = neededNext = 0;
         behindStreak = 0;
         minSpareNs = Long.MAX_VALUE;
         watchedPtsUs = -1;
@@ -81,6 +92,9 @@ final class VsyncPresentPolicy {
             k = (minDeadline - deadlineNs + periodNs - 1) / periodNs;
         }
         final long earliest = presentNs + k * periodNs;
+        if (!fast) {
+            return pickSmooth(earliest, periodNs);
+        }
         final long spareNs = deadlineNs + k * periodNs - minDeadline;
         final boolean taken = lastTargetNs != 0 && earliest < lastTargetNs + periodNs / 2;
 
@@ -96,14 +110,8 @@ final class VsyncPresentPolicy {
                 lastCatchupNs = nowNs;
                 catchups++;
                 replaced = true;
-                if (!fast) {
-                    // Never before a frame that is already queued
-                    target = Math.max(earliest, lastTargetNs);
-                }
             } else {
-                // The refresh after the last one taken: with a burst, the next one may be taken too
-                target = fast ? earliest + periodNs
-                        : Math.min(lastTargetNs + periodNs, earliest + SMOOTH_MAX_WAIT * periodNs);
+                target = earliest + periodNs;
                 deferred++;
                 behindStreak++;
             }
@@ -113,27 +121,76 @@ final class VsyncPresentPolicy {
         }
         lastTargetNs = target;
 
-        if (fast) {
-            if (replaced) {
-                // The frame it replaces may never be shown, and that says nothing about the margin
-                watchedPtsUs = -1;
-            } else if (watchedPtsUs < 0 && target == earliest) {
-                boolean probe = offsetFrames >= REFERENCE_MIN_FRAMES && spareNs < PROBE_WINDOW_NS;
-                if (probe || spareNs >= REFERENCE_SLACK_NS) {
-                    watchedPtsUs = ptsUs;
-                    watchedTargetNs = target;
-                    watchedPeriodNs = periodNs;
-                    watchedIsProbe = probe;
-                }
+        if (replaced) {
+            // The frame it replaces may never be shown, and that says nothing about the margin
+            watchedPtsUs = -1;
+        } else if (watchedPtsUs < 0 && target == earliest) {
+            boolean probe = offsetFrames >= REFERENCE_MIN_FRAMES && spareNs < PROBE_WINDOW_NS;
+            if (probe || spareNs >= REFERENCE_SLACK_NS) {
+                watchedPtsUs = ptsUs;
+                watchedTargetNs = target;
+                watchedPeriodNs = periodNs;
+                watchedIsProbe = probe;
             }
         }
         return target;
     }
 
-    private boolean shouldCatchUp(long nowNs) {
-        if (!fast) {
-            return behindStreak >= SMOOTH_CATCHUP_FRAMES;
+    private long pickSmooth(long earliest, long periodNs) {
+        if (lastTargetNs == 0) {
+            lastTargetNs = earliest;
+            return earliest;
         }
+        final long next = lastTargetNs + periodNs;
+        int wait = (int) Math.round((double) (next - earliest) / periodNs);
+        long target = next;
+        if (wait <= 0) {
+            // On time, or too late for the next refresh
+            slot -= wait;
+            wait = 0;
+            target = earliest;
+        } else {
+            deferred++;
+        }
+
+        neededSlots[neededNext] = slot - wait;
+        neededNext = (neededNext + 1) % SMOOTH_HISTORY;
+        neededCount = Math.min(neededCount + 1, SMOOTH_HISTORY);
+
+        if (wait > SMOOTH_MAX_WAIT || (wait > 0 && canGiveUpWait())) {
+            // This frame replaces the previous one, and everything after it comes one refresh sooner
+            slot--;
+            catchups++;
+            target = lastTargetNs;
+        }
+        lastTargetNs = target;
+        return target;
+    }
+
+    private boolean canGiveUpWait() {
+        if (neededCount < SMOOTH_HISTORY_MIN) {
+            return false;
+        }
+        int late = 0;
+        int lastLateAge = Integer.MAX_VALUE;
+        for (int age = 0; age < neededCount; age++) {
+            if (neededSlots[(neededNext - 1 - age + SMOOTH_HISTORY) % SMOOTH_HISTORY] < slot) {
+                continue;
+            }
+            if (age < SMOOTH_LATE_GAP) {
+                return false;
+            }
+            if (lastLateAge == Integer.MAX_VALUE || age - lastLateAge > SMOOTH_LATE_GAP) {
+                if (++late > SMOOTH_LATE_ALLOWED) {
+                    return false;
+                }
+            }
+            lastLateAge = age;
+        }
+        return true;
+    }
+
+    private boolean shouldCatchUp(long nowNs) {
         return behindStreak >= FAST_CATCHUP_FRAMES && minSpareNs >= FAST_GUARD_NS
                 && (lastCatchupNs == 0 || nowNs - lastCatchupNs >= FAST_CATCHUP_GAP_NS);
     }
