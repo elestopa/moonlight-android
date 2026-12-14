@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.Objects;
 import java.util.concurrent.LinkedBlockingQueue;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.AppView;
 import com.limelight.Game;
 import com.limelight.PcView;
@@ -389,6 +390,7 @@ public class AddComputerManually extends AppCompatActivity {
 
             AlertDialog dialog = builder.create();
             dialog.show();
+            TvFocus.style(dialog);
         }
     }
 

@@ -247,6 +247,7 @@ public class UiHelper {
         }
         AlertDialog dialog = builder.create();
         dialog.show();
+        TvFocus.style(dialog);
         ((TextView)dialog.findViewById(android.R.id.message)).setMovementMethod(LinkMovementMethod.getInstance());
     }
 
