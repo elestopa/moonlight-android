@@ -358,6 +358,19 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile VsyncPresentPolicy vsyncPolicy = new VsyncPresentPolicy(false);
     private volatile int vsyncFallbacks;
 
+    // SurfaceFlinger predicts the refreshes from a few samples of the real vsync. On TVs whose
+    // display driver gives no present fences it never corrects that estimate while somebody keeps
+    // asking for vsyncs: on a TCL (Realtek) a panel at 60.00 Hz was predicted at anything from 59.93
+    // to 60.08 Hz, different in each session, and the error is one skipped or repeated frame every
+    // 1/error seconds. It only samples again after 750 ms with no vsync requests, so when a session
+    // starts we stop asking for a moment until the estimate is close to the display mode.
+    private static final long VSYNC_REMEASURE_PAUSE_MS = 900;
+    private static final long VSYNC_REMEASURE_MAX_AGE_NS = 1_500_000_000L;
+    private static final int VSYNC_REMEASURE_SETTLE = 40;
+    private static final int VSYNC_REMEASURE_ATTEMPTS = 14;
+    private volatile boolean vsyncRemeasuring;
+    private double displayModeHz;
+
     private static final class VsyncSnapshot {
         final long presentNs;   // expected presentation time of the earliest frame timeline
         final long deadlineNs;  // latch deadline for that presentation
@@ -373,7 +386,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // Renderer thread only.
     private long pickVsyncTargetNs(long ptsUs, long nowNs) {
         VsyncSnapshot snap = vsyncSnapshot;
-        if (snap == null || nowNs - snap.capturedNs > VSYNC_SNAPSHOT_MAX_AGE_NS) {
+        if (snap == null || nowNs - snap.capturedNs >
+                (vsyncRemeasuring ? VSYNC_REMEASURE_MAX_AGE_NS : VSYNC_SNAPSHOT_MAX_AGE_NS)) {
             return -1;
         }
         final long target = vsyncPolicy.pick(ptsUs, nowNs, snap.presentNs, snap.deadlineNs, snap.periodNs);
@@ -385,6 +399,40 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     @TargetApi(33)
     private final class VsyncTracker implements Choreographer.VsyncCallback {
+        private int callbacks, attempts;
+        private boolean measured = !com.limelight.utils.DeviceClass.isTv(activity);
+
+        // True if the next callback has been put off so that the system measures the vsync again
+        private boolean remeasureIfWrong(Choreographer.FrameData frameData) {
+            if (measured || ++callbacks < VSYNC_REMEASURE_SETTLE) {
+                return false;
+            }
+            callbacks = 0;
+            vsyncRemeasuring = false;
+            Choreographer.FrameTimeline[] tl = frameData.getFrameTimelines();
+            if (tl == null || tl.length < 2 || displayModeHz <= 0) {
+                measured = true;
+                return false;
+            }
+            double hz = 1e9 * (tl.length - 1) / (tl[tl.length - 1].getExpectedPresentationTimeNanos()
+                    - tl[0].getExpectedPresentationTimeNanos());
+            double allowed = attempts < VSYNC_REMEASURE_ATTEMPTS / 2 ? 0.008 : 0.02;
+            measured = Math.abs(hz - displayModeHz) <= allowed || attempts >= VSYNC_REMEASURE_ATTEMPTS;
+            LimeLog.info(String.format((java.util.Locale) null, "Vsync estimate: %.4f Hz, display mode %.4f Hz, attempt %d%s",
+                    hz, displayModeHz, attempts, measured ? ", keeping it" : ""));
+            if (measured) {
+                return false;
+            }
+            attempts++;
+            vsyncRemeasuring = true;
+            choreographerHandler.postDelayed(() -> {
+                if (!stopping) {
+                    Choreographer.getInstance().postVsyncCallback(this);
+                }
+            }, VSYNC_REMEASURE_PAUSE_MS);
+            return true;
+        }
+
         @Override
         public void onVsync(Choreographer.FrameData frameData) {
             if (stopping) {
@@ -413,6 +461,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             renderQueuedFrame(frameTimeNanos);
 
             doCodecRecoveryIfRequired(CR_FLAG_CHOREOGRAPHER);
+            if (remeasureIfWrong(frameData)) {
+                return;
+            }
             Choreographer.getInstance().postVsyncCallback(this);
         }
     }
@@ -1661,6 +1712,8 @@ this.initialWidth = invertResolution ? height : width;
             public void run() {
                 if (vsyncTargetedPresent && Build.VERSION.SDK_INT >= 33) {
                     VsyncTracker tracker = new VsyncTracker();
+                    android.view.Display display = activity.getWindowManager().getDefaultDisplay();
+                    displayModeHz = display.getMode().getRefreshRate();
                     vsyncCallback = tracker;
                     Choreographer.getInstance().postVsyncCallback(tracker);
                 } else {
