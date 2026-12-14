@@ -23,7 +23,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* solo en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar.
 - **Fuera de casa el bitrate es automático y sin tope propio:** sube hasta tu bitrate normal si la conexión aguanta y baja si no. Lo más fácil para conectar es Tailscale o ZeroTier.
-- **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Diana avisa si lo detecta.
+- **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Diana avisa y te lleva a *Forzar detención*.
 - **Estadísticas anónimas: voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
 
 ---

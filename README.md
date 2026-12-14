@@ -23,7 +23,7 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 - **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* only on Realtek TVs like TCL, where it works better with display sync.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play.
 - **Away from home, bitrate is automatic with no cap of its own:** it climbs to your normal bitrate if the connection holds and drops if not. Tailscale or ZeroTier are the easiest way to connect.
-- **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. Diana warns you if it detects it.
+- **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Diana warns you and takes you to *Force stop*.
 - **Anonymous stats: optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
 ---

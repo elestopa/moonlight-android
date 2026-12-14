@@ -21,8 +21,9 @@ import com.limelight.R;
  * so. On a TCL G10 (com.tcl.miracast) that caused 100-450 ms ping spikes and visible stutter;
  * stopping the receiver brought the stream from ~51 to ~59 fps.
  *
- * Detection is only "installed and enabled", which is cheap but can't tell whether the receiver
- * is listening right now, so the notice is non-blocking and can be turned off.
+ * It's shown only while the receiver can run: installed, enabled and not force-stopped
+ * (ApplicationInfo.FLAG_STOPPED). After "Force stop" in its app info page it stays quiet until
+ * someone opens it again from the TV, so the notice doesn't come back after that.
  */
 public final class MiracastNotice {
     private MiracastNotice() {}
@@ -40,7 +41,8 @@ public final class MiracastNotice {
         for (String pkg : RECEIVER_PACKAGES) {
             try {
                 ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
-                if (ai.enabled) {
+                // FLAG_STOPPED: force-stopped, so not listening (verified on the TCL G10)
+                if (ai.enabled && (ai.flags & ApplicationInfo.FLAG_STOPPED) == 0) {
                     return pkg;
                 }
             } catch (PackageManager.NameNotFoundException ignored) {
@@ -79,13 +81,9 @@ public final class MiracastNotice {
         }
     }
 
-    // Tries the receiver's own screen, then the system cast settings, then its app info page,
-    // then the general settings.
+    // The receiver's app info page, where "Force stop" is; otherwise the general settings
     private static void openSettings(Activity activity, String pkg) {
         Intent[] candidates = {
-                activity.getPackageManager().getLeanbackLaunchIntentForPackage(pkg),
-                activity.getPackageManager().getLaunchIntentForPackage(pkg),
-                new Intent(Settings.ACTION_CAST_SETTINGS),
                 new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)),
                 new Intent(Settings.ACTION_SETTINGS),
         };
@@ -99,5 +97,25 @@ public final class MiracastNotice {
                 return;
             } catch (Throwable ignored) {}
         }
+    }
+
+    // TCL's own screen of the receiver. Opening it starts the receiver again after a force stop.
+    private static final String TCL_PACKAGE = "com.tcl.miracast";
+    private static final String TCL_MAIN_MENU = "com.tcl.miracast.test.MAINMENU";
+
+    /**
+     * Settings > "Turn screen mirroring back on" (experimental): the intent that starts the TCL
+     * receiver again, or null on TVs without it. Not yet tried while mirroring a real phone.
+     */
+    public static Intent reactivateIntent(Context context) {
+        try {
+            Intent intent = new Intent(TCL_MAIN_MENU).setPackage(TCL_PACKAGE);
+            if (!context.getPackageManager().queryIntentActivities(intent, 0).isEmpty()) {
+                return intent;
+            }
+        } catch (Throwable t) {
+            LimeLog.info("MiracastNotice: " + t);
+        }
+        return null;
     }
 }

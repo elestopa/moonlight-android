@@ -12,5 +12,7 @@
     <string name="session_advice_try">With \"%1$s\" your sessions here have about %2$d ms of latency. On this device Diana recommends \"%3$s\", which usually lowers it a lot.\n\nTry \"%3$s\"? You can change it back in Settings.</string>
     <string name="session_advice_switch">Switch</string>
     <string name="session_advice_later">Not now</string>
-    <string name="session_advice_never">Don\'t ask again</string>
+    <string name="session_advice_never">Don\'t warn again</string>
+    <string name="title_miracast_reactivate">Turn screen mirroring back on (experimental)</string>
+    <string name="summary_miracast_reactivate">Starts the TV\'s screen mirroring (Miracast) again if you stopped it after the notice. Not yet tested mirroring a phone.</string>
 </resources>
