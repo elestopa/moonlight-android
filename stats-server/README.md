@@ -16,7 +16,8 @@ Mientras no hagas estos pasos, Diana no muestra la casilla y no envía nada.
 ## Estado
 
 Ya está desplegado: `https://diana-stats.diana-app.workers.dev` (recibe en `/v1/session`, resumen en
-`/v1/summary`). La base de datos `diana-stats` es la de `wrangler.toml`. Los pasos de abajo solo
+`/v1/summary`). La base de datos `diana-stats` es la de `wrangler.toml`. La variable del repo
+`DIANA_STATS_URL` ya apunta a `/v1/session`, así que las compilaciones de la CI muestran la casilla. Los pasos de abajo solo
 hacen falta para montarlo de nuevo en otra cuenta.
 
 ## Cómo funciona todo junto
