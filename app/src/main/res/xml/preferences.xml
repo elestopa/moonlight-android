@@ -1028,6 +1028,12 @@
             app:iconSpaceReserved="false" />
 
         <Preference
+            android:key="pref_device_setup"
+            android:summary="@string/summary_device_setup"
+            android:title="@string/title_device_setup"
+            app:iconSpaceReserved="false" />
+
+        <Preference
             android:key="pref_device_report"
             android:summary="@string/summary_device_report"
             android:title="@string/title_device_report"

@@ -54,7 +54,7 @@ public class PreferenceConfiguration {
     private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
     // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (Realtek TV decoders), on, off
-    private static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
+    static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
     public static final String VSYNC_PRESENT_AUTO = "auto";
     public static final String VSYNC_PRESENT_ON = "on";
     public static final String VSYNC_PRESENT_OFF = "off";
@@ -74,13 +74,13 @@ public class PreferenceConfiguration {
     private static final String MULTI_CONTROLLER_PREF_STRING = "checkbox_multi_controller";
     static final String AUDIO_CONFIG_PREF_STRING = "list_audio_config";
     private static final String USB_DRIVER_PREF_SRING = "checkbox_usb_driver";
-    private static final String VIDEO_FORMAT_PREF_STRING = "video_format";
+    static final String VIDEO_FORMAT_PREF_STRING = "video_format";
     private static final String ONSCREEN_CONTROLLER_PREF_STRING = "checkbox_show_onscreen_controls";
     private static final String CHECKBOX_HIDE_OSC_WHEN_HAS_GAMEPAD = "checkbox_hide_osc_when_has_gamepad";
     private static final String ONLY_L3_R3_PREF_STRING = "checkbox_only_show_L3R3";
     private static final String SHOW_GUIDE_BUTTON_PREF_STRING = "checkbox_show_guide_button";
     private static final String LEGACY_DISABLE_FRAME_DROP_PREF_STRING = "checkbox_disable_frame_drop";
-    private static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
+    static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
     private static final String CHECKBOX_ENABLE_ASYNC_DECODER = "checkbox_enable_async_decoder";
 
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
@@ -98,7 +98,7 @@ public class PreferenceConfiguration {
     private static final String FLIP_FACE_BUTTONS_PREF_STRING = "checkbox_flip_face_buttons";
 //    static final String TOUCHSCREEN_TRACKPAD_PREF_STRING = "checkbox_touchscreen_trackpad";
     private static final String LATENCY_TOAST_PREF_STRING = "checkbox_enable_post_stream_toast";
-    private static final String FRAME_PACING_PREF_STRING = "frame_pacing";
+    static final String FRAME_PACING_PREF_STRING = "frame_pacing";
     private static final String LOW_LATENCY_FRAME_BALANCE_PREF_STRING = "pref_low_latency_frame_balance";
     private static final String ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode";
     private static final String ENABLE_AUDIO_FX_PREF_STRING = "checkbox_enable_audiofx";
@@ -169,7 +169,7 @@ public class PreferenceConfiguration {
     public static final String DEFAULT_LANGUAGE = "default";
     private static final boolean DEFAULT_MULTI_CONTROLLER = true;
     private static final boolean DEFAULT_USB_DRIVER = true;
-    private static final String DEFAULT_VIDEO_FORMAT = "auto";
+    static final String DEFAULT_VIDEO_FORMAT = "auto";
 
     private static final boolean DEFAULT_ONSCREEN_CONTROLLER = false;
     private static final boolean DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD = true;
@@ -197,7 +197,7 @@ public class PreferenceConfiguration {
     // Balanced: measured best on MediaTek Dimensity (117 fps, 1-2% stutter vs 106-110 fps,
     // 7-13% stutter with "latency"). It is also what the app always used before, because the
     // setting was overwritten with Balanced unless LFR was on.
-    private static final String DEFAULT_FRAME_PACING = "balanced";
+    static final String DEFAULT_FRAME_PACING = "balanced";
     // One-time migration flag: the "frame_pacing" value saved before it had any effect
     private static final String FRAME_PACING_MIGRATED_PREF_STRING = "frame_pacing_effective_v1";
     private static final boolean DEFAULT_ABSOLUTE_MOUSE_MODE = false;
@@ -667,6 +667,29 @@ public class PreferenceConfiguration {
         return com.limelight.utils.DeviceClass.isMediaTek();
     }
 
+    /**
+     * "Frame pacing" that suits this device. Measured over ADB at 1080p60:
+     * - Fire TV Stick 4K Max (AFTKA, MT8696): Balanced 103-112 ms whatever the codec,
+     *   "Prefer lowest latency" 50-69 ms (HEVC) / 58-63 ms (H.264), still ~60 fps.
+     * - TCL (Realtek RTD2875P): Balanced is smoother there (PR 15), so it stays.
+     * Other Fire TV and MediaTek TVs get the Fire TV result until measured otherwise.
+     */
+    static String recommendedFramePacing(Context context) {
+        if (com.limelight.utils.DeviceClass.isTv(context) && !isRealtekSoc() &&
+                (com.limelight.utils.DeviceClass.isFireTv(context) || isMediaTekSoc())) {
+            return "latency";
+        }
+        return DEFAULT_FRAME_PACING;
+    }
+
+    /** Stores a frame pacing choice so the one-time "latency to Balanced" migration leaves it alone. */
+    static void putFramePacing(SharedPreferences.Editor ed, String value) {
+        ed.putString(FRAME_PACING_PREF_STRING, value).putBoolean(FRAME_PACING_MIGRATED_PREF_STRING, true);
+    }
+
+    // For DeviceSetup (kept apart from the private constant so it doesn't collide with other changes)
+    static final String ULTRA_LOW_LATENCY_KEY = ENABLE_ULTRA_LOW_LATENCY_PREF_STRING;
+
     // Set once the per-device defaults below have been considered, so they run a single time
     private static final String DEVICE_DEFAULTS_APPLIED_PREF_STRING = "device_defaults_applied_v2";
 
@@ -693,6 +716,12 @@ public class PreferenceConfiguration {
             if (!prefs.contains(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING) &&
                     com.limelight.utils.DeviceClass.isDimensity(context)) {
                 ed.putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
+                changed = true;
+            }
+
+            if (!prefs.contains(FRAME_PACING_PREF_STRING) &&
+                    !DEFAULT_FRAME_PACING.equals(recommendedFramePacing(context))) {
+                putFramePacing(ed, recommendedFramePacing(context));
                 changed = true;
             }
 
@@ -788,7 +817,7 @@ public class PreferenceConfiguration {
         return null;
     }
 
-    private static boolean isRealtekSoc() {
+    static boolean isRealtekSoc() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Build.SOC_MANUFACTURER != null &&
                     Build.SOC_MANUFACTURER.toLowerCase(java.util.Locale.US).contains("realtek")) {

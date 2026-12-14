@@ -163,16 +163,21 @@ public final class DeviceClass {
      * A hardware (not software) decoder for this MIME type exists, e.g. "video/av01".
      */
     public static boolean hasHardwareDecoder(String mime) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             return false;
         }
         try {
             for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
-                if (info.isEncoder() || !info.isHardwareAccelerated() || info.isSoftwareOnly()) {
+                if (info.isEncoder()) {
                     continue;
                 }
-                String name = info.getName().toLowerCase(Locale.US);
-                if (name.contains("sw") || name.startsWith("c2.android") || name.startsWith("omx.google")) {
+                // isHardwareAccelerated() only exists from Android 10. Before that (Fire TV on
+                // Android 9, older TVs) go by the name: OMX.MTK.*, OMX.realtek.* are hardware.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                        (!info.isHardwareAccelerated() || info.isSoftwareOnly())) {
+                    continue;
+                }
+                if (isSoftwareDecoderName(info.getName())) {
                     continue;
                 }
                 for (String type : info.getSupportedTypes()) {
@@ -183,6 +188,12 @@ public final class DeviceClass {
             }
         } catch (Throwable ignored) {}
         return false;
+    }
+
+    private static boolean isSoftwareDecoderName(String decoderName) {
+        String name = decoderName.toLowerCase(Locale.US);
+        return name.contains("sw") || name.contains("ffmpeg") || name.contains("software") ||
+                name.startsWith("c2.android") || name.startsWith("omx.google");
     }
 
     /**

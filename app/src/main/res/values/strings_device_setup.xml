@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_device_setup">Recommended settings for this device</string>
+    <string name="summary_device_setup">Shows what Diana detected and the settings it uses here. You can switch back to them if you changed something.</string>
+    <string name="device_setup_title_applied">Diana is set up for this device</string>
+    <string name="device_setup_title_recommended">Recommended settings for this device</string>
+    <string name="device_setup_detected">Detected:</string>
+    <string name="device_setup_applied">Settings in use:</string>
+    <string name="device_setup_recommended">Recommended:</string>
+    <string name="device_setup_now">now: %1$s</string>
+    <string name="device_setup_ok">OK</string>
+    <string name="device_setup_change">Change</string>
+    <string name="device_setup_use">Use these</string>
+    <string name="device_setup_keep">Keep mine</string>
+    <string name="device_setup_video">Video</string>
+    <string name="device_setup_vsync">Sync frames with the screen</string>
+    <string name="device_setup_auto">Automatic</string>
+    <string name="device_setup_on">On</string>
+    <string name="device_setup_off">Off</string>
+    <string name="device_setup_chip">Chip</string>
+    <string name="device_setup_decoders">Hardware decoding</string>
+    <string name="device_setup_low_end">Low-end hardware (2 GB of RAM or less)</string>
+    <string name="device_setup_type_tv">TV / TV box</string>
+    <string name="device_setup_type_tablet">tablet</string>
+    <string name="device_setup_type_phone">phone</string>
+    <string name="device_setup_note_tv_4k">Playing over the Internet, 1080p is safer than 4K on most TVs: their chip struggles with 4K.</string>
+    <string name="device_setup_note_mtk_hdr">HDR on MediaTek TVs is not tested yet. Turn it on in Settings if you want to try it.</string>
+    <string name="device_setup_note_report">You can see this again in Settings.</string>
+</resources>

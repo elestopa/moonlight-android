@@ -897,6 +897,15 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_device_setup");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    // Reload Settings after "Use these" so the screen shows the new values
+                    DeviceSetup.show(requireActivity(), () -> requireActivity().recreate());
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_full_range_test");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
