@@ -11,6 +11,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - *Preferir la menor latencia posible* pasa a ser lo recomendado en casi todos los aparatos (Dimensity: de 19 a 8 ms; Fire TV 4K Max: de unos 105 a unos 60 ms). *Equilibrado* queda solo en TVs Realtek como la TCL.
 - Nueva casilla, desmarcada: *Enviar estadísticas anónimas para mejorar Diana*. Solo modelo, chip, versiones, ajustes y medidas; nunca la IP, el PC ni los juegos. Detalles en el README, apartado *Privacidad y estadísticas*.
 
+### Arreglos
+- Ya no se queda colgado el sonido al salir de una partida, lo que impedía volver a conectar sin forzar la detención de la app.
+- El aviso de Miracast solo sale si la duplicación de pantalla está funcionando de verdad. *Abrir* lleva directo a *Forzar detención*. En TCL hay un acceso experimental en Ajustes para reactivarla.
+
 ### Bitrate fuera de casa
 - El modo automático ya no tiene un tope propio: con buena conexión llega a tu bitrate normal en una o dos partidas.
 - Si la conexión no da, la siguiente partida baja a lo que de verdad llegó, en vez de ir a tientas.
