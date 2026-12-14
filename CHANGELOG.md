@@ -6,6 +6,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Update channel
+- New *Update channel* setting: **Stable** (as before) or **Testing**, which gets new versions first so you can try them on one device without them reaching everyone.
+- The new version notice shows what's new, and says when it's a test build.
+
 ### Bitrate away from home
 - Automatic no longer has a limit of its own: on a good connection it reaches your normal bitrate in one or two sessions.
 - If the connection can't keep up, the next session drops to what actually got through instead of guessing.

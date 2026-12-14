@@ -6,6 +6,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Canal de actualizaciones
+- Ajuste nuevo *Canal de actualizaciones*: **Estable** (lo de siempre) o **Pruebas**, que recibe versiones nuevas antes que nadie para probarlas en un aparato sin que lleguen a todos.
+- El aviso de nueva versión enseña las novedades en español, y avisa cuando es una versión de pruebas.
+
 ### Bitrate fuera de casa
 - El modo automático ya no tiene un tope propio: con buena conexión llega a tu bitrate normal en una o dos partidas.
 - Si la conexión no da, la siguiente partida baja a lo que de verdad llegó, en vez de ir a tientas.
