@@ -1,0 +1,104 @@
+# Receptor de estadísticas anónimas de Diana
+
+Un Cloudflare Worker con una base de datos D1. Recibe lo que envía Diana cuando el usuario marca
+*Enviar estadísticas anónimas para mejorar Diana* (desmarcada por defecto) y guarda una fila por
+partida. El plan gratuito de Cloudflare basta de sobra.
+
+**Qué se guarda:** el día (no la hora), versión de Diana, fabricante, modelo y chip, tipo de
+aparato, versión de Android, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos,
+si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados, % de fotogramas perdidos y
+duración en minutos. **Qué no:** la IP (el Worker no la lee y los registros están desactivados),
+el nombre o la dirección del PC, los juegos ni ningún identificador. Cualquier campo de más o con un
+valor raro hace que se rechace el envío entero.
+
+Mientras no hagas estos pasos, Diana no muestra la casilla y no envía nada.
+
+## Estado
+
+Ya está desplegado: `https://diana-stats.diana-app.workers.dev` (recibe en `/v1/session`, resumen en
+`/v1/summary`). La base de datos `diana-stats` es la de `wrangler.toml`. La variable del repo
+`DIANA_STATS_URL` ya apunta a `/v1/session`, así que las compilaciones de la CI muestran la casilla. Los pasos de abajo solo
+hacen falta para montarlo de nuevo en otra cuenta.
+
+## Cómo funciona todo junto
+
+1. Diana envía cada partida (solo si la casilla está marcada) a `POST /v1/session`.
+2. El Worker valida los campos y los guarda en D1. Funciona en los servidores de Cloudflare, así que
+   el PC puede estar apagado.
+3. Cada lunes a las 6:00 UTC, el workflow `.github/workflows/stats-summary.yml` lee
+   `GET /v1/summary` (solo medias de grupos con 3 partidas o más, nunca filas sueltas) y publica
+   `stats/resumen.md` y `stats/resumen.json` en la rama **`estadisticas`** del repo. Usa el
+   `GITHUB_TOKEN` del propio workflow: en Cloudflare no hay ninguna clave de GitHub. Va en una
+   rama aparte porque `moonlight-noir` está protegida con CI obligatoria.
+
+## Ponerlo en marcha (una sola vez)
+
+Hace falta una cuenta de Cloudflare (gratis) y Node.js 20 o más nuevo en el PC. Comandos para
+PowerShell, desde la carpeta del repo actualizado con esta rama (por ejemplo `C:\moonlight`).
+
+```powershell
+cd C:\moonlight\stats-server
+
+# 1. Iniciar sesión en Cloudflare: se abre el navegador y el usuario acepta
+npx --yes wrangler@4 login
+npx --yes wrangler@4 whoami
+
+# 2. Crear la base de datos. Si wrangler pregunta si añade él la configuración, responde "n".
+npx --yes wrangler@4 d1 create diana-stats
+#    Copia el "database_id" (un UUID) de la salida y ponlo en wrangler.toml:
+$id = "PEGA-AQUI-EL-UUID"
+(Get-Content wrangler.toml) -replace 'PEGA-AQUI-EL-ID', $id | Set-Content wrangler.toml -Encoding utf8
+Select-String -Path wrangler.toml -Pattern database_id
+
+# 3. Crear la tabla
+npx --yes wrangler@4 d1 execute diana-stats --remote --file=schema.sql --yes
+
+# 4. Publicar el Worker. La salida termina con la dirección:
+#    https://diana-stats.<subdominio>.workers.dev
+#    La primera vez, la cuenta necesita un subdominio workers.dev. Hazlo a mano en el panel
+#    (Workers & Pages → tu subdominio → Change/Set up), o ejecuta "deploy" en una terminal
+#    normal y responde a la pregunta. En modo no interactivo (scripts, terminales sin teclado)
+#    el registro falla: wrangler propone como subdominio el nombre de la carpeta
+#    ("stats-server") y no puede pedir confirmación.
+npx --yes wrangler@4 deploy
+
+# 5. Probar: debe responder {"ok": true} y luego un resumen vacío
+$base = "https://diana-stats.<subdominio>.workers.dev"
+Invoke-RestMethod -Method Post -Uri "$base/v1/session" -ContentType "application/json" -Body '{"schema":1,"app_version":"prueba","app_build":0,"manufacturer":"Amazon","model":"AFTKA","soc":"MT8696","device_type":"firetv","android_sdk":30,"resolution":"1920x1080","fps":60,"codec":"HEVC","bitrate_kbps":20000,"frame_pacing":"latency","network":"wifi","remote":false,"perf_overlay":false,"latency_ms":60,"decode_ms":7,"shown_fps":59.8,"lost_pct":0,"duration_min":20}'
+Invoke-RestMethod "$base/v1/summary"
+npx --yes wrangler@4 d1 execute diana-stats --remote --yes --command "DELETE FROM sessions WHERE app_version='prueba'"
+
+# 6. Decirle a Diana y al resumen semanal dónde está el receptor (variable del repo, no secreto)
+gh variable set DIANA_STATS_URL --repo elestopa/moonlight-android --body "$base/v1/session"
+```
+
+Sin `gh` en el PC, el paso 6 se hace en GitHub: *Settings → Secrets and variables → Actions →
+pestaña Variables → New repository variable*, nombre `DIANA_STATS_URL` y como valor la dirección
+del paso 4 terminada en `/v1/session`.
+
+Después:
+- La siguiente compilación de la CI ya incluye la dirección, y la casilla aparece en la ventana de
+  ajustes recomendados y en *Ajustes → Otros*. Las versiones anteriores no envían nada.
+- El primer resumen se puede lanzar a mano sin esperar al lunes:
+  `gh workflow run stats-summary.yml --repo elestopa/moonlight-android` (o *Actions → Resumen
+  semanal de estadísticas → Run workflow*). Funciona una vez fusionado en `moonlight-noir`.
+- Para compilar en el PC con la dirección: `gradlew assembleNonRoot_gameRelease -PdianaStatsUrl=https://.../v1/session`.
+
+## Ver los datos
+
+- **Resumen semanal:** rama `estadisticas`, archivo `stats/resumen.md`.
+- **Resumen al momento** (medias por modelo y ajuste de los últimos 90 días, solo grupos con 3 partidas o más):
+  abre `https://diana-stats.TU-SUBDOMINIO.workers.dev/v1/summary` en el navegador.
+- **Consultas a mano:**
+  ```
+  npx --yes wrangler@4 d1 execute diana-stats --remote --command "SELECT model, frame_pacing, COUNT(*), ROUND(AVG(latency_ms)) FROM sessions GROUP BY model, frame_pacing"
+  ```
+- También desde el panel de Cloudflare: *Storage & Databases → D1 → diana-stats → Console*.
+
+## Si cambian los datos que se envían
+
+El formato está en `AnonymousStats.build()` (app) y en `FIELDS` de `src/index.js`. Si añades un
+campo, súbelo en los dos sitios, añade la columna con
+`ALTER TABLE sessions ADD COLUMN ...` y sube `schema` (en la app, `SCHEMA`; aquí, el `max`) para que
+las versiones viejas y nuevas no se mezclen sin saberlo. Actualiza también la sección de
+privacidad del README principal.

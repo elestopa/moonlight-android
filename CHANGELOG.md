@@ -6,6 +6,15 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Diana learns from your sessions
+- After each session Diana keeps the latency, frames shown and frames lost on the device. If another *Frame pacing* option was clearly faster with the same settings (on a Fire TV 4K Max: about 105 ms with Balanced, about 60 with *Prefer lowest latency*), it tells you when you're back on the list and switches if you agree. Nothing is sent.
+- *Prefer lowest latency* is now recommended on almost every device (Dimensity: 19 to 8 ms; Fire TV 4K Max: about 105 to about 60 ms). *Balanced* stays only on Realtek TVs like the TCL.
+- New box, unticked: *Send anonymous stats to improve Diana*. Only model, chip, versions, settings and measurements; never your IP, PC or games. Details in the README, *Privacy and stats*.
+
+### Fixes
+- Audio no longer hangs when leaving a session, which made reconnecting impossible without force-stopping the app.
+- The Miracast notice only appears when screen mirroring is really running. *Open* goes straight to *Force stop*. On TCL there's an experimental shortcut in Settings to turn it back on.
+
 ### Bitrate away from home
 - Automatic no longer has a limit of its own: on a good connection it reaches your normal bitrate in one or two sessions.
 - If the connection can't keep up, the next session drops to what actually got through instead of guessing.

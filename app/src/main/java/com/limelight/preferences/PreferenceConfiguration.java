@@ -668,18 +668,21 @@ public class PreferenceConfiguration {
     }
 
     /**
-     * "Frame pacing" that suits this device. Measured over ADB at 1080p60:
-     * - Fire TV Stick 4K Max (AFTKA, MT8696): Balanced 103-112 ms whatever the codec,
-     *   "Prefer lowest latency" 50-69 ms (HEVC) / 58-63 ms (H.264), still ~60 fps.
-     * - TCL (Realtek RTD2875P): Balanced is smoother there (PR 15), so it stays.
-     * Other Fire TV and MediaTek TVs get the Fire TV result until measured otherwise.
+     * "Frame pacing" that suits this device: "Prefer lowest latency" everywhere except Realtek TVs.
+     * Measured:
+     * - Fire TV Stick 4K Max (AFTKA, MT8696), 1080p60 over ADB: Balanced 103-112 ms whatever the
+     *   codec, "Prefer lowest latency" 50-69 ms (HEVC) / 58-63 ms (H.264), still ~60 fps.
+     * - Poco X6 Pro (Dimensity 8300): 19 ms with Balanced, 8 ms with "Prefer lowest latency";
+     *   pacing slightly less even in some runs, accepted since latency is the priority.
+     * - TCL (Realtek RTD2875P): Balanced + display sync is smoother there (PR 15), so it stays.
+     * Other TVs and phones get the same as Fire TV / Dimensity until measured otherwise; the
+     * per-session suggestions (SessionStats) catch a device where that's slower.
      */
     static String recommendedFramePacing(Context context) {
-        if (com.limelight.utils.DeviceClass.isTv(context) && !isRealtekSoc() &&
-                (com.limelight.utils.DeviceClass.isFireTv(context) || isMediaTekSoc())) {
-            return "latency";
+        if (com.limelight.utils.DeviceClass.isTv(context) && isRealtekSoc()) {
+            return DEFAULT_FRAME_PACING;
         }
-        return DEFAULT_FRAME_PACING;
+        return "latency";
     }
 
     /** Stores a frame pacing choice so the one-time "latency to Balanced" migration leaves it alone. */

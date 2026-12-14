@@ -1,105 +1,59 @@
-# Diana: Moonlight para móviles MediaTek, Android TV, Fire TV y juego por Internet
+# Diana
 
 **Español** · [English](README.md)
 
-Diana es mi versión de Moonlight para Android, en español e inglés. La uso con **Apollo** en el PC y la ajusto con pruebas reales en un **Poco X6 Pro** (Dimensity 8300), una **TV TCL Smart TV Pro G10** (Realtek, Android 14) y un **Fire TV Stick 4K Max** de 2021.
+Diana es una versión de Moonlight para Android centrada en dos cosas: **la menor latencia posible** y **venir ya ajustada para tu aparato**. Está probada en móviles MediaTek Dimensity, Android TV, Google TV y Fire TV, con **Apollo** en el PC.
 
-Se instala como **Diana** (paquete `com.limelight.noirdebug`), así que puede convivir con Moonlight o Artemis. Viene de [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → DerFlacco → **Diana**.
-
-Novedades de cada versión: [lista de cambios](CHANGELOG.es.md).
+Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → Artemide → **Diana**. Se instala aparte (paquete `com.limelight.noirdebug`), así que convive con Moonlight o Artemis.
 
 ---
 
 ## Instalar
 
-### En la TV, Google TV o Fire TV (con Downloader)
-1. Instala la app **Downloader** desde la tienda de la TV.
-2. Dale permiso para instalar apps:
-   - **Fire TV:** Ajustes → Mi Fire TV → Opciones para desarrolladores → *Instalar aplicaciones desconocidas* → activa Downloader. Si no ves "Opciones para desarrolladores", ve a Mi Fire TV → Información y pulsa 7 veces sobre el nombre del dispositivo.
-   - **Google TV / Android TV:** Ajustes → Sistema → Información → pulsa 7 veces en "Compilación del SO" para activar el modo desarrollador. Después, Ajustes → Aplicaciones → Seguridad y restricciones → *Fuentes desconocidas* → activa Downloader.
-3. En Downloader escribe el código **8141310**. Siempre descarga la última versión para TV (`diana-tv.apk`).
-   También vale abrir `aftv.news/8141310` en cualquier navegador, o el enlace directo:
-   https://github.com/elestopa/moonlight-android/releases/latest/download/diana-tv.apk
-
-`diana-tv.apk` funciona en cualquier TV, también en las de sistema de 32 bits como el Fire TV 4K Max.
-
-### En el móvil
-Descarga `diana-movil.apk` (arm64) desde **Releases** o con el enlace directo:
-https://github.com/elestopa/moonlight-android/releases/latest/download/diana-movil.apk
-
-### Actualizar
-- Diana te avisa cuando hay una versión nueva. Se instala encima y conserva ajustes y emparejamiento.
-- **Si vienes de una Diana antigua firmada con otra clave**, Android dirá "la app no se ha instalado". Desinstálala primero y vuelve a emparejar con el PC. Solo pasa una vez.
+- **TV, Google TV o Fire TV:** instala **Downloader**, permítele instalar apps y escribe el código **8141310**. Siempre baja la última versión para TV (`diana-tv.apk`, vale también para sistemas de 32 bits como el Fire TV 4K Max).
+- **Móvil:** descarga `diana-movil.apk` desde [Releases](https://github.com/elestopa/moonlight-android/releases/latest).
+- **Actualizar:** Diana avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Si vienes de una Diana antigua firmada con otra clave, desinstálala una vez y vuelve a emparejar.
 
 ---
 
-## Viene configurada para tu aparato
+## Lo que debes saber
 
-**No hace falta tocar nada para empezar.** Diana detecta el aparato y aplica lo que mejor ha ido en pruebas. Si no lo reconoce, usa valores seguros (1080p60, códec automático, 20 Mbps). Lo que cambies a mano se respeta siempre.
-
-| Aparato | Resolución | Códec | Bitrate |
-|---|---|---|---|
-| Móvil MediaTek Dimensity | Nativa, hasta 120 fps | AV1 si el chip puede, si no HEVC | Automático |
-| Fire TV 4K Max, 4K, 4K Plus | 1080p60 | HEVC | 20 Mbps |
-| Fire TV Lite, 3.ª gen., 4K de 2018 | 1080p60 | HEVC | 15 Mbps |
-| TV o box Realtek / MediaTek (TCL, Philips, Sony, Hisense…) | 1080p60 | HEVC | 20 Mbps |
-| Otras TVs, móviles y tablets | 1080p60 | Automático | 20 Mbps / automático |
+- **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
+- **Ajustes recomendados.** La primera vez, Diana detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
+- **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* solo en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla.
+- **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar.
+- **Fuera de casa el bitrate es automático y sin tope propio:** sube hasta tu bitrate normal si la conexión aguanta y baja si no. Lo más fácil para conectar es Tailscale o ZeroTier.
+- **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Diana avisa y te lleva a *Forzar detención*.
+- **Estadísticas anónimas: voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
 
 ---
 
-## Configurar el PC (Apollo)
+## Medido
 
-- **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato y el ritmo de fotogramas mejora.
-- **No cambies la resolución con un juego abierto.** Me dio un pantallazo azul con Avatar. Diana avisa si vas a reanudar un juego con otra resolución o fps.
-- **Pulsa "Quit" antes de cambiar de aparato**, para que el siguiente no herede la pantalla virtual del anterior.
-- Deja `max_bitrate` de Apollo en 0. El límite para Internet ya lo pone Diana.
-
-### Opcional: jugar fuera de casa
-Diana funciona en casa sin configurar nada de esto. Solo si quieres jugar desde fuera:
-- **Lo más fácil: Tailscale o ZeroTier** en el PC y en el móvil. No hay que abrir puertos y funciona aunque tu operador use CGNAT (IP pública compartida), donde abrir puertos no sirve.
-- **Sin VPN:** abre en el router TCP 47984, 47989 y 48010, y UDP 47998–48000. O activa UPnP en Apollo si tu router lo admite.
-- **Si tu IP cambia**, un DDNS (DuckDNS, No-IP…) hace que Diana encuentre el PC igualmente. Añade el PC con ese nombre. Si el nombre tiene IPv4 e IPv6, funciona, pero usa paquetes algo más pequeños.
-- Fuera de casa el bitrate se limita solo: empieza en 30 Mbps como mucho y, si la partida va limpia, la siguiente sube hasta tu bitrate normal. Si hay cortes, baja a lo que de verdad llegó. Lo aprende por separado para cada PC y cada red. Con datos móviles empieza en 10 y nunca pasa de 20. Si prefieres un valor fijo, ponlo en *Bitrate de vídeo fuera de casa*.
-
-### Opcional: encender el PC desde fuera (Wake-on-LAN por Internet)
-Activa *Wake on LAN* en la BIOS y en la tarjeta de red de Windows, reenvía un puerto UDP (por ejemplo, el 9) a la IP del PC en el router y pon tu DDNS o IP pública en *Ajustes → Otros → Encender por Internet*. Luego, con el PC apagado, mantén pulsado el PC en Diana → *Enviar petición Wake-On-LAN*. Con CGNAT no funciona; usa el encendido remoto del router o un aparato siempre encendido en casa.
+| Aparato | Antes | Con Diana |
+|---|---|---|
+| Fire TV 4K Max | ~105 ms | ~60 ms (menor latencia) |
+| TV TCL (Realtek) | ~77 ms | ~54 ms (Equilibrado + sincronización) |
+| Móvil Dimensity | ~19 ms | ~8 ms |
 
 ---
 
-## Consejos
+## Novedades
 
-- **TV por cable de red** si puedes. Si es Wi-Fi, banda de 5 GHz y router cerca.
-- **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: en la TCL cortaba el Wi-Fi y bajaba de 59 a 51 fps. Diana avisa si lo detecta.
-- **Activa el modo juego de la TV.** Diana lo pide sola en Android 11+.
-- **No fuerces AV1 en un Fire TV**: allí va cuatro veces más lento que HEVC.
-- **Activa "Estadísticas durante la transmisión"** para ver fps y tiempo de decodificación. Si pasa de unos 10 ms a 60 fps, baja el bitrate o cambia de códec.
-- **Si una TV MediaTek va a la mitad de fps**, prueba *Modo juego del decodificador MediaTek (TV)*.
-- **Para casa y fuera con ajustes distintos**, crea dos perfiles y asígnalos en *Perfil automático* (pulsación larga sobre el PC).
-- **Copia de seguridad:** *Ajustes → Otros → Exportar ajustes* guarda ajustes, perfiles y controles para llevarlos a otro aparato.
+- Ajustes automáticos por aparato con ventana de ajustes recomendados.
+- Diana aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
+- Bitrate fuera de casa automático, sin tope, que aprende por PC y por red.
+- Actualización desde la propia app, pensada para el mando de la TV.
+- Menos tirones en TVs Realtek y prueba visual de rango completo.
 
----
-
-## Funciones principales
-
-- Valores por defecto según el aparato: móviles Dimensity, Fire TV y TVs Realtek o MediaTek.
-- Móviles Dimensity: latencia ultrabaja del decodificador y ritmo de fotogramas *Equilibrado*, con menos tirones a 120 fps.
-- TV: modo juego (ALLM), aviso de Miracast y reinicio automático del decodificador si se atasca.
-- Juego por Internet: encuentra el PC fuera de casa, ajusta solo el bitrate y cambia de perfil al conectar.
-- Encender el PC por Internet, copia de ajustes y aviso de nuevas versiones.
-
-Todos los detalles están en la [lista de cambios](CHANGELOG.es.md).
+Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ---
 
-## Informar de un aparato o de un fallo
+## Fallos o aparatos nuevos
 
-En la app, abre **Ajustes → Otros → Informe para GitHub** y elige *Informe de dispositivo* o *Informe de fallo*. Ves el texto completo antes de enviarlo y nunca lleva IPs, nombres de equipo, claves ni identificadores. También puedes abrir un informe en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).
-
----
+*Ajustes → Otros → Informe para GitHub* prepara un informe sin datos privados, o ábrelo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).
 
 ## Créditos
-- Moonlight: Cameron Gutman y colaboradores.
-- Artemis: ClassicOldSong.
-- DerFlacco: RFI y claves MediaTek, LFR y afinidad de CPU.
 
-Licencia GPLv3, igual que Moonlight.
+Moonlight (Cameron Gutman y colaboradores), Artemis (ClassicOldSong) y Artemide (DerFlacco: RFI y claves MediaTek, LFR y afinidad de CPU). Licencia GPLv3, igual que Moonlight.
