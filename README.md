@@ -38,13 +38,44 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 
 ---
 
+## Shortcuts
+
+**Gamepad**
+- **L1 + R1 + Select + Start:** disconnect (the game stays open on the PC).
+- **Select + Start:** Guide button (Xbox/PS) if your gamepad has none.
+- **Hold Start 1 s:** gamepad as mouse, if *Mouse emulation via gamepad* is on.
+- *Next version:* **L1 + Select + Start** opens a shortcuts menu (stats, keyboard, mouse, full menu, help, disconnect, quit the game) and **R1 + Select + Start** shows or hides the stats. The PC doesn't receive these combos. They can be turned off in the gamepad settings.
+
+**Keyboard**
+- **Ctrl + Alt + Shift + Q:** disconnect.
+- **Ctrl + Alt + Shift + Z:** release or recapture the mouse.
+- **Ctrl + Alt + Shift + C:** show or hide the cursor.
+- *Next version:* **Ctrl + Alt + Shift + S:** stats, like Moonlight for PC.
+
+**Touchscreen**
+- 2 fingers: right click. 3 fingers: system keyboard. 4 fingers: full on-screen keyboard.
+
+In the next version, *Settings → Help: shortcuts and settings* lists them all, with one line for each important setting.
+
+---
+
 ## What's new
 
+**Available now**
 - Automatic per-device settings with a recommended settings window.
 - Diana learns from your sessions and suggests the fastest frame pacing.
 - Automatic away-from-home bitrate, uncapped, learned per PC and per network.
 - Updates from inside the app, designed for the TV remote.
 - Less stutter on Realtek TVs and a visual full-range test.
+
+**In the next version** (being tested)
+- Gamepad shortcuts menu and a help screen with every shortcut.
+- Automatic reconnect after a short network drop, without going back to the menu.
+- The TV home screen shortcut waits for the PC ("Waiting for the PC…") instead of showing a blank screen.
+- Lighter one-line stats.
+- Automatic 5.1 sound when the TV or soundbar supports it; stereo otherwise.
+- *Stable* or *Testing* update channel, with release notes in the update prompt.
+- On TV, the selected item gets a violet glow that's easier to see.
 
 Full details in the [changelog](CHANGELOG.md).
 
