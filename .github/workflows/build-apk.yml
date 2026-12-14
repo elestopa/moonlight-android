@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       canal:
-        description: 'Canal: "pruebas" solo llega a quien lo elige en Ajustes > Canal de actualizaciones; "estable" llega a todos'
+        description: 'Publicar: "no" solo compila; "pruebas" llega solo a quien lo elige en Ajustes > Canal de actualizaciones; "estable" llega a todos y solo se puede en moonlight-noir'
         type: choice
-        options: [pruebas, estable]
-        default: pruebas
+        options: ['no', pruebas, estable]
+        default: 'no'
       notas:
         description: 'Novedades en español para el aviso (separa con ";"). Vacío: se sacan de CHANGELOG.es.md o de los commits'
         type: string
@@ -114,12 +114,14 @@ jobs:
       # "new version" notice. Only from the main branch, or when run by hand
       # (Actions > Compilar APK > Run workflow) on the branch to publish.
       # Two channels, same numbering (diana-<run number>):
-      #   estable: every push to moonlight-noir, or a manual run with canal=estable. Marked
+      # A manual run publishes nothing unless asked (canal=no is the default), so re-running CI
+      # by hand never ships a release. Stable releases only ever come from moonlight-noir.
+      #   estable: every push to moonlight-noir, or a manual run on it with canal=estable. Marked
       #            "latest", so Downloader 8141310 and .../releases/latest/download/... serve it.
-      #   pruebas: manual run with canal=pruebas (the default for manual runs). Published as a
+      #   pruebas: manual run with canal=pruebas, from any branch. Published as a
       #            prerelease, never "latest": only devices set to the "Pruebas" channel see it.
       - name: Publicar release
-        if: env.DIANA_KEYSTORE != '' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir'))
+        if: env.DIANA_KEYSTORE != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir') || (github.event_name == 'workflow_dispatch' && (inputs.canal == 'pruebas' || (inputs.canal == 'estable' && github.ref == 'refs/heads/moonlight-noir'))))
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ github.run_number }}
@@ -188,7 +190,7 @@ jobs:
       # than the newest stable one go too: the stable one already has their changes.
       # Deleting the tag too keeps the list clean.
       - name: Limpiar releases antiguas
-        if: env.DIANA_KEYSTORE != '' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir'))
+        if: env.DIANA_KEYSTORE != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir') || (github.event_name == 'workflow_dispatch' && (inputs.canal == 'pruebas' || (inputs.canal == 'estable' && github.ref == 'refs/heads/moonlight-noir'))))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
