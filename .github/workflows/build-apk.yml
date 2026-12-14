@@ -34,6 +34,10 @@ jobs:
         with:
           submodules: recursive
 
+      # Quick check of the script that writes the release notes shown in the update notice
+      - name: Comprobar notas de versión
+        run: python3 -I .github/scripts/test_notas_version.py
+
       - name: Instalar JDK 17
         uses: actions/setup-java@v4
         with:
