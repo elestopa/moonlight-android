@@ -101,10 +101,11 @@ jobs:
           if-no-files-found: error
 
       # Publish a GitHub release (tag diana-<run number>) that the app checks for its
-      # "new version" notice. Only from the main branch, or when run by hand
-      # (Actions > Compilar APK > Run workflow) on the branch to publish.
+      # "new version" notice. Only from the main branch (a push, or Run workflow on
+      # moonlight-noir). Running it by hand on a PR branch only builds: an unmerged build
+      # must never become the "latest" that Downloader and the in-app updater serve.
       - name: Publicar release
-        if: env.DIANA_KEYSTORE != '' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir'))
+        if: env.DIANA_KEYSTORE != '' && github.ref == 'refs/heads/moonlight-noir' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ github.run_number }}
@@ -135,7 +136,7 @@ jobs:
       # Keep only the 3 newest releases, and drop any from the old format
       # (versioned diana-N-<abi>.apk files). Deleting the tag too keeps the list clean.
       - name: Limpiar releases antiguas
-        if: env.DIANA_KEYSTORE != '' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir'))
+        if: env.DIANA_KEYSTORE != '' && github.ref == 'refs/heads/moonlight-noir' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
