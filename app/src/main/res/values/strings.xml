@@ -770,7 +770,7 @@
     <string name="toast_language_reset">The language was reset to the default. Please restart the app.</string>
     <string name="mode_guard_native">native @ %1$d fps</string>
     <string name="title_vsync_present">Sync frames to the screen (Balanced)</string>
-    <string name="summary_vsync_present">Android 13+. Each frame is aimed at its own screen refresh as soon as it is decoded, so the system does not throw frames away and they reach the screen sooner. Intermediate: less delay, with an occasional skipped frame. Always: smoothest. Automatic uses Intermediate on Realtek TVs and nothing elsewhere.</string>
+    <string name="summary_vsync_present">Android 13+. Each frame is aimed at its own screen refresh as soon as it is decoded, so the system does not throw frames away and they reach the screen sooner. Intermediate: less delay, with an occasional skipped frame. Always: smoothest. Automatic uses Always on Realtek TVs and nothing elsewhere.</string>
     <string name="vsync_present_auto">Automatic</string>
     <string name="vsync_present_fast">Intermediate</string>
     <string name="vsync_present_on">Always</string>

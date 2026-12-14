@@ -350,7 +350,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // that already holds a frame. When frames bunch up, the later one moves one refresh forward
     // (instead of being dropped); if that keeps us one refresh behind for a while, we let one
     // frame replace the previous one to win the latency back. VsyncPresentPolicy decides how soon:
-    // later when smoothness comes first, sooner in the intermediate mode (automatic on Realtek).
+    // later when smoothness comes first (automatic on Realtek), sooner in the intermediate mode.
     private static final long VSYNC_SNAPSHOT_MAX_AGE_NS = 100_000_000L;
     private boolean vsyncTargetedPresent;
     private volatile VsyncSnapshot vsyncSnapshot;
@@ -2366,8 +2366,8 @@ if (preferLowerDelays) {
     public void start() {
         decoderStartNs = System.nanoTime();
         vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
-        // "Always" keeps the smoothest behaviour; Automatic and "Intermediate" wait less
-        vsyncPolicy = new VsyncPresentPolicy(prefs != null && !PreferenceConfiguration.VSYNC_PRESENT_ON.equals(prefs.vsyncPresentMode));
+        // Automatic and "Always" keep the smoothest behaviour; "Intermediate" waits less
+        vsyncPolicy = new VsyncPresentPolicy(prefs != null && PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(prefs.vsyncPresentMode));
         logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();

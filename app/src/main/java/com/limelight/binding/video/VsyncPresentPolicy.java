@@ -7,11 +7,11 @@ package com.limelight.binding.video;
  *
  * Two ways of working:
  *
- * - Smooth ("Always"): one frame per refresh. When a frame comes late, every frame after it waits
+ * - Smooth ("Always", automatic on Realtek): one frame per refresh. When a frame comes late, every frame after it waits
  *   one refresh more, so the next late one is not seen. That wait is delay, so it is given up (one
  *   skipped frame) as soon as the last 20 s say that it would have hidden one late frame at most.
  *
- * - Intermediate ("Less delay", automatic on Realtek): the same, with one frame waiting at most,
+ * - Intermediate: the same, with one frame waiting at most,
  *   and two things that take the extra wait away sooner:
  *   1. After a few frames that would all have made the earlier refresh with time to spare, one
  *      frame replaces the waiting one. If they would only just have made it, the wait stays:
