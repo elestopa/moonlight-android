@@ -14,6 +14,7 @@ import android.os.Looper;
 
 import androidx.preference.PreferenceManager;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.profiles.ProfilesManager;
@@ -369,6 +370,7 @@ public final class SessionStats {
                     .create();
             dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
             dialog.show();
+            TvFocus.style(dialog);
         } catch (Throwable t) {
             LimeLog.warning("SessionStats: " + t);
         }
