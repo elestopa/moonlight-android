@@ -9,7 +9,8 @@ package com.limelight.binding.video;
  *
  * - Smooth ("Always"): when two frames fall on the same refresh, the second one moves to the next.
  *   From then on every frame waits one extra refresh until a late frame uses that slack up, or
- *   until 30 frames in a row have waited.
+ *   until 240 frames in a row (4 s at 60 fps) have waited. A shorter wait gives the slack up
+ *   between two Wi-Fi hiccups, and each time costs a skipped frame now and a repeated one later.
  *
  * - Intermediate ("Less delay", automatic on Realtek): the same, with one frame waiting at most,
  *   and two things that take the extra wait away sooner:
@@ -23,7 +24,9 @@ package com.limelight.binding.video;
  */
 final class VsyncPresentPolicy {
     static final long SMOOTH_MARGIN_NS = 2_000_000L;
-    private static final int SMOOTH_CATCHUP_FRAMES = 30;
+    private static final int SMOOTH_CATCHUP_FRAMES = 240;
+    /** Frames may wait this many refreshes at most, so a burst does not pile up delay. */
+    private static final int SMOOTH_MAX_WAIT = 2;
 
     private static final int FAST_CATCHUP_FRAMES = 3;
     /** Every waiting frame must have had this much time to spare, on top of the margin. */
@@ -93,8 +96,14 @@ final class VsyncPresentPolicy {
                 lastCatchupNs = nowNs;
                 catchups++;
                 replaced = true;
+                if (!fast) {
+                    // Never before a frame that is already queued
+                    target = Math.max(earliest, lastTargetNs);
+                }
             } else {
-                target = earliest + periodNs;
+                // The refresh after the last one taken: with a burst, the next one may be taken too
+                target = fast ? earliest + periodNs
+                        : Math.min(lastTargetNs + periodNs, earliest + SMOOTH_MAX_WAIT * periodNs);
                 deferred++;
                 behindStreak++;
             }
