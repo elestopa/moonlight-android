@@ -330,16 +330,14 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // time of the earliest refresh whose latch deadline it can still make, and never at a refresh
     // that already holds a frame. When frames bunch up, the later one moves one refresh forward
     // (instead of being dropped); if that keeps us one refresh behind for a while, we let one
-    // frame replace the previous one to win the latency back.
-    private static final long VSYNC_RELEASE_MARGIN_NS = 2_000_000L;
+    // frame replace the previous one to win the latency back. VsyncPresentPolicy decides how soon:
+    // later when smoothness comes first, sooner in the intermediate mode (automatic on Realtek).
     private static final long VSYNC_SNAPSHOT_MAX_AGE_NS = 100_000_000L;
-    private static final int VSYNC_CATCHUP_FRAMES = 30;
     private boolean vsyncTargetedPresent;
     private volatile VsyncSnapshot vsyncSnapshot;
     private Object vsyncCallback; // Choreographer.VsyncCallback, API 33+
-    private long vsyncLastTargetNs;
-    private int vsyncBehindStreak;
-    private volatile int vsyncDeferred, vsyncCatchups, vsyncFallbacks;
+    private volatile VsyncPresentPolicy vsyncPolicy = new VsyncPresentPolicy(false);
+    private volatile int vsyncFallbacks;
 
     private static final class VsyncSnapshot {
         final long presentNs;   // expected presentation time of the earliest frame timeline
@@ -354,40 +352,16 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Returns the render timestamp to pass to releaseOutputBuffer(), or -1 to use the old path.
     // Renderer thread only.
-    private long pickVsyncTargetNs(long nowNs) {
+    private long pickVsyncTargetNs(long ptsUs, long nowNs) {
         VsyncSnapshot snap = vsyncSnapshot;
         if (snap == null || nowNs - snap.capturedNs > VSYNC_SNAPSHOT_MAX_AGE_NS) {
             return -1;
         }
-        final long p = snap.periodNs;
-        final long minDeadline = nowNs + VSYNC_RELEASE_MARGIN_NS;
-        long k = 0;
-        if (snap.deadlineNs < minDeadline) {
-            k = (minDeadline - snap.deadlineNs + p - 1) / p;
-        }
-        final long earliest = snap.presentNs + k * p;
-        long target = earliest;
-        if (vsyncLastTargetNs != 0 && earliest < vsyncLastTargetNs + p / 2) {
-            // That refresh already has a frame queued for it
-            if (vsyncBehindStreak >= VSYNC_CATCHUP_FRAMES) {
-                // Let this frame replace the previous one to get back to the earliest refresh
-                vsyncBehindStreak = 0;
-                vsyncCatchups++;
-            } else {
-                target = earliest + p;
-                vsyncDeferred++;
-            }
-        }
-        if (target > earliest) {
-            vsyncBehindStreak++;
-        } else if (vsyncLastTargetNs == 0 || earliest >= vsyncLastTargetNs + p / 2) {
-            vsyncBehindStreak = 0;
-        }
-        vsyncLastTargetNs = target;
+        final long target = vsyncPolicy.pick(ptsUs, nowNs, snap.presentNs, snap.deadlineNs, snap.periodNs);
         // Aim a quarter period early: SurfaceFlinger shows a buffer once its timestamp is not
         // after the refresh it is composing, so a few microseconds of prediction error must not
         // push the frame to the next refresh. The previous refresh is still a full period away.
-        return target - p / 4;
+        return target - snap.periodNs / 4;
     }
 
     @TargetApi(33)
@@ -453,6 +427,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     }
 
     private void onFrameShown(long ptsUs, long shownNs) {
+        if (vsyncTargetedPresent) {
+            vsyncPolicy.onShown(ptsUs, shownNs);
+        }
         synchronized (displayStatsLock) {
             dispFrames++;
             logFrames++;
@@ -504,23 +481,23 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             } else if (now - logStartNs >= 5_000_000_000L) {
                 float secs = (now - logStartNs) / 1e9f;
                 VsyncSnapshot snap = vsyncSnapshot;
+                VsyncPresentPolicy policy = vsyncPolicy;
+                int[] counters = policy.takeCounters();
                 LimeLog.info(String.format(java.util.Locale.US,
                         "FramePacing: pacing=%d vsyncTarget=%s released=%.1f/s shown=%.1f/s "
-                                + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz",
-                        prefs.framePacing, vsyncTargetedPresent ? "on" : "off",
+                                + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz margin=%.2fms",
+                        prefs.framePacing, vsyncTargetedPresent ? (policy.isFast() ? "fast" : "on") : "off",
                         logReleased / secs, logFrames / secs,
                         logFrames > 0 ? (logArrivalSumNs / 1e6f) / logFrames : -1f,
                         logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
-                        vsyncDeferred, vsyncCatchups, vsyncFallbacks,
-                        snap != null ? 1e9 / snap.periodNs : -1.0));
+                        counters[0], counters[1], vsyncFallbacks,
+                        snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6));
                 logStartNs = now;
                 logFrames = 0;
                 logRelCount = 0;
                 logReleased = 0;
                 logArrivalSumNs = 0;
                 logReleaseSumNs = 0;
-                vsyncDeferred = 0;
-                vsyncCatchups = 0;
                 vsyncFallbacks = 0;
             }
         }
@@ -563,7 +540,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             return false;
         }
         String mode = prefs.vsyncPresentMode != null ? prefs.vsyncPresentMode : PreferenceConfiguration.VSYNC_PRESENT_AUTO;
-        if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode)) {
+        if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode) || PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(mode)) {
             return true;
         }
         if (PreferenceConfiguration.VSYNC_PRESENT_OFF.equals(mode)) {
@@ -1333,8 +1310,7 @@ this.initialWidth = invertResolution ? height : width;
                 nextInputBuffer = null;
                 nextInputBufferIndex = -1;
                 outputBufferQueue.clear();
-                vsyncLastTargetNs = 0;
-                vsyncBehindStreak = 0;
+                vsyncPolicy.reset();
 
                 // If we just need a flush, do so now with all threads quiesced.
                 if (codecRecoveryType.get() == CR_RECOVERY_TYPE_FLUSH) {
@@ -2155,7 +2131,7 @@ if (preferLowerDelays) {
                                 // Vsync-targeted path: release now, aimed at a refresh of its own
                                 long __target = -1;
                                 if (vsyncTargetedPresent && outputBufferQueue.isEmpty()) {
-                                    __target = pickVsyncTargetNs(System.nanoTime());
+                                    __target = pickVsyncTargetNs(presentationTimeUs, System.nanoTime());
                                     if (__target < 0) {
                                         vsyncFallbacks++;
                                     }
@@ -2318,6 +2294,8 @@ if (preferLowerDelays) {
     public void start() {
         decoderStartNs = System.nanoTime();
         vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
+        // "Always" keeps the smoothest behaviour; Automatic and "Intermediate" wait less
+        vsyncPolicy = new VsyncPresentPolicy(prefs != null && !PreferenceConfiguration.VSYNC_PRESENT_ON.equals(prefs.vsyncPresentMode));
         logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();

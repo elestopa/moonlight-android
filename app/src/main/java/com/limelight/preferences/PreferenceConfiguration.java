@@ -53,10 +53,12 @@ public class PreferenceConfiguration {
     private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
     private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
-    // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (Realtek TV decoders), on, off
+    // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (intermediate on Realtek TV
+    // decoders, off elsewhere), fast (intermediate: less delay), on (smoothest), off
     static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
     public static final String VSYNC_PRESENT_AUTO = "auto";
     public static final String VSYNC_PRESENT_ON = "on";
+    public static final String VSYNC_PRESENT_FAST = "fast";
     public static final String VSYNC_PRESENT_OFF = "off";
     private static final String ENFORCE_DISPLAY_MODE_PREF_STRING = "checkbox_enforce_display_mode";
     private static final String USE_VIRTUAL_DISPLAY_PREF_STRING = "checkbox_use_virtual_display";
