@@ -10,6 +10,7 @@ import static com.limelight.utils.ServerHelper.getSecondaryDisplay;
 
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.audio.AndroidAudioRenderer;
+import com.limelight.binding.audio.AudioOutputCapabilities;
 import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
@@ -809,7 +810,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .setSupportedVideoFormats(supportedVideoFormats)
                 .setAttachedGamepadMask(gamepadMask)
                 .setClientRefreshRateX100((int)(displayRefreshRate * 100))
-                .setAudioConfiguration(prefConfig.audioConfiguration)
+                .setAudioConfiguration(prefConfig.audioConfigAuto
+                        ? AudioOutputCapabilities.detect(this) : prefConfig.audioConfiguration)
                 .setColorSpace(decoderRenderer.getPreferredColorSpace())
                 .setColorRange(decoderRenderer.getPreferredColorRange())
                 .setPersistGamepadsAfterDisconnect(!prefConfig.multiController)
@@ -4035,18 +4037,51 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
+    private String lastPerfText;
+    private final Runnable perfTextUpdater = new Runnable() {
+        @Override
+        public void run() {
+            String text = lastPerfText;
+            if (text != null) {
+                setOverlayTextWithoutRelayout(prefConfig.enablePerfOverlayLite
+                        ? performanceOverlayLite : performanceOverlayBig, text);
+            }
+        }
+    };
+
     @Override
     public void onPerfUpdate(final String text) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                if(prefConfig.enablePerfOverlayLite){
-                    performanceOverlayLite.setText(text);
-                }else{
-                    performanceOverlayBig.setText(text);
-                }
-            }
-        });
+        // Called about once a second from a background thread. Skip if nothing changed.
+        if (text.equals(lastPerfText)) {
+            return;
+        }
+        lastPerfText = text;
+        performanceOverlayView.removeCallbacks(perfTextUpdater);
+        performanceOverlayView.post(perfTextUpdater);
+    }
+
+    // A wrap_content TextView asks the whole window to lay out again on every setText(),
+    // and on the Fire TV that relayout lands on top of the video. Pin the box to the
+    // widest text seen so far: then a new number only redraws the box itself, and the
+    // window is laid out again only when the text gets wider (or gains a line).
+    private void setOverlayTextWithoutRelayout(TextView tv, String text) {
+        if (tv.getVisibility() != View.VISIBLE) {
+            tv.setText(text);
+            return;
+        }
+        int needed = 0;
+        for (String line : text.split("\n")) {
+            needed = Math.max(needed, (int) Math.ceil(tv.getPaint().measureText(line)));
+        }
+        needed += tv.getCompoundPaddingLeft() + tv.getCompoundPaddingRight();
+
+        ViewGroup.LayoutParams lp = tv.getLayoutParams();
+        if (lp.width == ViewGroup.LayoutParams.WRAP_CONTENT || lp.width < needed) {
+            // A little slack so the box doesn't grow again for one extra digit
+            lp.width = needed + (int) (8 * getResources().getDisplayMetrics().density);
+            tv.setLayoutParams(lp);
+        }
+        tv.setText(text);
     }
 
     @Override

@@ -208,7 +208,7 @@
 
     <string name="category_audio_settings">Audio Settings</string>
     <string name="title_audio_config_list">Surround sound configuration</string>
-    <string name="summary_audio_config_list">Enable 5.1 or 7.1 surround sound for home-theater systems</string>
+    <string name="summary_audio_config_list">Automatic uses 5.1 when the TV or soundbar accepts it over HDMI, otherwise stereo. You can also force stereo, 5.1 or 7.1.</string>
     <string name="title_checkbox_enable_audiofx">Enable system equalizer support</string>
     <string name="summary_checkbox_enable_audiofx">Allows audio effects to function while streaming, but may increase audio latency</string>
 
@@ -336,6 +336,7 @@
     <string name="fps_90">90 FPS</string>
     <string name="fps_120">120 FPS</string>
 
+    <string name="audioconf_auto">Automatic (5.1 if the TV or soundbar supports it)</string>
     <string name="audioconf_stereo">Stereo</string>
     <string name="audioconf_51surround">5.1 Surround Sound</string>
     <string name="audioconf_71surround">7.1 Surround Sound</string>
@@ -431,7 +432,7 @@
     <string name="title_checkbox_onscreen_style_official">Official Virtual Gamepad Skin</string>
     <string name="summary_checkbox_onscreen_style_official">If you still like the old style of official virtual gamepad buttons, you can select this option.\nButton shapes can be square if you selected the bottom virtual button [Normal buttons are square buttons]</string>
     <string name="title_checkbox_enable_perf_overlay_lite">Enable Lite mode</string>
-    <string name="summary_checkbox_enable_perf_overlay_lite">Display simplified performance information: Network Speed / Latency / Decode / Packet Loss Rate / FPS</string>
+    <string name="summary_checkbox_enable_perf_overlay_lite">One line, the lightest option: network, decode, loss, FPS and Mb/s</string>
     <string name="title_checkbox_enable_perf_logging">Enable Performance Logging</string>
     <string name="summary_checkbox_enable_perf_logging">"Stores performance data per configuration. (Offline only) "</string>
     <string name="title_checkbox_enable_perf_overlay_lite_dialog">Lite mode click to pop up quick options</string>
@@ -532,6 +533,8 @@
     <string name="title_hide_clipboard_content">Hide clipboard content</string>
     <string name="summary_hide_clipboard_content">Mark remote clipboard as sensitive information</string>
     <string name="title_settings_misc">MISC</string>
+    <string name="perf_overlay_lite_line">Net %1$d ms \u00b7 Decode %2$.1f ms \u00b7 Loss %3$.1f%% \u00b7 %4$.0f FPS</string>
+    <string name="perf_overlay_lite_mbps">%1$.1f Mb/s</string>
     <string name="perf_overlay_lite_bandwidth">Bandwidth</string>
     <string name="perf_overlay_lite_network_decoding_delay">Network/Decoding delay</string>
     <string name="perf_overlay_lite_packet_loss">Packet loss</string>
