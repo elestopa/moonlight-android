@@ -381,6 +381,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         // First start: one screen with what was detected and the settings chosen for it
         com.limelight.preferences.DeviceSetup.maybeShowFirstRun(this);
+        // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
+        com.limelight.preferences.SessionStats.maybeShowAdvice(this);
 
         // Diana builds: tell the user when a newer build has been published
         com.limelight.utils.UpdateChecker.checkInBackground(this);
@@ -396,6 +398,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     @Override
     protected void onPause() {
         super.onPause();
+        com.limelight.preferences.SessionStats.onScreenPaused(this);
 
         inForeground = false;
         stopComputerUpdates(false);

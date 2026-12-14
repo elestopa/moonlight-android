@@ -1,0 +1,16 @@
+# Receptor de las estadísticas anónimas de Diana (Cloudflare Worker + D1).
+# Instrucciones paso a paso: README.md de esta carpeta.
+name = "diana-stats"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Sin registros de peticiones: el Worker no guarda la IP y así tampoco quedan en los logs
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "diana-stats"
+# Base de datos creada el 14/12/2026 ("npx wrangler d1 create diana-stats"). No es secreto:
+# sin la sesión de Cloudflare de la cuenta no sirve de nada.
+database_id = "4ce75c36-bca0-4a96-b2e0-76386fb9cc30"

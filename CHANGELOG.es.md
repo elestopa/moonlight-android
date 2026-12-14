@@ -10,6 +10,15 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Ajuste nuevo *Canal de actualizaciones*: **Estable** (lo de siempre) o **Pruebas**, que recibe versiones nuevas antes que nadie para probarlas en un aparato sin que lleguen a todos.
 - El aviso de nueva versión enseña las novedades en español, y avisa cuando es una versión de pruebas.
 
+### Diana aprende de tus partidas
+- Al acabar cada partida, Diana guarda en el aparato la latencia, los fps mostrados y los fotogramas perdidos. Si otra opción de *Ritmo de fotogramas* fue claramente más rápida con los mismos ajustes (por ejemplo, en el Fire TV 4K Max: unos 105 ms con Equilibrado y unos 60 con *Preferir la menor latencia posible*), te lo dice al volver a la lista y lo cambia si aceptas. No se envía nada.
+- *Preferir la menor latencia posible* pasa a ser lo recomendado en casi todos los aparatos (Dimensity: de 19 a 8 ms; Fire TV 4K Max: de unos 105 a unos 60 ms). *Equilibrado* queda solo en TVs Realtek como la TCL.
+- Nueva casilla, desmarcada: *Enviar estadísticas anónimas para mejorar Diana*. Solo modelo, chip, versiones, ajustes y medidas; nunca la IP, el PC ni los juegos. Detalles en el README, apartado *Privacidad y estadísticas*.
+
+### Arreglos
+- Ya no se queda colgado el sonido al salir de una partida, lo que impedía volver a conectar sin forzar la detención de la app.
+- El aviso de Miracast solo sale si la duplicación de pantalla está funcionando de verdad. *Abrir* lleva directo a *Forzar detención*. En TCL hay un acceso experimental en Ajustes para reactivarla.
+
 ### Bitrate fuera de casa
 - El modo automático ya no tiene un tope propio: con buena conexión llega a tu bitrate normal en una o dos partidas.
 - Si la conexión no da, la siguiente partida baja a lo que de verdad llegó, en vez de ir a tientas.

@@ -77,6 +77,8 @@ jobs:
       - name: Compilar APK release (nonRoot_game)
         env:
           DIANA_KEYSTORE_PASSWORD: ${{ secrets.DIANA_KEYSTORE_PASSWORD }}
+          # Anonymous stats receiver (stats-server/README.md). Not a secret: it ends up in the APK.
+          DIANA_STATS_URL: ${{ vars.DIANA_STATS_URL }}
         run: ./gradlew --no-daemon assembleNonRoot_gameRelease -PdianaBuild=${{ github.run_number }}
 
       - name: Subir APKs
@@ -93,6 +95,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           DIANA_KEYSTORE_PASSWORD: ${{ secrets.DIANA_KEYSTORE_PASSWORD }}
+          # Anonymous stats receiver (stats-server/README.md). Not a secret: it ends up in the APK.
+          DIANA_STATS_URL: ${{ vars.DIANA_STATS_URL }}
         run: |
           mkdir -p "$RUNNER_TEMP/normal" && cp app/build/outputs/apk/nonRoot_game/release/*.apk "$RUNNER_TEMP/normal/"
           ./gradlew --no-daemon assembleNonRoot_gameRelease -PdianaBuild=1
@@ -111,9 +115,8 @@ jobs:
           if-no-files-found: error
 
       # Publish a GitHub release (tag diana-<run number>) that the app checks for its
-      # "new version" notice. Only from the main branch, or when run by hand
-      # (Actions > Compilar APK > Run workflow) on the branch to publish.
-      # Two channels, same numbering (diana-<run number>):
+      # "new version" notice. An unmerged build must never become the "latest" that
+      # Downloader and the in-app updater serve. Two channels, same numbering (diana-<run number>):
       # A manual run publishes nothing unless asked (canal=no is the default), so re-running CI
       # by hand never ships a release. Stable releases only ever come from moonlight-noir.
       #   estable: every push to moonlight-noir, or a manual run on it with canal=estable. Marked
