@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="updater_available_message">Build %1$s is available (installed: %2$d). Diana downloads it and Android asks you to confirm the install. Your settings and paired PCs are kept, and the downloaded file is deleted afterwards.</string>
+    <string name="updater_whats_new">What\'s new:</string>
+    <string name="updater_testing_title">New Diana test build</string>
+    <string name="updater_testing_warning">This is a test build: it may have bugs. To get only finished versions, set Settings > Update channel > Stable.</string>
+    <string name="title_update_channel">Update channel</string>
+    <string-array name="update_channel_names">
+        <item>Stable (recommended)</item>
+        <item>Testing: new versions first, may have bugs</item>
+    </string-array>
+    <string-array name="update_channel_values" translatable="false">
+        <item>stable</item>
+        <item>testing</item>
+    </string-array>
     <string name="updater_update_now">Update</string>
     <string name="updater_downloading">Downloading update…</string>
     <string name="updater_installing">Download done. Confirm the install on the next screen.</string>

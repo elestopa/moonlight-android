@@ -1071,6 +1071,15 @@
             android:title="@string/title_debug_info"
             app:iconSpaceReserved="false" />
 
+        <ListPreference
+            android:defaultValue="stable"
+            android:entries="@array/update_channel_names"
+            android:entryValues="@array/update_channel_values"
+            android:key="list_update_channel"
+            android:title="@string/title_update_channel"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+
         <com.limelight.preferences.CheckUpdatePreference
             android:key="option_software_release"
             android:summary="@string/updater_pref_summary"

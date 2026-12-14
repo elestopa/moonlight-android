@@ -7,6 +7,16 @@ on:
     branches: [moonlight-noir]
   pull_request:
   workflow_dispatch:
+    inputs:
+      canal:
+        description: 'Publicar: "no" solo compila; "pruebas" llega solo a quien lo elige en Ajustes > Canal de actualizaciones; "estable" llega a todos y solo se puede en moonlight-noir'
+        type: choice
+        options: ['no', pruebas, estable]
+        default: 'no'
+      notas:
+        description: 'Novedades en español para el aviso (separa con ";"). Vacío: se sacan de CHANGELOG.es.md o de los commits'
+        type: string
+        required: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -23,6 +33,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      # Quick check of the script that writes the release notes shown in the update notice
+      - name: Comprobar notas de versión
+        run: python3 -I .github/scripts/test_notas_version.py
 
       - name: Instalar JDK 17
         uses: actions/setup-java@v4
@@ -101,51 +115,98 @@ jobs:
           if-no-files-found: error
 
       # Publish a GitHub release (tag diana-<run number>) that the app checks for its
-      # "new version" notice. Only from the main branch (a push, or Run workflow on
-      # moonlight-noir). Running it by hand on a PR branch only builds: an unmerged build
-      # must never become the "latest" that Downloader and the in-app updater serve.
+      # "new version" notice. An unmerged build must never become the "latest" that
+      # Downloader and the in-app updater serve. Two channels, same numbering (diana-<run number>):
+      # A manual run publishes nothing unless asked (canal=no is the default), so re-running CI
+      # by hand never ships a release. Stable releases only ever come from moonlight-noir.
+      #   estable: every push to moonlight-noir, or a manual run on it with canal=estable. Marked
+      #            "latest", so Downloader 8141310 and .../releases/latest/download/... serve it.
+      #   pruebas: manual run with canal=pruebas, from any branch. Published as a
+      #            prerelease, never "latest": only devices set to the "Pruebas" channel see it.
       - name: Publicar release
-        if: env.DIANA_KEYSTORE != '' && github.ref == 'refs/heads/moonlight-noir' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: env.DIANA_KEYSTORE != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir') || (github.event_name == 'workflow_dispatch' && (inputs.canal == 'pruebas' || (inputs.canal == 'estable' && github.ref == 'refs/heads/moonlight-noir'))))
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ github.run_number }}
+          CANAL: ${{ github.event_name == 'workflow_dispatch' && inputs.canal || 'estable' }}
+          NOTAS: ${{ inputs.notas }}
         run: |
           mkdir -p release
           APK_DIR=app/build/outputs/apk/nonRoot_game/release
           # Names look like app-nonRoot_game-arm64-v8a-release.apk. Only two APKs per release,
-          # with stable names so these links always serve the newest build:
+          # with stable names so these links always serve the newest stable build:
           #   .../releases/latest/download/diana-tv.apk    (Android TV / Google TV / Fire TV:
           #                                                 universal, armeabi-v7a + arm64-v8a)
           #   .../releases/latest/download/diana-movil.apk (phones, arm64)
           # The Downloader code 8141310 points to diana-tv.apk, so keep that name.
           cp "$APK_DIR"/*-universal-*.apk release/diana-tv.apk
           cp "$APK_DIR"/*-arm64-v8a-*.apk release/diana-movil.apk
-          cat > release/notes.md <<EOF
-          Diana ${BUILD} · rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}
 
-          - **TV, Google TV y Fire TV:** \`diana-tv.apk\` (32 y 64 bits: usa 64 bits si el sistema lo permite).
-            En la app *Downloader* escribe el código **8141310** (o abre \`aftv.news/8141310\` en un navegador).
-          - **Móvil:** \`diana-movil.apk\` (arm64).
-          EOF
+          # What's new since the latest stable release, in Spanish. The app shows the
+          # "## Novedades" section inside its update notice.
+          PREV=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name 2>/dev/null || true)
+          : > release/changelog-anterior.md
+          : > release/commits.txt
+          if [ -n "$PREV" ]; then
+            echo "Novedades desde $PREV"
+            gh api -H "Accept: application/vnd.github.raw" \
+              "repos/${GITHUB_REPOSITORY}/contents/CHANGELOG.es.md?ref=${PREV}" > release/changelog-anterior.md 2>/dev/null || : > release/changelog-anterior.md
+            gh api "repos/${GITHUB_REPOSITORY}/compare/${PREV}...${GITHUB_SHA}" \
+              --jq '.commits | reverse | .[].commit.message | split("\n")[0]' > release/commits.txt 2>/dev/null || : > release/commits.txt
+          fi
+          python3 -I .github/scripts/notas_version.py CHANGELOG.es.md release/changelog-anterior.md release/commits.txt > release/novedades.md
+
+          if [ "$CANAL" = "pruebas" ]; then
+            TITLE="Diana ${BUILD} (pruebas)"
+            AVISO="Versión de **pruebas**: solo la reciben los aparatos con *Ajustes → Canal de actualizaciones → Pruebas*."
+            FLAGS="--prerelease --latest=false"
+          else
+            TITLE="Diana ${BUILD}"
+            AVISO="Versión estable."
+            FLAGS="--latest"
+          fi
+          {
+            echo "## Novedades"
+            echo
+            cat release/novedades.md
+            echo
+            echo "## Descargar"
+            echo
+            echo "Diana ${BUILD} · ${AVISO} Rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
+            echo
+            echo '- **TV, Google TV y Fire TV:** `diana-tv.apk` (32 y 64 bits: usa 64 bits si el sistema lo permite).'
+            if [ "$CANAL" = "estable" ]; then
+              echo '  En la app *Downloader* escribe el código **8141310** (o abre `aftv.news/8141310` en un navegador).'
+            fi
+            echo '- **Móvil:** `diana-movil.apk` (arm64).'
+          } > release/notes.md
+          cat release/notes.md
+          # shellcheck disable=SC2086
           gh release create "diana-${BUILD}" release/diana-tv.apk release/diana-movil.apk \
             --target "${GITHUB_SHA}" \
-            --title "Diana ${BUILD}" \
+            --title "$TITLE" \
             --notes-file release/notes.md \
-            --latest
+            $FLAGS
 
-      # Keep only the 3 newest releases, and drop any from the old format
-      # (versioned diana-N-<abi>.apk files). Deleting the tag too keeps the list clean.
+      # Keep only the 3 newest stable releases and the 3 newest test (prerelease) ones, and
+      # drop any from the old format (versioned diana-N-<abi>.apk files). Test releases older
+      # than the newest stable one go too: the stable one already has their changes.
+      # Deleting the tag too keeps the list clean.
       - name: Limpiar releases antiguas
-        if: env.DIANA_KEYSTORE != '' && github.ref == 'refs/heads/moonlight-noir' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: env.DIANA_KEYSTORE != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir') || (github.event_name == 'workflow_dispatch' && (inputs.canal == 'pruebas' || (inputs.canal == 'estable' && github.ref == 'refs/heads/moonlight-noir'))))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            --jq '[.[] | select(.tag_name | test("^diana-[0-9]+$"))]
-                  | sort_by(.tag_name | ltrimstr("diana-") | tonumber) | reverse
-                  | to_entries[]
-                  | select(.key >= 3 or ([.value.assets[].name] | any(test("^diana-[0-9]+-"))))
-                  | .value.tag_name' |
+            --jq '[.[] | select(.tag_name | test("^diana-[0-9]+$"))
+                   | . + {n: (.tag_name | ltrimstr("diana-") | tonumber)}]
+                  | ([.[] | select(.prerelease | not) | .n] | max // 0) as $stable
+                  | (map(select(.prerelease | not)) | sort_by(.n) | reverse | to_entries
+                       | map(select(.key >= 3) | .value)) as $oldStable
+                  | (map(select(.prerelease)) | sort_by(.n) | reverse | to_entries
+                       | map(select(.key >= 3 or .value.n < $stable) | .value)) as $oldTest
+                  | (map(select([.assets[].name] | any(test("^diana-[0-9]+-"))))) as $oldFormat
+                  | ($oldStable + $oldTest + $oldFormat) | map(.tag_name) | unique | .[]' |
           while read -r tag; do
             echo "Borrando $tag"
             gh release delete "$tag" --cleanup-tag --yes || echo "::warning::No se pudo borrar $tag"

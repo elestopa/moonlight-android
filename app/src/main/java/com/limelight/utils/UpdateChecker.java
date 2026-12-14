@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.preference.PreferenceManager;
 import android.widget.Toast;
 
 import com.limelight.BuildConfig;
@@ -32,6 +33,16 @@ import java.net.URL;
  *
  * All Diana builds are signed with the same key (kept in GitHub secrets), so the
  * downloaded APK installs over the current one and keeps the settings.
+ *
+ * Two channels (Settings > Update channel), same diana-N numbering:
+ *  - Stable: GitHub's "latest" release, which never is a prerelease.
+ *  - Testing: the highest diana-N among all releases, prereleases included. CI publishes test
+ *    builds as prereleases (manual run with canal=pruebas), so only devices on this channel
+ *    get them. Going back to Stable keeps the installed test build until a stable one with a
+ *    higher number comes out.
+ *
+ * The notice shows the "## Novedades" section of the release notes (Spanish, written by CI
+ * from CHANGELOG.es.md).
  */
 public class UpdateChecker {
     private static final String PREFS = "diana_update_checker";
@@ -39,6 +50,15 @@ public class UpdateChecker {
     private static final String KEY_SKIPPED_BUILD = "skipped_build";
     private static final long CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000; // at most every 6 hours
     private static final String TAG_PREFIX = "diana-";
+
+    /** ListPreference in Settings > Others; values from @array/update_channel_values */
+    public static final String PREF_CHANNEL = "list_update_channel";
+    public static final String CHANNEL_STABLE = "stable";
+    public static final String CHANNEL_TESTING = "testing";
+    // Releases fetched for the testing channel: CI keeps at most 3 stable + 3 test ones
+    private static final int TESTING_PAGE_SIZE = 20;
+    // The notice must fit on a TV screen, where the dialog text can't be scrolled with the remote
+    private static final int MAX_NOTES_CHARS = 700;
 
     private static boolean checkedThisProcess = false;
 
@@ -111,9 +131,17 @@ public class UpdateChecker {
         }, "UpdateChecker").start();
     }
 
+    static boolean isTestingChannel(Context context) {
+        return CHANNEL_TESTING.equals(PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(PREF_CHANNEL, CHANNEL_STABLE));
+    }
+
     static class Release {
         int build;
         String name;
+        boolean prerelease;
+        // "What's new", already turned into plain text for the dialog; null if the release has none
+        String notes;
         String pageUrl;
         String apkUrl;
         long apkSize;
@@ -122,18 +150,75 @@ public class UpdateChecker {
     }
 
     private static Release fetchLatestRelease(Context context) throws Exception {
-        URL url = new URL("https://api.github.com/repos/" + BuildConfig.UPDATE_REPO + "/releases/latest");
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        String api = "https://api.github.com/repos/" + BuildConfig.UPDATE_REPO + "/releases";
+        if (!isTestingChannel(context)) {
+            // "latest" never returns a prerelease or a draft
+            String body = httpGet(api + "/latest");
+            // null: no release published yet (404)
+            return body != null ? parseRelease(context, new JSONObject(body)) : null;
+        }
+
+        // Testing channel: the newest diana-N of any kind
+        String body = httpGet(api + "?per_page=" + TESTING_PAGE_SIZE);
+        if (body == null) {
+            return null;
+        }
+        JSONArray all = new JSONArray(body);
+        JSONObject best = null;
+        int bestBuild = -1;
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject json = all.optJSONObject(i);
+            if (json == null || json.optBoolean("draft", false)) {
+                continue;
+            }
+            int build = buildOf(json.optString("tag_name", ""));
+            if (build > bestBuild) {
+                bestBuild = build;
+                best = json;
+            }
+        }
+        LimeLog.info("UpdateChecker: testing channel, newest build " + bestBuild);
+        return best != null ? parseRelease(context, best) : null;
+    }
+
+    /** N for a "diana-N" tag, or -1 */
+    private static int buildOf(String tag) {
+        if (!tag.startsWith(TAG_PREFIX)) {
+            return -1;
+        }
+        try {
+            return Integer.parseInt(tag.substring(TAG_PREFIX.length()));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private static Release parseRelease(Context context, JSONObject json) {
+        int build = buildOf(json.optString("tag_name", ""));
+        if (build < 0) {
+            return null;
+        }
+        Release release = new Release();
+        release.build = build;
+        release.name = json.optString("name", TAG_PREFIX + build);
+        release.prerelease = json.optBoolean("prerelease", false);
+        release.pageUrl = json.optString("html_url", null);
+        release.notes = extractNotes(json.optString("body", ""));
+        pickApkForThisDevice(context, json.optJSONArray("assets"), release);
+        return release;
+    }
+
+    /** Body of a 200 answer, or null for any other status */
+    private static String httpGet(String address) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(address).openConnection();
         try {
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
             conn.setRequestProperty("Accept", "application/vnd.github+json");
             conn.setRequestProperty("User-Agent", "Diana-UpdateChecker");
             if (conn.getResponseCode() != 200) {
-                // 404: no release published yet
                 return null;
             }
-
             InputStream in = conn.getInputStream();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
@@ -141,22 +226,71 @@ public class UpdateChecker {
             while ((n = in.read(buf)) > 0) {
                 out.write(buf, 0, n);
             }
-            JSONObject json = new JSONObject(out.toString("UTF-8"));
-
-            String tag = json.optString("tag_name", "");
-            if (!tag.startsWith(TAG_PREFIX)) {
-                return null;
-            }
-
-            Release release = new Release();
-            release.build = Integer.parseInt(tag.substring(TAG_PREFIX.length()));
-            release.name = json.optString("name", tag);
-            release.pageUrl = json.optString("html_url", null);
-            pickApkForThisDevice(context, json.optJSONArray("assets"), release);
-            return release;
+            return out.toString("UTF-8");
         } finally {
             conn.disconnect();
         }
+    }
+
+    /**
+     * Plain text of the "## Novedades" section of a release body (markdown written by CI):
+     * "### Group" lines become titles, bullets become "• ", markdown marks are dropped.
+     * Cut to MAX_NOTES_CHARS at a line end. Null when there is no such section.
+     */
+    static String extractNotes(String body) {
+        if (body == null || body.isEmpty()) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        boolean inside = false;
+        for (String raw : body.split("\\r?\\n")) {
+            String line = raw.trim();
+            if (line.startsWith("## ")) {
+                if (inside) {
+                    break;
+                }
+                inside = line.substring(3).trim().equalsIgnoreCase("Novedades");
+                continue;
+            }
+            if (!inside || line.isEmpty()) {
+                continue;
+            }
+            if (line.startsWith("### ")) {
+                if (sb.length() > 0) {
+                    sb.append("\n\n");
+                }
+                sb.append(plain(line.substring(4)));
+            } else if (line.startsWith("- ") || line.startsWith("* ")) {
+                if (sb.length() > 0) {
+                    sb.append('\n');
+                }
+                sb.append("• ").append(plain(line.substring(2)));
+            } else if (sb.length() > 0) {
+                // Wrapped continuation of the line above
+                sb.append(' ').append(plain(line));
+            }
+        }
+        if (sb.length() == 0) {
+            return null;
+        }
+        if (sb.length() > MAX_NOTES_CHARS) {
+            int cut = sb.lastIndexOf("\n", MAX_NOTES_CHARS);
+            if (cut <= 0) {
+                cut = MAX_NOTES_CHARS;
+            }
+            sb.setLength(cut);
+            sb.append("\n…");
+        }
+        return sb.toString();
+    }
+
+    private static String plain(String markdown) {
+        return markdown
+                .replaceAll("\\[([^\\]]*)\\]\\([^)]*\\)", "$1") // [text](link) -> text
+                .replace("**", "")
+                .replace("`", "")
+                .replace("*", "")
+                .trim();
     }
 
     static final String APK_TV = "diana-tv.apk";
@@ -210,10 +344,17 @@ public class UpdateChecker {
             return;
         }
 
+        String message = activity.getString(R.string.updater_available_message,
+                release.name, BuildConfig.DIANA_BUILD);
+        if (release.prerelease) {
+            message += "\n\n" + activity.getString(R.string.updater_testing_warning);
+        }
+        if (release.notes != null) {
+            message += "\n\n" + activity.getString(R.string.updater_whats_new) + "\n" + release.notes;
+        }
         AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.update_available_title)
-                .setMessage(activity.getString(R.string.updater_available_message,
-                        release.name, BuildConfig.DIANA_BUILD))
+                .setTitle(release.prerelease ? R.string.updater_testing_title : R.string.update_available_title)
+                .setMessage(message)
                 .setPositiveButton(R.string.updater_update_now, (d, which) ->
                         SelfUpdater.start(activity, release))
                 .setNeutralButton(R.string.update_available_skip, (d, which) ->
