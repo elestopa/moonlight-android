@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shortcut / home channel: waiting for the PC -->
+    <string name="scut_waiting_pc">Waiting for the PC…</string>
+    <string name="scut_pc_not_responding">The PC didn\'t respond. Check that it\'s on and connected to the network, then try again.</string>
+    <!-- Automatic reconnect after a short drop -->
+    <string name="conn_reconnecting_title">Reconnecting</string>
+    <string name="conn_reconnecting_msg">The connection dropped for a moment. Reconnecting…</string>
+</resources>

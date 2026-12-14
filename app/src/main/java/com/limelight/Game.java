@@ -284,6 +284,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_OVERRIDE_HEIGHT = "OverrideHeight";
     public static final String EXTRA_OVERRIDE_FPS = "OverrideFps";
 
+    // Reconexión automática tras un micro-corte: guarda cuándo se reconectó (elapsedRealtime)
+    // para no encadenar reintentos si la red está realmente caída.
+    public static final String EXTRA_AUTO_RECONNECT_AT = "AutoReconnectAt";
+    private static final long AUTO_RECONNECT_MIN_STREAM_MS = 10000;
+    private static final long AUTO_RECONNECT_COOLDOWN_MS = 60000;
+    private static final long AUTO_RECONNECT_NETWORK_WAIT_MS = 8000;
+    private static final long AUTO_RECONNECT_SETTLE_MS = 1000;
+
     public static final String CLIPBOARD_IDENTIFIER = "ArtemisStreaming";
 
     private String appUUID;
@@ -390,8 +398,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
 
         // Start the spinner
-        spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
-                getResources().getString(R.string.conn_establishing_msg), true);
+        if (getIntent().hasExtra(EXTRA_AUTO_RECONNECT_AT)) {
+            spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_reconnecting_title),
+                    getResources().getString(R.string.conn_reconnecting_msg), true);
+        } else {
+            spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
+                    getResources().getString(R.string.conn_establishing_msg), true);
+        }
 
         // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
@@ -1706,7 +1719,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     protected void onDestroy() {
         super.onDestroy();
 
-        instance = null;
+        // After an automatic reconnect the new Game may already be running
+        if (instance == this) {
+            instance = null;
+        }
         timerHandler.removeCallbacksAndMessages(null);
 
         if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
@@ -3606,7 +3622,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (!displayedFailureDialog) {
                     displayedFailureDialog = true;
                     LimeLog.severe("Connection terminated: " + errorCode);
+
+                    // Read before stopConnection() resets it
+                    long streamedMs = streamStartedAtMs > 0 ?
+                            SystemClock.elapsedRealtime() - streamStartedAtMs : 0;
                     stopConnection();
+
+                    if (shouldAutoReconnect(errorCode, portTestResult, streamedMs)) {
+                        startAutoReconnect();
+                        return;
+                    }
 
                     // Display the error dialog if it was an unexpected termination.
                     // Otherwise, just finish the activity immediately.
@@ -3665,6 +3690,100 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
             }
         });
+    }
+
+    private boolean shouldAutoReconnect(int errorCode, int portTestResult, long streamedMs) {
+        switch (errorCode) {
+            case MoonBridge.ML_ERROR_GRACEFUL_TERMINATION:
+            case MoonBridge.ML_ERROR_UNEXPECTED_EARLY_TERMINATION:
+            case MoonBridge.ML_ERROR_PROTECTED_CONTENT:
+            case MoonBridge.ML_ERROR_FRAME_CONVERSION:
+                // The host ended the stream or the stream can't work: reconnecting won't help
+                return false;
+        }
+
+        if (portTestResult != MoonBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
+            // Blocked ports won't fix themselves
+            return false;
+        }
+
+        // Only for a stream that was actually playing, so a setup that never works
+        // doesn't end up in a reconnect loop
+        if (streamedMs < AUTO_RECONNECT_MIN_STREAM_MS) {
+            return false;
+        }
+
+        // At most one automatic reconnect per minute
+        long lastReconnectAt = getIntent().getLongExtra(EXTRA_AUTO_RECONNECT_AT, -1);
+        if (lastReconnectAt >= 0 && SystemClock.elapsedRealtime() - lastReconnectAt < AUTO_RECONNECT_COOLDOWN_MS) {
+            return false;
+        }
+
+        // Keep it simple with external displays and picture-in-picture
+        if (prefConfig.enableFullExDisplay || onExternelDisplay) {
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode()) {
+            return false;
+        }
+
+        return !isFinishing();
+    }
+
+    private void startAutoReconnect() {
+        LimeLog.info("Stream dropped, reconnecting automatically");
+
+        if (spinner != null) {
+            spinner.dismiss();
+        }
+        // Cancelable: Back closes the stream as before
+        spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_reconnecting_title),
+                getResources().getString(R.string.conn_reconnecting_msg), true);
+
+        final Intent reconnectIntent = new Intent(getIntent());
+        new Thread() {
+            @Override
+            public void run() {
+                try {
+                    // Give conn.stop() a moment and wait for the network to come back
+                    sleep(AUTO_RECONNECT_SETTLE_MS);
+                    long deadline = SystemClock.elapsedRealtime() + AUTO_RECONNECT_NETWORK_WAIT_MS;
+                    while (!isNetworkConnected() && SystemClock.elapsedRealtime() < deadline) {
+                        sleep(250);
+                    }
+                } catch (InterruptedException e) {
+                    return;
+                }
+
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) {
+                            // Cancelled with Back
+                            return;
+                        }
+
+                        reconnectIntent.putExtra(EXTRA_AUTO_RECONNECT_AT, SystemClock.elapsedRealtime());
+
+                        // Game is singleTask: finish first so a fresh instance is created
+                        // instead of delivering onNewIntent() to this one
+                        finish();
+                        startActivity(reconnectIntent);
+                        overridePendingTransition(0, 0);
+                    }
+                });
+            }
+        }.start();
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean isNetworkConnected() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) {
+            return true;
+        }
+        android.net.NetworkInfo info = cm.getActiveNetworkInfo();
+        return info != null && info.isConnected();
     }
 
     @Override
