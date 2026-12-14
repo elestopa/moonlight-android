@@ -723,9 +723,9 @@
     <string name="seekbar_automatic">Automatic</string>
     <string name="conn_remote_bitrate_capped">Remote connection: bitrate limited to %1$.1f Mbps</string>
     <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
-    <string name="miracast_notice_message">This TV has its screen mirroring (Miracast) receiver enabled. While it waits for a phone it briefly takes the Wi-Fi off the network every second or so, which can cause stutter and lag spikes. If you don\'t use it, turn it off in the TV settings.</string>
-    <string name="miracast_notice_open_settings">Open settings</string>
-    <string name="miracast_notice_dont_show">Don\'t show again</string>
+    <string name="miracast_notice_message">This TV\'s screen mirroring (Miracast) is running and can cause stutter. Press Open and choose Force stop. To use it again, open it on the TV as usual.</string>
+    <string name="miracast_notice_open_settings">Open</string>
+    <string name="miracast_notice_dont_show">Don\'t warn again</string>
     <!-- New version notice (UpdateChecker) -->
     <string name="update_available_title">New Diana version</string>
     <string name="update_available_message">Build %1$s is available (installed: %2$d). Download it now? Android will ask to install it over this one, keeping your settings.</string>

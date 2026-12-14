@@ -305,9 +305,9 @@
     <string name="seekbar_automatic">Automático</string>
     <string name="conn_remote_bitrate_capped">Conexión remota: bitrate limitado a %1$.1f Mbps</string>
     <string name="miracast_notice_title">La duplicación de pantalla puede causar tirones</string>
-    <string name="miracast_notice_message">Esta TV tiene activado el receptor de duplicación de pantalla (Miracast). Mientras espera a un móvil, desconecta el Wi-Fi un instante cada segundo más o menos, y eso puede causar tirones y picos de latencia. Si no lo usas, desactívalo en los ajustes de la TV.</string>
-    <string name="miracast_notice_open_settings">Abrir ajustes</string>
-    <string name="miracast_notice_dont_show">No volver a mostrar</string>
+    <string name="miracast_notice_message">La duplicación de pantalla (Miracast) de esta tele está activa y puede causar tirones. Pulsa Abrir y elige Forzar detención. Para volver a usarla, ábrela en la tele como siempre.</string>
+    <string name="miracast_notice_open_settings">Abrir</string>
+    <string name="miracast_notice_dont_show">No avisar más</string>
     <!-- New version notice (UpdateChecker) -->
     <string name="update_available_title">Nueva versión de Diana</string>
     <string name="update_available_message">Está disponible %1$s (tienes la %2$d). ¿La descargas ahora? Android te pedirá instalarla encima de esta, conservando tus ajustes.</string>

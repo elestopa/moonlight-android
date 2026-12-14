@@ -921,6 +921,26 @@ public class StreamSettings extends AppCompatActivity {
                     });
                 }
             }
+            // TCL TVs: start the Miracast receiver again after a force stop (experimental)
+            _pref = findPreference("pref_miracast_reactivate");
+            if (_pref != null) {
+                final Intent miracast = com.limelight.utils.MiracastNotice.reactivateIntent(requireContext());
+                if (miracast == null) {
+                    if (_pref.getParent() != null) {
+                        _pref.getParent().removePreference(_pref);
+                    }
+                } else {
+                    _pref.setOnPreferenceClickListener(preference -> {
+                        try {
+                            startActivity(miracast);
+                        } catch (Exception e) {
+                            Toast.makeText(preference.getContext(), e.toString(), Toast.LENGTH_LONG).show();
+                        }
+                        return true;
+                    });
+                }
+            }
+
             _pref = findPreference("pref_clear_session_stats");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {

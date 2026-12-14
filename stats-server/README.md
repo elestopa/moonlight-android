@@ -13,6 +13,12 @@ valor raro hace que se rechace el envío entero.
 
 Mientras no hagas estos pasos, Diana no muestra la casilla y no envía nada.
 
+## Estado
+
+Ya está desplegado: `https://diana-stats.diana-app.workers.dev` (recibe en `/v1/session`, resumen en
+`/v1/summary`). La base de datos `diana-stats` es la de `wrangler.toml`. Los pasos de abajo solo
+hacen falta para montarlo de nuevo en otra cuenta.
+
 ## Cómo funciona todo junto
 
 1. Diana envía cada partida (solo si la casilla está marcada) a `POST /v1/session`.
@@ -48,7 +54,11 @@ npx --yes wrangler@4 d1 execute diana-stats --remote --file=schema.sql --yes
 
 # 4. Publicar el Worker. La salida termina con la dirección:
 #    https://diana-stats.<subdominio>.workers.dev
-#    (la primera vez puede pedir elegir un subdominio workers.dev para la cuenta)
+#    La primera vez, la cuenta necesita un subdominio workers.dev. Hazlo a mano en el panel
+#    (Workers & Pages → tu subdominio → Change/Set up), o ejecuta "deploy" en una terminal
+#    normal y responde a la pregunta. En modo no interactivo (scripts, terminales sin teclado)
+#    el registro falla: wrangler propone como subdominio el nombre de la carpeta
+#    ("stats-server") y no puede pedir confirmación.
 npx --yes wrangler@4 deploy
 
 # 5. Probar: debe responder {"ok": true} y luego un resumen vacío

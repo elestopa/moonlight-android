@@ -11,5 +11,6 @@ enabled = false
 [[d1_databases]]
 binding = "DB"
 database_name = "diana-stats"
-# Pega aquí el database_id que te da "npx wrangler d1 create diana-stats" (paso 3 del README)
-database_id = "PEGA-AQUI-EL-ID"
+# Base de datos creada el 14/12/2026 ("npx wrangler d1 create diana-stats"). No es secreto:
+# sin la sesión de Cloudflare de la cuenta no sirve de nada.
+database_id = "4ce75c36-bca0-4a96-b2e0-76386fb9cc30"
