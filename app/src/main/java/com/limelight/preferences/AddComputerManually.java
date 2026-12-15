@@ -18,6 +18,7 @@ import com.limelight.R;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.jni.MoonBridge;
+import com.limelight.utils.ConnectionErrorText;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.SpinnerDialog;
@@ -184,8 +185,9 @@ public class AddComputerManually extends AppCompatActivity {
         }
         else if (!success) {
             String dialogText;
-            if (portTestResult != MoonBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0)  {
-                dialogText = getResources().getString(R.string.nettest_text_blocked);
+            if (ConnectionErrorText.testFoundBlockedPorts(portTestResult)) {
+                dialogText = getResources().getString(R.string.nettest_text_blocked) + "\n" +
+                        ConnectionErrorText.ports(getResources(), portTestResult, "\n");
             }
             else {
                 dialogText = getResources().getString(R.string.addpc_fail);

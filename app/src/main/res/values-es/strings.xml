@@ -138,7 +138,7 @@
     <string name="nettest_text_success">Tu red parece no estar bloqueando Moonlight. Si aun tienes problemas de conexión, comprueba la configuración del firewall de tu PC.
 \n
 \nSi estas intentado transmitir mediante Internet, instala en tu pc la Moonlight Internet Hosting Tool y ejecuta el Internet Streaming Tester incluido para comprobar la conexión de tu PC a internet.</string>
-    <string name="nettest_text_blocked">La conexión de red actual de tu dispositivo esta bloqueando Moonlight. La Transmisión mediante Internet puede no funcionar mientras estés conectado a esta red.</string>
+    <string name="nettest_text_blocked">La red a la que está conectado este aparato bloquea a Diana. Jugar por Internet puede no funcionar mientras sigas en esta red. Puertos bloqueados:</string>
     <string name="pair_already_in_progress">Emparejamiento ya en progreso</string>
     <string name="resolution_prefix_native_fullscreen">Pantalla Completa Nativa</string>
     <string name="title_audio_config_list">Sonido envolvente</string>
@@ -176,7 +176,7 @@
     <string name="audioconf_51surround">5.1 Sonido Envolvente</string>
     <string name="audioconf_auto">Automático (5.1 si la tele o la barra lo admiten)</string>
     <string name="audioconf_stereo">Estéreo</string>
-    <string name="check_ports_msg">Revisa la configuración de tu firewall, así como, las reglas de redireccionamiento para él(los) puerto(s):</string>
+    <string name="check_ports_msg">Revisa el firewall del PC y, si juegas fuera de casa, la redirección de puertos del router para:</string>
     <string name="error_usb_prohibited">El acceso a USB está restringido en tu dispositivo por el administrador. Revisar tus ajustes en MDM o Knox.</string>
     <string name="message_decoding_error">Moonlight se ha bloqueado debido a una incompatibilidad con el descodificador de vídeo de este dispositivo. Intenta ajustar la configuración de streaming si los bloqueos continúan.</string>
     <string name="message_decoding_reset">La decodificación de video de tu equipo sigue fallando con las opciones elegidas. Las opciones de la transmisión han sido revertidas a las predeterminadas.</string>
@@ -727,4 +727,18 @@
     <string name="vsync_present_on">Siempre</string>
     <string name="vsync_present_off">Nunca</string>
     <string name="perf_overlay_displayed">Mostrados en pantalla: %1$.1f FPS · llegada a pantalla: %2$.1f ms</string>
+    <!-- Detalle del error de conexión: qué paso falló y para qué sirve cada puerto -->
+    <string name="conn_stage_platform">el aparato no pudo preparar su red</string>
+    <string name="conn_stage_name_resolution">no se encontró la dirección del PC</string>
+    <string name="conn_stage_rtsp">el PC no respondió al preparar la sesión</string>
+    <string name="conn_stage_audio">no llegó el sonido del PC</string>
+    <string name="conn_stage_video">no llegó el vídeo del PC</string>
+    <string name="conn_stage_control">no se pudo abrir el canal de control con el PC</string>
+    <string name="conn_stage_input">no se pudo abrir el canal del mando y el teclado</string>
+    <string name="conn_port_use_pairing">emparejar y lanzar juegos</string>
+    <string name="conn_port_use_discovery">encontrar el PC</string>
+    <string name="conn_port_use_session">preparar la sesión</string>
+    <string name="conn_port_use_video">vídeo</string>
+    <string name="conn_port_use_control">mando y control</string>
+    <string name="conn_port_use_audio">sonido</string>
 </resources>

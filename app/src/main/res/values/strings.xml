@@ -44,7 +44,7 @@
     <string name="nettest_text_success">Your network does not appear to be blocking Diana. If you still have trouble connecting, check your PC\'s firewall settings.\n\nIf you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your PC and run the included Internet Streaming Tester to check your PC\'s Internet connection.</string>
     <string name="nettest_text_inconclusive">The network test could not be performed because none of Diana\'s connection testing servers were reachable. Check your Internet connection or try again later.</string>
     <string name="nettest_text_failure">Your device\'s current network connection seems to be blocking Diana. Streaming over the Internet may not work while connected to this network.\n\nThe following network ports were blocked:\n</string>
-    <string name="nettest_text_blocked">Your device\'s current network connection is blocking Diana. Streaming over the Internet may not work while connected to this network.</string>
+    <string name="nettest_text_blocked">Your device\'s current network connection is blocking Diana. Streaming over the Internet may not work while connected to this network. Blocked ports:</string>
 
     <!-- Pair messages -->
     <string name="pairing">Pairing…</string>
@@ -779,5 +779,19 @@
     <string name="vsync_present_on">Always</string>
     <string name="vsync_present_off">Never</string>
     <string name="perf_overlay_displayed">Shown on screen: %1$.1f FPS · arrival to screen: %2$.1f ms</string>
+    <!-- Connection error details: which step failed and what each port is for -->
+    <string name="conn_stage_platform">the device could not prepare its network</string>
+    <string name="conn_stage_name_resolution">the PC\'s address could not be found</string>
+    <string name="conn_stage_rtsp">the PC did not answer when setting up the session</string>
+    <string name="conn_stage_audio">the PC\'s audio did not arrive</string>
+    <string name="conn_stage_video">the PC\'s video did not arrive</string>
+    <string name="conn_stage_control">the control channel with the PC could not be opened</string>
+    <string name="conn_stage_input">the controller and keyboard channel could not be opened</string>
+    <string name="conn_port_use_pairing">pairing and starting games</string>
+    <string name="conn_port_use_discovery">finding the PC</string>
+    <string name="conn_port_use_session">setting up the session</string>
+    <string name="conn_port_use_video">video</string>
+    <string name="conn_port_use_control">controller and control</string>
+    <string name="conn_port_use_audio">audio</string>
 </resources>
 

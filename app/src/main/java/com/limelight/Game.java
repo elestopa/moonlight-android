@@ -47,6 +47,7 @@ import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
 import com.limelight.utils.AdaptiveRemoteBitrate;
 import com.limelight.utils.DeviceClass;
+import com.limelight.utils.ConnectionErrorText;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
 import com.limelight.utils.MiracastNotice;
@@ -3689,7 +3690,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         return;
                     }
 
-                    String dialogText = getResources().getString(R.string.conn_error_msg) + " " + stage +" (error "+errorCode+")";
+                    String dialogText = getResources().getString(R.string.conn_error_msg) + ": " +
+                            ConnectionErrorText.stage(getResources(), stage) + " (error " + errorCode + ")";
 
                     switch (errorCode) {
                         case 403: {
@@ -3705,13 +3707,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         }
                     }
 
-                    if (portFlags != 0) {
-                        dialogText += "\n\n" + getResources().getString(R.string.check_ports_msg) + "\n" +
-                                MoonBridge.stringifyPortFlags(portFlags, "\n");
+                    if (ConnectionErrorText.testFoundBlockedPorts(portTestResult)) {
+                        // The device's own network is the problem: say so first, with the ports it blocks
+                        dialogText += "\n\n" + getResources().getString(R.string.nettest_text_blocked) + "\n" +
+                                ConnectionErrorText.ports(getResources(), portTestResult, "\n");
                     }
-
-                    if (portTestResult != MoonBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0)  {
-                        dialogText += "\n\n" + getResources().getString(R.string.nettest_text_blocked);
+                    else if (portFlags != 0) {
+                        dialogText += "\n\n" + getResources().getString(R.string.check_ports_msg) + "\n" +
+                                ConnectionErrorText.ports(getResources(), portFlags, "\n");
                     }
 
                     Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText, true);
@@ -3813,9 +3816,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                             }
                         }
 
-                        if (portFlags != 0) {
+                        if (ConnectionErrorText.testFoundBlockedPorts(portTestResult)) {
+                            message += "\n" + ConnectionErrorText.ports(getResources(), portTestResult, "\n");
+                        }
+                        else if (portFlags != 0) {
                             message += "\n\n" + getResources().getString(R.string.check_ports_msg) + "\n" +
-                                    MoonBridge.stringifyPortFlags(portFlags, "\n");
+                                    ConnectionErrorText.ports(getResources(), portFlags, "\n");
                         }
 
                         Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
