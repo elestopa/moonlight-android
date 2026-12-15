@@ -15,6 +15,7 @@ import androidx.preference.PreferenceManager;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.utils.DeviceClass;
+import com.limelight.utils.TvFocus;
 
 import java.util.List;
 import java.util.Locale;
@@ -57,6 +58,7 @@ final class OptimizedPresetsDialog {
                 .setNegativeButton(R.string.presets_close, null)
                 .create();
         dialog.show();
+        TvFocus.style(dialog);
         if (DeviceClass.isTv(activity)) {
             // Same as DeviceSetup: some TVs open the dialog with nothing focused
             dialog.getListView().post(() -> {
@@ -89,6 +91,7 @@ final class OptimizedPresetsDialog {
                 .create();
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
+        TvFocus.style(dialog);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).post(() -> DeviceSetup.focusPositive(dialog));
     }
 

@@ -8,4 +8,6 @@
     <color name="diana_focus_fill">#4D7B3FE4</color>
     <color name="diana_focus_pressed">#997B3FE4</color>
     <color name="diana_focus_ripple">#557B3FE4</color>
+    <!-- Highlight of focused rows and ripples in Settings and dialogs (was the system grey) -->
+    <color name="diana_focus_highlight">#807B3FE4</color>
 </resources>
