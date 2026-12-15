@@ -4,6 +4,12 @@
     xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar"
     app:iconSpaceReserved="false">
 
+    <Preference
+        android:key="pref_shortcuts_help"
+        android:summary="@string/shortcuts_help_summary"
+        android:title="@string/shortcuts_help_title"
+        app:iconSpaceReserved="false" />
+
     <PreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"
@@ -225,8 +231,14 @@
     <PreferenceCategory
         android:key="category_gamepad_settings"
         android:title="@string/category_gamepad_settings"
-        app:initialExpandedChildrenCount="1"
+        app:initialExpandedChildrenCount="2"
         app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_gamepad_shortcuts"
+            android:summary="@string/summary_gamepad_shortcuts"
+            android:title="@string/title_gamepad_shortcuts"
+            app:iconSpaceReserved="false" />
         <com.limelight.preferences.SeekBarPreference
             android:defaultValue="5"
             android:key="seekbar_deadzone"
