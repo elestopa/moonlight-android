@@ -55,6 +55,7 @@ import com.limelight.utils.PanZoomHandler;
 import com.limelight.utils.DeviceReport;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
+import com.limelight.utils.IdleDisconnect;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
@@ -227,6 +228,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private float lastAbsTouchDownX, lastAbsTouchDownY;
 
     private boolean quitOnStop = false;
+    private IdleDisconnect idleDisconnect;
     private boolean isHidingOverlays;
     private boolean floatingButtonShown;
     private boolean overlayToggleZoomButtonShown;
@@ -1389,6 +1391,69 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         return true;
     }
 
+    // Desconectar si no se usa: any input seen here counts as use (menus included).
+    // While the countdown is showing, the key that cancels it isn't passed on to the game.
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (idleDisconnect != null) {
+            boolean wasWarning = idleDisconnect.isWarningShown();
+            idleDisconnect.onUserActivity();
+            if (wasWarning && event.getAction() == KeyEvent.ACTION_DOWN) {
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        if (idleDisconnect != null && event.getActionMasked() != MotionEvent.ACTION_HOVER_MOVE) {
+            idleDisconnect.onUserActivity();
+        }
+        return super.dispatchGenericMotionEvent(event);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (idleDisconnect != null) {
+            idleDisconnect.onUserActivity();
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void startIdleDisconnect() {
+        if (!IdleDisconnect.isEnabled(prefConfig.idleDisconnectMinutes) || idleDisconnect != null) {
+            return;
+        }
+        idleDisconnect = new IdleDisconnect(this, new IdleDisconnect.Host() {
+            @Override
+            public long getLastStreamInputAtMs() {
+                return conn != null ? conn.getLastUserInputAtMs() : 0;
+            }
+
+            @Override
+            public boolean isInPip() {
+                return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+            }
+
+            @Override
+            public void onIdleTimeout() {
+                if (isFinishing() || !connected) {
+                    return;
+                }
+                LimeLog.info("No input for " + prefConfig.idleDisconnectMinutes + " min, disconnecting");
+                if (prefConfig.idleDisconnectQuitApp) {
+                    quitOnStop = true;
+                }
+                Toast.makeText(Game.this, getString(R.string.idle_disconnect_done), Toast.LENGTH_LONG).show();
+                // Same path as "Disconnect" in the game menu: onStop() stops the stream,
+                // and it isn't an unexpected drop, so automatic reconnect doesn't kick in
+                disconnect();
+            }
+        }, prefConfig.idleDisconnectMinutes);
+        idleDisconnect.start();
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -1727,6 +1792,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             instance = null;
         }
         timerHandler.removeCallbacksAndMessages(null);
+        if (idleDisconnect != null) {
+            idleDisconnect.stop();
+        }
 
         if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
 
@@ -3539,6 +3607,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
             connecting = connected = false;
             updatePipAutoEnter();
+            if (idleDisconnect != null) {
+                idleDisconnect.stop();
+            }
 
             controllerHandler.stop();
 
@@ -3914,6 +3985,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (prefConfig.preventPacketLoss) {
                     timerHandler.postDelayed(backgroundPing, 1000);
                 }
+
+                startIdleDisconnect();
             }
         });
 

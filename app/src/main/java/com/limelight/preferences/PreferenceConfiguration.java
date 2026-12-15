@@ -84,6 +84,8 @@ public class PreferenceConfiguration {
     private static final String CHECKBOX_ENABLE_ASYNC_DECODER = "checkbox_enable_async_decoder";
 
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
+    private static final String IDLE_DISCONNECT_PREF_STRING = "list_idle_disconnect_minutes";
+    private static final String IDLE_DISCONNECT_QUIT_APP_PREF_STRING = "checkbox_idle_disconnect_quit_app";
     private static final String ENABLE_PERF_OVERLAY_STRING = "checkbox_enable_perf_overlay";
     private static final String ENABLE_PERF_LOGGING = "checkbox_enable_perf_logging";
     private static final String BIND_ALL_USB_STRING = "checkbox_usb_bind_all";
@@ -179,6 +181,8 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_SNAPPY_INPUT = false;
     private static final boolean DEFAULT_ENABLE_HDR = false;
     private static final boolean DEFAULT_ENABLE_PIP = false;
+    private static final String DEFAULT_IDLE_DISCONNECT = "30";
+    private static final boolean DEFAULT_IDLE_DISCONNECT_QUIT_APP = false;
     private static final boolean DEFAULT_ENABLE_PERF_OVERLAY = false;
     private static final boolean DEFAULT_PERF_OVERLAY_BOTTOM = false;
     private static final boolean DEFAULT_ENABLE_PERF_LOGGING = false;
@@ -289,6 +293,9 @@ public class PreferenceConfiguration {
     public boolean showGuideButton;
     public boolean enableHdr;
     public boolean enablePip;
+    // Desconectar si no se usa: minutos sin entrada (0 = nunca) y si además cierra el juego en el PC
+    public int idleDisconnectMinutes;
+    public boolean idleDisconnectQuitApp;
     public boolean enablePerfOverlay;
     public boolean enablePerfLogging;
     //简化版性能信息
@@ -1199,6 +1206,12 @@ private static int getFramePacingValue(Context context) {
         config.showGuideButton = prefs.getBoolean(SHOW_GUIDE_BUTTON_PREF_STRING, SHOW_GUIDE_BUTTON_DEFAULT);
         config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR) && !isShieldAtvFirmwareWithBrokenHdr();
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
+        try {
+            config.idleDisconnectMinutes = Integer.parseInt(prefs.getString(IDLE_DISCONNECT_PREF_STRING, DEFAULT_IDLE_DISCONNECT));
+        } catch (NumberFormatException e) {
+            config.idleDisconnectMinutes = Integer.parseInt(DEFAULT_IDLE_DISCONNECT);
+        }
+        config.idleDisconnectQuitApp = prefs.getBoolean(IDLE_DISCONNECT_QUIT_APP_PREF_STRING, DEFAULT_IDLE_DISCONNECT_QUIT_APP);
         config.enablePerfOverlay = prefs.getBoolean(ENABLE_PERF_OVERLAY_STRING, DEFAULT_ENABLE_PERF_OVERLAY);
         config.enablePerfLogging = prefs.getBoolean(ENABLE_PERF_LOGGING, DEFAULT_ENABLE_PERF_LOGGING);
         config.enablePerfOverlayLite = prefs.getBoolean("checkbox_enable_perf_overlay_lite", true);
