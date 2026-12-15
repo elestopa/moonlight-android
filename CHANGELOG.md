@@ -10,6 +10,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - First item under *Video*: ready-made profiles for your device (*Recommended*, *Less delay* or *Smoother*, *Sharper 4K* if your TV and device can, and *Weak Wi-Fi or away from home*). Each one shows what it changes, and nothing is applied until you confirm.
 - On the TCL, the recommended one becomes 1440p HEVC at 30 Mbps: steady 60 fps and about 56 ms. On Fire TV it reminds you to put the TV in Game mode.
 
+### Per-game settings
+- Long-press a game and pick *Settings for this game*: resolution, fps, bitrate, codec and frame pacing for that game on that PC only. Anything you leave alone comes from the normal settings (your device's optimized ones). A short message on launch says what is applied.
+- *Protect the open game* (on): if you resume a game that is still open on the PC after changing resolution or fps, Diana resumes with the old ones and tells you, without asking. That way Apollo doesn't resize its virtual display with the game open (blue screen with NVIDIA).
+
 ### Smoother on TVs
 - On the TCL, from 3 or 4 micro-stutters every 10 seconds to about 3 to 5 a minute: video is received at high priority and Diana re-measures the TV's refresh rate when connecting.
 

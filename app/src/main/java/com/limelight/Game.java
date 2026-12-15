@@ -288,6 +288,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_OVERRIDE_WIDTH = "OverrideWidth";
     public static final String EXTRA_OVERRIDE_HEIGHT = "OverrideHeight";
     public static final String EXTRA_OVERRIDE_FPS = "OverrideFps";
+    // Settings remembered for this game (GameProfiles), as JSON; applied over the normal settings
+    public static final String EXTRA_GAME_PROFILE = "GameProfile";
+    // Frame pacing chosen for this game, or null to use the setting
+    private String gameFramePacing;
+
+    private String framePacingName() {
+        return gameFramePacing != null ? gameFramePacing :
+                PreferenceConfiguration.getSelectedFramePacingName(getBaseContext());
+    }
 
     // Reconexión automática tras un corte: guarda cuándo fue el primer corte (elapsedRealtime).
     // Todos los reintentos comparten ese minuto; ver ReconnectPolicy.
@@ -410,6 +419,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
+        String gameProfile = getIntent().getStringExtra(EXTRA_GAME_PROFILE);
+        com.limelight.profiles.GameProfiles.applyTo(prefConfig, gameProfile);
+        gameFramePacing = com.limelight.profiles.GameProfiles.framePacingOf(gameProfile);
         int overrideWidth = getIntent().getIntExtra(EXTRA_OVERRIDE_WIDTH, 0);
         int overrideHeight = getIntent().getIntExtra(EXTRA_OVERRIDE_HEIGHT, 0);
         int overrideFps = getIntent().getIntExtra(EXTRA_OVERRIDE_FPS, 0);
@@ -1934,14 +1946,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
                         streamBitrate, wasRemoteStream, averageDecoderLat, averageEndToEndLat,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
-                        PreferenceConfiguration.getSelectedFramePacingName(getBaseContext()));
+                        framePacingName());
             }
 
             // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
             // anonymously only if the user ticked "Send anonymous stats" (AnonymousStats)
             if (averageEndToEndLat > 0 || decoderRenderer.getSessionArrivalToDisplayMs() > 0) {
                 com.limelight.preferences.SessionStats.Session s = new com.limelight.preferences.SessionStats.Session();
-                s.pacing = PreferenceConfiguration.getSelectedFramePacingName(getBaseContext());
+                s.pacing = framePacingName();
                 s.resolution = prefConfig.width + "x" + prefConfig.height;
                 s.fps = Math.round(prefConfig.fps);
                 s.codec = selectedVideoFormat.replace("[", "").replace("]", "").trim();
@@ -1972,7 +1984,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         displayWidth + "x" + displayHeight,
                         prefConfig.fps + " hz",
                         decoderRenderer.getAverageDecoderLatency() + " ms",
-                        PreferenceConfiguration.getSelectedFramePacingName(getBaseContext()),
+                        framePacingName(),
                         formatCurrentTime(System.currentTimeMillis())
                 );
             }

@@ -632,6 +632,30 @@ public class PreferenceConfiguration {
         return bitrate;
     }
 
+    /** Codec setting value ("auto", "forceav1", "forceh265", "neverh265") to its option; null if unknown. */
+    public static FormatOption formatFromValue(String str) {
+        switch (str) {
+            case "auto": return FormatOption.AUTO;
+            case "forceav1": return FormatOption.FORCE_AV1;
+            case "forceh265": return FormatOption.FORCE_HEVC;
+            case "neverh265": return FormatOption.FORCE_H264;
+            default: return null;
+        }
+    }
+
+    /** Frame pacing setting value (video_frame_pacing_values) applied the same way readPreferences() does. */
+    public static void applyFramePacingValue(PreferenceConfiguration config, String str) {
+        config.framePacingWarpFactor = 0;
+        switch (str) {
+            case "balanced": config.framePacing = FRAME_PACING_BALANCED; break;
+            case "cap-fps": config.framePacing = FRAME_PACING_CAP_FPS; break;
+            case "smoothness": config.framePacing = FRAME_PACING_MAX_SMOOTHNESS; break;
+            case "warp": config.framePacing = FRAME_PACING_MIN_LATENCY; config.framePacingWarpFactor = 2; break;
+            case "warp2": config.framePacing = FRAME_PACING_MIN_LATENCY; config.framePacingWarpFactor = 4; break;
+            default: config.framePacing = FRAME_PACING_MIN_LATENCY; break;
+        }
+    }
+
     private static FormatOption getVideoFormatValue(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
 

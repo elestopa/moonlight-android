@@ -3,8 +3,11 @@ package com.limelight.utils;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.widget.Toast;
 
 import com.limelight.R;
+import com.limelight.profiles.GameProfiles;
+import com.limelight.profiles.ProfilesManager;
 import com.limelight.preferences.PreferenceConfiguration;
 
 /**
@@ -41,9 +44,18 @@ public class StreamModeGuard {
         void start(Mode override);
     }
 
-    public static Mode current(Context context) {
+    /** Resolution and frame rate this game would start with: settings plus the game's own ones. */
+    public static Mode current(Context context, String pcUuid, int appId) {
         PreferenceConfiguration pc = PreferenceConfiguration.readPreferences(context);
+        GameProfiles.applyTo(pc, GameProfiles.get(context, pcUuid, appId));
         return new Mode(pc.width, pc.height, Math.round(pc.fps));
+    }
+
+    static final String PROTECT_PREF = "checkbox_protect_running_game";
+
+    static boolean isEnabled(Context context) {
+        return ProfilesManager.getInstance().getOverlayingSharedPreferences(context)
+                .getBoolean(PROTECT_PREF, true);
     }
 
     public static Mode getLast(Context context, String pcUuid) {
@@ -73,13 +85,28 @@ public class StreamModeGuard {
     }
 
     /**
-     * Calls decision.start() right away unless a game is running on the PC and the
-     * resolution/frame rate changed since it was started; in that case asks first.
-     * override is null to use the current settings.
+     * Resuming the game that is still open on the PC with another resolution or frame rate makes
+     * Apollo resize its virtual display under the running game, which has crashed the NVIDIA
+     * driver (blue screen) in testing. In that case, and only then, the stream silently keeps
+     * the mode the game was opened with and a short message says so; no question is asked
+     * (a question here was removed at the user's request). Starting a game that isn't running
+     * always uses the current settings. Can be turned off in Settings.
+     *
+     * override passed to decision.start() is null to use the current settings.
      */
-    public static void check(Activity activity, String pcUuid, boolean gameRunning, Decision decision) {
-        // The "the video driver may hang if you change resolution or frame rate" question was
-        // removed at the user's request: Diana always starts with the current settings.
-        decision.start(null);
+    public static void check(Activity activity, String pcUuid, boolean resumingSameGame, Mode now,
+                             Decision decision) {
+        Mode last = resumingSameGame && isEnabled(activity) ? getLast(activity, pcUuid) : null;
+        if (!shouldKeep(last, now)) {
+            decision.start(null);
+            return;
+        }
+        Toast.makeText(activity, activity.getString(R.string.mode_guard_kept,
+                last.describe(activity)), Toast.LENGTH_LONG).show();
+        decision.start(last);
+    }
+
+    static boolean shouldKeep(Mode last, Mode now) {
+        return last != null && !last.sameAs(now);
     }
 }

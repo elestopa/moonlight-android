@@ -1,6 +1,7 @@
 package com.limelight.utils;
 
 import com.limelight.profiles.AutoProfileSwitcher;
+import com.limelight.profiles.GameProfiles;
 
 import android.app.Activity;
 import android.content.Context;
@@ -116,6 +117,8 @@ public class ServerHelper {
         gameIntent.putExtra(Game.EXTRA_PC_NAME, computer.name);
         gameIntent.putExtra(Game.EXTRA_VDISPLAY, withVDisplay);
         gameIntent.putExtra(Game.EXTRA_SERVER_COMMANDS, (ArrayList<String>) computer.serverCommands);
+        // The game's own settings (resolution, fps, bitrate...), if the user saved some
+        GameProfiles.addToIntent(parent, gameIntent, computer.uuid, app.getAppId(), Game.EXTRA_GAME_PROFILE);
 
         try {
             if (computer.serverCert != null) {
@@ -155,9 +158,14 @@ public class ServerHelper {
         // Pick the profile the user tied to this PC and network (local or Internet), if any
         AutoProfileSwitcher.apply(parent, computer);
 
-        StreamModeGuard.check(parent, computer.uuid, computer.runningGameId != 0, override -> {
+        boolean resuming = computer.runningGameId != 0 && computer.runningGameId == app.getAppId();
+        StreamModeGuard.Mode now = StreamModeGuard.current(parent, computer.uuid, app.getAppId());
+        StreamModeGuard.check(parent, computer.uuid, resuming, now, override -> {
             Intent intent = createStartIntent(parent, app, computer, managerBinder, withVDisplay);
-            StreamModeGuard.Mode used = override != null ? override : StreamModeGuard.current(parent);
+            StreamModeGuard.Mode used = override != null ? override : now;
+            if (override == null) {
+                GameProfiles.announce(parent, computer.uuid, app);
+            }
             if (override != null) {
                 Intent gameIntent = intent.hasExtra(ExternalDisplayControlActivity.EXTRA_LAUNCH_INTENT) ?
                         (Intent) intent.getParcelableExtra(ExternalDisplayControlActivity.EXTRA_LAUNCH_INTENT) : intent;
