@@ -6,4 +6,5 @@
     <!-- Reconexión automática tras un corte breve -->
     <string name="conn_reconnecting_title">Reconectando</string>
     <string name="conn_reconnecting_msg">Se ha cortado la conexión un momento. Reconectando…</string>
+    <string name="conn_reconnect_gave_up">No se ha podido volver a conectar tras el corte. Comprueba que este aparato tiene red y que el PC sigue encendido, y vuelve a intentarlo.</string>
 </resources>

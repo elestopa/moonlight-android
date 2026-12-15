@@ -9,12 +9,23 @@ package com.limelight.utils;
 public final class ReconnectPolicy {
     public static final long WINDOW_MS = 60_000;
     public static final long MIN_STREAM_MS = 10_000;
+    /** How long to wait for this device to get any network back after a drop. */
+    public static final long MAX_NO_NETWORK_MS = 180_000;
 
     private ReconnectPolicy() {}
 
     /** @param firstDropAt when the first drop happened, or -1 if this isn't a reconnection */
     public static boolean insideWindow(long firstDropAt, long now) {
         return firstDropAt >= 0 && now >= firstDropAt && now - firstDropAt < WINDOW_MS;
+    }
+
+    /**
+     * While this device has no network at all, keep waiting for it (up to 3 minutes from the
+     * drop) instead of trying to connect and failing. The minute of attempts starts again when
+     * the network comes back after it ran out.
+     */
+    public static boolean keepWaitingForNetwork(long firstDropAt, long now) {
+        return firstDropAt >= 0 && now >= firstDropAt && now - firstDropAt < MAX_NO_NETWORK_MS;
     }
 
     /** A running stream was cut. */
@@ -28,13 +39,22 @@ public final class ReconnectPolicy {
 
     /** A connection attempt failed before any video. */
     public static boolean afterFailedAttempt(long firstDropAt, long now, int errorCode) {
+        if (isRefusal(errorCode)) {
+            return false;
+        }
+        return insideWindow(firstDropAt, now);
+    }
+
+    /** The host answered and said no: retrying won't help, and its own message says why. */
+    public static boolean isRefusal(int errorCode) {
         switch (errorCode) {
-            case 0:   // the host answered and said no (not paired, can't launch)
+            case 0:   // not paired, can't launch
             case 401:
             case 403:
             case 599: // the session belongs to another device
+                return true;
+            default:
                 return false;
         }
-        return insideWindow(firstDropAt, now);
     }
 }

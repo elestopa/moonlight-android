@@ -3680,6 +3680,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         Toast.makeText(Game.this, getResources().getText(R.string.video_decoder_init_failed), Toast.LENGTH_LONG).show();
                     }
 
+                    if (firstDropAt() >= 0 && !ReconnectPolicy.isRefusal(errorCode)) {
+                        // The automatic reconnection ran out of time: the ports and firewall
+                        // worked minutes ago, so don't send the user looking there
+                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title),
+                                getResources().getString(R.string.conn_reconnect_gave_up) + " (error " + errorCode + ")", true);
+                        finishSecondScreen();
+                        return;
+                    }
+
                     String dialogText = getResources().getString(R.string.conn_error_msg) + " " + stage +" (error "+errorCode+")";
 
                     switch (errorCode) {
@@ -3868,20 +3877,30 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         final long now = SystemClock.elapsedRealtime();
         final long dropAt = ReconnectPolicy.insideWindow(firstDropAt(), now) ? firstDropAt() : now;
         final Intent reconnectIntent = new Intent(getIntent());
-        reconnectIntent.putExtra(EXTRA_AUTO_RECONNECT_AT, dropAt);
         new Thread() {
             @Override
             public void run() {
+                long windowStart = dropAt;
                 try {
-                    // Give conn.stop() a moment and wait for the network to come back
+                    // Give conn.stop() a moment and wait for the network to come back.
+                    // Time without any network doesn't use up the minute of attempts: a Wi-Fi
+                    // that came back after 70 s used to end in an error 1-2 s before it returned.
                     sleep(AUTO_RECONNECT_SETTLE_MS);
+                    boolean waited = false;
                     while (!isNetworkConnected() &&
-                            ReconnectPolicy.insideWindow(dropAt, SystemClock.elapsedRealtime())) {
+                            ReconnectPolicy.keepWaitingForNetwork(dropAt, SystemClock.elapsedRealtime())) {
+                        waited = true;
                         sleep(250);
+                    }
+                    long back = SystemClock.elapsedRealtime();
+                    if (waited && isNetworkConnected() && !ReconnectPolicy.insideWindow(windowStart, back)) {
+                        LimeLog.info("Network back after the reconnect window, trying again");
+                        windowStart = back;
                     }
                 } catch (InterruptedException e) {
                     return;
                 }
+                reconnectIntent.putExtra(EXTRA_AUTO_RECONNECT_AT, windowStart);
 
                 runOnUiThread(new Runnable() {
                     @Override
