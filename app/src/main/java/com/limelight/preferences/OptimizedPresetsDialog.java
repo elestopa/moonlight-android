@@ -75,6 +75,17 @@ final class OptimizedPresetsDialog {
         if (DeviceClass.isTv(activity) && "TCL".equalsIgnoreCase(Build.MANUFACTURER)) {
             msg.append("\n\n").append(activity.getString(R.string.presets_note_tcl_sound));
         }
+        if (DeviceClass.isFireTv(activity)) {
+            if (p.kind == OptimizedPresets.Kind.SMOOTHER) {
+                msg.append("\n\n").append(activity.getString(R.string.presets_note_firetv_smoother));
+            }
+            // ALLM (asking the TV for its game mode) needs Android 11: Fire OS 8. The 4K Max (2021)
+            // is on Fire OS 7, so the TV has to be put in game mode by hand there.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                msg.append("\n\n").append(activity.getString(R.string.presets_note_firetv_game_mode));
+            }
+            msg.append("\n\n").append(activity.getString(R.string.presets_note_firetv_tv));
+        }
 
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(title(activity, p))
@@ -127,10 +138,24 @@ final class OptimizedPresetsDialog {
                 PreferenceConfiguration.getDefaultBitrate(d.resolution, d.fps));
         d.realtekTv = tv && PreferenceConfiguration.isRealtekSoc();
         d.maxBitrateKbps = DeviceClass.isFireTv(context) ? 35000 : 40000;
-        d.plays4k = tv && !DeviceClass.isLowEnd(context) && PreferenceConfiguration.hasDisplayMode(context, 2160) &&
+        d.plays4k = tv && decoderMayPlay4k(context) && PreferenceConfiguration.hasDisplayMode(context, 2160) &&
                 DeviceClass.hasHardwareDecoder("video/hevc") &&
                 DeviceClass.hardwareDecoderHandles("video/hevc", 3840, 2160, 60);
         return d;
+    }
+
+    /**
+     * Fire TV sticks from the 4K Max (2021) on have 2 GB of RAM, so they count as low-end, but Amazon
+     * specifies their decoder for HEVC 4K60 at 35 Mbps and it was measured at 4-8 ms there
+     * (moonlight-android#1276). Go by the model on Fire TV: the 2018 4K stick, Lite and older are
+     * left out (15 Mbps cap), and so is an Amazon device we don't know.
+     */
+    private static boolean decoderMayPlay4k(Context context) {
+        if (DeviceClass.isFireTv(context)) {
+            DeviceClass.FireTvTier tier = DeviceClass.getFireTvTier(context);
+            return tier == DeviceClass.FireTvTier.MID || tier == DeviceClass.FireTvTier.HIGH;
+        }
+        return !DeviceClass.isLowEnd(context);
     }
 
     private static String title(Context context, OptimizedPresets.Preset p) {

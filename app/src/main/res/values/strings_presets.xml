@@ -18,6 +18,9 @@
     <string name="preset_weak_network_info">Uses less data so the stream holds. The picture loses some detail.</string>
     <string name="presets_note_game_resolution">Set the game to this resolution too: it does not always follow.</string>
     <string name="presets_note_tcl_sound">On your TCL, set the sound mode to Standard. The smart mode can cause stutter.</string>
+    <string name="presets_note_firetv_smoother">On Fire TV, Balanced measured about 45 ms more delay than Lowest latency.</string>
+    <string name="presets_note_firetv_game_mode">Put the TV in game mode by hand: this Fire TV cannot ask for it.</string>
+    <string name="presets_note_firetv_tv">On the TV, turn off motion smoothing and any smart sound mode. If the sound lags, set Diana\'s audio to stereo.</string>
     <string name="presets_pacing_latency">Lowest latency</string>
     <string name="presets_pacing_balanced">Balanced</string>
 </resources>
