@@ -6,6 +6,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Encender el PC desde fuera de casa
+- Nueva opción *Encender por Internet: URL de ayuda*: Diana pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que encienda el PC. Funciona aunque el router no deje pasar el paquete de encendido, y con Tailscale sin abrir puertos. Al pulsar *Encender PC* te dice si el aparato de casa respondió.
+
 ### Configuraciones optimizadas
 - Primer apartado de *Vídeo*: perfiles listos para tu aparato (*Recomendada*, *Menos retardo* o *Más fluidez*, *Más nitidez 4K* si tu tele y tu aparato pueden, y *Wifi flojo o fuera de casa*). Cada uno enseña lo que cambia y no se aplica nada hasta que confirmas.
 - En la TCL, la recomendada pasa a 1440p HEVC a 30 Mbps: 60 fps estables y unos 56 ms. En Fire TV avisa de poner la tele en modo Juego.
