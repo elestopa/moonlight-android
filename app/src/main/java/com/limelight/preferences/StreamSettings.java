@@ -52,6 +52,7 @@ import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.utils.HomeScreenGames;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
 import com.limelight.utils.SettingsBackup;
@@ -395,6 +396,24 @@ public class StreamSettings extends AppCompatActivity {
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_ui_settings");
                 category.removePreference(findPreference("checkbox_enable_pip"));
+            }
+
+            // "Seguir jugando" only makes sense on a TV home screen
+            Preference homeContinue = findPreference(HomeScreenGames.PREF_STRING);
+            if (homeContinue != null) {
+                if (!HomeScreenGames.isSupported(getActivity())) {
+                    PreferenceCategory category =
+                            (PreferenceCategory) findPreference("category_settings_misc");
+                    category.removePreference(homeContinue);
+                }
+                else {
+                    homeContinue.setOnPreferenceChangeListener((preference, newValue) -> {
+                        if (!(Boolean) newValue) {
+                            HomeScreenGames.clearAllAsync(preference.getContext());
+                        }
+                        return true;
+                    });
+                }
             }
 
             // Fire TV apps are not allowed to use WebViews or browsers, so hide the Help category

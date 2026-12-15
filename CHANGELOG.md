@@ -9,6 +9,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Wake your PC from outside home
 - New *Wake over the Internet: relay URL* setting: Diana asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake the PC. It works even when the router drops the wake-up packet, and with Tailscale without opening ports. *Wake PC* tells you whether the device at home answered.
 
+### Keep playing from the home screen
+- Your last 5 games appear on the TV home screen so you can start them with one click: in the Google TV / Android TV "Continue watching" row, and as Diana recommendations on Fire TV. Can be turned off in Settings → Other.
+
 ### Optimized configurations
 - First item under *Video*: ready-made profiles for your device (*Recommended*, *Less delay* or *Smoother*, *Sharper 4K* if your TV and device can, and *Weak Wi-Fi or away from home*). Each one shows what it changes, and nothing is applied until you confirm.
 - On the TCL, the recommended one becomes 1440p HEVC at 30 Mbps: steady 60 fps and about 56 ms. On Fire TV it reminds you to put the TV in Game mode.
