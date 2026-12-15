@@ -1405,7 +1405,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        if (idleDisconnect != null && event.getActionMasked() != MotionEvent.ACTION_HOVER_MOVE) {
+        // Sticks are left to NvConnection, which only counts them after the deadzone: a resting
+        // stick that drifts a little sends motion events nonstop and would never let it disconnect
+        if (idleDisconnect != null && event.getActionMasked() != MotionEvent.ACTION_HOVER_MOVE &&
+                !event.isFromSource(InputDevice.SOURCE_CLASS_JOYSTICK)) {
             idleDisconnect.onUserActivity();
         }
         return super.dispatchGenericMotionEvent(event);
