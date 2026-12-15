@@ -765,7 +765,7 @@
     <string name="title_wol_port">Wake over the Internet: UDP port (optional)</string>
     <string name="summary_wol_port">The UDP port your router forwards to the PC for Wake-on-LAN, e.g. 9. Leave empty to use only the usual ports (9 and 47009).</string>
     <string name="title_wol_url">Wake over the Internet: relay URL (optional)</string>
-    <string name="summary_wol_url">The most reliable way to wake the PC from outside home. Address of a device that is always on at home (Home Assistant, router, Raspberry Pi…) that sends the wake-up for Diana, e.g. http://100.64.0.5:8123/api/webhook/diana-wake. Diana sends it a POST with the PC\'s MAC. Leave empty if you don\'t use it.</string>
+    <string name="summary_wol_url">The most reliable way to wake the PC from outside home. Address of a device that is always on at home (Home Assistant, router, Raspberry Pi…) that sends the wake-up for Diana, or the link of an Alexa routine trigger (Voice Monkey, URL Routine Trigger) that turns on a smart plug, e.g. http://100.64.0.5:8123/api/webhook/diana-wake. Diana sends it a POST with the PC\'s MAC. Leave empty if you don\'t use it.</string>
     <string name="summary_ull_no_effect">Has no effect on this device: its decoder lacks Android 11\'s low-latency mode, so Diana always sends the vendor keys anyway.</string>
     <string name="toast_hdr_display_unsupported">This display doesn\'t support HDR10</string>
     <string name="toast_hdr_needs_android7">HDR requires Android 7.0 or later</string>

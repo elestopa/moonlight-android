@@ -135,7 +135,9 @@ public class WakeOnLanSender {
 
     /**
      * Asks a device that is always on at home (Home Assistant, a router, a Raspberry Pi...)
-     * to send the magic packet. Sends an HTTP POST with a JSON body {"mac": "...", "name": "..."}.
+     * to send the magic packet, or to switch on a smart plug through an Alexa routine trigger.
+     * Sends an HTTP POST with a JSON body {"mac": "...", "name": "..."}, then a plain GET if the
+     * POST isn't accepted.
      * {mac} and {name} in the URL are replaced too, and user:password@ in the URL is sent
      * as HTTP Basic authentication. Blocking: call it off the UI thread.
      */
@@ -155,7 +157,6 @@ public class WakeOnLanSender {
         }
 
         String name = computer.name != null ? computer.name : "";
-        HttpURLConnection conn = null;
         try {
             String urlString = urlTemplate.trim()
                     .replace("{mac}", mac)
@@ -164,39 +165,19 @@ public class WakeOnLanSender {
                 urlString = "http://" + urlString;
             }
             URL url = new URL(urlString);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(5000);
-            conn.setReadTimeout(5000);
-            conn.setInstanceFollowRedirects(true);
-            conn.setRequestMethod("POST");
-            conn.setDoOutput(true);
-            conn.setRequestProperty("Content-Type", "application/json");
-            if (url.getUserInfo() != null) {
-                String auth = Base64.encodeToString(
-                        java.net.URLDecoder.decode(url.getUserInfo(), "UTF-8").getBytes(StandardCharsets.UTF_8),
-                        Base64.NO_WRAP);
-                conn.setRequestProperty("Authorization", "Basic " + auth);
-            }
 
-            String body = "{\"mac\":\"" + mac + "\",\"name\":\"" + jsonEscape(name) + "\"}";
-            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-            conn.setFixedLengthStreamingMode(bytes.length);
-            try (OutputStream out = conn.getOutputStream()) {
-                out.write(bytes);
+            // POST with JSON for Home Assistant and similar. Some services (Alexa routine
+            // triggers such as Voice Monkey or URL Routine Trigger) only take a plain GET,
+            // so fall back to it if the POST isn't accepted.
+            for (String method : new String[] {"POST", "GET"}) {
+                int code = relayRequest(url, method, mac, name);
+                LimeLog.info("WoL relay answered HTTP " + code + " to " + method);
+                if (code >= 200 && code < 300) {
+                    return RelayResult.OK;
+                }
             }
-
-            int code = conn.getResponseCode();
-            if (code >= 200 && code < 300) {
-                LimeLog.info("WoL relay answered HTTP " + code);
-                return RelayResult.OK;
-            }
-            LimeLog.warning("WoL relay answered HTTP " + code);
         } catch (Exception e) {
             LimeLog.warning("WoL relay failed: " + e);
-        } finally {
-            if (conn != null) {
-                conn.disconnect();
-            }
         }
 
         // Let the user retry right away after a failure
@@ -204,6 +185,37 @@ public class WakeOnLanSender {
             lastRelayCall.remove(mac);
         }
         return RelayResult.FAILED;
+    }
+
+    private static int relayRequest(URL url, String method, String mac, String name) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        try {
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(5000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestMethod(method);
+            if (url.getUserInfo() != null) {
+                String auth = Base64.encodeToString(
+                        java.net.URLDecoder.decode(url.getUserInfo(), "UTF-8").getBytes(StandardCharsets.UTF_8),
+                        Base64.NO_WRAP);
+                conn.setRequestProperty("Authorization", "Basic " + auth);
+            }
+
+            if ("POST".equals(method)) {
+                String body = "{\"mac\":\"" + mac + "\",\"name\":\"" + jsonEscape(name) + "\"}";
+                byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setFixedLengthStreamingMode(bytes.length);
+                try (OutputStream out = conn.getOutputStream()) {
+                    out.write(bytes);
+                }
+            }
+
+            return conn.getResponseCode();
+        } finally {
+            conn.disconnect();
+        }
     }
 
     private static String jsonEscape(String s) {
