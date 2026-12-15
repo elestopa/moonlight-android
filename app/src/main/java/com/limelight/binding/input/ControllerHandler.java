@@ -75,6 +75,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private static final int SHORTCUT_NONE = 0;
     private static final int SHORTCUT_MENU = 1;
     private static final int SHORTCUT_STATS = 2;
+    private static final long SHORTCUT_RELEASE_GRACE_MS = 300;
     private static final int SHORTCUT_BUTTONS = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG |
             ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG | ControllerPacket.SPECIAL_BUTTON_FLAG |
             ControllerPacket.TOUCHPAD_FLAG;
@@ -2527,7 +2528,12 @@ if (inputSender != null) {
         if (prefConfig.flipFaceButtons) {
             keyCode = handleFlipFaceButtons(keyCode);
         }
-        context.shortcutButtons &= ~shortcutBit(keyCode);
+        int releasedBit = shortcutBit(keyCode);
+        if ((context.shortcutButtons & releasedBit) != 0) {
+            context.shortcutButtons &= ~releasedBit;
+            context.shortcutLastReleased = releasedBit;
+            context.shortcutLastReleasedAt = event.getEventTime();
+        }
 
         // If the button hasn't been down long enough, sleep for a bit before sending the up event
         // This allows "instant" button presses (like OUYA's virtual menu button) to work. This
@@ -3056,6 +3062,12 @@ if (inputSender != null) {
         // With no Select reported, L1 + Start became Select before Select itself was pressed,
         // and the shortcut never matched (likely why it did nothing with a DualShock 4 on the TCL).
         int physical = context.shortcutButtons;
+        // A little tolerance: a button of the combo let go just before the last one goes down
+        // still counts (pressing three buttons at once with the thumb and a finger is fiddly)
+        if (context.shortcutLastReleased != 0 &&
+                android.os.SystemClock.uptimeMillis() - context.shortcutLastReleasedAt <= SHORTCUT_RELEASE_GRACE_MS) {
+            physical |= context.shortcutLastReleased;
+        }
 
         final int base = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG;
         if (physical == (base | ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
@@ -3356,6 +3368,8 @@ if (inputSender != null) {
         public boolean pendingExit;
         public int pendingShortcut = SHORTCUT_NONE;
         public int shortcutButtons = 0;
+        public int shortcutLastReleased = 0;
+        public long shortcutLastReleasedAt = 0;
         public boolean isDualShockStandaloneTouchpad;
 
         public int emulatingButtonFlags = 0;
