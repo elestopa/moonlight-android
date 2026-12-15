@@ -1065,6 +1065,13 @@
             app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
+            android:key="checkbox_home_continue_playing"
+            android:defaultValue="true"
+            android:summary="@string/summary_home_continue_playing"
+            android:title="@string/title_home_continue_playing"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
             android:key="checkbox_session_advice"
             android:defaultValue="true"
             android:summary="@string/summary_session_advice"

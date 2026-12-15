@@ -6,6 +6,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Keep playing from the home screen
+- Your last 5 games appear on the TV home screen so you can start them with one click: in the Google TV / Android TV "Continue watching" row, and as Diana recommendations on Fire TV. Can be turned off in Settings → Other.
+
 ### Optimized configurations
 - First item under *Video*: ready-made profiles for your device (*Recommended*, *Less delay* or *Smoother*, *Sharper 4K* if your TV and device can, and *Weak Wi-Fi or away from home*). Each one shows what it changes, and nothing is applied until you confirm.
 - On the TCL, the recommended one becomes 1440p HEVC at 30 Mbps: steady 60 fps and about 56 ms. On Fire TV it reminds you to put the TV in Game mode.
