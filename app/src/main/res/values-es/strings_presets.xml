@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_optimized_presets">Configuraciones optimizadas</string>
+    <string name="summary_optimized_presets">Elige una ya preparada para este aparato. No cambia nada hasta que la confirmas.</string>
+    <string name="presets_in_use">%1$s (en uso)</string>
+    <string name="presets_close">Cerrar</string>
+    <string name="presets_back">Volver</string>
+    <string name="presets_use">Usar esta</string>
+    <string name="preset_recommended">Recomendada</string>
+    <string name="preset_recommended_info">El mejor equilibrio entre imagen, fluidez y retardo para este aparato.</string>
+    <string name="preset_less_delay">Menos retardo</string>
+    <string name="preset_less_delay_info">El mando responde antes. A cambio puede haber más saltos en la imagen.</string>
+    <string name="preset_smoother">Más fluidez</string>
+    <string name="preset_smoother_info">La imagen va más regular. A cambio el mando responde un poco más tarde.</string>
+    <string name="preset_sharper">Más nitidez (4K)</string>
+    <string name="preset_sharper_info">Más detalle. Añade algo de retardo y necesita cable o un wifi muy bueno.</string>
+    <string name="preset_weak_network">Wifi flojo o fuera de casa</string>
+    <string name="preset_weak_network_info">Usa menos datos para que no se corte. La imagen pierde algo de detalle.</string>
+    <string name="presets_note_game_resolution">Pon también el juego a esta resolución: no siempre cambia solo.</string>
+    <string name="presets_note_tcl_sound">En tu TCL, pon el sonido en «Estándar». El modo «Inteligente» puede causar tirones.</string>
+    <string name="presets_pacing_latency">Menor latencia</string>
+    <string name="presets_pacing_balanced">Equilibrado</string>
+</resources>

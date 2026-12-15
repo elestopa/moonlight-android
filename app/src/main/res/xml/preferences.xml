@@ -13,8 +13,13 @@
     <PreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"
-        app:initialExpandedChildrenCount="3"
+        app:initialExpandedChildrenCount="4"
         app:iconSpaceReserved="false">
+        <Preference
+            android:key="pref_optimized_presets"
+            android:summary="@string/summary_optimized_presets"
+            android:title="@string/title_optimized_presets"
+            app:iconSpaceReserved="false" />
         <ListPreference
             android:defaultValue="1280x720"
             android:entries="@array/resolution_names"

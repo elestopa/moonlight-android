@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_optimized_presets">Optimized configurations</string>
+    <string name="summary_optimized_presets">Pick one made for this device. Nothing changes until you confirm it.</string>
+    <string name="presets_in_use">%1$s (in use)</string>
+    <string name="presets_close">Close</string>
+    <string name="presets_back">Back</string>
+    <string name="presets_use">Use this one</string>
+    <string name="preset_recommended">Recommended</string>
+    <string name="preset_recommended_info">The best balance of picture, smoothness and delay for this device.</string>
+    <string name="preset_less_delay">Less delay</string>
+    <string name="preset_less_delay_info">The controller responds sooner. The picture may skip more often.</string>
+    <string name="preset_smoother">Smoother</string>
+    <string name="preset_smoother_info">Steadier picture. The controller responds slightly later.</string>
+    <string name="preset_sharper">Sharper (4K)</string>
+    <string name="preset_sharper_info">More detail. Adds some delay and needs a cable or very good Wi-Fi.</string>
+    <string name="preset_weak_network">Weak Wi-Fi or away from home</string>
+    <string name="preset_weak_network_info">Uses less data so the stream holds. The picture loses some detail.</string>
+    <string name="presets_note_game_resolution">Set the game to this resolution too: it does not always follow.</string>
+    <string name="presets_note_tcl_sound">On your TCL, set the sound mode to Standard. The smart mode can cause stutter.</string>
+    <string name="presets_pacing_latency">Lowest latency</string>
+    <string name="presets_pacing_balanced">Balanced</string>
+</resources>
