@@ -2527,6 +2527,7 @@ if (inputSender != null) {
         if (prefConfig.flipFaceButtons) {
             keyCode = handleFlipFaceButtons(keyCode);
         }
+        context.shortcutButtons &= ~shortcutBit(keyCode);
 
         // If the button hasn't been down long enough, sleep for a bit before sending the up event
         // This allows "instant" button presses (like OUYA's virtual menu button) to work. This
@@ -2758,11 +2759,18 @@ if (inputSender != null) {
             // All buttons from the quit combo are lifted. Finish the activity now.
             activityContext.finish();
         }
-        else if (context.shortcutSuppressMask != 0 && context.inputMap == 0) {
+        else if (context.shortcutSuppressMask != 0 && context.shortcutButtons == 0 &&
+                (context.inputMap & ~SHORTCUT_BUTTONS) == 0) {
             // All buttons from a shortcut combo are lifted: stop hiding them and run it
             int shortcut = context.pendingShortcut;
             context.pendingShortcut = SHORTCUT_NONE;
+            // Drop whatever an emulation left of the combo, so the PC doesn't see it once unhidden
+            if ((context.inputMap & SHORTCUT_BUTTONS) != 0) {
+                context.inputMap &= ~SHORTCUT_BUTTONS;
+                context.emulatingButtonFlags = 0;
+            }
             context.shortcutSuppressMask = 0;
+            sendControllerInputPacket(context);
             if (shortcut == SHORTCUT_MENU) {
                 gestures.showShortcutsMenu(context);
             }
@@ -2788,6 +2796,7 @@ if (inputSender != null) {
         if (prefConfig.flipFaceButtons) {
             keyCode = handleFlipFaceButtons(keyCode);
         }
+        context.shortcutButtons |= shortcutBit(keyCode);
 
         switch (keyCode) {
         case KeyEvent.KEYCODE_BUTTON_MODE:
@@ -3011,6 +3020,26 @@ if (inputSender != null) {
         return true;
     }
 
+    // The four buttons of the shortcuts as they are physically held, before any emulation
+    // (Start + L1 as Select, Start + R1 or Select + Start as Guide, Select + L1 as touchpad click)
+    private int shortcutBit(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_BUTTON_START:
+            case KeyEvent.KEYCODE_MENU:
+                return ControllerPacket.PLAY_FLAG;
+            case KeyEvent.KEYCODE_BACK:
+                return prefConfig.backAsGuide ? 0 : ControllerPacket.BACK_FLAG;
+            case KeyEvent.KEYCODE_BUTTON_SELECT:
+                return ControllerPacket.BACK_FLAG;
+            case KeyEvent.KEYCODE_BUTTON_L1:
+                return ControllerPacket.LB_FLAG;
+            case KeyEvent.KEYCODE_BUTTON_R1:
+                return ControllerPacket.RB_FLAG;
+            default:
+                return 0;
+        }
+    }
+
     /**
      * Select + Start + L1 opens the shortcuts menu, Select + Start + R1 shows or hides the stats.
      * Three buttons that no game uses together, so it can't fire by accident in the middle of a
@@ -3018,19 +3047,15 @@ if (inputSender != null) {
      * Select + L1 into the touchpad click, by the emulation below.
      */
     private void checkShortcutCombo(InputDeviceContext context) {
-        if (!prefConfig.gamepadShortcuts || !context.hasSelect) {
+        if (!prefConfig.gamepadShortcuts) {
             return;
         }
 
-        int physical = context.inputMap;
-        if ((context.emulatingButtonFlags & ControllerHandler.EMULATING_SPECIAL) != 0) {
-            physical = (physical & ~ControllerPacket.SPECIAL_BUTTON_FLAG) |
-                    ControllerPacket.PLAY_FLAG | ControllerPacket.BACK_FLAG;
-        }
-        if ((context.emulatingButtonFlags & ControllerHandler.EMULATING_TOUCHPAD) != 0) {
-            physical = (physical & ~ControllerPacket.TOUCHPAD_FLAG) |
-                    ControllerPacket.BACK_FLAG | ControllerPacket.LB_FLAG;
-        }
+        // Read the buttons as held, not inputMap: the emulations below rewrite it depending on
+        // the order of the presses and on whether Android says the pad has a Select button.
+        // With no Select reported, L1 + Start became Select before Select itself was pressed,
+        // and the shortcut never matched (likely why it did nothing with a DualShock 4 on the TCL).
+        int physical = context.shortcutButtons;
 
         final int base = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG;
         if (physical == (base | ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
@@ -3078,7 +3103,7 @@ if (inputSender != null) {
                                       float leftStickX, float leftStickY,
                                       float rightStickX, float rightStickY,
                                       float leftTrigger, float rightTrigger) {
-        GenericControllerContext context = usbDeviceContexts.get(controllerId);
+        UsbDeviceContext context = usbDeviceContexts.get(controllerId);
         if (context == null) {
             return;
         }
@@ -3158,7 +3183,7 @@ if (inputSender != null) {
 
     @Override
     public void reportControllerMotion(int controllerId, byte motionType, float motionX, float motionY, float motionZ) {
-        GenericControllerContext context = usbDeviceContexts.get(controllerId);
+        UsbDeviceContext context = usbDeviceContexts.get(controllerId);
         if (context == null) {
             return;
         }
@@ -3330,6 +3355,7 @@ if (inputSender != null) {
         public boolean hasJoystickAxes;
         public boolean pendingExit;
         public int pendingShortcut = SHORTCUT_NONE;
+        public int shortcutButtons = 0;
         public boolean isDualShockStandaloneTouchpad;
 
         public int emulatingButtonFlags = 0;
