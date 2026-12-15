@@ -135,7 +135,7 @@ public class WakeOnLanSender {
 
     /**
      * Asks a device that is always on at home (Home Assistant, a router, a Raspberry Pi...)
-     * to send the magic packet, or to switch on a smart plug through an Alexa routine trigger.
+     * to send the magic packet.
      * Sends an HTTP POST with a JSON body {"mac": "...", "name": "..."}, then a plain GET if the
      * POST isn't accepted.
      * {mac} and {name} in the URL are replaced too, and user:password@ in the URL is sent
@@ -166,8 +166,8 @@ public class WakeOnLanSender {
             }
             URL url = new URL(urlString);
 
-            // POST with JSON for Home Assistant and similar. Some services (Alexa routine
-            // triggers such as Voice Monkey or URL Routine Trigger) only take a plain GET,
+            // POST with JSON for Home Assistant and similar. Some services and simple
+            // web scripts only take a plain GET,
             // so fall back to it if the POST isn't accepted.
             for (String method : new String[] {"POST", "GET"}) {
                 int code = relayRequest(url, method, mac, name);

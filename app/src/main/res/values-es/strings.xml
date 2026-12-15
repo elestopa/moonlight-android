@@ -712,7 +712,7 @@
     <string name="title_wol_port">Encender por Internet: puerto UDP (opcional)</string>
     <string name="summary_wol_port">El puerto UDP que reenvía tu router al PC para Wake-on-LAN, por ejemplo 9. Déjalo vacío para usar solo los puertos de siempre (9 y 47009).</string>
     <string name="title_wol_url">Encender por Internet: URL de ayuda (opcional)</string>
-    <string name="summary_wol_url">La forma más fiable de encender el PC desde fuera. Dirección de un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi…) que enciende el PC por Diana, o el enlace de una rutina de Alexa (Voice Monkey, URL Routine Trigger) que encienda un enchufe inteligente, por ejemplo http://100.64.0.5:8123/api/webhook/diana-encender. Diana le manda la MAC del PC. Déjalo vacío si no lo usas.</string>
+    <string name="summary_wol_url">La forma más fiable de encender el PC desde fuera. Dirección de un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi…) que enciende el PC por Diana, por ejemplo http://100.64.0.5:8123/api/webhook/diana-encender. Diana le manda la MAC del PC. Déjalo vacío si no lo usas.</string>
     <string name="summary_ull_no_effect">No cambia nada en este dispositivo: su decodificador no tiene el modo de baja latencia de Android 11, así que Diana ya le envía siempre las claves del fabricante.</string>
     <string name="toast_hdr_display_unsupported">Esta pantalla no admite HDR10</string>
     <string name="toast_hdr_needs_android7">HDR necesita Android 7.0 o superior</string>
