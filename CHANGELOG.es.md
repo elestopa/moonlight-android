@@ -6,6 +6,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Enviar informes desde la tele
+- *Ajustes → Otros → Enviar un informe*: el botón *Subir y ver QR* sube el informe y la tele enseña un QR y un enlace corto (dpaste.com/…) para abrirlo en el móvil. Sin cuenta ni contraseña, y se borra solo a los 7 días.
+- *QR sin internet*: el texto del informe va dentro del QR (en varias partes si es largo) y no sale nada de la tele.
+- El *Informe de fallo* ya no es igual que el de dispositivo: añade el último cierre inesperado, cómo se cerró la app las últimas veces y los últimos avisos y errores, sin IPs, correos ni identificadores.
+- La duración de la última sesión sale en minutos y segundos (antes una sesión de menos de un minuto salía como «0 min»).
+
 ### Configuraciones optimizadas
 - Primer apartado de *Vídeo*: perfiles listos para tu aparato (*Recomendada*, *Menos retardo* o *Más fluidez*, *Más nitidez 4K* si tu tele y tu aparato pueden, y *Wifi flojo o fuera de casa*). Cada uno enseña lo que cambia y no se aplica nada hasta que confirmas.
 - En la TCL, la recomendada pasa a 1440p HEVC a 30 Mbps: 60 fps estables y unos 56 ms. En Fire TV avisa de poner la tele en modo Juego.
