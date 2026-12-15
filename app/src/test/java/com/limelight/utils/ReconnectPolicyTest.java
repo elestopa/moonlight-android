@@ -35,10 +35,10 @@ public class ReconnectPolicyTest {
     }
 
     @Test
-    public void waitsForTheNetworkUpToThreeMinutes() {
+    public void waitsForTheNetworkUpTo90Seconds() {
         assertTrue(ReconnectPolicy.keepWaitingForNetwork(1000, 1000 + 70_000));
-        assertTrue(ReconnectPolicy.keepWaitingForNetwork(1000, 1000 + 179_000));
-        assertFalse(ReconnectPolicy.keepWaitingForNetwork(1000, 1000 + 180_000));
+        assertTrue(ReconnectPolicy.keepWaitingForNetwork(1000, 1000 + 89_000));
+        assertFalse(ReconnectPolicy.keepWaitingForNetwork(1000, 1000 + 90_000));
         assertFalse(ReconnectPolicy.keepWaitingForNetwork(-1, 5_000));
     }
 }

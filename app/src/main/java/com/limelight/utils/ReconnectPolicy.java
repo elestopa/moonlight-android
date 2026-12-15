@@ -10,7 +10,7 @@ public final class ReconnectPolicy {
     public static final long WINDOW_MS = 60_000;
     public static final long MIN_STREAM_MS = 10_000;
     /** How long to wait for this device to get any network back after a drop. */
-    public static final long MAX_NO_NETWORK_MS = 180_000;
+    public static final long MAX_NO_NETWORK_MS = 90_000;
 
     private ReconnectPolicy() {}
 
@@ -20,7 +20,7 @@ public final class ReconnectPolicy {
     }
 
     /**
-     * While this device has no network at all, keep waiting for it (up to 3 minutes from the
+     * While this device has no network at all, keep waiting for it (up to 90 s from the
      * drop) instead of trying to connect and failing. The minute of attempts starts again when
      * the network comes back after it ran out.
      */
