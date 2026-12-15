@@ -174,6 +174,7 @@
     <string name="summary_frame_pacing">Elige el equilibrio entre menor latencia y una imagen más fluida.</string>
     <string name="pacing_balanced_alt">Equilibrado con limitador de FPS (Cuadros por Segundo)</string>
     <string name="audioconf_51surround">5.1 Sonido Envolvente</string>
+    <string name="audioconf_auto">Automático (5.1 si la tele o la barra lo admiten)</string>
     <string name="audioconf_stereo">Estéreo</string>
     <string name="check_ports_msg">Revisa la configuración de tu firewall, así como, las reglas de redireccionamiento para él(los) puerto(s):</string>
     <string name="error_usb_prohibited">El acceso a USB está restringido en tu dispositivo por el administrador. Revisar tus ajustes en MDM o Knox.</string>
@@ -201,7 +202,7 @@
 \n
 \nEs posible que tu monitor no admita la configuración de pantalla necesaria. Si es así, puede intentar configurar un monitor virtual. Por último, si tu dispositivo o PC anfitrión no soporta streaming a una resolución o frecuencia de refresco específica, lamentablemente no tienes suerte.</string>
     <string name="resolution_prefix_native">Nativo</string>
-    <string name="summary_audio_config_list">Activa sonido 5.1 o 7.1 para barras de sonido y equipos de cine en casa.</string>
+    <string name="summary_audio_config_list">Automático usa 5.1 si la tele o la barra de sonido lo aceptan por HDMI; si no, estéreo. También puedes forzar estéreo, 5.1 o 7.1.</string>
     <string name="title_checkbox_vibrate_fallback">Vibrar el dispositivo si el mando no puede</string>
     <string name="summary_checkbox_enable_audiofx">Deja que los efectos de sonido del sistema funcionen durante la transmisión. Puede añadir algo de latencia al audio.</string>
     <string name="summary_checkbox_usb_bind_all">Usa el driver USB de Diana para todos los mandos compatibles, aunque el sistema ya los reconozca.</string>
@@ -420,7 +421,7 @@
     <string name="title_checkbox_onscreen_style_official">Aspecto clásico del mando en pantalla</string>
     <string name="summary_checkbox_onscreen_style_official">Usa el estilo antiguo de los botones del mando en pantalla.\nLos botones pueden ser cuadrados si activas [Botones normales cuadrados]</string>
     <string name="title_checkbox_enable_perf_overlay_lite">Modo ligero</string>
-    <string name="summary_checkbox_enable_perf_overlay_lite">Muestra estadísticas simplificadas: velocidad de red / latencia / decodificación / pérdida de paquetes / FPS</string>
+    <string name="summary_checkbox_enable_perf_overlay_lite">Una sola línea, la opción más ligera: red, decodificación, pérdida, FPS y Mb/s</string>
     <string name="title_checkbox_enable_perf_logging">Guardar registro de rendimiento</string>
     <string name="summary_checkbox_enable_perf_logging">Guarda datos de rendimiento de cada configuración. Solo se guardan en el dispositivo.</string>
     <string name="title_checkbox_enable_perf_overlay_lite_dialog">Pulsar en modo ligero abre opciones rápidas</string>
@@ -519,6 +520,8 @@
     <string name="title_hide_clipboard_content">Ocultar contenido del portapapeles</string>
     <string name="summary_hide_clipboard_content">Marca el portapapeles remoto como información sensible</string>
     <string name="title_settings_misc">Otros</string>
+    <string name="perf_overlay_lite_line">Red %1$d ms \u00b7 Decod. %2$.1f ms \u00b7 Pérdida %3$.1f%% \u00b7 %4$.0f FPS</string>
+    <string name="perf_overlay_lite_mbps">%1$.1f Mb/s</string>
     <string name="perf_overlay_lite_bandwidth">Ancho de banda</string>
     <string name="perf_overlay_lite_network_decoding_delay">Retardo de red/decodificación</string>
     <string name="perf_overlay_lite_packet_loss">Pérdida de paquetes</string>

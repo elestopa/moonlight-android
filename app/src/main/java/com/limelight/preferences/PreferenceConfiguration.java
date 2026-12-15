@@ -192,7 +192,8 @@ public class PreferenceConfiguration {
     private static final int DEFAULT_VIBRATE_FALLBACK_STRENGTH = 100;
     private static final boolean DEFAULT_FLIP_FACE_BUTTONS = false;
     private static final boolean DEFAULT_TOUCHSCREEN_TRACKPAD = true;
-    private static final String DEFAULT_AUDIO_CONFIG = "2"; // Stereo
+    private static final String DEFAULT_AUDIO_CONFIG = "auto"; // 5.1 if the TV/soundbar takes it, else stereo
+    private static final String AUDIO_AUTO_MIGRATED_PREF_STRING = "audio_config_auto_migrated";
     private static final boolean DEFAULT_LATENCY_TOAST = false;
     // Balanced: measured best on MediaTek Dimensity (117 fps, 1-2% stutter vs 106-110 fps,
     // 7-13% stutter with "latency"). It is also what the app always used before, because the
@@ -385,6 +386,8 @@ public class PreferenceConfiguration {
     public int vibrateFallbackToDeviceStrength;
     public boolean touchscreenTrackpad;
     public MoonBridge.AudioConfiguration audioConfiguration;
+    // True when the surround setting is "Automatic": Game picks stereo or 5.1 from the output
+    public boolean audioConfigAuto;
     public int framePacing;
     public boolean absoluteMouseMode;
     public boolean enableAudioFx;
@@ -991,6 +994,16 @@ private static int getFramePacingValue(Context context) {
             }
         }
 
+        // Stereo used to be the default, so a stored "2" is almost always the old default and not a
+        // choice. Move it once to "auto" (which still gives stereo where 5.1 isn't supported).
+        if (!prefs.getBoolean(AUDIO_AUTO_MIGRATED_PREF_STRING, false)) {
+            SharedPreferences.Editor editor = prefs.edit().putBoolean(AUDIO_AUTO_MIGRATED_PREF_STRING, true);
+            if ("2".equals(prefs.getString(AUDIO_CONFIG_PREF_STRING, null))) {
+                editor.putString(AUDIO_CONFIG_PREF_STRING, "auto");
+            }
+            editor.apply();
+        }
+
         String str = prefs.getString(LEGACY_RES_FPS_PREF_STRING, null);
         if (str != null) {
             if (str.equals("360p30")) {
@@ -1103,13 +1116,14 @@ private static int getFramePacingValue(Context context) {
         config.remoteBitrateAuto = config.remoteBitrate == 0;
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
+        config.audioConfigAuto = audioConfig.equals("auto");
         if (audioConfig.equals("71")) {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_71_SURROUND;
         }
         else if (audioConfig.equals("51")) {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_51_SURROUND;
         }
-        else /* if (audioConfig.equals("2")) */ {
+        else /* "2" or "auto" (resolved by Game when the stream starts) */ {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_STEREO;
         }
 
@@ -1184,7 +1198,7 @@ private static int getFramePacingValue(Context context) {
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
         config.enablePerfOverlay = prefs.getBoolean(ENABLE_PERF_OVERLAY_STRING, DEFAULT_ENABLE_PERF_OVERLAY);
         config.enablePerfLogging = prefs.getBoolean(ENABLE_PERF_LOGGING, DEFAULT_ENABLE_PERF_LOGGING);
-        config.enablePerfOverlayLite = prefs.getBoolean("checkbox_enable_perf_overlay_lite",DEFAULT_ENABLE_PERF_OVERLAY);
+        config.enablePerfOverlayLite = prefs.getBoolean("checkbox_enable_perf_overlay_lite", true);
         config.enablePerfOverlayBottom = prefs.getBoolean("checkbox_enable_perf_overlay_bottom",DEFAULT_PERF_OVERLAY_BOTTOM);
         config.bindAllUsb = prefs.getBoolean(BIND_ALL_USB_STRING, DEFAULT_BIND_ALL_USB);
         config.mouseEmulation = prefs.getBoolean(MOUSE_EMULATION_STRING, DEFAULT_MOUSE_EMULATION);
