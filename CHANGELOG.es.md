@@ -13,6 +13,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Primer apartado de *Vídeo*: perfiles listos para tu aparato (*Recomendada*, *Menos retardo* o *Más fluidez*, *Más nitidez 4K* si tu tele y tu aparato pueden, y *Wifi flojo o fuera de casa*). Cada uno enseña lo que cambia y no se aplica nada hasta que confirmas.
 - En la TCL, la recomendada pasa a 1440p HEVC a 30 Mbps: 60 fps estables y unos 56 ms. En Fire TV avisa de poner la tele en modo Juego.
 
+### Ajustes por juego
+- Mantén pulsado un juego y elige *Ajustes de este juego*: resolución, fps, bitrate, códec y ritmo de fotogramas solo para ese juego de ese PC. Lo que no toques sale de los ajustes normales (los optimizados de tu aparato). Al lanzarlo, un aviso corto dice qué se aplica.
+- *Proteger la partida abierta* (activado): si reanudas un juego que sigue abierto en el PC y has cambiado resolución o fps, Diana reanuda con los de antes y te lo dice, sin preguntar. Así Apollo no cambia la pantalla virtual con el juego abierto (pantallazo azul con NVIDIA).
+
 ### Más fluidez en teles
 - En la TCL, de 3 o 4 microtirones cada 10 segundos a unos 3 a 5 por minuto: el vídeo se recibe con prioridad alta y Diana vuelve a medir el refresco de la tele al conectar.
 

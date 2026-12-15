@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="applist_menu_game_settings">Settings for this game…</string>
+    <string name="applist_menu_game_settings_set">Settings for this game (custom)…</string>
+    <string name="game_profile_title">Settings for %1$s</string>
+    <string name="game_profile_item">%1$s: %2$s</string>
+    <string name="game_profile_general">As in Settings</string>
+    <string name="game_profile_copy_current">Save the current settings for this game (%1$s)</string>
+    <string name="game_profile_clear">Remove this game\'s settings</string>
+    <string name="game_profile_saved">Saved for this game</string>
+    <string name="game_profile_cleared">%1$s will use the normal settings again</string>
+    <string name="game_profile_applied">%1$s: %2$s</string>
+
+    <string name="title_protect_running_game">Protect the open game</string>
+    <string name="summary_protect_running_game">When resuming a game that is still open on the PC, keep the resolution and frame rate it was opened with. Changing them with the game open can crash the PC\'s video driver (blue screen with NVIDIA and Apollo).</string>
+    <string name="mode_guard_kept">The game is still open: resuming at %1$s, as it was opened. To use the new settings, quit the game and start it again.</string>
+</resources>
