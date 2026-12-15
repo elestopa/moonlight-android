@@ -130,7 +130,10 @@ final class OptimizedPresetsDialog {
                 PreferenceConfiguration.getDefaultBitrate(d.resolution, d.fps));
         d.realtekTv = tv && PreferenceConfiguration.isRealtekSoc();
         d.maxBitrateKbps = DeviceClass.isFireTv(context) ? 35000 : 40000;
-        d.plays4k = tv && !DeviceClass.isLowEnd(context) && PreferenceConfiguration.hasDisplayMode(context, 2160) &&
+        // Android 10+ answers from the decoder's measured performance (a TCL with 1.8 GB of RAM plays
+        // 4K60 HEVC fine), so low RAM alone doesn't hide 4K there. Older versions can't tell.
+        boolean decoderKnown = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+        d.plays4k = tv && (decoderKnown || !DeviceClass.isLowEnd(context)) && PreferenceConfiguration.hasDisplayMode(context, 2160) &&
                 DeviceClass.hasHardwareDecoder("video/hevc") &&
                 DeviceClass.hardwareDecoderHandles("video/hevc", 3840, 2160, 60);
         return d;
