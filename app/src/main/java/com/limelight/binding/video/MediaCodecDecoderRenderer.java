@@ -149,6 +149,24 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 
+    /**
+     * Frames arrive on the native thread that reads the video socket, created with normal priority.
+     * On a busy TV it can wait tens of ms for a core in the middle of a frame, and the frame is late.
+     */
+    private void boostReceiveThread() {
+        final int tid = android.os.Process.myTid();
+        if (tid == boostedReceiveTid) {
+            return;
+        }
+        boostedReceiveTid = tid;
+        try {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY - 2);
+            LimeLog.info("Video receive thread priority: " + android.os.Process.getThreadPriority(tid));
+        } catch (Throwable t) {
+            LimeLog.warning("Could not raise the video receive thread priority: " + t);
+        }
+    }
+
     // Called on the native decode-unit submit thread. Android 14+ can add a thread to an
     // existing hint session; on older versions only the renderer thread is covered.
     private void addSubmitThreadToHintSession() {
@@ -233,6 +251,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private boolean refFrameInvalidationAvc, refFrameInvalidationHevc, refFrameInvalidationAv1;
     private byte optimalSlicesPerFrame;
     private boolean refFrameInvalidationActive;
+    private int boostedReceiveTid;
     private int initialWidth, initialHeight;
     private boolean invertResolution;
     private int videoFormat;
@@ -330,16 +349,27 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // time of the earliest refresh whose latch deadline it can still make, and never at a refresh
     // that already holds a frame. When frames bunch up, the later one moves one refresh forward
     // (instead of being dropped); if that keeps us one refresh behind for a while, we let one
-    // frame replace the previous one to win the latency back.
-    private static final long VSYNC_RELEASE_MARGIN_NS = 2_000_000L;
+    // frame replace the previous one to win the latency back. VsyncPresentPolicy decides how soon:
+    // later when smoothness comes first (automatic on Realtek), sooner in the intermediate mode.
     private static final long VSYNC_SNAPSHOT_MAX_AGE_NS = 100_000_000L;
-    private static final int VSYNC_CATCHUP_FRAMES = 30;
     private boolean vsyncTargetedPresent;
     private volatile VsyncSnapshot vsyncSnapshot;
     private Object vsyncCallback; // Choreographer.VsyncCallback, API 33+
-    private long vsyncLastTargetNs;
-    private int vsyncBehindStreak;
-    private volatile int vsyncDeferred, vsyncCatchups, vsyncFallbacks;
+    private volatile VsyncPresentPolicy vsyncPolicy = new VsyncPresentPolicy(false);
+    private volatile int vsyncFallbacks;
+
+    // SurfaceFlinger predicts the refreshes from a few samples of the real vsync. On TVs whose
+    // display driver gives no present fences it never corrects that estimate while somebody keeps
+    // asking for vsyncs: on a TCL (Realtek) a panel at 60.00 Hz was predicted at anything from 59.93
+    // to 60.08 Hz, different in each session, and the error is one skipped or repeated frame every
+    // 1/error seconds. It only samples again after 750 ms with no vsync requests, so when a session
+    // starts we stop asking for a moment until the estimate is close to the display mode.
+    private static final long VSYNC_REMEASURE_PAUSE_MS = 900;
+    private static final long VSYNC_REMEASURE_MAX_AGE_NS = 1_500_000_000L;
+    private static final int VSYNC_REMEASURE_SETTLE = 40;
+    private static final int VSYNC_REMEASURE_ATTEMPTS = 14;
+    private volatile boolean vsyncRemeasuring;
+    private double displayModeHz;
 
     private static final class VsyncSnapshot {
         final long presentNs;   // expected presentation time of the earliest frame timeline
@@ -354,44 +384,55 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Returns the render timestamp to pass to releaseOutputBuffer(), or -1 to use the old path.
     // Renderer thread only.
-    private long pickVsyncTargetNs(long nowNs) {
+    private long pickVsyncTargetNs(long ptsUs, long nowNs) {
         VsyncSnapshot snap = vsyncSnapshot;
-        if (snap == null || nowNs - snap.capturedNs > VSYNC_SNAPSHOT_MAX_AGE_NS) {
+        if (snap == null || nowNs - snap.capturedNs >
+                (vsyncRemeasuring ? VSYNC_REMEASURE_MAX_AGE_NS : VSYNC_SNAPSHOT_MAX_AGE_NS)) {
             return -1;
         }
-        final long p = snap.periodNs;
-        final long minDeadline = nowNs + VSYNC_RELEASE_MARGIN_NS;
-        long k = 0;
-        if (snap.deadlineNs < minDeadline) {
-            k = (minDeadline - snap.deadlineNs + p - 1) / p;
-        }
-        final long earliest = snap.presentNs + k * p;
-        long target = earliest;
-        if (vsyncLastTargetNs != 0 && earliest < vsyncLastTargetNs + p / 2) {
-            // That refresh already has a frame queued for it
-            if (vsyncBehindStreak >= VSYNC_CATCHUP_FRAMES) {
-                // Let this frame replace the previous one to get back to the earliest refresh
-                vsyncBehindStreak = 0;
-                vsyncCatchups++;
-            } else {
-                target = earliest + p;
-                vsyncDeferred++;
-            }
-        }
-        if (target > earliest) {
-            vsyncBehindStreak++;
-        } else if (vsyncLastTargetNs == 0 || earliest >= vsyncLastTargetNs + p / 2) {
-            vsyncBehindStreak = 0;
-        }
-        vsyncLastTargetNs = target;
+        final long target = vsyncPolicy.pick(ptsUs, nowNs, snap.presentNs, snap.deadlineNs, snap.periodNs);
         // Aim a quarter period early: SurfaceFlinger shows a buffer once its timestamp is not
         // after the refresh it is composing, so a few microseconds of prediction error must not
         // push the frame to the next refresh. The previous refresh is still a full period away.
-        return target - p / 4;
+        return target - snap.periodNs / 4;
     }
 
     @TargetApi(33)
     private final class VsyncTracker implements Choreographer.VsyncCallback {
+        private int callbacks, attempts;
+        private boolean measured = !com.limelight.utils.DeviceClass.isTv(activity);
+
+        // True if the next callback has been put off so that the system measures the vsync again
+        private boolean remeasureIfWrong(Choreographer.FrameData frameData) {
+            if (measured || ++callbacks < VSYNC_REMEASURE_SETTLE) {
+                return false;
+            }
+            callbacks = 0;
+            vsyncRemeasuring = false;
+            Choreographer.FrameTimeline[] tl = frameData.getFrameTimelines();
+            if (tl == null || tl.length < 2 || displayModeHz <= 0) {
+                measured = true;
+                return false;
+            }
+            double hz = 1e9 * (tl.length - 1) / (tl[tl.length - 1].getExpectedPresentationTimeNanos()
+                    - tl[0].getExpectedPresentationTimeNanos());
+            double allowed = attempts < VSYNC_REMEASURE_ATTEMPTS / 2 ? 0.008 : 0.02;
+            measured = Math.abs(hz - displayModeHz) <= allowed || attempts >= VSYNC_REMEASURE_ATTEMPTS;
+            LimeLog.info(String.format((java.util.Locale) null, "Vsync estimate: %.4f Hz, display mode %.4f Hz, attempt %d%s",
+                    hz, displayModeHz, attempts, measured ? ", keeping it" : ""));
+            if (measured) {
+                return false;
+            }
+            attempts++;
+            vsyncRemeasuring = true;
+            choreographerHandler.postDelayed(() -> {
+                if (!stopping) {
+                    Choreographer.getInstance().postVsyncCallback(this);
+                }
+            }, VSYNC_REMEASURE_PAUSE_MS);
+            return true;
+        }
+
         @Override
         public void onVsync(Choreographer.FrameData frameData) {
             if (stopping) {
@@ -420,6 +461,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             renderQueuedFrame(frameTimeNanos);
 
             doCodecRecoveryIfRequired(CR_FLAG_CHOREOGRAPHER);
+            if (remeasureIfWrong(frameData)) {
+                return;
+            }
             Choreographer.getInstance().postVsyncCallback(this);
         }
     }
@@ -453,6 +497,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     }
 
     private void onFrameShown(long ptsUs, long shownNs) {
+        if (vsyncTargetedPresent) {
+            vsyncPolicy.onShown(ptsUs, shownNs);
+        }
         synchronized (displayStatsLock) {
             dispFrames++;
             logFrames++;
@@ -504,23 +551,23 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             } else if (now - logStartNs >= 5_000_000_000L) {
                 float secs = (now - logStartNs) / 1e9f;
                 VsyncSnapshot snap = vsyncSnapshot;
+                VsyncPresentPolicy policy = vsyncPolicy;
+                int[] counters = policy.takeCounters();
                 LimeLog.info(String.format(java.util.Locale.US,
                         "FramePacing: pacing=%d vsyncTarget=%s released=%.1f/s shown=%.1f/s "
-                                + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz",
-                        prefs.framePacing, vsyncTargetedPresent ? "on" : "off",
+                                + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz margin=%.2fms",
+                        prefs.framePacing, vsyncTargetedPresent ? (policy.isFast() ? "fast" : "on") : "off",
                         logReleased / secs, logFrames / secs,
                         logFrames > 0 ? (logArrivalSumNs / 1e6f) / logFrames : -1f,
                         logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
-                        vsyncDeferred, vsyncCatchups, vsyncFallbacks,
-                        snap != null ? 1e9 / snap.periodNs : -1.0));
+                        counters[0], counters[1], vsyncFallbacks,
+                        snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6));
                 logStartNs = now;
                 logFrames = 0;
                 logRelCount = 0;
                 logReleased = 0;
                 logArrivalSumNs = 0;
                 logReleaseSumNs = 0;
-                vsyncDeferred = 0;
-                vsyncCatchups = 0;
                 vsyncFallbacks = 0;
             }
         }
@@ -563,7 +610,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             return false;
         }
         String mode = prefs.vsyncPresentMode != null ? prefs.vsyncPresentMode : PreferenceConfiguration.VSYNC_PRESENT_AUTO;
-        if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode)) {
+        if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode) || PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(mode)) {
             return true;
         }
         if (PreferenceConfiguration.VSYNC_PRESENT_OFF.equals(mode)) {
@@ -1333,8 +1380,7 @@ this.initialWidth = invertResolution ? height : width;
                 nextInputBuffer = null;
                 nextInputBufferIndex = -1;
                 outputBufferQueue.clear();
-                vsyncLastTargetNs = 0;
-                vsyncBehindStreak = 0;
+                vsyncPolicy.reset();
 
                 // If we just need a flush, do so now with all threads quiesced.
                 if (codecRecoveryType.get() == CR_RECOVERY_TYPE_FLUSH) {
@@ -1666,6 +1712,8 @@ this.initialWidth = invertResolution ? height : width;
             public void run() {
                 if (vsyncTargetedPresent && Build.VERSION.SDK_INT >= 33) {
                     VsyncTracker tracker = new VsyncTracker();
+                    android.view.Display display = activity.getWindowManager().getDefaultDisplay();
+                    displayModeHz = display.getMode().getRefreshRate();
                     vsyncCallback = tracker;
                     Choreographer.getInstance().postVsyncCallback(tracker);
                 } else {
@@ -2155,7 +2203,7 @@ if (preferLowerDelays) {
                                 // Vsync-targeted path: release now, aimed at a refresh of its own
                                 long __target = -1;
                                 if (vsyncTargetedPresent && outputBufferQueue.isEmpty()) {
-                                    __target = pickVsyncTargetNs(System.nanoTime());
+                                    __target = pickVsyncTargetNs(presentationTimeUs, System.nanoTime());
                                     if (__target < 0) {
                                         vsyncFallbacks++;
                                     }
@@ -2318,6 +2366,8 @@ if (preferLowerDelays) {
     public void start() {
         decoderStartNs = System.nanoTime();
         vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
+        // Automatic and "Always" keep the smoothest behaviour; "Intermediate" waits less
+        vsyncPolicy = new VsyncPresentPolicy(prefs != null && PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(prefs.vsyncPresentMode));
         logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();
@@ -2621,6 +2671,7 @@ if (preferLowerDelays) {
             return MoonBridge.DR_OK;
         }
 
+        boostReceiveThread();
         addSubmitThreadToHintSession();
 
         if (lastFrameNumber == 0) {
