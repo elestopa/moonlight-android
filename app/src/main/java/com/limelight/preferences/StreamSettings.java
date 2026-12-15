@@ -900,8 +900,9 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_device_setup");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    // Reload Settings after "Use these" so the screen shows the new values
-                    DeviceSetup.show(requireActivity(), () -> requireActivity().recreate());
+                    // Reload Settings after "Use these" so the screen shows the new values. recreate() crashed:
+                    // SettingsFragment has no empty constructor to be restored with
+                    DeviceSetup.show(requireActivity(), this::reloadSettings);
                     return true;
                 });
             }
@@ -946,6 +947,14 @@ public class StreamSettings extends AppCompatActivity {
                 _pref.setOnPreferenceClickListener(preference -> {
                     SessionStats.clear(preference.getContext());
                     Toast.makeText(preference.getContext(), R.string.session_stats_cleared, Toast.LENGTH_SHORT).show();
+                    return true;
+                });
+            }
+
+            _pref = findPreference("pref_optimized_presets");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    OptimizedPresetsDialog.show(requireActivity(), this::reloadSettings);
                     return true;
                 });
             }

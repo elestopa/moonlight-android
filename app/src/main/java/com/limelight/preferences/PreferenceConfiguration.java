@@ -611,6 +611,10 @@ public class PreferenceConfiguration {
                 return Math.min(bitrate,
                         com.limelight.utils.DeviceClass.getFireTvTier(context) == com.limelight.utils.DeviceClass.FireTvTier.LOW ? 15000 : 35000);
             }
+            // Realtek TV decoders declare 40 Mbps at most; 30 is what was measured (1440p60 HEVC)
+            if (context != null && com.limelight.utils.DeviceClass.isTv(context) && isRealtekSoc()) {
+                return Math.min(bitrate, 30000);
+            }
         } catch (Throwable ignored) {}
         return bitrate;
     }
@@ -775,7 +779,7 @@ public class PreferenceConfiguration {
      * - TV, box, Fire TV: 1080p60 (bitrate then defaults to 20 Mbps, 15 on low-end Fire TV sticks).
      *   Fire TV 4K Max (MT8696): HEVC/H.264 ~6 ms, AV1 ~24 ms. TCL G10 (Realtek RTD2875P): HEVC
      *   7.8-8 ms, H.264 14 ms. So HEVC on Fire TV, MediaTek and Realtek TVs; AV1 is never offered
-     *   on TVs unless forced.
+     *   on TVs unless forced. Realtek TVs get 1440p60 HEVC: see below.
      * - Dimensity phone: native resolution without the notch area, up to 120 fps, AV1 when there
      *   is a hardware AV1 decoder. Poco X6 Pro (Dimensity 8300): 2592x1220 @ 120, ~47 Mbps,
      *   117-118 fps with 6-7 ms decode.
@@ -787,6 +791,12 @@ public class PreferenceConfiguration {
             if ((com.limelight.utils.DeviceClass.isFireTv(context) || isMediaTekSoc() || isRealtekSoc()) &&
                     com.limelight.utils.DeviceClass.hasHardwareDecoder("video/hevc")) {
                 codec = "forceh265";
+            }
+            // TCL with a Realtek RTD6748: HEVC smears colours at 1080p and is clean at 1440p, with the
+            // same delay. Another TCL (RTD2875P) was also played at 1440p without trouble.
+            if (isRealtekSoc() && codec != null &&
+                    com.limelight.utils.DeviceClass.hardwareDecoderHandles("video/hevc", 2560, 1440, 60)) {
+                return new String[] {RES_1440P, "60", codec};
             }
             return new String[] {RES_1080P, "60", codec};
         }
@@ -837,6 +847,20 @@ public class PreferenceConfiguration {
         android.hardware.display.DisplayManager dm =
                 (android.hardware.display.DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
         return dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+    }
+
+    /** Whether the screen has a mode at least this tall (TVs often run their menus at 1080p). */
+    static boolean hasDisplayMode(Context context, int height) {
+        Display display = getDefaultDisplay(context);
+        if (display == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return false;
+        }
+        for (Display.Mode mode : display.getSupportedModes()) {
+            if (Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight()) >= height) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static float getMaxDisplayRefreshRate(Context context) {
