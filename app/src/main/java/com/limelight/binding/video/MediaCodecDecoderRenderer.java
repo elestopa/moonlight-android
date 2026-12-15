@@ -1895,7 +1895,6 @@ this.initialWidth = invertResolution ? height : width;
                 double ewmaJitterNs = managedMode ? (periodNs * 0.15) : (periodNs * 0.10);
 
                 BufferInfo info = new BufferInfo();
-                long lastOutputNs = System.nanoTime();
                 while (!stopping) {
 
                     // Periodic sticky affinity refresh (cheap): re-pin if mask changed
@@ -2247,22 +2246,10 @@ if (preferLowerDelays) {
                     }
                 }
 
-                /* WATCHDOG_C2_SLEEP */
-                try {
-                    final long __nowNs = System.nanoTime();
-                    if (__nowNs - lastOutputNs > 1_200_000_000L) { // ~1.2s senza output → probabile C2 sleep
-                        LimeLog.warning("Decoder watchdog: no output >1.2s, flushing codec to recover...");
-                        try {
-                            videoDecoder.flush();
-                        } catch (Throwable ignored) {}
-                        try {
-                            android.os.Bundle __poke = new android.os.Bundle();
-                            __poke.putInt("priority", 0);
-                            videoDecoder.setParameters(__poke);
-                        } catch (Throwable ignored) {}
-                        lastOutputNs = __nowNs;
-                    }
-                } catch (Throwable ignored) {}
+                // (A "no output for 1.2 s" watchdog used to sit here. It only ran once the loop
+                // above had ended, that is while the stream was already closing, so all it did was
+                // flush a decoder on its way out and log a false alarm. Hangs while streaming are
+                // caught by checkOutputStall().)
 
 // Close PHM session if created and restore affinity
                 hintSession = null;
@@ -2475,6 +2462,27 @@ if (preferLowerDelays) {
         }
     }
 
+    // If the decoder hasn't returned a single frame since it was started with low latency, that
+    // mode is what hangs it (it happened on the TCL G10's Codec2 Realtek decoder). Remember it, so
+    // every later connection starts without it, and restart this one without it too.
+    private void fallBackFromLowLatencyIfHung() {
+        try {
+            if (lastDecoderOutputNs != 0 || configuredFormat == null ||
+                    !configuredFormat.containsKey("low-latency")) {
+                return;
+            }
+            if (!MediaCodecHelper.blockLowLatency(videoDecoder.getName())) {
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                configuredFormat.removeKey("low-latency");
+                configuredFormat.removeKey("vdec-lowlatency");
+            }
+        } catch (Throwable t) {
+            LimeLog.warning("Low latency fallback failed: " + t);
+        }
+    }
+
     // Returns true if a codec restart was requested because output stalled
     private boolean checkOutputStall() {
         final long now = System.nanoTime();
@@ -2486,6 +2494,7 @@ if (preferLowerDelays) {
                 codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_FLUSH, CR_RECOVERY_TYPE_RESTART)) {
             LimeLog.warning("Decoder output stalled for " + ((now - since) / 1_000_000L) +
                     " ms with no free input buffer; restarting decoder");
+            fallBackFromLowLatencyIfHung();
             // Don't fire again until the restarted decoder has had time to produce output
             decoderStartNs = now;
             return true;
