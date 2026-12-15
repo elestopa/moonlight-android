@@ -6,6 +6,28 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Configuraciones optimizadas
+- Primer apartado de *Vídeo*: perfiles listos para tu aparato (*Recomendada*, *Menos retardo* o *Más fluidez*, *Más nitidez 4K* si tu tele y tu aparato pueden, y *Wifi flojo o fuera de casa*). Cada uno enseña lo que cambia y no se aplica nada hasta que confirmas.
+- En la TCL, la recomendada pasa a 1440p HEVC a 30 Mbps: 60 fps estables y unos 56 ms. En Fire TV avisa de poner la tele en modo Juego.
+
+### Más fluidez en teles
+- En la TCL, de 3 o 4 microtirones cada 10 segundos a unos 3 a 5 por minuto: el vídeo se recibe con prioridad alta y Diana vuelve a medir el refresco de la tele al conectar.
+
+### Si se corta la red
+- Durante la partida, Diana intenta volver sola durante un minuto («Reconectando…»). Atrás lo cancela.
+- El acceso directo del canal de inicio ya no se queda en una pantalla vacía si el PC tarda en responder.
+
+### Mando y atajos
+- **L1 + Select + Start**: menú de accesos directos. **R1 + Select + Start**: estadísticas. El juego no recibe esos botones. Se pueden desactivar en Ajustes del mando.
+- *Ayuda: atajos y ajustes*, arriba del todo en Ajustes, con todas las combinaciones y para qué sirve cada ajuste importante.
+- Arreglos traídos de Moonlight y Artemis: vibración del mando, mandos Xbox Elite 2 y Series X|S por Bluetooth, tecla «+», y clic central con 3 dedos en el trackpad.
+
+### Más cosas
+- *Desconectar si no se usa*: tras 30 minutos sin tocar nada (se puede cambiar), avisa 60 segundos y cierra la conexión.
+- Sonido *Automático*: 5.1 si la tele o la barra lo admiten, estéreo si no. Quien tenía estéreo pasa una vez a automático; si en tu Fire TV el sonido va retrasado, vuelve a ponerlo en estéreo.
+- Estadísticas en pantalla más ligeras, en una sola línea por defecto.
+- En la tele, el elemento seleccionado se ve con un borde violeta en menús y ventanas.
+
 ### Canal de actualizaciones
 - Ajuste nuevo *Canal de actualizaciones*: **Estable** (lo de siempre) o **Pruebas**, que recibe versiones nuevas antes que nadie para probarlas en un aparato sin que lleguen a todos.
 - El aviso de nueva versión enseña las novedades en español, y avisa cuando es una versión de pruebas.

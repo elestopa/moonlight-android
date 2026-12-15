@@ -6,6 +6,28 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Optimized configurations
+- First item under *Video*: ready-made profiles for your device (*Recommended*, *Less delay* or *Smoother*, *Sharper 4K* if your TV and device can, and *Weak Wi-Fi or away from home*). Each one shows what it changes, and nothing is applied until you confirm.
+- On the TCL, the recommended one becomes 1440p HEVC at 30 Mbps: steady 60 fps and about 56 ms. On Fire TV it reminds you to put the TV in Game mode.
+
+### Smoother on TVs
+- On the TCL, from 3 or 4 micro-stutters every 10 seconds to about 3 to 5 a minute: video is received at high priority and Diana re-measures the TV's refresh rate when connecting.
+
+### If the network drops
+- During a game, Diana tries to reconnect on its own for a minute ("Reconnecting…"). Back cancels it.
+- The home screen channel shortcut no longer stays on an empty screen if the PC is slow to answer.
+
+### Gamepad and shortcuts
+- **L1 + Select + Start**: shortcuts menu. **R1 + Select + Start**: stats. The game doesn't get those buttons. They can be turned off in the gamepad settings.
+- *Help: shortcuts and settings*, at the top of Settings, with every combination and what each important setting does.
+- Fixes from Moonlight and Artemis: controller rumble, Xbox Elite 2 and Series X|S over Bluetooth, the "+" key, and middle click with 3 fingers on the trackpad.
+
+### More
+- *Disconnect when idle*: after 30 minutes without input (adjustable), it warns for 60 seconds and closes the connection.
+- *Automatic* sound: 5.1 if the TV or soundbar supports it, stereo otherwise. Stereo users move once to automatic; if sound lags on your Fire TV, set it back to stereo.
+- Lighter on-screen stats, on a single line by default.
+- On TVs, the selected item has a violet outline in menus and dialogs.
+
 ### Update channel
 - New *Update channel* setting: **Stable** (as before) or **Testing**, which gets new versions first so you can try them on one device without them reaching everyone.
 - The new version notice shows what's new, and says when it's a test build.
