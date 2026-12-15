@@ -23,8 +23,8 @@ package com.limelight.binding.video;
  */
 final class VsyncPresentPolicy {
     static final long SMOOTH_MARGIN_NS = 2_000_000L;
-    /** How many frames are remembered to decide whether the extra wait is needed. 20 s at 60 fps. */
-    private static final int SMOOTH_HISTORY = 1200;
+    /** How many frames are remembered to decide whether the extra wait is needed. 5 s at 60 fps. */
+    private static final int SMOOTH_HISTORY = 300;
     private static final int SMOOTH_HISTORY_MIN = 60;
     /** Late frames this close together count as one. Also the least time before giving up a wait. */
     private static final int SMOOTH_LATE_GAP = 10;
