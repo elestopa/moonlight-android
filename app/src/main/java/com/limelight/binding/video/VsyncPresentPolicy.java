@@ -8,8 +8,8 @@ package com.limelight.binding.video;
  * Two ways of working:
  *
  * - Smooth ("Always", automatic on Realtek): one frame per refresh. When a frame comes late, every frame after it waits
- *   one refresh more, so the next late one is not seen. That wait is delay, so it is given up (one
- *   skipped frame) as soon as the last 20 s say that it would have hidden one late frame at most.
+ *   one refresh more, so the next late one is not seen. After 30 frames in a row one refresh late,
+ *   one frame replaces the previous to take that refresh of delay away (as Diana 90 did).
  *
  * - Intermediate: the same, with one frame waiting at most,
  *   and two things that take the extra wait away sooner:
@@ -23,14 +23,8 @@ package com.limelight.binding.video;
  */
 final class VsyncPresentPolicy {
     static final long SMOOTH_MARGIN_NS = 2_000_000L;
-    /** How many frames are remembered to decide whether the extra wait is needed. 20 s at 60 fps. */
-    private static final int SMOOTH_HISTORY = 1200;
-    private static final int SMOOTH_HISTORY_MIN = 60;
-    /** Late frames this close together count as one. Also the least time before giving up a wait. */
-    private static final int SMOOTH_LATE_GAP = 10;
-    private static final int SMOOTH_LATE_ALLOWED = 1;
-    /** Frames may wait this many refreshes at most, so a burst does not pile up delay. */
-    private static final int SMOOTH_MAX_WAIT = 2;
+    /** Frames in a row one refresh late before one replaces the previous to catch up. */
+    private static final int SMOOTH_CATCHUP_FRAMES = 30;
 
     private static final int FAST_CATCHUP_FRAMES = 3;
     /** Every waiting frame must have had this much time to spare, on top of the margin. */
@@ -55,12 +49,6 @@ final class VsyncPresentPolicy {
     private long lastCatchupNs;
     private int deferred, catchups;
 
-    // Smooth. The slot goes up one every time a refresh is left without a frame, and down one every
-    // time a frame is skipped. For each frame, the lowest slot that would have shown it on time.
-    private int slot;
-    private final int[] neededSlots = new int[SMOOTH_HISTORY];
-    private int neededCount, neededNext;
-
     // One frame at a time is followed to the screen: either a probe or a reference
     private long watchedPtsUs = -1, watchedTargetNs, watchedPeriodNs;
     private boolean watchedIsProbe;
@@ -74,7 +62,6 @@ final class VsyncPresentPolicy {
     /** The decoder was flushed: nothing is queued any more. What was learned about the screen stays. */
     synchronized void reset() {
         lastTargetNs = 0;
-        neededCount = neededNext = 0;
         behindStreak = 0;
         minSpareNs = Long.MAX_VALUE;
         watchedPtsUs = -1;
@@ -136,58 +123,30 @@ final class VsyncPresentPolicy {
         return target;
     }
 
+    // Same as Diana 90, measured on the TCL G10 with a pad (1 min): 2 dropped frames and the delay
+    // the user preferred. Waiting up to 2 refreshes and only giving the wait up after 20 s with
+    // almost no late frame (the PR 35 version) added delay for the whole session, because the PC
+    // sends a late frame every 5-10 s; a 5 s window brought 9-13 dropped frames instead.
     private long pickSmooth(long earliest, long periodNs) {
-        if (lastTargetNs == 0) {
-            lastTargetNs = earliest;
-            return earliest;
+        long target = earliest;
+        if (lastTargetNs != 0 && earliest < lastTargetNs + periodNs / 2) {
+            // That refresh already has a frame queued for it
+            if (behindStreak >= SMOOTH_CATCHUP_FRAMES) {
+                // Let this frame replace the previous one to get back to the earliest refresh
+                behindStreak = 0;
+                catchups++;
+            } else {
+                target = earliest + periodNs;
+                deferred++;
+            }
         }
-        final long next = lastTargetNs + periodNs;
-        int wait = (int) Math.round((double) (next - earliest) / periodNs);
-        long target = next;
-        if (wait <= 0) {
-            // On time, or too late for the next refresh
-            slot -= wait;
-            wait = 0;
-            target = earliest;
-        } else {
-            deferred++;
-        }
-
-        neededSlots[neededNext] = slot - wait;
-        neededNext = (neededNext + 1) % SMOOTH_HISTORY;
-        neededCount = Math.min(neededCount + 1, SMOOTH_HISTORY);
-
-        if (wait > SMOOTH_MAX_WAIT || (wait > 0 && canGiveUpWait())) {
-            // This frame replaces the previous one, and everything after it comes one refresh sooner
-            slot--;
-            catchups++;
-            target = lastTargetNs;
+        if (target > earliest) {
+            behindStreak++;
+        } else if (lastTargetNs == 0 || earliest >= lastTargetNs + periodNs / 2) {
+            behindStreak = 0;
         }
         lastTargetNs = target;
         return target;
-    }
-
-    private boolean canGiveUpWait() {
-        if (neededCount < SMOOTH_HISTORY_MIN) {
-            return false;
-        }
-        int late = 0;
-        int lastLateAge = Integer.MAX_VALUE;
-        for (int age = 0; age < neededCount; age++) {
-            if (neededSlots[(neededNext - 1 - age + SMOOTH_HISTORY) % SMOOTH_HISTORY] < slot) {
-                continue;
-            }
-            if (age < SMOOTH_LATE_GAP) {
-                return false;
-            }
-            if (lastLateAge == Integer.MAX_VALUE || age - lastLateAge > SMOOTH_LATE_GAP) {
-                if (++late > SMOOTH_LATE_ALLOWED) {
-                    return false;
-                }
-            }
-            lastLateAge = age;
-        }
-        return true;
     }
 
     private boolean shouldCatchUp(long nowNs) {
