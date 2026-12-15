@@ -661,8 +661,14 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             public void run() {
                 String message;
                 try {
-                    WakeOnLanSender.sendWolPacket(PcView.this, computer);
-                    message = getResources().getString(R.string.wol_waking_msg);
+                    WakeOnLanSender.RelayResult relay = WakeOnLanSender.sendWolPacket(PcView.this, computer);
+                    if (relay == WakeOnLanSender.RelayResult.OK) {
+                        message = getResources().getString(R.string.wol_relay_ok);
+                    } else if (relay == WakeOnLanSender.RelayResult.FAILED) {
+                        message = getResources().getString(R.string.wol_relay_fail);
+                    } else {
+                        message = getResources().getString(R.string.wol_waking_msg);
+                    }
                 } catch (IOException e) {
                     message = getResources().getString(R.string.wol_fail);
                 }
