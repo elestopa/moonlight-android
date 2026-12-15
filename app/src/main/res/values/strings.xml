@@ -719,7 +719,7 @@
     <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">For MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate. Uses the decoder\'s own game mode; may add about one frame of latency. Only applies if the decoder supports it.</string>
     <string name="title_seekbar_remote_bitrate">Video bitrate away from home</string>
-    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming over the Internet, a VPN (Tailscale, ZeroTier) or mobile data. It never goes above the bitrate above, which is the one used at home.\nAutomatic (0): starts at up to 30 Mbps and learns what your connection can handle with each PC and network. With good fiber it reaches your normal bitrate in one or two sessions. On metered networks such as mobile data it starts at 10 and never goes above 20.</string>
+    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming over the Internet or mobile data. It never goes above the bitrate above, which is the one used at home.\nAutomatic (0): starts at up to 30 Mbps and learns what your connection can handle with each PC and network. With good fiber it reaches your normal bitrate in one or two sessions. On metered networks such as mobile data it starts at 10 and never goes above 20.</string>
     <string name="remote_bitrate_recommended">Recommended after your last session away from home: %1$.0f Mbps</string>
     <string name="slow_connection_auto_msg">Slow connection to PC\nDiana will use a lower bitrate next time you connect</string>
     <string name="conn_remote_lower_resolution">This connection is tight for this resolution. A lower one will look better.</string>
@@ -742,7 +742,7 @@
     <string name="pcview_menu_auto_profile">Automatic profile…</string>
     <string name="auto_profile_title">Automatic profile for %1$s</string>
     <string name="auto_profile_local">At home (local network): %1$s</string>
-    <string name="auto_profile_remote">Away (Internet or VPN): %1$s</string>
+    <string name="auto_profile_remote">Away (Internet): %1$s</string>
     <string name="auto_profile_local_title">Profile at home</string>
     <string name="auto_profile_remote_title">Profile when away</string>
     <string name="auto_profile_dont_change">Don\'t change</string>
