@@ -63,4 +63,24 @@ public class OptimizedPresetsTest {
         }
         throw new AssertionError("no 4K preset");
     }
+
+    @Test
+    public void fireTv4kMaxGetsAll4kAt35WithLowestLatency() {
+        // Fire TV 4K Max: Diana recommends 1080p60 HEVC with lowest latency, capped at 35 Mbps
+        OptimizedPresets.Device d = device("1920x1080", OptimizedPresets.HEVC, OptimizedPresets.PACING_LATENCY, 20000);
+        d.plays4k = true;
+        d.maxBitrateKbps = 35000;
+        List<OptimizedPresets.Preset> presets = OptimizedPresets.forDevice(d);
+        assertEquals(4, presets.size());
+        assertTrue(kinds(presets).contains(OptimizedPresets.Kind.SMOOTHER));
+        assertFalse(kinds(presets).contains(OptimizedPresets.Kind.LESS_DELAY));
+        for (OptimizedPresets.Preset p : presets) {
+            if (p.kind == OptimizedPresets.Kind.SHARPER) {
+                assertEquals(OptimizedPresets.RES_4K, p.resolution);
+                assertEquals(OptimizedPresets.HEVC, p.codec);
+                assertEquals(OptimizedPresets.PACING_LATENCY, p.pacing);
+                assertEquals(35000, p.bitrateKbps);
+            }
+        }
+    }
 }
