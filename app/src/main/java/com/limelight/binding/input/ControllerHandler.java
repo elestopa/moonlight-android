@@ -3108,8 +3108,52 @@ if (inputSender != null) {
         context.rightTrigger = (byte)(rightTrigger * 0xFF);
 
         context.inputMap = buttonFlags;
+        checkUsbShortcutCombo(context);
 
         sendControllerInputPacket(context);
+
+        if (context.shortcutSuppressMask != 0 && buttonFlags == 0) {
+            // All buttons of the combo are lifted: stop hiding them and run it
+            final int shortcut = context.pendingShortcut;
+            final GameInputDevice device = context;
+            context.pendingShortcut = SHORTCUT_NONE;
+            context.shortcutSuppressMask = 0;
+            // Pads on Diana's own USB driver report from their own thread
+            activityContext.runOnUiThread(() -> {
+                if (shortcut == SHORTCUT_MENU) {
+                    gestures.showShortcutsMenu(device);
+                }
+                else if (shortcut == SHORTCUT_STATS) {
+                    gestures.toggleStatsOverlay();
+                }
+            });
+        }
+    }
+
+    // Pads on Diana's own USB driver: same Select + Start + L1/R1 shortcuts. Their state arrives
+    // whole, with no Guide or touchpad emulation in between, so the buttons are read as they are.
+    private void checkUsbShortcutCombo(UsbDeviceContext context) {
+        if (!prefConfig.gamepadShortcuts) {
+            return;
+        }
+        final int base = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG;
+        final int buttons = context.inputMap;
+        if (buttons == (base | ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
+            // The quit combo: leave it alone, the PC sees it as before
+            context.pendingShortcut = SHORTCUT_NONE;
+            context.shortcutSuppressMask = 0;
+            return;
+        }
+        if (buttons == (base | ControllerPacket.LB_FLAG)) {
+            context.pendingShortcut = SHORTCUT_MENU;
+        }
+        else if (buttons == (base | ControllerPacket.RB_FLAG)) {
+            context.pendingShortcut = SHORTCUT_STATS;
+        }
+        else {
+            return;
+        }
+        context.shortcutSuppressMask = SHORTCUT_BUTTONS;
     }
 
     @Override
