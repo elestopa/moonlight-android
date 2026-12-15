@@ -297,6 +297,66 @@ public class MediaCodecHelper {
         return decoderName != null && isDecoderInList(realtekDecoderPrefixes, decoderName);
     }
 
+    // Decoders that hung at startup when we asked for low latency. We remember them so the
+    // next connection starts without it. The list lives in the app's preferences.
+    private static final String LOW_LATENCY_PREFS = "decoder_low_latency";
+    private static final String LOW_LATENCY_BLOCKED_KEY = "blocked";
+    private static final java.util.Set<String> lowLatencyBlocked =
+            java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+    private static android.content.SharedPreferences lowLatencyPrefs;
+
+    private static void loadLowLatencyBlocklist(Context context) {
+        try {
+            lowLatencyPrefs = context.getApplicationContext()
+                    .getSharedPreferences(LOW_LATENCY_PREFS, Context.MODE_PRIVATE);
+            java.util.Set<String> saved = lowLatencyPrefs.getStringSet(LOW_LATENCY_BLOCKED_KEY, null);
+            if (saved != null) {
+                lowLatencyBlocked.addAll(saved);
+                LimeLog.info("Low latency disabled for decoders that hung before: " + saved);
+            }
+        } catch (Throwable t) {
+            LimeLog.warning("Unable to read low latency blocklist: " + t);
+        }
+    }
+
+    // Realtek's Codec2 decoders (TCL G10 / RTD2875P, Android 14) switch to an internal tunnel
+    // mode when asked for low latency and stop returning frames right after every start, so they
+    // never get it. The older OMX Realtek decoder (TCL G07 / RTD2851A, Android 11) handles it well:
+    // the video goes to the hardware video plane instead of being composited, with fewer late
+    // frames. Any other decoder gets it unless it hung with it before (see blockLowLatency()).
+    public static boolean isLowLatencyAllowed(String decoderName) {
+        if (decoderName == null) {
+            return true;
+        }
+        final String name = decoderName.toLowerCase();
+        if (name.startsWith("c2.realtek")) {
+            return false;
+        }
+        return !lowLatencyBlocked.contains(name);
+    }
+
+    // Called when a decoder configured with low latency produced no frame at all after starting.
+    // Returns true if the decoder wasn't blocked yet.
+    public static boolean blockLowLatency(String decoderName) {
+        if (decoderName == null) {
+            return false;
+        }
+        if (!lowLatencyBlocked.add(decoderName.toLowerCase())) {
+            return false;
+        }
+        LimeLog.warning("Disabling low latency for " + decoderName + " from now on: no frames after start");
+        try {
+            if (lowLatencyPrefs != null) {
+                lowLatencyPrefs.edit()
+                        .putStringSet(LOW_LATENCY_BLOCKED_KEY, new java.util.HashSet<>(lowLatencyBlocked))
+                        .apply();
+            }
+        } catch (Throwable t) {
+            LimeLog.warning("Unable to save low latency blocklist: " + t);
+        }
+        return true;
+    }
+
 
     private static boolean isPowerVR(String glRenderer) {
         return glRenderer.toLowerCase().contains("powervr");
@@ -355,6 +415,8 @@ public class MediaCodecHelper {
         if (initialized) {
             return;
         }
+
+        loadLowLatencyBlocklist(context);
 
         // Older Sony ATVs (SVP-DTV15) have broken MediaTek codecs (decoder hangs after rendering the first frame).
         // I know the Fire TV 2 and 3 works, so I'll whitelist Amazon devices which seem to actually be tested.
@@ -593,11 +655,9 @@ public class MediaCodecHelper {
             safeSet(videoFormat, "vendor.nvidia.disable-output-reorder", 1);
             setNewOption = true;
         }
-        // Realtek's decoders don't advertise FEATURE_LowLatency. If we ask for it anyway, the HEVC
-        // decoder on the TCL G10 (RTD2875P, Android 14) switches to an internal tunnel mode and
-        // stops returning frames right after every start, in SDR and HDR. Restarting or resetting
-        // the codec doesn't help, because the Surface stays in that mode.
-        if (tryNumber < 1 && !isDecoderInList(realtekDecoderPrefixes, decoderInfo.getName())) {
+        // See isLowLatencyAllowed(): never on Codec2 Realtek, nor on a decoder that hung with it
+        final boolean lowLatencyAllowed = isLowLatencyAllowed(decoderInfo.getName());
+        if (tryNumber < 1 && lowLatencyAllowed) {
             // Official Android 11+ low latency option (KEY_LOW_LATENCY).
             videoFormat.setInteger("low-latency", 1);
             setNewOption = true;
@@ -615,6 +675,7 @@ public class MediaCodecHelper {
         // (TCL G10 / RTD2875P) are not built on that ACodec, so don't send it there.
         if (tryNumber < 2 &&
                 !isDecoderInList(realtekDecoderPrefixes, decoderInfo.getName()) &&
+                lowLatencyAllowed &&
                 (!Build.MANUFACTURER.equalsIgnoreCase("xiaomi") || Build.VERSION.SDK_INT > Build.VERSION_CODES.M)) {
             // MediaTek decoders don't use vendor-defined keys for low latency mode. Instead, they have a modified
             // version of AOSP's ACodec.cpp which supports the "vdec-lowlatency" option. This option is passed down
@@ -1615,8 +1676,8 @@ public class MediaCodecHelper {
     /** Apply framework low-latency after codec.start() on API 30+. */
     public static void applyFrameworkLowLatencyPostStart(final android.media.MediaCodec codec) {
         if (codec == null) return;
-        // See setDecoderLowLatencyOptions(): this mode hangs Realtek decoders
-        if (isDecoderInList(realtekDecoderPrefixes, codec.getName())) return;
+        // See setDecoderLowLatencyOptions(): this mode hangs some decoders
+        if (!isLowLatencyAllowed(codec.getName())) return;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             try {
                 android.os.Bundle b = new android.os.Bundle();
