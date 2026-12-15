@@ -84,7 +84,7 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ## Fallos o aparatos nuevos
 
-*Ajustes → Otros → Informe para GitHub* prepara un informe sin datos privados, o ábrelo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).
+*Ajustes → Otros → Enviar un informe* prepara un informe sin datos privados y lo pasa al móvil con un QR, o ábrelo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).
 
 ## Créditos
 

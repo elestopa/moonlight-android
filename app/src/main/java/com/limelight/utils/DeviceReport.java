@@ -40,7 +40,8 @@ import java.util.Locale;
  * the video decoders, a whitelist of stream settings and the numbers of the last stream.
  * It never holds host names, IP or DDNS addresses, PC UUIDs, pairing certificates,
  * session keys or device identifiers (serial, Android ID, Build.FINGERPRINT). Nothing is
- * sent by the app: the person sees the text and decides to open GitHub, copy or share it.
+ * sent by the app on its own: the person sees the text and then decides to upload it (a link
+ * that expires, shown as a QR), show it as a QR without internet, open GitHub, copy or share it.
  */
 public final class DeviceReport {
     private DeviceReport() {}
@@ -267,12 +268,22 @@ public final class DeviceReport {
         }
     }
 
+    /** "0:42" or "12:05": a session under a minute used to show as "0 min". */
+    private static String duration(long sec) {
+        return String.format(Locale.US, "%d:%02d", sec / 60, sec % 60);
+    }
+
     private static String bitrateMbps(int kbps) {
         return String.format(Locale.US, "%.1f", kbps / 1000f);
     }
 
     /** The whole report, in English so anyone can read it on GitHub. */
     public static String build(Context context) {
+        return build(context, false);
+    }
+
+    /** With withErrors, adds the last crash, how the app closed lately and the recent warnings. */
+    public static String build(Context context, boolean withErrors) {
         StringBuilder sb = new StringBuilder();
         sb.append("Diana ").append(BuildConfig.VERSION_NAME)
                 .append(" (").append(BuildConfig.BUILD_TYPE).append(", ")
@@ -330,11 +341,18 @@ public final class DeviceReport {
             sb.append("- Avg decoding latency: ").append(last.optInt("avgDecoderMs")).append(" ms")
                     .append(", avg end-to-end: ").append(last.optInt("avgEndToEndMs")).append(" ms").append('\n');
             sb.append(String.format(Locale.US, "- Frames lost: %.2f%%", last.optDouble("framesLostPercent")))
-                    .append(", duration: ").append(last.optLong("durationSec") / 60).append(" min")
+                    .append(", duration: ").append(duration(last.optLong("durationSec")))
                     .append(", frame pacing: ").append(last.optString("framePacing")).append('\n');
             String version = last.optString("appVersion");
             if (!version.isEmpty() && !version.equals(BuildConfig.VERSION_NAME)) {
                 sb.append("- (recorded with Diana ").append(version).append(")\n");
+            }
+        }
+        if (withErrors) {
+            try {
+                sb.append(CrashLog.build(context));
+            } catch (Throwable t) {
+                sb.append("\nErrors: could not read them (").append(t.getClass().getSimpleName()).append(")\n");
             }
         }
         return sb.toString();
@@ -409,7 +427,8 @@ public final class DeviceReport {
     }
 
     private static void showPreview(final Activity activity, final String template) {
-        final String report = build(activity);
+        final boolean bug = TEMPLATE_BUG.equals(template);
+        final String report = build(activity, bug);
 
         int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16,
                 activity.getResources().getDisplayMetrics());
@@ -418,7 +437,7 @@ public final class DeviceReport {
         text.setTypeface(Typeface.MONOSPACE);
         text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         // A selectable TextView grabs the D-pad and never lets it reach the buttons on a TV.
-        // The Copy button covers the same need, so the text is plain and the scroll takes focus instead.
+        // The Copy option covers the same need, so the text is plain and the scroll takes focus instead.
         text.setTextIsSelectable(false);
         text.setFocusable(false);
         text.setPadding(pad, pad / 2, pad, pad / 2);
@@ -426,18 +445,17 @@ public final class DeviceReport {
         scroll.setFocusable(true);
         scroll.addView(text);
 
+        final String title = "Diana " + (bug ? "bug" : "device") + " report - " + getDeviceName();
         AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(TEMPLATE_BUG.equals(template) ? R.string.report_type_bug : R.string.report_type_device)
+                .setTitle(bug ? R.string.report_type_bug : R.string.report_type_device)
                 .setView(scroll)
-                .setPositiveButton(R.string.report_open_github, (d, w) -> openIssue(activity, template, report))
-                .setNeutralButton(R.string.report_share, (d, w) -> share(activity, report))
-                .setNegativeButton(R.string.report_copy, (d, w) -> {
-                    copy(activity, report);
-                    Toast.makeText(activity, R.string.report_copied, Toast.LENGTH_SHORT).show();
-                })
+                // On a TV the easy way: upload, then scan the QR with the phone or read out the code
+                .setPositiveButton(R.string.report_upload, (d, w) -> ReportSender.upload(activity, title, report))
+                .setNeutralButton(R.string.report_qr_offline, (d, w) -> ReportSender.showTextQr(activity, report))
+                .setNegativeButton(R.string.report_more, (d, w) -> showMore(activity, template, report))
                 .create();
         dialog.setOnShowListener(d -> {
-            // Start on "Open on GitHub" so the remote or gamepad can send right away
+            // Start on "Upload" so the remote or gamepad can send right away
             Button send = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (send != null) {
                 send.setFocusable(true);
@@ -446,5 +464,26 @@ public final class DeviceReport {
         });
         dialog.show();
         TvFocus.style(dialog);
+    }
+
+    /** The old ways, still useful on a phone: GitHub, share to another app, copy. */
+    private static void showMore(final Activity activity, final String template, final String report) {
+        String[] choices = {
+                activity.getString(R.string.report_open_github),
+                activity.getString(R.string.report_share),
+                activity.getString(R.string.report_copy)
+        };
+        TvFocus.style(new AlertDialog.Builder(activity)
+                .setItems(choices, (d, which) -> {
+                    if (which == 0) {
+                        openIssue(activity, template, report);
+                    } else if (which == 1) {
+                        share(activity, report);
+                    } else {
+                        copy(activity, report);
+                        Toast.makeText(activity, R.string.report_copied, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .show());
     }
 }

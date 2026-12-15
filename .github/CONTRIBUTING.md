@@ -14,14 +14,16 @@ Thank you for your interest in contributing to this project! We welcome contribu
 ### Device reports / Informes de dispositivo
 
 Diana aims to run well on as many devices as possible, so reports from real devices are very useful.
-In the app, open **Settings → Misc → Report for GitHub** and pick *Device report* or *Bug report*.
-The app shows the whole text first and fills the GitHub form for you. The report never includes
+In the app, open **Settings → Misc → Send a report** and pick *Device report* or *Bug report*.
+The app shows the whole text first. On a TV, *Upload and show QR* gives a link that expires in 7 days
+and a QR to open it on a phone; *QR without internet* puts the text itself in the QR; *More…* fills the GitHub form. The report never includes
 IP addresses, host names, DDNS addresses, pairing certificates, keys or device identifiers.
 If you paste logs by hand, remove those first.
 
 Diana quiere ir bien en el mayor número posible de dispositivos, así que los informes de aparatos reales ayudan mucho.
-En la app, abre **Ajustes → Otros → Informe para GitHub** y elige *Informe de dispositivo* o *Informe de fallo*.
-La app te enseña el texto completo antes y rellena el formulario de GitHub. El informe nunca incluye
+En la app, abre **Ajustes → Otros → Enviar un informe** y elige *Informe de dispositivo* o *Informe de fallo*.
+La app te enseña el texto completo antes. En la tele, *Subir y ver QR* da un enlace que caduca a los 7 días
+y un QR para abrirlo en el móvil; *QR sin internet* mete el texto en el QR; *Más…* rellena el formulario de GitHub. El informe nunca incluye
 IPs, nombres de equipo, direcciones DDNS, certificados de emparejamiento, claves ni identificadores del dispositivo.
 Si pegas logs a mano, quítalos antes.
 

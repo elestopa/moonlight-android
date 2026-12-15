@@ -12,6 +12,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Keep playing from the home screen
 - Your last 5 games appear on the TV home screen so you can start them with one click: in the Google TV / Android TV "Continue watching" row, and as Diana recommendations on Fire TV. Can be turned off in Settings → Other.
 
+### Sending reports from a TV
+- *Settings → Misc → Send a report*: *Upload and show QR* uploads the report and the TV shows a QR and a short link (dpaste.com/…) to open it on a phone. No account or password, and it is deleted after 7 days.
+- *QR without internet*: the report text goes inside the QR (in several parts if long) and nothing leaves the TV.
+- The *Bug report* is no longer the same as the device report: it adds the last crash, how the app closed lately and the latest warnings and errors, without IPs, e-mails or IDs.
+- The last session's duration shows minutes and seconds (a session under a minute used to show as "0 min").
+
 ### Optimized configurations
 - First item under *Video*: ready-made profiles for your device (*Recommended*, *Less delay* or *Smoother*, *Sharper 4K* if your TV and device can, and *Weak Wi-Fi or away from home*). Each one shows what it changes, and nothing is applied until you confirm.
 - On the TCL, the recommended one becomes 1440p HEVC at 30 Mbps: steady 60 fps and about 56 ms. On Fire TV it reminds you to put the TV in Game mode.
