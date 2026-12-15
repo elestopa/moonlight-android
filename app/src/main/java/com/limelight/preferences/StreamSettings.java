@@ -966,6 +966,19 @@ public class StreamSettings extends AppCompatActivity {
                         getString(R.string.remote_bitrate_recommended, recommended / 1000f));
             }
 
+            _pref = findPreference(com.limelight.utils.UpdateChecker.PREF_CHANNEL);
+            if (_pref != null) {
+                // Look right away on the new channel, once the choice is saved
+                _pref.setOnPreferenceChangeListener((preference, newValue) -> {
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                        if (isAdded()) {
+                            com.limelight.utils.UpdateChecker.checkNow(requireActivity());
+                        }
+                    });
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_device_report");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {

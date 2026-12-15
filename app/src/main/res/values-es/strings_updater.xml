@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="updater_available_message">Está disponible %1$s (tienes la %2$d). Diana la descarga y Android te pide confirmar la instalación. Se conservan tus ajustes y PCs emparejados, y el archivo descargado se borra después.</string>
+    <string name="updater_whats_new">Novedades:</string>
+    <string name="updater_testing_title">Nueva versión de pruebas de Diana</string>
+    <string name="updater_testing_warning">Es una versión de pruebas: puede tener fallos. Para recibir solo versiones terminadas, elige Ajustes > Canal de actualizaciones > Estable.</string>
+    <string name="title_update_channel">Canal de actualizaciones</string>
+    <string-array name="update_channel_names">
+        <item>Estable (recomendado)</item>
+        <item>Pruebas: versiones nuevas antes, pueden fallar</item>
+    </string-array>
     <string name="updater_update_now">Actualizar</string>
     <string name="updater_downloading">Descargando actualización…</string>
     <string name="updater_installing">Descarga lista. Confirma la instalación en la siguiente pantalla.</string>
