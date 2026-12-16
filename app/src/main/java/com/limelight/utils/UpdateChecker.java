@@ -119,6 +119,8 @@ public class UpdateChecker {
         long apkSize;
         // Lower-case hex, or null when GitHub doesn't give it
         String apkSha256;
+        // Package from the "<!-- diana-package: X -->" marker in the notes, or null
+        String packageName;
     }
 
     private static Release fetchLatestRelease(Context context) throws Exception {
@@ -152,6 +154,7 @@ public class UpdateChecker {
             release.build = Integer.parseInt(tag.substring(TAG_PREFIX.length()));
             release.name = json.optString("name", tag);
             release.pageUrl = json.optString("html_url", null);
+            release.packageName = PackageMigration.packageFromNotes(json.optString("body", null));
             pickApkForThisDevice(context, json.optJSONArray("assets"), release);
             return release;
         } finally {
@@ -202,6 +205,13 @@ public class UpdateChecker {
             return;
         }
 
+        // Diana now lives under its new package name and it is already installed: point there
+        if (!activity.getPackageName().equals(PackageMigration.installTarget(activity, release.packageName)) &&
+                PackageMigration.isInstalled(activity, PackageMigration.NEW_PACKAGE)) {
+            PackageMigration.showMovedDialog(activity);
+            return;
+        }
+
         // A Diana signed with another key can't be updated in place: say so from the start,
         // instead of promising that settings are kept
         if (Boolean.FALSE.equals(SelfUpdater.signedWithReleaseKey(activity))) {
@@ -213,7 +223,9 @@ public class UpdateChecker {
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.update_available_title)
                 .setMessage(activity.getString(R.string.updater_available_message,
-                        release.name, BuildConfig.DIANA_BUILD))
+                        release.name, BuildConfig.DIANA_BUILD) +
+                        (activity.getPackageName().equals(PackageMigration.installTarget(activity, release.packageName)) ?
+                                "" : "\n\n" + activity.getString(R.string.migration_update_message)))
                 .setPositiveButton(R.string.updater_update_now, (d, which) ->
                         SelfUpdater.start(activity, release))
                 .setNeutralButton(R.string.update_available_skip, (d, which) ->

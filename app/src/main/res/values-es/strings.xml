@@ -723,4 +723,13 @@
     <string name="vsync_present_on">Siempre</string>
     <string name="vsync_present_off">Nunca</string>
     <string name="perf_overlay_displayed">Mostrados en pantalla: %1$.1f FPS · llegada a pantalla: %2$.1f ms</string>
+    <!-- Cambio de paquete com.limelight.noirdebug -> com.limelight.diana (utils.PackageMigration) -->
+    <string name="migration_title">Diana cambia de nombre</string>
+    <string name="migration_imported">Diana se ha instalado como app nueva (com.limelight.diana). Se han traído tus PCs emparejados y tus ajustes de la antigua.\n\nYa puedes desinstalar la Diana antigua: no recibirá más actualizaciones.</string>
+    <string name="migration_not_imported">Diana se ha instalado como app nueva (com.limelight.diana). La antigua era demasiado vieja para pasar sus PCs y ajustes, así que vuelve a emparejar tus PCs (Ajustes → Otros → Importar ajustes recupera un archivo de ajustes guardado).\n\nYa puedes desinstalar la Diana antigua: no recibirá más actualizaciones.</string>
+    <string name="migration_moved">Diana ya está instalada con su nombre nuevo y es la que recibe las actualizaciones. Ábrela: tus PCs y ajustes ya están allí. Esta copia antigua se puede desinstalar.</string>
+    <string name="migration_update_message">Esta actualización instala Diana con su nombre nuevo (com.limelight.diana), como app aparte. Se traen tus PCs emparejados y tus ajustes; después puedes desinstalar esta copia antigua.</string>
+    <string name="migration_uninstall_old">Desinstalar la antigua</string>
+    <string name="migration_uninstall_this">Desinstalar esta</string>
+    <string name="migration_open_new">Abrir Diana</string>
 </resources>

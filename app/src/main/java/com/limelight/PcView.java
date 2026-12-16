@@ -384,6 +384,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
         com.limelight.preferences.SessionStats.maybeShowAdvice(this);
 
+        // Diana's new package name: say once that the PCs and settings came over from the old one
+        com.limelight.utils.PackageMigration.showNoticeIfNeeded(this);
+
         // Diana builds: tell the user when a newer build has been published
         com.limelight.utils.UpdateChecker.checkInBackground(this);
         // Back from Settings after allowing "install unknown apps": go on with the update

@@ -14,6 +14,9 @@ import com.limelight.R;
  * "install this update?" screen when the system asks for the user's confirmation.
  */
 public class UpdateInstallReceiver extends BroadcastReceiver {
+    static final String EXTRA_TARGET = "diana_install_target";
+
+
     @Override
     public void onReceive(Context context, Intent intent) {
         if (!SelfUpdater.ACTION_INSTALL_STATUS.equals(intent.getAction())) {
@@ -37,9 +40,16 @@ public class UpdateInstallReceiver extends BroadcastReceiver {
                 }
                 break;
             }
-            case PackageInstaller.STATUS_SUCCESS:
-                // Usually not reached: Android stops the old app as it replaces it
+            case PackageInstaller.STATUS_SUCCESS: {
+                // Usually not reached: Android stops the old app as it replaces it. It is reached
+                // when Diana was installed under its new package name: open it, so it brings over
+                // the PCs and settings right away (PackageMigration)
+                String target = intent.getStringExtra(EXTRA_TARGET);
+                if (target != null && !target.equals(context.getPackageName())) {
+                    PackageMigration.launchNewApp(context, target);
+                }
                 break;
+            }
             case PackageInstaller.STATUS_FAILURE_ABORTED:
                 // The user pressed Cancel on Android's prompt; the session data is discarded
                 break;

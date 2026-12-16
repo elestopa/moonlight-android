@@ -52,6 +52,9 @@
     <!-- Built-in screen mirroring receivers checked by MiracastNotice -->
     <queries>
         <package android:name="com.tcl.miracast" />
+        <!-- Package rename noirdebug -> diana: see utils.PackageMigration -->
+        <package android:name="com.limelight.noirdebug" />
+        <package android:name="com.limelight.diana" />
     </queries>
 
     <application
@@ -75,6 +78,12 @@
             android:enabled="true"
             android:exported="true">
         </provider>
+        <!-- Hands paired PCs and settings to Diana under its new package name; the provider
+             itself refuses apps signed with another key (utils.MigrationProvider) -->
+        <provider
+            android:name=".utils.MigrationProvider"
+            android:authorities="${applicationId}.migration"
+            android:exported="true" />
         <receiver android:name=".StartExternalDisplayControlReceiver" />
         <!-- Result of a self-update install session (utils.SelfUpdater) -->
         <receiver
