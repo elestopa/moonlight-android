@@ -52,6 +52,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Ajuste nuevo *Canal de actualizaciones*: **Estable** (lo de siempre) o **Pruebas**, que recibe versiones nuevas antes que nadie para probarlas en un aparato sin que lleguen a todos.
 - El aviso de nueva versión enseña las novedades en español, y avisa cuando es una versión de pruebas.
 
+### Aviso de nueva versión en el móvil
+- Una vez al día, Diana mira si hay versión nueva y te avisa con una notificación sin sonido, aunque no la abras. Al tocarla se abre el aviso con las novedades y el botón **Actualizar**. Es una consulta pequeña al día, solo con red y sin batería baja.
+- Si dices *Más tarde*, en la lista de PCs queda un botón **Actualizar a Diana N** hasta que actualices u omitas esa versión.
+- Se puede quitar en *Ajustes → Otros → Avisar de nuevas versiones*. En las teles no cambia nada: el aviso sigue saliendo al abrir Diana.
+
 ### Diana aprende de tus partidas
 - Al acabar cada partida, Diana guarda en el aparato la latencia, los fps mostrados y los fotogramas perdidos. Si otra opción de *Ritmo de fotogramas* fue claramente más rápida con los mismos ajustes (por ejemplo, en el Fire TV 4K Max: unos 105 ms con Equilibrado y unos 60 con *Preferir la menor latencia posible*), te lo dice al volver a la lista y lo cambia si aceptas. No se envía nada.
 - *Preferir la menor latencia posible* pasa a ser lo recomendado en casi todos los aparatos (Dimensity: de 19 a 8 ms; Fire TV 4K Max: de unos 105 a unos 60 ms). *Equilibrado* queda solo en TVs Realtek como la TCL.
