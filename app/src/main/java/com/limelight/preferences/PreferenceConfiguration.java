@@ -48,6 +48,7 @@ public class PreferenceConfiguration {
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String REMOTE_BITRATE_PREF_STRING = "seekbar_remote_bitrate_kbps";
+    private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
     private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
@@ -265,6 +266,8 @@ public class PreferenceConfiguration {
     public String customRefreshRate;
     // Kbps cap applied only when the stream is detected as remote (Internet, VPN, cellular)
     public int remoteBitrate;
+    // Kbps on metered networks (mobile data, hotspots), or 0 for a quarter of the stream's bitrate
+    public int meteredBitrate;
     // True when the Internet bitrate is left at 0: the cap is then learned per PC
     public boolean remoteBitrateAuto;
     public FormatOption videoFormat;
@@ -1171,8 +1174,10 @@ private static int getFramePacingValue(Context context) {
             config.bitrate = getDefaultBitrate(context);
         }
 
-        // 0 (the default) means "automatic": Game then asks AdaptiveRemoteBitrate, which learns per PC and network
+        // 0 (the default) means "automatic": no cap away from home (see Game)
         config.remoteBitrate = prefs.getInt(REMOTE_BITRATE_PREF_STRING, 0);
+        // 0 (the default): a quarter of the bitrate, worked out in Game once per-game settings apply
+        config.meteredBitrate = prefs.getInt(METERED_BITRATE_PREF_STRING, 0);
         config.remoteBitrateAuto = config.remoteBitrate == 0;
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);

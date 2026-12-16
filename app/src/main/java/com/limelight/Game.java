@@ -441,6 +441,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Only a value set by hand limits it.
             prefConfig.remoteBitrate = 0;
         }
+        // The two settings stack, never fight: on a metered network (mobile data, hotspot) the
+        // metered bitrate replaces the normal one, at home or away. Then, only when the stream
+        // is remote, a hand-set "away from home" value can lower it further (NvConnection takes
+        // the smaller of the two). Automatic away from home adds no limit of its own.
+        if (startedOnMeteredNetwork) {
+            prefConfig.bitrate = prefConfig.meteredBitrate > 0 ? prefConfig.meteredBitrate :
+                    Math.max(500, prefConfig.bitrate / 4);
+            LimeLog.info("Metered network: bitrate " + prefConfig.bitrate + " kbps");
+        }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
         Display currentDisplay = null;

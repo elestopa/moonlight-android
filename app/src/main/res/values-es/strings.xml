@@ -301,11 +301,14 @@
     <string name="title_checkbox_mtk_codec2_game_mode">Modo juego del decodificador MediaTek (TV)</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">Para TVs MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps. Usa el modo juego del propio decodificador; puede añadir alrededor de un frame de latencia. Solo se aplica si el decodificador lo admite.</string>
     <string name="title_seekbar_remote_bitrate">Bitrate de vídeo fuera de casa</string>
-    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar por Internet o con datos móviles. Nunca pasa del bitrate de arriba, que es el que se usa en casa.\nAutomático (0): sin límite, el mismo bitrate que en casa. Pon un valor solo si quieres limitarlo.</string>
+    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar por Internet o con datos móviles. Nunca pasa del bitrate de arriba, que es el que se usa en casa.\nAutomático (0): sin límite propio, el mismo bitrate que en casa (con datos móviles manda el ajuste de redes limitadas, abajo). Pon un valor solo si quieres limitarlo.</string>
     <string name="remote_bitrate_recommended">Recomendado según tu última partida fuera de casa: %1$.0f Mbps</string>
     <string name="slow_connection_auto_msg">Conexión lenta al PC\nDiana usará menos bitrate la próxima vez que te conectes</string>
     <string name="conn_remote_lower_resolution">Esta conexión va justa para esta resolución. Con una menor se verá mejor.</string>
     <string name="seekbar_automatic">Automático</string>
+    <string name="seekbar_metered_quarter">¼ del bitrate</string>
+    <string name="title_seekbar_metered_bitrate">Bitrate en redes de datos limitados</string>
+    <string name="summary_seekbar_metered_bitrate">Se usa en lugar del bitrate normal con datos móviles o compartiendo datos, en casa o fuera. 0: una cuarta parte del bitrate normal. Si además pones un bitrate fuera de casa, se usa el más bajo de los dos.</string>
     <string name="conn_remote_bitrate_capped">Conexión remota: bitrate limitado a %1$.1f Mbps</string>
     <string name="miracast_notice_title">La duplicación de pantalla puede causar tirones</string>
     <string name="miracast_notice_message">La duplicación de pantalla (Miracast) de esta tele está activa y puede causar tirones. Pulsa Abrir y elige Forzar detención. Para volver a usarla, ábrela en la tele como siempre.</string>
