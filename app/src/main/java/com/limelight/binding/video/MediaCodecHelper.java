@@ -311,8 +311,14 @@ public class MediaCodecHelper {
                     .getSharedPreferences(LOW_LATENCY_PREFS, Context.MODE_PRIVATE);
             java.util.Set<String> saved = lowLatencyPrefs.getStringSet(LOW_LATENCY_BLOCKED_KEY, null);
             if (saved != null) {
-                lowLatencyBlocked.addAll(saved);
-                LimeLog.info("Low latency disabled for decoders that hung before: " + saved);
+                // Only Realtek decoders are blocked (see fallBackFromLowLatencyIfHung()). Test
+                // builds could block any decoder, so older entries for others are ignored here.
+                for (String name : saved) {
+                    if (name != null && (name.startsWith("omx.realtek") || name.startsWith("c2.realtek"))) {
+                        lowLatencyBlocked.add(name);
+                    }
+                }
+                LimeLog.info("Low latency disabled for decoders that hung before: " + lowLatencyBlocked);
             }
         } catch (Throwable t) {
             LimeLog.warning("Unable to read low latency blocklist: " + t);

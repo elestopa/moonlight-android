@@ -22,7 +22,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 - **Ajustes recomendados.** La primera vez, Diana detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* solo en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar.
-- **Fuera de casa el bitrate es automático y sin tope propio:** sube hasta tu bitrate normal si la conexión aguanta y baja si no.
+- **Fuera de casa se usa tu bitrate normal, sin límite.** Si quieres limitarlo, pon un valor en *Bitrate de vídeo fuera de casa*.
 - **Encender el PC desde fuera:** lo fiable es *Ajustes → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `diana-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. Reenviar un puerto UDP en el router también puede valer, pero muchos routers olvidan el PC apagado a los pocos minutos.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Diana avisa y te lleva a *Forzar detención*.
 - **Estadísticas anónimas: voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
@@ -65,7 +65,7 @@ En la próxima versión, *Ajustes → Ayuda: atajos y ajustes* los reúne todos,
 **Ya disponibles**
 - Ajustes automáticos por aparato con ventana de ajustes recomendados.
 - Diana aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
-- Bitrate fuera de casa automático, sin tope, que aprende por PC y por red.
+- Bitrate fuera de casa sin límite: el mismo que en casa, salvo que pongas uno.
 - Actualización desde la propia app, pensada para el mando de la TV.
 - Menos tirones en TVs Realtek y prueba visual de rango completo.
 

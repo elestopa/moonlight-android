@@ -995,13 +995,6 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            _pref = findPreference("seekbar_remote_bitrate_kbps");
-            int recommended = com.limelight.utils.AdaptiveRemoteBitrate.getLastRecommended(requireContext());
-            if (_pref != null && recommended > 0) {
-                _pref.setSummary(_pref.getSummary() + "\n" +
-                        getString(R.string.remote_bitrate_recommended, recommended / 1000f));
-            }
-
             _pref = findPreference(com.limelight.utils.UpdateChecker.PREF_CHANNEL);
             if (_pref != null) {
                 // Look right away on the new channel, once the choice is saved

@@ -2465,18 +2465,29 @@ if (preferLowerDelays) {
     // If the decoder hasn't returned a single frame since it was started with low latency, that
     // mode is what hangs it (it happened on the TCL G10's Codec2 Realtek decoder). Remember it, so
     // every later connection starts without it, and restart this one without it too.
+    // Only Realtek decoders: low latency is the only known cause of a hang there. Elsewhere a
+    // stall at startup can have other causes, and blocking it for good would cost latency on
+    // every later stream; on Amazon's MediaTek/Amlogic decoders vdec-lowlatency is even what
+    // keeps HEVC from hanging, so turning it off could freeze the Fire TV for good.
     private void fallBackFromLowLatencyIfHung() {
         try {
             if (lastDecoderOutputNs != 0 || configuredFormat == null ||
                     !configuredFormat.containsKey("low-latency")) {
                 return;
             }
-            if (!MediaCodecHelper.blockLowLatency(videoDecoder.getName())) {
+            final String name = videoDecoder.getName();
+            if (!MediaCodecHelper.isRealtekDecoder(name) || !MediaCodecHelper.blockLowLatency(name)) {
                 return;
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 configuredFormat.removeKey("low-latency");
                 configuredFormat.removeKey("vdec-lowlatency");
+            } else {
+                // removeKey() is Android 10+: turn them off instead, or this restart hangs again
+                configuredFormat.setInteger("low-latency", 0);
+                if (configuredFormat.containsKey("vdec-lowlatency")) {
+                    configuredFormat.setInteger("vdec-lowlatency", 0);
+                }
             }
         } catch (Throwable t) {
             LimeLog.warning("Low latency fallback failed: " + t);
