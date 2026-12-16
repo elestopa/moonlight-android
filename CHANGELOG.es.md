@@ -6,6 +6,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Bitrate fuera de casa sin límite
+- En *Automático*, fuera de casa se usa tu bitrate normal desde el primer momento, también con datos móviles. Ya no empieza más bajo ni se queda en 20 Mbps. Si quieres un tope, pon un valor en *Bitrate de vídeo fuera de casa*.
+
 ### Encender el PC desde fuera de casa
 - Nueva opción *Encender por Internet: URL de ayuda*: Diana pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que encienda el PC. Funciona aunque el router no deje pasar el paquete de encendido, y con Tailscale sin abrir puertos. Al pulsar *Encender PC* te dice si el aparato de casa respondió.
 

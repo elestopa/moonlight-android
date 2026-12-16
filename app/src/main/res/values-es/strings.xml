@@ -301,7 +301,7 @@
     <string name="title_checkbox_mtk_codec2_game_mode">Modo juego del decodificador MediaTek (TV)</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">Para TVs MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps. Usa el modo juego del propio decodificador; puede añadir alrededor de un frame de latencia. Solo se aplica si el decodificador lo admite.</string>
     <string name="title_seekbar_remote_bitrate">Bitrate de vídeo fuera de casa</string>
-    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar por Internet o con datos móviles. Nunca pasa del bitrate de arriba, que es el que se usa en casa.\nAutomático (0): empieza en 30 Mbps como mucho y aprende lo que aguanta tu conexión con cada PC y cada red. Con buena fibra llega a tu bitrate normal en una o dos partidas. En redes de uso medido, como los datos móviles, empieza en 10 y nunca pasa de 20.</string>
+    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar por Internet o con datos móviles. Nunca pasa del bitrate de arriba, que es el que se usa en casa.\nAutomático (0): sin límite, el mismo bitrate que en casa. Pon un valor solo si quieres limitarlo.</string>
     <string name="remote_bitrate_recommended">Recomendado según tu última partida fuera de casa: %1$.0f Mbps</string>
     <string name="slow_connection_auto_msg">Conexión lenta al PC\nDiana usará menos bitrate la próxima vez que te conectes</string>
     <string name="conn_remote_lower_resolution">Esta conexión va justa para esta resolución. Con una menor se verá mejor.</string>

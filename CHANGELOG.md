@@ -6,6 +6,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### No bitrate limit away from home
+- On *Automatic*, away from home your normal bitrate is used from the start, on mobile data too. It no longer starts lower or stays at 20 Mbps. To cap it, set a value in *Video bitrate away from home*.
+
 ### Wake your PC from outside home
 - New *Wake over the Internet: relay URL* setting: Diana asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake the PC. It works even when the router drops the wake-up packet, and with Tailscale without opening ports. *Wake PC* tells you whether the device at home answered.
 
