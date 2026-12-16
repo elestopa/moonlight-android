@@ -52,6 +52,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - New *Update channel* setting: **Stable** (as before) or **Testing**, which gets new versions first so you can try them on one device without them reaching everyone.
 - The new version notice shows what's new, and says when it's a test build.
 
+### New version notice on phones
+- Once a day, Diana checks for a new version and shows a silent notification, even if you don't open it. Tapping it opens the notice with what's new and the **Update** button. One small request a day, only with a network and not on low battery.
+- If you choose *Later*, the PC list keeps an **Update to Diana N** button until you update or skip that version.
+- It can be turned off in *Settings → Others → Notify new versions*. Nothing changes on TVs: the notice still shows when you open Diana.
+
 ### Diana learns from your sessions
 - After each session Diana keeps the latency, frames shown and frames lost on the device. If another *Frame pacing* option was clearly faster with the same settings (on a Fire TV 4K Max: about 105 ms with Balanced, about 60 with *Prefer lowest latency*), it tells you when you're back on the list and switches if you agree. Nothing is sent.
 - *Prefer lowest latency* is now recommended on almost every device (Dimensity: 19 to 8 ms; Fire TV 4K Max: about 105 to about 60 ms). *Balanced* stays only on Realtek TVs like the TCL.

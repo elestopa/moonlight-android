@@ -1148,6 +1148,14 @@
             app:useSimpleSummaryProvider="true"
             app:iconSpaceReserved="false" />
 
+        <!-- Phones only (StreamSettings removes it on TVs): see utils.UpdateCheckJob -->
+        <CheckBoxPreference
+            android:key="checkbox_update_notifications"
+            android:defaultValue="true"
+            android:summary="@string/summary_update_notifications"
+            android:title="@string/title_update_notifications"
+            app:iconSpaceReserved="false" />
+
         <com.limelight.preferences.CheckUpdatePreference
             android:key="option_software_release"
             android:summary="@string/updater_pref_summary"

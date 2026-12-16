@@ -37,4 +37,10 @@
     <string name="updater_reinstall_how_tv">Después de desinstalarla, abre Downloader y escribe el código 8141310.</string>
     <string name="updater_reinstall_how_phone">Después de desinstalarla, descarga diana-movil.apk de github.com/elestopa/moonlight-android/releases.</string>
     <string name="updater_reinstall_uninstall">Desinstalar</string>
+    <!-- Móviles: comprobación diaria con notificación, y botón en la lista de PCs -->
+    <string name="updater_button">Actualizar a %1$s</string>
+    <string name="updater_notification_channel">Nuevas versiones de Diana</string>
+    <string name="updater_notification_text">Está disponible %1$s (tienes la %2$d). Toca para actualizar.</string>
+    <string name="title_update_notifications">Avisar de nuevas versiones</string>
+    <string name="summary_update_notifications">Una vez al día, Diana mira si hay versión nueva y te avisa con una notificación, aunque no la abras. Es una consulta pequeña al día: apenas gasta batería.</string>
 </resources>

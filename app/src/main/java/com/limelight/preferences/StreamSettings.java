@@ -1008,6 +1008,34 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            // Phones: daily update check with a notification
+            _pref = findPreference(com.limelight.utils.UpdateCheckJob.PREF_NOTIFY);
+            if (_pref != null) {
+                if (!com.limelight.utils.UpdateCheckJob.isSupported(requireActivity())) {
+                    PreferenceCategory category = findPreference("category_settings_misc");
+                    if (category != null) {
+                        category.removePreference(_pref);
+                    }
+                } else {
+                    _pref.setOnPreferenceChangeListener((preference, newValue) -> {
+                        // Apply once the new value is saved
+                        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                            if (!isAdded()) {
+                                return;
+                            }
+                            com.limelight.utils.UpdateCheckJob.sync(requireActivity());
+                            if ((Boolean) newValue && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    !com.limelight.utils.UpdateCheckJob.canNotify(requireActivity())) {
+                                // Asked by hand: Android shows its prompt unless the user chose
+                                // "Don't allow" twice; then it has to be allowed in Android's settings
+                                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4211);
+                            }
+                        });
+                        return true;
+                    });
+                }
+            }
+
             _pref = findPreference("pref_device_report");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
