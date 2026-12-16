@@ -4,7 +4,7 @@
 
 Diana is a Moonlight build for Android focused on two things: **the lowest possible latency** and **coming already tuned for your device**. It is tested on MediaTek Dimensity phones, Android TV, Google TV and Fire TV, with **Apollo** on the PC.
 
-Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → Artemide → **Diana**. It installs separately (package `com.limelight.noirdebug`), so it can live alongside Moonlight or Artemis.
+Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Diana**. It installs separately (package `com.limelight.noirdebug`), so it can live alongside Moonlight or Artemis.
 
 **[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/elestopa/moonlight-android/issues/new/choose)
 
@@ -153,6 +153,18 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Credits
 
-Moonlight (Cameron Gutman and contributors), Artemis (ClassicOldSong) and Artemide (DerFlacco: RFI and MediaTek keys, LFR and CPU affinity). Licensed under GPLv3, like Moonlight.
+Diana exists thanks to the work of many people. Its code comes, in this order, from:
+
+| Project | Authors | What it brings |
+|---|---|---|
+| [Moonlight for Android](https://github.com/moonlight-stream/moonlight-android) (originally *Limelight*) | Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy and the [Moonlight contributors](https://github.com/moonlight-stream/moonlight-android/graphs/contributors) | The foundation: streaming protocol, decoding, controllers, pairing |
+| [Artemis](https://github.com/ClassicOldSong/moonlight-android) (`noir` branch) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), with contributions from [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) and others | Virtual display, OTP pairing, keyboard and trackpad, profiles, Apollo integration |
+| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR and CPU affinity. **Diana is a direct fork of this repo** |
+
+On the PC, Diana works with [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
+
+**License:** [GNU GPL v3](LICENSE.txt), inherited from Moonlight. Every author's copyright notices are kept; Diana's changes are released under the same license. The credits are also in the app, under *Settings → About → Credits and license*.
+
+Thank you all!
 
 [↑ Contents](#contents)

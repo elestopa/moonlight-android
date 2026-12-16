@@ -1044,6 +1044,26 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_credits");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    android.widget.TextView text = new android.widget.TextView(requireActivity());
+                    int pad = (int) (20 * getResources().getDisplayMetrics().density);
+                    text.setPadding(pad, pad, pad, 0);
+                    text.setText(R.string.credits_text);
+                    // Links work on phones; on a TV the addresses are still readable
+                    android.text.util.Linkify.addLinks(text, android.text.util.Linkify.WEB_URLS);
+                    android.widget.ScrollView scroll = new android.widget.ScrollView(requireActivity());
+                    scroll.addView(text);
+                    new android.app.AlertDialog.Builder(requireActivity())
+                            .setTitle(getString(R.string.title_credits) + " · Diana " + BuildConfig.VERSION_NAME)
+                            .setView(scroll)
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_debug_info");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
