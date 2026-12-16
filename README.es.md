@@ -6,6 +6,21 @@ Diana es una versión de Moonlight para Android centrada en dos cosas: **la meno
 
 Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → Artemide → **Diana**. Se instala aparte (paquete `com.limelight.noirdebug`), así que convive con Moonlight o Artemis.
 
+**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](https://github.com/elestopa/moonlight-android/issues/new/choose)
+
+## Índice
+
+1. [Instalar](#instalar)
+2. [Ajustes clave](#ajustes-clave)
+3. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
+4. [Jugar fuera de casa](#jugar-fuera-de-casa)
+5. [Atajos](#atajos)
+6. [Medido](#medido)
+7. [Novedades](#novedades)
+8. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
+9. [Estadísticas anónimas](#estadísticas-anónimas)
+10. [Créditos](#créditos)
+
 ---
 
 ## Instalar
@@ -14,28 +29,56 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 - **Móvil:** descarga `diana-movil.apk` desde [Releases](https://github.com/elestopa/moonlight-android/releases/latest).
 - **Actualizar:** Diana avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Si vienes de una Diana antigua firmada con otra clave, desinstálala una vez y vuelve a emparejar.
 
+Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
+
 ---
 
-## Lo que debes saber
+## Ajustes clave
 
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Ajustes recomendados.** La primera vez, Diana detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* solo en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla.
-- **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar.
-- **Fuera de casa se usa tu bitrate normal, sin límite.** Si quieres limitarlo, pon un valor en *Bitrate de vídeo fuera de casa*.
-- **Encender el PC desde fuera:** lo fiable es *Ajustes → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `diana-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. Reenviar un puerto UDP en el router también puede valer, pero muchos routers olvidan el PC apagado a los pocos minutos.
+- **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Diana avisa y te lleva a *Forzar detención*.
-- **Estadísticas anónimas: voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
+
+¿Siguen los tirones? Casi siempre es el Wi‑Fi: mira [Red y router](#red-y-router-si-hay-tirones).
+
+[↑ Índice](#índice)
 
 ---
 
-## Medido
+## Red y router: si hay tirones
 
-| Aparato | Antes | Con Diana |
-|---|---|---|
-| Fire TV 4K Max | ~105 ms | ~60 ms (menor latencia) |
-| TV TCL (Realtek) | ~77 ms | ~54 ms (Equilibrado + sincronización) |
-| Móvil Dimensity | ~19 ms | ~8 ms |
+Si la imagen se para a ratos (huecos de 100 ms o más sin fotogramas) aunque el ping parezca bueno, suele ser el router. En un router Wi‑Fi 6 (probado con un TP-Link AX3000) esto lo arregló:
+
+- **Desactiva TWT (Target Wake Time), OFDMA y Airtime Fairness.** Son funciones de ahorro y reparto pensadas para muchos aparatos, y meten pausas en el vídeo. Al quitarlas:
+
+  | Medida | Antes | Después |
+  |---|---|---|
+  | Huecos de más de 30 ms | ~16/min | ~3/min |
+  | Ping máximo al router | 45 ms | 6 ms |
+  | Llegada → pantalla | 8,3 ms | 5,1 ms |
+
+- **Canal de 5 GHz fijo** (no automático), para que el router no cambie de canal en mitad de la partida.
+- **WMM activado** (da prioridad al tráfico de juego y vídeo).
+- **Smart Connect / band steering desactivado**, para que la TV o el móvil no salten entre 2,4 y 5 GHz.
+- **Para descartar el Wi‑Fi**, prueba con cable de red o con anclaje USB. Si los tirones desaparecen, el problema es el Wi‑Fi.
+
+Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "profesionales" del Wi‑Fi.
+
+[↑ Índice](#índice)
+
+---
+
+## Jugar fuera de casa
+
+- **Bitrate:** fuera de casa, con Wi‑Fi, se usa tu bitrate normal, sin límite. Con datos móviles o compartiendo datos se usa ¼ del bitrate (*Bitrate en redes de datos limitados*). Si la conexión es floja, bájalo a mano en *Bitrate de vídeo fuera de casa*.
+- **La latencia de Internet se suma** a la de casa: no esperes los mismos números que en el [salón](#medido).
+- **El Wi‑Fi de donde estés** puede tener el mismo problema de TWT que se explica en [Red y router](#red-y-router-si-hay-tirones), y no siempre podrás cambiarlo.
+- **VPN:** WireGuard añade 1-2 ms. Si hay cortes raros, revisa el MTU (prueba con 1280).
+- **Encender el PC desde fuera:** lo fiable es *Ajustes → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `diana-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. Reenviar un puerto UDP en el router también puede valer, pero muchos routers olvidan el PC apagado a los pocos minutos.
+
+[↑ Índice](#índice)
 
 ---
 
@@ -58,19 +101,35 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 
 En la próxima versión, *Ajustes → Ayuda: atajos y ajustes* los reúne todos, con una línea por cada ajuste importante.
 
+[↑ Índice](#índice)
+
+---
+
+## Medido
+
+| Aparato | Antes | Con Diana |
+|---|---|---|
+| Fire TV 4K Max | ~105 ms | ~60 ms (menor latencia) |
+| TV TCL (Realtek) | ~77 ms | ~54 ms (Equilibrado + sincronización) |
+| Móvil Dimensity | ~19 ms | ~8 ms |
+
+Los ajustes que dan estos números están en [Ajustes clave](#ajustes-clave).
+
+[↑ Índice](#índice)
+
 ---
 
 ## Novedades
 
-**Ya disponibles**
+**Ya disponibles** ([descargar](https://github.com/elestopa/moonlight-android/releases/latest))
 - Ajustes automáticos por aparato con ventana de ajustes recomendados.
 - Diana aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
-- Bitrate fuera de casa sin límite: el mismo que en casa, salvo que pongas uno.
+- Bitrate fuera de casa sin límite: el mismo que en casa, salvo que pongas uno (ver [Jugar fuera de casa](#jugar-fuera-de-casa)).
 - Actualización desde la propia app, pensada para el mando de la TV.
 - Menos tirones en TVs Realtek y prueba visual de rango completo.
 
 **En la próxima versión** (en pruebas)
-- Menú de accesos directos con el mando y pantalla de ayuda con todos los atajos.
+- Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - El acceso directo del inicio de la TV espera al PC ("Esperando al PC…") en vez de quedarse en blanco.
 - Estadísticas en una sola línea y más ligeras.
@@ -80,12 +139,20 @@ En la próxima versión, *Ajustes → Ayuda: atajos y ajustes* los reúne todos,
 
 Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
+[↑ Índice](#índice)
+
 ---
 
 ## Fallos o aparatos nuevos
 
 *Ajustes → Otros → Enviar un informe* prepara un informe sin datos privados y lo pasa al móvil con un QR, o ábrelo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).
 
+## Estadísticas anónimas
+
+**Voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
+
 ## Créditos
 
 Moonlight (Cameron Gutman y colaboradores), Artemis (ClassicOldSong) y Artemide (DerFlacco: RFI y claves MediaTek, LFR y afinidad de CPU). Licencia GPLv3, igual que Moonlight.
+
+[↑ Índice](#índice)
