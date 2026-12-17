@@ -71,6 +71,8 @@ public final class SessionStats {
         public float latencyMs;
         public int decodeMs;
         public float shownFps;
+        /** Frames per second that arrived from the PC; -1 if unknown (older builds). */
+        public float rxFps = -1;
         public float lostPercent;
         public long durationSec;
         public long when;
@@ -86,7 +88,7 @@ public final class SessionStats {
                     .put("pacing", pacing).put("res", resolution).put("fps", fps).put("codec", codec)
                     .put("kbps", bitrateKbps).put("remote", remote).put("net", network).put("overlay", overlay)
                     .put("lat", latencyMs).put("dec", decodeMs).put("shown", shownFps)
-                    .put("lost", lostPercent).put("dur", durationSec).put("when", when);
+                    .put("rx", rxFps).put("lost", lostPercent).put("dur", durationSec).put("when", when);
         }
 
         static Session fromJson(JSONObject j) {
@@ -102,6 +104,7 @@ public final class SessionStats {
             s.latencyMs = (float) j.optDouble("lat", 0);
             s.decodeMs = j.optInt("dec");
             s.shownFps = (float) j.optDouble("shown", -1);
+            s.rxFps = (float) j.optDouble("rx", -1);
             s.lostPercent = (float) j.optDouble("lost", 0);
             s.durationSec = j.optLong("dur");
             s.when = j.optLong("when");
@@ -154,7 +157,8 @@ public final class SessionStats {
                     });
                 }
                 LimeLog.info("SessionStats: " + s.pacing + " " + s.resolution + "@" + s.fps + " " + s.network +
-                        " -> " + Math.round(s.latencyMs) + " ms, " + Math.round(s.shownFps) + " fps, " +
+                        " -> " + Math.round(s.latencyMs) + " ms, " + Math.round(s.shownFps) + " fps shown / " +
+                        Math.round(s.rxFps) + " received, " +
                         s.lostPercent + "% lost, " + s.durationSec + " s");
             } catch (Throwable t) {
                 LimeLog.warning("SessionStats: " + t);
@@ -283,6 +287,62 @@ public final class SessionStats {
         return null;
     }
 
+    /** Frame rate to drop to when this device can't show what the PC sends. */
+    static final class FpsAdvice {
+        final int from, to;
+        final int rxFps, shownFps;
+
+        FpsAdvice(int from, int to, int rxFps, int shownFps) {
+            this.from = from;
+            this.to = to;
+            this.rxFps = rxFps;
+            this.shownFps = shownFps;
+        }
+    }
+
+    /** Sessions needed before saying the device can't keep up (one bad game says little). */
+    static final int FPS_ADVICE_MIN_SESSIONS = 3;
+
+    /**
+     * At 90 fps or more, whether this device drops a good part of the frames that do arrive.
+     * Seen in the anonymous stats of a Dimensity 7300 phone (2712x1220 HEVC): asked for 120 fps,
+     * shown 45-48 fps, with the same ~11 ms latency as at 60. Those numbers alone can't tell a PC
+     * that renders ~50 fps from a phone that drops frames, so this compares the frames received
+     * with the frames shown: only when most of the requested frames arrive (the PC keeps up) and
+     * clearly fewer reach the screen does it suggest 60 fps. The bitrate follows the frame rate
+     * on its own while the user hasn't set one. Pure logic, unit tested.
+     */
+    static FpsAdvice decideFps(List<Session> history) {
+        if (history.isEmpty()) {
+            return null;
+        }
+        Session last = history.get(history.size() - 1);
+        if (last.fps < 90) {
+            return null;
+        }
+        List<Float> rx = new ArrayList<>();
+        List<Float> shown = new ArrayList<>();
+        for (Session s : history) {
+            if (s.durationSec >= MIN_SESSION_SEC && s.rxFps > 0 && s.shownFps > 0 &&
+                    s.sameContext(last) && s.pacing.equals(last.pacing)) {
+                rx.add(s.rxFps);
+                shown.add(s.shownFps);
+            }
+        }
+        if (rx.size() < FPS_ADVICE_MIN_SESSIONS) {
+            return null;
+        }
+        float rxMed = median(rx);
+        float shownMed = median(shown);
+        boolean pcKeepsUp = rxMed >= last.fps * 0.75f;
+        boolean deviceDrops = shownMed <= rxMed * 0.8f;
+        // At 60 it must still be a real gain: what is shown now is below 60
+        if (pcKeepsUp && deviceDrops && shownMed < 60) {
+            return new FpsAdvice(last.fps, 60, Math.round(rxMed), Math.round(shownMed));
+        }
+        return null;
+    }
+
     private static float medianLatency(List<Session> l) {
         List<Float> v = new ArrayList<>();
         for (Session s : l) v.add(s.latencyMs);
@@ -339,6 +399,7 @@ public final class SessionStats {
             final Advice advice = decide(history, current,
                     PreferenceConfiguration.recommendedFramePacing(activity));
             if (advice == null) {
+                maybeShowFpsAdvice(activity, prefs, history);
                 return;
             }
             // "Not now" stores the time of the newest session then. Times, not counts: the
@@ -373,6 +434,65 @@ public final class SessionStats {
             TvFocus.style(dialog);
         } catch (Throwable t) {
             LimeLog.warning("SessionStats: " + t);
+        }
+    }
+
+    private static void maybeShowFpsAdvice(final Activity activity, final SharedPreferences prefs,
+                                           List<Session> history) {
+        final FpsAdvice advice = decideFps(history);
+        if (advice == null) {
+            return;
+        }
+        // Only if the setting in use is still the one measured (the user may have changed it)
+        String curFps = ProfilesManager.getInstance().getOverlayingSharedPreferences(activity)
+                .getString(PreferenceConfiguration.FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS);
+        if (!Integer.toString(advice.from).equals(curFps)) {
+            return;
+        }
+        final String snoozeKey = SNOOZE_PREF_PREFIX + "fps:" + advice.from + ">" + advice.to;
+        if (!snoozeOver(history, readSnooze(prefs, snoozeKey))) {
+            return;
+        }
+        final long newest = history.get(history.size() - 1).when;
+        LimeLog.info("SessionStats: fps advice " + advice.from + " -> " + advice.to +
+                " (received " + advice.rxFps + ", shown " + advice.shownFps + ")");
+
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(activity.getString(R.string.session_advice_fps_title, advice.from))
+                .setMessage(activity.getString(R.string.session_advice_fps, advice.from, advice.rxFps,
+                        advice.shownFps, advice.to))
+                .setPositiveButton(R.string.session_advice_switch, (d, w) -> {
+                    applyFps(prefs, advice.to);
+                    LimeLog.info("SessionStats: fps " + advice.from + " -> " + advice.to);
+                })
+                .setNegativeButton(R.string.session_advice_later, (d, w) ->
+                        prefs.edit().putLong(snoozeKey, newest).apply())
+                .setNeutralButton(R.string.session_advice_never, (d, w) ->
+                        prefs.edit().putBoolean(ADVICE_PREF_STRING, false).apply())
+                .create();
+        dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
+        dialog.show();
+        TvFocus.style(dialog);
+    }
+
+    /** Same as applyFramePacing(), for the frame rate. The bitrate, if never set, follows it. */
+    private static void applyFps(SharedPreferences prefs, int fps) {
+        String value = Integer.toString(fps);
+        prefs.edit().putString(PreferenceConfiguration.FPS_PREF_STRING, value).apply();
+        try {
+            ProfilesManager pm = ProfilesManager.getInstance();
+            SettingsProfile active = pm.getActive();
+            if (active != null && active.getOptions() != null &&
+                    active.getOptions().containsKey(PreferenceConfiguration.FPS_PREF_STRING)) {
+                Map<String, Object> options = new LinkedHashMap<>(active.getOptions());
+                options.put(PreferenceConfiguration.FPS_PREF_STRING, value);
+                active.setOptions(options);
+                active.setModifiedUtc(System.currentTimeMillis());
+                pm.update(active);
+                LimeLog.info("SessionStats: fps also set in profile " + active.getName());
+            }
+        } catch (Throwable t) {
+            LimeLog.warning("SessionStats: profile not updated: " + t);
         }
     }
 

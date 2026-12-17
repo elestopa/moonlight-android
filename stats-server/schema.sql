@@ -22,7 +22,22 @@ CREATE TABLE IF NOT EXISTS sessions (
   decode_ms     INTEGER NOT NULL,
   shown_fps     REAL    NOT NULL,  -- -1 si el aparato no lo informa
   lost_pct      REAL    NOT NULL,
-  duration_min  INTEGER NOT NULL
+  duration_min  INTEGER NOT NULL,
+  tester        INTEGER NOT NULL DEFAULT 0,  -- 1 = aparato de pruebas: no cuenta en el resumen
+  rx_fps        REAL                         -- fps que llegan del PC; NULL si la versión no lo manda
 );
 CREATE INDEX IF NOT EXISTS sessions_model ON sessions (model, frame_pacing);
 CREATE INDEX IF NOT EXISTS sessions_day ON sessions (day);
+
+-- Un aviso al día como mucho por instalación con la casilla marcada: "Diana se usó hoy".
+-- Sin ningún identificador: las instalaciones activas salen de new_week / new_month.
+CREATE TABLE IF NOT EXISTS pings (
+  day          TEXT    NOT NULL,  -- AAAA-MM-DD
+  schema       INTEGER NOT NULL,
+  app_build    INTEGER NOT NULL,
+  device_type  TEXT    NOT NULL,  -- phone, tablet, tv, firetv
+  new_week     INTEGER NOT NULL,  -- 1 = primer aviso de esta instalación esta semana
+  new_month    INTEGER NOT NULL,  -- 1 = primer aviso de esta instalación este mes
+  tester       INTEGER NOT NULL   -- 1 = aparato de pruebas: no cuenta en el resumen
+);
+CREATE INDEX IF NOT EXISTS pings_day ON pings (day);

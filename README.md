@@ -145,11 +145,11 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Bugs or new devices
 
-*Settings → Other → Send a report* builds a report with no private data and passes it to your phone with a QR code, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).
+*Settings → Other → Send a report* builds a report with no private data and passes it to your phone with a QR code, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 
 ## Anonymous stats
 
-**Optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
+**Optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements, plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
 ## Credits
 
