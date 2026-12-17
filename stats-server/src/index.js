@@ -36,8 +36,9 @@ const FIELDS = {
   shown_fps:    { type: "num", min: -1, max: 480 },
   lost_pct:     { type: "num", min: 0, max: 100 },
   duration_min: { type: "int", min: 1, max: 24 * 60 },
-  // Opcional (las versiones antiguas no lo mandan): false si falta
-  tester:       { type: "bool", optional: true },
+  // Opcionales (las versiones antiguas no los mandan)
+  tester:       { type: "bool", optional: true, missing: 0 },
+  rx_fps:       { type: "num", min: -1, max: 480, optional: true, missing: null }, // fps que llegan del PC
 };
 const COLUMNS = Object.keys(FIELDS);
 
@@ -49,15 +50,18 @@ const PING_FIELDS = {
   // cuentan instalaciones activas por semana y por mes sin ningún identificador.
   new_week:    { type: "bool" },
   new_month:   { type: "bool" },
-  tester:      { type: "bool", optional: true },
+  tester:      { type: "bool", optional: true, missing: 0 },
 };
 const PING_COLUMNS = Object.keys(PING_FIELDS);
 
 function clean(body, fields = FIELDS) {
   const row = {};
   for (const [name, f] of Object.entries(fields)) {
-    let v = body[name];
-    if (v === undefined && f.optional) v = false;
+    const v = body[name];
+    if (v === undefined && f.optional) {
+      row[name] = f.missing;
+      continue;
+    }
     switch (f.type) {
       case "int":
         if (!Number.isInteger(v) || v < f.min || v > f.max) return null;
@@ -175,6 +179,7 @@ async function summary(env) {
             COUNT(*) AS sessions,
             ROUND(AVG(latency_ms), 1) AS latency_ms,
             ROUND(AVG(CASE WHEN shown_fps > 0 THEN shown_fps END), 1) AS shown_fps,
+            ROUND(AVG(CASE WHEN rx_fps > 0 THEN rx_fps END), 1) AS rx_fps,
             ROUND(AVG(lost_pct), 2) AS lost_pct
        FROM sessions
       WHERE day >= date('now', '-90 days') AND perf_overlay = 0 AND tester = 0

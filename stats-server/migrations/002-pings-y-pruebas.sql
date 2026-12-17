@@ -2,6 +2,8 @@
 -- Se aplica una sola vez, ANTES de publicar el Worker nuevo:
 --   npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/002-pings-y-pruebas.sql --yes
 ALTER TABLE sessions ADD COLUMN tester INTEGER NOT NULL DEFAULT 0;
+-- fps que llegan del PC (PR 50). NULL en envíos de versiones que no lo mandan.
+ALTER TABLE sessions ADD COLUMN rx_fps REAL;
 
 CREATE TABLE IF NOT EXISTS pings (
   day          TEXT    NOT NULL,  -- AAAA-MM-DD

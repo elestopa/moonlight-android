@@ -100,13 +100,14 @@ def main(src, dst):
         out.append("")
         out.append("## Todos los grupos")
         out.append("")
-        out.append("| Modelo | Vídeo | Códec | Red | Ritmo | Partidas | Latencia | FPS mostrados | Perdidos |")
-        out.append("|---|---|---|---|---|---|---|---|---|")
+        out.append("| Modelo | Vídeo | Códec | Red | Ritmo | Partidas | Latencia | FPS del PC | FPS mostrados | Perdidos |")
+        out.append("|---|---|---|---|---|---|---|---|---|---|")
         for g in groups:
             out.append(
                 f"| {g['model']} | {g['resolution']}@{g['fps']} | {g['codec']} "
                 f"| {NETWORK.get(g['network'], g['network'])} | {PACING.get(g['frame_pacing'], g['frame_pacing'])} "
-                f"| {g['sessions']} | {num(g['latency_ms'])} ms | {num(g['shown_fps'], '{:.1f}')} "
+                f"| {g['sessions']} | {num(g['latency_ms'])} ms | {num(g.get('rx_fps'), '{:.1f}')} "
+                f"| {num(g['shown_fps'], '{:.1f}')} "
                 f"| {num(g['lost_pct'], '{:.2f}')} % |"
             )
     out.append("")
