@@ -5,6 +5,8 @@ name: Resumen semanal de estadísticas
 # stats/resumen.json. A separate branch because moonlight-noir is protected (required CI).
 # Uses the workflow's own GITHUB_TOKEN: no GitHub key is stored in Cloudflare.
 # Needs the DIANA_STATS_URL repository variable (stats-server/README.md).
+# It also saves GitHub's download counts and, with the DIANA_TRAFFIC_TOKEN secret, the 14-day
+# traffic (.github/scripts/archive_github_stats.sh), which GitHub would otherwise forget.
 on:
   schedule:
     - cron: '0 6 * * 1'
@@ -15,7 +17,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  github:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Guardar descargas y visitas de GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRAFFIC_TOKEN: ${{ secrets.DIANA_TRAFFIC_TOKEN }}
+        run: .github/scripts/archive_github_stats.sh
+
   summary:
+    # After the GitHub numbers: both write to the same branch
+    needs: github
+    if: always()
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -57,7 +77,7 @@ jobs:
           else
             git checkout --orphan estadisticas
             git rm -rfq .
-            printf '# Estadísticas de Diana\n\nResumen semanal automático: [stats/resumen.md](stats/resumen.md).\n' > README.md
+            printf '# Estadísticas de Diana\n\n- [stats/github.md](stats/github.md): descargas y visitas según GitHub.\n- [stats/resumen.md](stats/resumen.md): estadísticas anónimas de la app.\n' > README.md
             git add README.md
           fi
           mkdir -p stats

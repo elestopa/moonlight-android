@@ -25,7 +25,7 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 - **Away from home your normal bitrate is used, with no limit.** To cap it, set a value in *Video bitrate away from home*.
 - **Waking the PC from outside home:** the reliable way is *Settings → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `diana-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Forwarding a UDP port on the router can work too, but many routers forget a powered-off PC after a few minutes.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Diana warns you and takes you to *Force stop*.
-- **Anonymous stats: optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
+- **Anonymous stats: optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements, plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
 ---
 
@@ -84,7 +84,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Bugs or new devices
 
-*Settings → Other → GitHub report* builds a report with no private data, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).
+*Settings → Other → GitHub report* builds a report with no private data, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 
 ## Credits
 

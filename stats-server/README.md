@@ -6,10 +6,18 @@ partida. El plan gratuito de Cloudflare basta de sobra.
 
 **Qué se guarda:** el día (no la hora), versión de Diana, fabricante, modelo y chip, tipo de
 aparato, versión de Android, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos,
-si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados y recibidos, % de fotogramas perdidos y
-duración en minutos. **Qué no:** la IP (el Worker no la lee y los registros están desactivados),
-el nombre o la dirección del PC, los juegos ni ningún identificador. Cualquier campo de más o con un
-valor raro hace que se rechace el envío entero.
+si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados y recibidos (del PC), % de fotogramas perdidos y
+duración en minutos, y si el aparato está marcado *de pruebas*. Con la misma casilla, como mucho
+**un aviso al día** de que Diana se ha usado (`POST /v1/ping`): versión de Diana, tipo de aparato,
+si es el primero de esta instalación en la semana o en el mes, y si es de pruebas. Con eso se
+cuentan las instalaciones activas por semana y por mes sin ningún identificador. **Qué no:** la IP
+(el Worker no la lee y los registros están desactivados), el nombre o la dirección del PC, los
+juegos ni ningún identificador. Un campo que falte o con un valor raro hace que se rechace el envío
+entero; los campos que el Worker no conoce se ignoran.
+
+**Aparatos de pruebas:** *Ajustes → Otros → Este aparato es de pruebas* (solo aparece con la casilla
+de estadísticas marcada). Sus envíos se guardan, pero el resumen no los cuenta: solo dice cuántos
+hubo. Márcalo en tus teles, el Fire TV y el móvil para que el resumen sea solo de gente de fuera.
 
 Mientras no hagas estos pasos, Diana no muestra la casilla y no envía nada.
 
@@ -19,6 +27,42 @@ Ya está desplegado: `https://diana-stats.diana-app.workers.dev` (recibe en `/v1
 `/v1/summary`). La base de datos `diana-stats` es la de `wrangler.toml`. La variable del repo
 `DIANA_STATS_URL` ya apunta a `/v1/session`, así que las compilaciones de la CI muestran la casilla. Los pasos de abajo solo
 hacen falta para montarlo de nuevo en otra cuenta.
+
+## Actualización del 17/12/2026 (instalaciones activas y aparatos de pruebas)
+
+Hay que hacerlo **una vez, antes de fusionar** el PR que trae esta sección (si no, la casilla de
+pruebas no se nota y los avisos diarios reciben un 404 y se pierden). En PowerShell:
+
+```powershell
+cd C:\moonlight\stats-server
+git pull
+# 1. Primero la base de datos: añade la columna tester y la tabla pings
+npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/002-pings-y-pruebas.sql --yes
+# 2. Después el Worker nuevo
+npx --yes wrangler@4 deploy
+# 3. Comprobar: debe salir "tester_sessions" y "active"
+Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/summary | ConvertTo-Json -Depth 5
+```
+
+El orden importa: el Worker nuevo consulta la columna `tester` y fallaría en una base sin migrar.
+
+## Cifras de GitHub (descargas y visitas)
+
+GitHub solo guarda 14 días de visitas y borra los contadores de descargas al borrar una release
+(la CI solo deja las 3 últimas). `.github/scripts/archive_github_stats.sh` los guarda en la rama
+`estadisticas` (`stats/github.md`, `stats/descargas.json`, `stats/trafico.json`), sumando a lo de
+antes: cada lunes desde `stats-summary.yml` y en cada release justo antes de borrar las viejas (si
+no puede guardar, no borra). Las descargas se leen con el token de la propia CI. Las visitas
+necesitan un token aparte, porque el de la CI no puede leer el tráfico:
+
+1. GitHub → *Settings → Developer settings → Fine-grained tokens → Generate new token*.
+   Solo el repositorio `moonlight-android`, permiso **Administration: Read-only** y nada más.
+   Caducidad: la más larga que te deje (y apúntate renovarlo).
+2. En el repo: *Settings → Secrets and variables → Actions → New repository secret*,
+   nombre `DIANA_TRAFFIC_TOKEN`, y pega el token.
+
+Sin ese secreto, solo se guardan las descargas. Las descargas incluyen tus aparatos y las
+actualizaciones desde la app; los clones son casi todos de la CI y no miden uso.
 
 ## Cómo funciona todo junto
 
