@@ -21,6 +21,21 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 9. [Anonymous stats](#anonymous-stats)
 10. [Credits](#credits)
 
+**[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/elestopa/moonlight-android/issues/new/choose)
+
+## Contents
+
+1. [Install](#install)
+2. [Key settings](#key-settings)
+3. [Network and router: if it stutters](#network-and-router-if-it-stutters)
+4. [Playing away from home](#playing-away-from-home)
+5. [Shortcuts](#shortcuts)
+6. [Measured](#measured)
+7. [What's new](#whats-new)
+8. [Bugs or new devices](#bugs-or-new-devices)
+9. [Anonymous stats](#anonymous-stats)
+10. [Credits](#credits)
+
 ---
 
 ## Install
