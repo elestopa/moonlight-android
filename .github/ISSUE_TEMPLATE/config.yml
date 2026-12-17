@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: "Works on my device / Funciona en mi aparato"
+    url: https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device
+    about: "Say how Diana runs on your device, without opening an issue / Cuenta qué tal va Diana en tu aparato"

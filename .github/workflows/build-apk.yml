@@ -188,12 +188,23 @@ jobs:
             --notes-file release/notes.md \
             $FLAGS
 
+      # Before deleting releases, save their download counts in the "estadisticas" branch:
+      # GitHub loses them with the release. If saving fails, the cleanup waits for the next build.
+      - name: Guardar contadores de descargas
+        id: counts
+        if: env.DIANA_KEYSTORE != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir') || (github.event_name == 'workflow_dispatch' && (inputs.canal == 'pruebas' || (inputs.canal == 'estable' && github.ref == 'refs/heads/moonlight-noir'))))
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/archive_github_stats.sh
+
       # Keep only the 3 newest stable releases and the 3 newest test (prerelease) ones, and
       # drop any from the old format (versioned diana-N-<abi>.apk files). Test releases older
       # than the newest stable one go too: the stable one already has their changes.
       # Deleting the tag too keeps the list clean.
+      # The counts were saved just above, so deleting no longer loses them.
       - name: Limpiar releases antiguas
-        if: env.DIANA_KEYSTORE != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir') || (github.event_name == 'workflow_dispatch' && (inputs.canal == 'pruebas' || (inputs.canal == 'estable' && github.ref == 'refs/heads/moonlight-noir'))))
+        if: steps.counts.outcome == 'success' && (env.DIANA_KEYSTORE != '' && ((github.event_name == 'push' && github.ref == 'refs/heads/moonlight-noir') || (github.event_name == 'workflow_dispatch' && (inputs.canal == 'pruebas' || (inputs.canal == 'estable' && github.ref == 'refs/heads/moonlight-noir')))))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
