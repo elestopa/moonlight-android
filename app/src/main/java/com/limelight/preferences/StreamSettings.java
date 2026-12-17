@@ -942,6 +942,10 @@ public class StreamSettings extends AppCompatActivity {
                     if (_pref.getParent() != null) {
                         _pref.getParent().removePreference(_pref);
                     }
+                    Preference tester = findPreference(AnonymousStats.TESTER_PREF_STRING);
+                    if (tester != null && tester.getParent() != null) {
+                        tester.getParent().removePreference(tester);
+                    }
                 } else {
                     _pref.setOnPreferenceChangeListener((preference, newValue) -> {
                         AnonymousStats.setEnabled(preference.getContext(), Boolean.TRUE.equals(newValue));

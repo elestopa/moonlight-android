@@ -3,7 +3,9 @@
     <string name="title_session_advice">Suggest settings after playing</string>
     <string name="summary_session_advice">Diana keeps the latency and frame rate of each session on this device and tells you when another option would be clearly faster. Nothing is sent.</string>
     <string name="title_anonymous_stats">Send anonymous stats to improve Diana</string>
-    <string name="summary_anonymous_stats">After each session: device model and chip, Android and Diana versions, video settings, latency, frame rate, frames lost and Wi-Fi or cable. Never your IP, PC name or games.</string>
+    <string name="summary_anonymous_stats">After each session: device model and chip, Android and Diana versions, video settings, latency, frame rate, frames lost and Wi-Fi or cable. And at most one note a day that Diana was used (version and device type), to count installs in use. Never your IP, PC name, games or any ID.</string>
+    <string name="title_stats_tester">This is a test device</string>
+    <string name="summary_stats_tester">For Diana\'s development: its sends don\'t count in the public summary.</string>
     <string name="title_clear_session_stats">Forget saved measurements</string>
     <string name="summary_clear_session_stats">Deletes the session history kept on this device.</string>
     <string name="session_stats_cleared">Measurements deleted</string>
