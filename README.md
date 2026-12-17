@@ -84,7 +84,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Bugs or new devices
 
-*Settings → Other → GitHub report* builds a report with no private data, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions).
+*Settings → Other → GitHub report* builds a report with no private data, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 
 ## Credits
 
