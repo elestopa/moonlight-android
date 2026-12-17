@@ -951,7 +951,54 @@ public class StreamSettings extends AppCompatActivity {
                         AnonymousStats.setEnabled(preference.getContext(), Boolean.TRUE.equals(newValue));
                         return true;
                     });
+                    // "This is a test device" is for Diana's developer only: a normal user who ticked it
+                    // would drop their sessions from the public summary. Hidden until the version entry
+                    // is pressed 7 times; still shown if it was ticked before this change
+                    Preference tester = findPreference(AnonymousStats.TESTER_PREF_STRING);
+                    if (tester != null) {
+                        tester.setVisible(AnonymousStats.isTesterOptionVisible(requireContext()));
+                    }
                 }
+            }
+
+            _pref = findPreference("pref_app_version");
+            if (_pref != null) {
+                _pref.setSummary("Diana " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
+                // Plain clickable Preference: reachable and pressable with a TV remote's D-pad and OK
+                final int[] presses = {0};
+                final Toast[] lastToast = {null};
+                _pref.setOnPreferenceClickListener(preference -> {
+                    Preference tester = findPreference(AnonymousStats.TESTER_PREF_STRING);
+                    if (tester == null) {
+                        // No stats receiver in this build: nothing to unlock
+                        return true;
+                    }
+                    String message = null;
+                    if (tester.isVisible()) {
+                        if (presses[0]++ == 0) {
+                            message = getString(R.string.stats_tester_already_unlocked);
+                        }
+                    } else {
+                        presses[0]++;
+                        int left = 7 - presses[0];
+                        if (left <= 0) {
+                            AnonymousStats.unlockTesterOption(requireContext());
+                            tester.setVisible(true);
+                            presses[0] = 1;
+                            message = getString(R.string.stats_tester_unlocked);
+                        } else if (left <= 4) {
+                            message = getString(R.string.stats_tester_steps_left, left);
+                        }
+                    }
+                    if (message != null) {
+                        if (lastToast[0] != null) {
+                            lastToast[0].cancel();
+                        }
+                        lastToast[0] = Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT);
+                        lastToast[0].show();
+                    }
+                    return true;
+                });
             }
             // TCL TVs: start the Miracast receiver again after a force stop (experimental)
             _pref = findPreference("pref_miracast_reactivate");
