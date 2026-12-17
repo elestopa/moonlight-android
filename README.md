@@ -172,7 +172,13 @@ Thank you all!
 
 ## Support Diana
 
-Diana is and will stay **free and open source (GPL v3)**: no ads, no paid features, nothing locked. If it's useful to you and you want to say thanks, you can make a **voluntary donation** via [PayPal](https://paypal.me/elestopa). It's entirely optional and changes nothing in the app.
+Diana is and will stay **free and open source (GPL v3)**: no ads, no paid features, nothing locked. If it's useful to you and you want to say thanks, you can make a **voluntary donation** via [PayPal](https://paypal.me/elestopa).
+
+To be fully transparent:
+- **The money goes to elestopa personally**, the person who maintains Diana. Not to Moonlight, Artemis, Artemide, Apollo or Sunshine.
+- **It is used for** development time and test devices (phones, TVs, streaming sticks).
+- **Donating gives you nothing extra**: no features, no priority, no advantage. Diana is exactly the same whether you donate or not.
+- **Donations and the [anonymous stats](#anonymous-stats) are unrelated**: the stats are optional, carry no personal data and are never linked to a donation.
 
 Diana is an unofficial fork, not affiliated with Moonlight, Artemis or Apollo. The projects it builds on deserve the support too: Moonlight and Apollo don't take donations, so a star on GitHub, a good bug report or code is the best way to help them. Sunshine accepts them through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
 

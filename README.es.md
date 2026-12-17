@@ -172,7 +172,13 @@ En el PC, Diana funciona con [Apollo](https://github.com/ClassicOldSong/Apollo) 
 
 ## Apoyar a Diana
 
-Diana es y seguirá siendo **gratis y de código abierto (GPL v3)**: sin anuncios, sin funciones de pago, sin nada bloqueado. Si te resulta útil y quieres dar las gracias, puedes hacer una **donación voluntaria** por [PayPal](https://paypal.me/elestopa). Es totalmente opcional y no cambia nada en la app.
+Diana es y seguirá siendo **gratis y de código abierto (GPL v3)**: sin anuncios, sin funciones de pago, sin nada bloqueado. Si te resulta útil y quieres dar las gracias, puedes hacer una **donación voluntaria** por [PayPal](https://paypal.me/elestopa).
+
+Para ser totalmente transparente:
+- **El dinero va a elestopa como persona**, quien mantiene Diana. No va a Moonlight, Artemis, Artemide, Apollo ni Sunshine.
+- **Se usa para** tiempo de desarrollo y aparatos de prueba (móviles, teles, sticks).
+- **Donar no da nada extra**: ni funciones, ni prioridad, ni ventajas. Diana es exactamente igual dones o no.
+- **Las donaciones y las [estadísticas anónimas](#estadísticas-anónimas) no tienen relación**: las estadísticas son opcionales, no llevan datos personales y nunca se asocian a una donación.
 
 Diana es un fork no oficial, sin relación con Moonlight, Artemis ni Apollo. Los proyectos en los que se basa también merecen apoyo: Moonlight y Apollo no aceptan donaciones, así que una estrella en GitHub, un buen aviso de fallo o código es la mejor forma de ayudarlos. Sunshine las acepta por [GitHub Sponsors](https://github.com/sponsors/LizardByte) y [Patreon](https://www.patreon.com/LizardByte).
 
