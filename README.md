@@ -20,21 +20,7 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 8. [Bugs or new devices](#bugs-or-new-devices)
 9. [Anonymous stats](#anonymous-stats)
 10. [Credits](#credits)
-
-**[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/elestopa/moonlight-android/issues/new/choose)
-
-## Contents
-
-1. [Install](#install)
-2. [Key settings](#key-settings)
-3. [Network and router: if it stutters](#network-and-router-if-it-stutters)
-4. [Playing away from home](#playing-away-from-home)
-5. [Shortcuts](#shortcuts)
-6. [Measured](#measured)
-7. [What's new](#whats-new)
-8. [Bugs or new devices](#bugs-or-new-devices)
-9. [Anonymous stats](#anonymous-stats)
-10. [Credits](#credits)
+11. [Support Diana](#support-diana)
 
 ---
 
@@ -181,5 +167,13 @@ On the PC, Diana works with [Apollo](https://github.com/ClassicOldSong/Apollo) (
 **License:** [GNU GPL v3](LICENSE.txt), inherited from Moonlight. Every author's copyright notices are kept; Diana's changes are released under the same license. The credits are also in the app, under *Settings → About → Credits and license*.
 
 Thank you all!
+
+[↑ Contents](#contents)
+
+## Support Diana
+
+Diana is and will stay **free and open source (GPL v3)**: no ads, no paid features, nothing locked. If it's useful to you and you want to say thanks, you can make a **voluntary donation** via [PayPal](https://paypal.me/elestopa). It's entirely optional and changes nothing in the app.
+
+Diana is an unofficial fork, not affiliated with Moonlight, Artemis or Apollo. The projects it builds on deserve the support too: Moonlight and Apollo don't take donations, so a star on GitHub, a good bug report or code is the best way to help them. Sunshine accepts them through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
 
 [↑ Contents](#contents)

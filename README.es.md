@@ -20,21 +20,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 8. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
 9. [Estadísticas anónimas](#estadísticas-anónimas)
 10. [Créditos](#créditos)
-
-**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](https://github.com/elestopa/moonlight-android/issues/new/choose)
-
-## Índice
-
-1. [Instalar](#instalar)
-2. [Ajustes clave](#ajustes-clave)
-3. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
-4. [Jugar fuera de casa](#jugar-fuera-de-casa)
-5. [Atajos](#atajos)
-6. [Medido](#medido)
-7. [Novedades](#novedades)
-8. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
-9. [Estadísticas anónimas](#estadísticas-anónimas)
-10. [Créditos](#créditos)
+11. [Apoyar a Diana](#apoyar-a-diana)
 
 ---
 
@@ -168,7 +154,6 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ## Créditos
 
-<<<<<<< HEAD
 Diana existe gracias al trabajo de mucha gente. Su código viene, en este orden, de:
 
 | Proyecto | Autores | Qué aporta |
@@ -182,8 +167,13 @@ En el PC, Diana funciona con [Apollo](https://github.com/ClassicOldSong/Apollo) 
 **Licencia:** [GNU GPL v3](LICENSE.txt), heredada de Moonlight. Se conservan los avisos de copyright de cada autor; los cambios de Diana se publican con la misma licencia. Los créditos también están en la app, en *Ajustes → Acerca de → Créditos y licencia*.
 
 ¡Gracias a todos!
-=======
-Moonlight (Cameron Gutman y colaboradores), Artemis (ClassicOldSong) y Artemide (DerFlacco: RFI y claves MediaTek, LFR y afinidad de CPU). Licencia GPLv3, igual que Moonlight.
->>>>>>> origin/moonlight-noir
+
+[↑ Índice](#índice)
+
+## Apoyar a Diana
+
+Diana es y seguirá siendo **gratis y de código abierto (GPL v3)**: sin anuncios, sin funciones de pago, sin nada bloqueado. Si te resulta útil y quieres dar las gracias, puedes hacer una **donación voluntaria** por [PayPal](https://paypal.me/elestopa). Es totalmente opcional y no cambia nada en la app.
+
+Diana es un fork no oficial, sin relación con Moonlight, Artemis ni Apollo. Los proyectos en los que se basa también merecen apoyo: Moonlight y Apollo no aceptan donaciones, así que una estrella en GitHub, un buen aviso de fallo o código es la mejor forma de ayudarlos. Sunshine las acepta por [GitHub Sponsors](https://github.com/sponsors/LizardByte) y [Patreon](https://www.patreon.com/LizardByte).
 
 [↑ Índice](#índice)
