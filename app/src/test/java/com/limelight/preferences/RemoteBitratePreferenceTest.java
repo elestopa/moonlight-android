@@ -1,7 +1,7 @@
 package com.limelight.preferences;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertNotNull;
 
 import android.app.Activity;
 import android.view.ContextThemeWrapper;
@@ -47,7 +47,7 @@ public class RemoteBitratePreferenceTest {
     }
 
     @Test
-    public void meteredBitrateSettingIsGone() {
-        assertNull(inflate().findPreference("seekbar_metered_bitrate_kbps"));
+    public void meteredBitrateSettingIsBack() {
+        assertNotNull(inflate().findPreference("seekbar_metered_bitrate_kbps"));
     }
 }

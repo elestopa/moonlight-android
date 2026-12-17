@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcuts_help_title">Ayuda: atajos y ajustes</string>
+    <string name="shortcuts_help_summary">Todas las combinaciones del mando, el mando de la tele, el teclado y la pantalla táctil, y para qué sirve cada ajuste importante.</string>
+    <string name="shortcuts_help_close">Cerrar</string>
+    <string name="shortcuts_help_disabled_note">(Los atajos Select + Start + L1/R1 están desactivados en Ajustes del mando.)</string>
+
+    <string name="shortcuts_menu_title">Accesos directos</string>
+    <string name="shortcuts_menu_resume">Volver al juego</string>
+    <string name="shortcuts_menu_full">Menú completo…</string>
+
+    <string name="title_gamepad_shortcuts">Atajos del mando (Select + Start + L1/R1)</string>
+    <string name="summary_gamepad_shortcuts">Mantén L1 y pulsa Select + Start para abrir los accesos directos; con R1 en vez de L1, muestra u oculta las estadísticas. El juego no recibe esos botones.</string>
+
+    <string name="shortcuts_section_gamepad">Mando de juego</string>
+    <string name="shortcuts_gamepad">• L1 + Select + Start: accesos directos (estadísticas, teclado, mando como ratón, menú completo, esta ayuda, desconectar o cerrar el juego).\n   Cómo: mantén L1, luego Select, pulsa Start y suelta los tres; el menú sale al soltar. Así el PC no nota nada. En un mando de PlayStation, Select es Share y Start es Options.\n• R1 + Select + Start: mostrar u ocultar las estadísticas.\n• L1 + R1 + Select + Start: desconectar. El juego sigue abierto en el PC.\n• Select + Start: botón Guía (Xbox/PS) si tu mando no lo tiene.\n• Mantener Start 1 segundo: mando como ratón, si está activado «Usar el mando como ratón». Stick para mover, A clic, B clic derecho.\n• Dos toques en Start, manteniendo el segundo: menú completo, si está activado «Menú Atrás».\n• Mandos sin Select: Start + L1 hace de Select y Start + R1 de Guía.\n• Mando que se hace pasar por uno de PlayStation: Select + L1 es el clic del panel táctil.</string>
+
+    <string name="shortcuts_section_remote">Mando de la tele</string>
+    <string name="shortcuts_remote">• Atrás: menú completo, si está activado «Menú Atrás». Si no, sale de la partida.\n• En los menús: flechas para moverte, OK para elegir y Atrás para volver.</string>
+
+    <string name="shortcuts_section_keyboard">Teclado</string>
+    <string name="shortcuts_keyboard">• Ctrl + Alt + Mayús + Q: desconectar.\n• Ctrl + Alt + Mayús + S: mostrar u ocultar las estadísticas.\n• Ctrl + Alt + Mayús + Z: soltar o volver a capturar el ratón.\n• Ctrl + Alt + Mayús + C: mostrar u ocultar el cursor del móvil.</string>
+
+    <string name="shortcuts_section_touch">Pantalla táctil</string>
+    <string name="shortcuts_touch">• Tocar con 2 dedos: clic derecho.\n• Tocar con 3 dedos: teclado del sistema.\n• Tocar con 4 dedos: teclado completo en pantalla.\n• Tocar con 5 dedos: menú completo, si está activado «Menú Atrás».\n• Botón flotante: abre el menú (se activa en Configuración de la interfaz).</string>
+
+    <string name="shortcuts_section_settings">Ajustes más importantes</string>
+    <string name="shortcuts_settings">• Configuraciones optimizadas: perfiles listos para tu aparato (Recomendada, Wifi flojo y, según el aparato, Menos retardo o Más fluidez, y Más nitidez 4K). No se aplica nada hasta que confirmas.\n• Ajustes recomendados para este aparato: lo que Diana ha elegido para tu móvil o tele. Úsalo si algo va mal después de tocar ajustes.\n• Seleccionar resolución y Fotogramas por segundo: más es más nítido y fluido, pero pide más red y más aparato. En teles, la resolución de la tele y 60 fps.\n• Bitrate de vídeo: calidad de imagen. En casa por cable o Wi-Fi 5 GHz, 20–50 Mbps va bien. Si ves cortes, bájalo.\n• Códec de vídeo: HEVC (H.265) suele ser lo mejor; AV1 solo si tu aparato lo decodifica por hardware.\n• Ritmo de fotogramas: «Preferir la menor latencia posible» para responder antes; «Equilibrado» si notas tirones.\n• Estadísticas durante la transmisión: útiles para medir, pero añaden algo de latencia (unos 17 ms en un Fire TV). Mejor abrirlas solo un momento con R1 + Select + Start.\n• Sonido envolvente: «Automático» pone 5.1 si la tele o la barra lo admiten; también puedes forzar estéreo, 5.1 o 7.1.\n• Reproducir audio en PC: déjalo apagado para que el sonido salga por aquí.\n• Usar el mando como ratón: permite manejar el escritorio del PC con el mando.\n• Menú Atrás: que el botón Atrás abra el menú en vez de salir.\n• Atajos del mando: activa o desactiva Select + Start + L1/R1.\n• Desconectar si no se usa: cierra la conexión tras un rato sin tocar nada (60 s de aviso; cualquier botón lo cancela).\n• Canal de actualizaciones: «Estable» para el día a día; «Pruebas» recibe versiones nuevas antes, pero pueden fallar.\n• Si se corta la red durante la partida, Diana intenta volver sola durante un minuto. Atrás lo cancela.</string>
+</resources>

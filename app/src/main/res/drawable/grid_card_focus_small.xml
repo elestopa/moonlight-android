@@ -3,7 +3,7 @@
     <item android:state_selected="true">
         <shape android:shape="rectangle">
             <corners android:radius="6dp" />
-            <stroke android:width="2dp" android:color="#FFFFFFFF" />
+            <stroke android:width="2dp" android:color="@color/diana_focus_ring" />
         </shape>
     </item>
     <item android:drawable="@android:color/transparent" />

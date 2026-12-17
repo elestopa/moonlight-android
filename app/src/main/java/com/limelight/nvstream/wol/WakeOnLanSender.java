@@ -6,10 +6,19 @@ import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.net.HttpURLConnection;
 import java.net.InetAddress;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Scanner;
+
+import android.util.Base64;
 
 import com.limelight.LimeLog;
 import com.limelight.nvstream.http.ComputerDetails;
@@ -32,6 +41,15 @@ public class WakeOnLanSender {
 
     public static final String PREF_WOL_PORT = "edit_wol_port";
     public static final String PREF_WOL_HOST = "edit_wol_host";
+    public static final String PREF_WOL_URL = "edit_wol_url";
+
+    // Don't hit the relay again for the same PC within this time (the shortcut
+    // path retries the wake up to 10 times while it polls).
+    private static final long RELAY_MIN_INTERVAL_MS = 20000;
+    private static final Map<String, Long> lastRelayCall = new HashMap<>();
+
+    /** Result of a wake attempt through the HTTP relay. */
+    public enum RelayResult { NOT_CONFIGURED, SKIPPED_RECENT, OK, FAILED }
 
     private static void sendPacketsForAddress(InetAddress address, int httpPort, DatagramSocket sock, byte[] payload) throws IOException {
         IOException lastException = null;
@@ -87,9 +105,10 @@ public class WakeOnLanSender {
     /**
      * Sends the magic packet using the optional settings for waking the PC over the
      * Internet: an extra UDP port forwarded on the router and an extra address
-     * (DDNS name or public IP). Both are empty by default.
+     * (DDNS name or public IP). Both are empty by default. Also calls the HTTP
+     * relay when one is set (see sendViaRelay). Blocking: call it off the UI thread.
      */
-    public static void sendWolPacket(Context context, ComputerDetails computer) throws IOException {
+    public static RelayResult sendWolPacket(Context context, ComputerDetails computer) throws IOException {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         int port = 0;
         try {
@@ -97,7 +116,120 @@ public class WakeOnLanSender {
         } catch (NumberFormatException ignored) {
         }
         String host = prefs.getString(PREF_WOL_HOST, "").trim();
-        sendWolPacket(computer, host.isEmpty() ? null : host, port);
+
+        IOException udpException = null;
+        try {
+            sendWolPacket(computer, host.isEmpty() ? null : host, port);
+        } catch (IOException e) {
+            udpException = e;
+        }
+
+        // The magic packet can't cross the router on its own, so also ask the
+        // always-on device at home (if configured) to send it for us.
+        RelayResult relay = sendViaRelay(prefs.getString(PREF_WOL_URL, ""), computer);
+        if (udpException != null && relay != RelayResult.OK && relay != RelayResult.SKIPPED_RECENT) {
+            throw udpException;
+        }
+        return relay;
+    }
+
+    /**
+     * Asks a device that is always on at home (Home Assistant, a router, a Raspberry Pi...)
+     * to send the magic packet.
+     * Sends an HTTP POST with a JSON body {"mac": "...", "name": "..."}, then a plain GET if the
+     * POST isn't accepted.
+     * {mac} and {name} in the URL are replaced too, and user:password@ in the URL is sent
+     * as HTTP Basic authentication. Blocking: call it off the UI thread.
+     */
+    public static RelayResult sendViaRelay(String urlTemplate, ComputerDetails computer) {
+        if (urlTemplate == null || urlTemplate.trim().isEmpty() || computer.macAddress == null) {
+            return RelayResult.NOT_CONFIGURED;
+        }
+
+        String mac = computer.macAddress.toUpperCase(Locale.ROOT);
+        synchronized (lastRelayCall) {
+            Long last = lastRelayCall.get(mac);
+            long now = System.currentTimeMillis();
+            if (last != null && now - last < RELAY_MIN_INTERVAL_MS) {
+                return RelayResult.SKIPPED_RECENT;
+            }
+            lastRelayCall.put(mac, now);
+        }
+
+        String name = computer.name != null ? computer.name : "";
+        try {
+            String urlString = urlTemplate.trim()
+                    .replace("{mac}", mac)
+                    .replace("{name}", java.net.URLEncoder.encode(name, "UTF-8"));
+            if (!urlString.contains("://")) {
+                urlString = "http://" + urlString;
+            }
+            URL url = new URL(urlString);
+
+            // POST with JSON for Home Assistant and similar. Some services and simple
+            // web scripts only take a plain GET,
+            // so fall back to it if the POST isn't accepted.
+            for (String method : new String[] {"POST", "GET"}) {
+                int code = relayRequest(url, method, mac, name);
+                LimeLog.info("WoL relay answered HTTP " + code + " to " + method);
+                if (code >= 200 && code < 300) {
+                    return RelayResult.OK;
+                }
+            }
+        } catch (Exception e) {
+            LimeLog.warning("WoL relay failed: " + e);
+        }
+
+        // Let the user retry right away after a failure
+        synchronized (lastRelayCall) {
+            lastRelayCall.remove(mac);
+        }
+        return RelayResult.FAILED;
+    }
+
+    private static int relayRequest(URL url, String method, String mac, String name) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        try {
+            conn.setConnectTimeout(5000);
+            conn.setReadTimeout(5000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestMethod(method);
+            if (url.getUserInfo() != null) {
+                String auth = Base64.encodeToString(
+                        java.net.URLDecoder.decode(url.getUserInfo(), "UTF-8").getBytes(StandardCharsets.UTF_8),
+                        Base64.NO_WRAP);
+                conn.setRequestProperty("Authorization", "Basic " + auth);
+            }
+
+            if ("POST".equals(method)) {
+                String body = "{\"mac\":\"" + mac + "\",\"name\":\"" + jsonEscape(name) + "\"}";
+                byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.setFixedLengthStreamingMode(bytes.length);
+                try (OutputStream out = conn.getOutputStream()) {
+                    out.write(bytes);
+                }
+            }
+
+            return conn.getResponseCode();
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private static String jsonEscape(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (c == '"' || c == '\\') {
+                sb.append('\\').append(c);
+            } else if (c < 0x20) {
+                sb.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     public static void sendWolPacket(ComputerDetails computer) throws IOException {

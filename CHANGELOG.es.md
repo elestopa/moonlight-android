@@ -6,6 +6,57 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Bitrate fuera de casa sin límite
+- En *Automático*, fuera de casa se usa tu bitrate normal desde el primer momento. Ya no empieza más bajo ni se queda en 20 Mbps. Si quieres un tope, pon un valor en *Bitrate de vídeo fuera de casa*.
+- Vuelve *Bitrate en redes de datos limitados*: con datos móviles o compartiendo datos usa una cuarta parte del bitrate normal (o el valor que pongas). Si además hay tope fuera de casa, se usa el más bajo.
+
+### Encender el PC desde fuera de casa
+- Nueva opción *Encender por Internet: URL de ayuda*: Diana pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que encienda el PC. Funciona aunque el router no deje pasar el paquete de encendido, y con Tailscale sin abrir puertos. Al pulsar *Encender PC* te dice si el aparato de casa respondió.
+
+### Enviar informes desde la tele
+- *Ajustes → Otros → Enviar un informe*: el botón *Subir y ver QR* sube el informe y la tele enseña un QR y un enlace corto (dpaste.com/…) para abrirlo en el móvil. Sin cuenta ni contraseña, y se borra solo a los 7 días.
+- *QR sin internet*: el texto del informe va dentro del QR (en varias partes si es largo) y no sale nada de la tele.
+- El *Informe de fallo* ya no es igual que el de dispositivo: añade el último cierre inesperado, cómo se cerró la app las últimas veces y los últimos avisos y errores, sin IPs, correos ni identificadores.
+- La duración de la última sesión sale en minutos y segundos (antes una sesión de menos de un minuto salía como «0 min»).
+
+### Configuraciones optimizadas
+- Primer apartado de *Vídeo*: perfiles listos para tu aparato (*Recomendada*, *Menos retardo* o *Más fluidez*, *Más nitidez 4K* si tu tele y tu aparato pueden, y *Wifi flojo o fuera de casa*). Cada uno enseña lo que cambia y no se aplica nada hasta que confirmas.
+- En la TCL, la recomendada pasa a 1440p HEVC a 30 Mbps: 60 fps estables y unos 56 ms. En Fire TV avisa de poner la tele en modo Juego.
+
+### Ajustes por juego
+- Mantén pulsado un juego y elige *Ajustes de este juego*: resolución, fps, bitrate, códec y ritmo de fotogramas solo para ese juego de ese PC. Lo que no toques sale de los ajustes normales (los optimizados de tu aparato). Al lanzarlo, un aviso corto dice qué se aplica.
+- *Proteger la partida abierta* (activado): si reanudas un juego que sigue abierto en el PC y has cambiado resolución o fps, Diana reanuda con los de antes y te lo dice, sin preguntar. Así Apollo no cambia la pantalla virtual con el juego abierto (pantallazo azul con NVIDIA).
+
+### Seguir jugando desde el inicio
+- Tus últimos 5 juegos salen en la pantalla de inicio de la tele para abrirlos con un clic del mando: en Google TV y Android TV en la fila «Seguir viendo», y en Fire TV como recomendaciones de Diana. Se puede quitar en Ajustes → Otros.
+
+### Más fluidez en teles
+- En la TCL, de 3 o 4 microtirones cada 10 segundos a unos 3 a 5 por minuto: el vídeo se recibe con prioridad alta y Diana vuelve a medir el refresco de la tele al conectar.
+
+### Si se corta la red
+- Durante la partida, Diana intenta volver sola durante un minuto («Reconectando…»). Atrás lo cancela.
+- El acceso directo del canal de inicio ya no se queda en una pantalla vacía si el PC tarda en responder.
+
+### Mando y atajos
+- **L1 + Select + Start**: menú de accesos directos. **R1 + Select + Start**: estadísticas. El juego no recibe esos botones. Se pueden desactivar en Ajustes del mando.
+- *Ayuda: atajos y ajustes*, arriba del todo en Ajustes, con todas las combinaciones y para qué sirve cada ajuste importante.
+- Arreglos traídos de Moonlight y Artemis: vibración del mando, mandos Xbox Elite 2 y Series X|S por Bluetooth, tecla «+», y clic central con 3 dedos en el trackpad.
+
+### Más cosas
+- *Desconectar si no se usa*: tras 30 minutos sin tocar nada (se puede cambiar), avisa 60 segundos y cierra la conexión.
+- Sonido *Automático*: 5.1 si la tele o la barra lo admiten, estéreo si no. Quien tenía estéreo pasa una vez a automático; si en tu Fire TV el sonido va retrasado, vuelve a ponerlo en estéreo.
+- Estadísticas en pantalla más ligeras, en una sola línea por defecto.
+- En la tele, el elemento seleccionado se ve con un borde violeta en menús y ventanas.
+
+### Canal de actualizaciones
+- Ajuste nuevo *Canal de actualizaciones*: **Estable** (lo de siempre) o **Pruebas**, que recibe versiones nuevas antes que nadie para probarlas en un aparato sin que lleguen a todos.
+- El aviso de nueva versión enseña las novedades en español, y avisa cuando es una versión de pruebas.
+
+### Aviso de nueva versión en el móvil
+- Una vez al día, Diana mira si hay versión nueva y te avisa con una notificación sin sonido, aunque no la abras. Al tocarla se abre el aviso con las novedades y el botón **Actualizar**. Es una consulta pequeña al día, solo con red y sin batería baja.
+- Si dices *Más tarde*, en la lista de PCs queda un botón **Actualizar a Diana N** hasta que actualices u omitas esa versión.
+- Se puede quitar en *Ajustes → Otros → Avisar de nuevas versiones*. En las teles no cambia nada: el aviso sigue saliendo al abrir Diana.
+
 ### Diana aprende de tus partidas
 - Al acabar cada partida, Diana guarda en el aparato la latencia, los fps mostrados y los fotogramas perdidos. Si otra opción de *Ritmo de fotogramas* fue claramente más rápida con los mismos ajustes (por ejemplo, en el Fire TV 4K Max: unos 105 ms con Equilibrado y unos 60 con *Preferir la menor latencia posible*), te lo dice al volver a la lista y lo cambia si aceptas. No se envía nada.
 - *Preferir la menor latencia posible* pasa a ser lo recomendado en casi todos los aparatos (Dimensity: de 19 a 8 ms; Fire TV 4K Max: de unos 105 a unos 60 ms). *Equilibrado* queda solo en TVs Realtek como la TCL.

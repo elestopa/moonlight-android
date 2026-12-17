@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="profileAccent">#FF4081</color>
+
+    <!-- Diana focus style for TV, D-pad and gamepad: violet "aura" around the focused element.
+         The text keeps the same colour focused or not, so only the aura tells which one is selected. -->
+    <color name="diana_focus_ring">#C9A8FF</color>
+    <color name="diana_focus_fill">#4D7B3FE4</color>
+    <color name="diana_focus_pressed">#997B3FE4</color>
+    <color name="diana_focus_ripple">#557B3FE4</color>
+    <!-- Highlight of focused rows and ripples in Settings and dialogs (was the system grey) -->
+    <color name="diana_focus_highlight">#807B3FE4</color>
 </resources>

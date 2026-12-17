@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_home_continue_playing">Seguir jugando desde el inicio de la tele</string>
+    <string name="summary_home_continue_playing">Tus últimos juegos salen en la pantalla de inicio de Google TV, Android TV o Fire TV para abrirlos con un clic.</string>
+    <string name="home_continue_playing_description">Jugar en %1$s</string>
+    <string name="home_continue_playing_channel">Juegos recientes</string>
+</resources>

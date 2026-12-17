@@ -103,8 +103,19 @@ public class ShortcutHelper {
     }
 
     public void reportGameLaunched(ComputerDetails computer, NvApp app) {
-        tvChannelHelper.createTvChannel(computer);
-        tvChannelHelper.addGameToChannel(computer, app);
+        // Content provider and disk work: keep it off the main thread so the
+        // start of the stream is not delayed
+        new Thread(() -> {
+            try {
+                tvChannelHelper.createTvChannel(computer);
+                tvChannelHelper.addGameToChannel(computer, app);
+            } catch (Throwable t) {
+                LimeLog.warning("Could not update the TV channel: " + t);
+            }
+        }, "TvChannel").start();
+
+        // "Seguir jugando" on the Google TV / Android TV / Fire TV home screen
+        HomeScreenGames.reportGamePlayed(context, computer, app);
     }
 
     public void createAppViewShortcut(ComputerDetails computer, boolean forceAdd, boolean newlyPaired) {
@@ -185,6 +196,7 @@ public class ShortcutHelper {
 
     public void disableComputerShortcut(ComputerDetails computer, CharSequence reason) {
         tvChannelHelper.deleteChannel(computer);
+        HomeScreenGames.removeComputer(context, computer);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             // Delete the computer shortcut itself
             if (getInfoForId(computer.uuid) != null) {
@@ -205,6 +217,7 @@ public class ShortcutHelper {
 
     public void disableAppShortcut(ComputerDetails computer, NvApp app, CharSequence reason) {
         tvChannelHelper.deleteProgram(computer, app);
+        HomeScreenGames.removeGame(context, computer, app);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             String id = getShortcutIdForGame(computer, app);
             if (getInfoForId(id) != null) {

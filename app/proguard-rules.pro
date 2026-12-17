@@ -48,3 +48,6 @@
 
 # Diana: Game reads PreferenceConfiguration fields by reflection (forceTightThresholds)
 -keep class com.limelight.preferences.PreferenceConfiguration { *; }
+
+# "Seguir jugando" recents list is stored with Gson
+-keep class com.limelight.utils.HomeScreenGames$Recent {*;}
