@@ -6,6 +6,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Voluntary donations
+- A PayPal link in the README and in *Settings → About → Credits and license* for anyone who wants to support the project. It's optional: Diana stays free and GPL v3, with no ads or paid features.
+
 ### No bitrate limit away from home
 - On *Automatic*, away from home your normal bitrate is used from the start. It no longer starts lower or stays at 20 Mbps. To cap it, set a value in *Video bitrate away from home*.
 - *Video bitrate on metered networks* is back: on mobile data or a hotspot it uses a quarter of the normal bitrate (or the value you set). If there is also an away-from-home cap, the lower one is used.
