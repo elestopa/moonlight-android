@@ -69,6 +69,19 @@ public final class AnonymousStats {
         ed.apply();
     }
 
+    /** Set once the version entry in Settings has been pressed 7 times: shows the tester box */
+    static final String TESTER_UNLOCKED_PREF = "stats_tester_unlocked";
+
+    /** The tester box is hidden from the public: only shown once unlocked, or if it was already ticked */
+    static boolean isTesterOptionVisible(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return prefs.getBoolean(TESTER_UNLOCKED_PREF, false) || prefs.getBoolean(TESTER_PREF_STRING, false);
+    }
+
+    static void unlockTesterOption(Context context) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(TESTER_UNLOCKED_PREF, true).apply();
+    }
+
     static boolean isTester(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(TESTER_PREF_STRING, false);
     }
