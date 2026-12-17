@@ -338,11 +338,15 @@ public final class SelfUpdater {
             try {
                 PackageInstaller.SessionParams params =
                         new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                params.setAppPackageName(app.getPackageName());
+                // Locked to our package, or to Diana's new name when this is the old app
+                // (PackageMigration): Android refuses any other APK
+                final String target = PackageMigration.installTarget(app, release.packageName);
+                final boolean selfUpdate = target.equals(app.getPackageName());
+                params.setAppPackageName(target);
                 if (release.apkSize > 0) {
                     params.setSize(release.apkSize);
                 }
-                if (Build.VERSION.SDK_INT >= 31) {
+                if (Build.VERSION.SDK_INT >= 31 && selfUpdate) {
                     // Updating ourselves: Android 12+ can skip its prompt when it allows it
                     params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
                 }
@@ -355,7 +359,8 @@ public final class SelfUpdater {
                     throw new InterruptedException();
                 }
 
-                Intent status = new Intent(app, UpdateInstallReceiver.class).setAction(ACTION_INSTALL_STATUS);
+                Intent status = new Intent(app, UpdateInstallReceiver.class).setAction(ACTION_INSTALL_STATUS)
+                        .putExtra(UpdateInstallReceiver.EXTRA_TARGET, target);
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                 if (Build.VERSION.SDK_INT >= 31) {
                     // The installer fills in the status extras
