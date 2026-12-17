@@ -172,14 +172,18 @@ Thank you all!
 
 ## Support Diana
 
-Diana is and will stay **free and open source (GPL v3)**: no ads, no paid features, nothing locked. If it's useful to you and you want to say thanks, you can make a **voluntary donation** via [PayPal](https://paypal.me/elestopa).
+Hi, I'm elestopa, the person behind Diana. I started it because I wanted to play from my PC on my phone and my TVs with the lowest latency possible, and little by little it grew into this. Thank you so much for using it 💙
 
-To be fully transparent:
-- **The money goes to elestopa personally**, the person who maintains Diana. Not to Moonlight, Artemis, Artemide, Apollo or Sunshine.
-- **It is used for** development time and test devices (phones, TVs, streaming sticks).
-- **Donating gives you nothing extra**: no features, no priority, no advantage. Diana is exactly the same whether you donate or not.
-- **Donations and the [anonymous stats](#anonymous-stats) are unrelated**: the stats are optional, carry no personal data and are never linked to a donation.
+Diana is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If it's made your game nights better and you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and honestly, just using it and telling me how it runs already helps a lot.
 
-Diana is an unofficial fork, not affiliated with Moonlight, Artemis or Apollo. The projects it builds on deserve the support too: Moonlight and Apollo don't take donations, so a star on GitHub, a good bug report or code is the best way to help them. Sunshine accepts them through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
+I want to be fully transparent with you:
+- **The money comes to me, elestopa, personally.** It doesn't go to Moonlight, Artemis, Artemide, Apollo or Sunshine.
+- **I use it for** the hours I put into Diana and for test devices (phones, TVs, streaming sticks), so it works well on more of them.
+- **Donating gives you nothing extra**: no features, no priority, no advantage. Diana is exactly the same for everyone, whether you donate or not.
+- **Donations and the [anonymous stats](#anonymous-stats) have nothing to do with each other**: the stats are optional, carry no personal data and are never linked to a donation.
+
+Diana is an unofficial fork and isn't affiliated with Moonlight, Artemis or Apollo, but it wouldn't exist without them. If you want to support them too: Moonlight and Apollo don't take donations, so a star on GitHub, a good bug report or some code is the best way to thank them. Sunshine does accept them, through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
+
+Thanks for being here, really ❤️
 
 [↑ Contents](#contents)
