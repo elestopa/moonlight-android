@@ -52,6 +52,7 @@ import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.utils.HomeScreenGames;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
 import com.limelight.utils.SettingsBackup;
@@ -395,6 +396,24 @@ public class StreamSettings extends AppCompatActivity {
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_ui_settings");
                 category.removePreference(findPreference("checkbox_enable_pip"));
+            }
+
+            // "Seguir jugando" only makes sense on a TV home screen
+            Preference homeContinue = findPreference(HomeScreenGames.PREF_STRING);
+            if (homeContinue != null) {
+                if (!HomeScreenGames.isSupported(getActivity())) {
+                    PreferenceCategory category =
+                            (PreferenceCategory) findPreference("category_settings_misc");
+                    category.removePreference(homeContinue);
+                }
+                else {
+                    homeContinue.setOnPreferenceChangeListener((preference, newValue) -> {
+                        if (!(Boolean) newValue) {
+                            HomeScreenGames.clearAllAsync(preference.getContext());
+                        }
+                        return true;
+                    });
+                }
             }
 
             // Fire TV apps are not allowed to use WebViews or browsers, so hide the Help category
@@ -897,11 +916,20 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_shortcuts_help");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    com.limelight.utils.ShortcutsHelp.show(requireActivity());
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_device_setup");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    // Reload Settings after "Use these" so the screen shows the new values
-                    DeviceSetup.show(requireActivity(), () -> requireActivity().recreate());
+                    // Reload Settings after "Use these" so the screen shows the new values. recreate() crashed:
+                    // SettingsFragment has no empty constructor to be restored with
+                    DeviceSetup.show(requireActivity(), this::reloadSettings);
                     return true;
                 });
             }
@@ -950,6 +978,14 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_optimized_presets");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    OptimizedPresetsDialog.show(requireActivity(), this::reloadSettings);
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_full_range_test");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
@@ -959,11 +995,45 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            _pref = findPreference("seekbar_remote_bitrate_kbps");
-            int recommended = com.limelight.utils.AdaptiveRemoteBitrate.getLastRecommended(requireContext());
-            if (_pref != null && recommended > 0) {
-                _pref.setSummary(_pref.getSummary() + "\n" +
-                        getString(R.string.remote_bitrate_recommended, recommended / 1000f));
+            _pref = findPreference(com.limelight.utils.UpdateChecker.PREF_CHANNEL);
+            if (_pref != null) {
+                // Look right away on the new channel, once the choice is saved
+                _pref.setOnPreferenceChangeListener((preference, newValue) -> {
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                        if (isAdded()) {
+                            com.limelight.utils.UpdateChecker.checkNow(requireActivity());
+                        }
+                    });
+                    return true;
+                });
+            }
+
+            // Phones: daily update check with a notification
+            _pref = findPreference(com.limelight.utils.UpdateCheckJob.PREF_NOTIFY);
+            if (_pref != null) {
+                if (!com.limelight.utils.UpdateCheckJob.isSupported(requireActivity())) {
+                    PreferenceCategory category = findPreference("category_settings_misc");
+                    if (category != null) {
+                        category.removePreference(_pref);
+                    }
+                } else {
+                    _pref.setOnPreferenceChangeListener((preference, newValue) -> {
+                        // Apply once the new value is saved
+                        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                            if (!isAdded()) {
+                                return;
+                            }
+                            com.limelight.utils.UpdateCheckJob.sync(requireActivity());
+                            if ((Boolean) newValue && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    !com.limelight.utils.UpdateCheckJob.canNotify(requireActivity())) {
+                                // Asked by hand: Android shows its prompt unless the user chose
+                                // "Don't allow" twice; then it has to be allowed in Android's settings
+                                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4211);
+                            }
+                        });
+                        return true;
+                    });
+                }
             }
 
             _pref = findPreference("pref_device_report");

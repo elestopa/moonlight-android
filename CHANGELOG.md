@@ -6,6 +6,57 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### No bitrate limit away from home
+- On *Automatic*, away from home your normal bitrate is used from the start. It no longer starts lower or stays at 20 Mbps. To cap it, set a value in *Video bitrate away from home*.
+- *Video bitrate on metered networks* is back: on mobile data or a hotspot it uses a quarter of the normal bitrate (or the value you set). If there is also an away-from-home cap, the lower one is used.
+
+### Wake your PC from outside home
+- New *Wake over the Internet: relay URL* setting: Diana asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake the PC. It works even when the router drops the wake-up packet, and with Tailscale without opening ports. *Wake PC* tells you whether the device at home answered.
+
+### Keep playing from the home screen
+- Your last 5 games appear on the TV home screen so you can start them with one click: in the Google TV / Android TV "Continue watching" row, and as Diana recommendations on Fire TV. Can be turned off in Settings → Other.
+
+### Sending reports from a TV
+- *Settings → Misc → Send a report*: *Upload and show QR* uploads the report and the TV shows a QR and a short link (dpaste.com/…) to open it on a phone. No account or password, and it is deleted after 7 days.
+- *QR without internet*: the report text goes inside the QR (in several parts if long) and nothing leaves the TV.
+- The *Bug report* is no longer the same as the device report: it adds the last crash, how the app closed lately and the latest warnings and errors, without IPs, e-mails or IDs.
+- The last session's duration shows minutes and seconds (a session under a minute used to show as "0 min").
+
+### Optimized configurations
+- First item under *Video*: ready-made profiles for your device (*Recommended*, *Less delay* or *Smoother*, *Sharper 4K* if your TV and device can, and *Weak Wi-Fi or away from home*). Each one shows what it changes, and nothing is applied until you confirm.
+- On the TCL, the recommended one becomes 1440p HEVC at 30 Mbps: steady 60 fps and about 56 ms. On Fire TV it reminds you to put the TV in Game mode.
+
+### Per-game settings
+- Long-press a game and pick *Settings for this game*: resolution, fps, bitrate, codec and frame pacing for that game on that PC only. Anything you leave alone comes from the normal settings (your device's optimized ones). A short message on launch says what is applied.
+- *Protect the open game* (on): if you resume a game that is still open on the PC after changing resolution or fps, Diana resumes with the old ones and tells you, without asking. That way Apollo doesn't resize its virtual display with the game open (blue screen with NVIDIA).
+
+### Smoother on TVs
+- On the TCL, from 3 or 4 micro-stutters every 10 seconds to about 3 to 5 a minute: video is received at high priority and Diana re-measures the TV's refresh rate when connecting.
+
+### If the network drops
+- During a game, Diana tries to reconnect on its own for a minute ("Reconnecting…"). Back cancels it.
+- The home screen channel shortcut no longer stays on an empty screen if the PC is slow to answer.
+
+### Gamepad and shortcuts
+- **L1 + Select + Start**: shortcuts menu. **R1 + Select + Start**: stats. The game doesn't get those buttons. They can be turned off in the gamepad settings.
+- *Help: shortcuts and settings*, at the top of Settings, with every combination and what each important setting does.
+- Fixes from Moonlight and Artemis: controller rumble, Xbox Elite 2 and Series X|S over Bluetooth, the "+" key, and middle click with 3 fingers on the trackpad.
+
+### More
+- *Disconnect when idle*: after 30 minutes without input (adjustable), it warns for 60 seconds and closes the connection.
+- *Automatic* sound: 5.1 if the TV or soundbar supports it, stereo otherwise. Stereo users move once to automatic; if sound lags on your Fire TV, set it back to stereo.
+- Lighter on-screen stats, on a single line by default.
+- On TVs, the selected item has a violet outline in menus and dialogs.
+
+### Update channel
+- New *Update channel* setting: **Stable** (as before) or **Testing**, which gets new versions first so you can try them on one device without them reaching everyone.
+- The new version notice shows what's new, and says when it's a test build.
+
+### New version notice on phones
+- Once a day, Diana checks for a new version and shows a silent notification, even if you don't open it. Tapping it opens the notice with what's new and the **Update** button. One small request a day, only with a network and not on low battery.
+- If you choose *Later*, the PC list keeps an **Update to Diana N** button until you update or skip that version.
+- It can be turned off in *Settings → Others → Notify new versions*. Nothing changes on TVs: the notice still shows when you open Diana.
+
 ### Diana learns from your sessions
 - After each session Diana keeps the latency, frames shown and frames lost on the device. If another *Frame pacing* option was clearly faster with the same settings (on a Fire TV 4K Max: about 105 ms with Balanced, about 60 with *Prefer lowest latency*), it tells you when you're back on the list and switches if you agree. Nothing is sent.
 - *Prefer lowest latency* is now recommended on almost every device (Dimensity: 19 to 8 ms; Fire TV 4K Max: about 105 to about 60 ms). *Balanced* stays only on Realtek TVs like the TCL.

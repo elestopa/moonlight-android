@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcuts_help_title">Help: shortcuts and settings</string>
+    <string name="shortcuts_help_summary">Every gamepad, TV remote, keyboard and touch shortcut, and what each key setting does.</string>
+    <string name="shortcuts_help_close">Close</string>
+    <string name="shortcuts_help_disabled_note">(Select + Start + L1/R1 shortcuts are turned off in Gamepad settings.)</string>
+
+    <string name="shortcuts_menu_title">Shortcuts</string>
+    <string name="shortcuts_menu_resume">Back to the game</string>
+    <string name="shortcuts_menu_full">Full menu…</string>
+
+    <string name="title_gamepad_shortcuts">Gamepad shortcuts (Select + Start + L1/R1)</string>
+    <string name="summary_gamepad_shortcuts">Hold L1 and press Select + Start to open the shortcuts menu; with R1 instead of L1, show or hide the stats. The game doesn\'t receive those buttons.</string>
+
+    <string name="shortcuts_section_gamepad">Gamepad</string>
+    <string name="shortcuts_gamepad">• L1 + Select + Start: shortcuts menu (stats, keyboard, gamepad as mouse, full menu, this help, disconnect or quit the game).\n   How: hold L1, then Select, press Start and let go of all three; the menu opens on release. That way the PC notices nothing. On a PlayStation pad, Select is Share and Start is Options.\n• R1 + Select + Start: show or hide the stats.\n• L1 + R1 + Select + Start: disconnect. The game stays open on the PC.\n• Select + Start: Guide button (Xbox/PS) if your gamepad has none.\n• Hold Start for 1 second: gamepad as mouse, if \"Gamepad mouse emulation\" is on. Stick moves, A clicks, B right-clicks.\n• Double-tap Start, holding the second press: full menu, if the Back menu is on.\n• Gamepads without Select: Start + L1 is Select and Start + R1 is Guide.\n• Gamepad emulated as PlayStation: Select + L1 is the touchpad click.</string>
+
+    <string name="shortcuts_section_remote">TV remote</string>
+    <string name="shortcuts_remote">• Back: full menu, if the Back menu is on. Otherwise it leaves the game.\n• In menus: arrows to move, OK to pick and Back to go back.</string>
+
+    <string name="shortcuts_section_keyboard">Keyboard</string>
+    <string name="shortcuts_keyboard">• Ctrl + Alt + Shift + Q: disconnect.\n• Ctrl + Alt + Shift + S: show or hide the stats.\n• Ctrl + Alt + Shift + Z: release or capture the mouse.\n• Ctrl + Alt + Shift + C: show or hide the local cursor.</string>
+
+    <string name="shortcuts_section_touch">Touchscreen</string>
+    <string name="shortcuts_touch">• 2-finger tap: right click.\n• 3-finger tap: system keyboard.\n• 4-finger tap: full on-screen keyboard.\n• 5-finger tap: full menu, if the Back menu is on.\n• Floating button: opens the menu (turn it on in UI settings).</string>
+
+    <string name="shortcuts_section_settings">Most important settings</string>
+    <string name="shortcuts_settings">• Optimized configurations: ready-made profiles for your device (Recommended, Weak Wi-Fi and, depending on the device, Less delay or Smoother, and Sharper 4K). Nothing changes until you confirm.\n• Recommended settings for this device: what Diana picked for your phone or TV. Use it if something breaks after changing settings.\n• Resolution and FPS: higher is sharper and smoother but needs more network and device. On TVs, the TV\'s resolution and 60 FPS.\n• Video bitrate: picture quality. At home on cable or 5 GHz Wi-Fi, 20–50 Mbps is fine. Lower it if you see stutter.\n• Video codec: HEVC (H.265) is usually best; AV1 only if your device decodes it in hardware.\n• Frame pacing: \"Prefer lowest latency\" to respond sooner; \"Balanced\" if you see judder.\n• Performance stats: useful to measure, but they add some latency (about 17 ms on a Fire TV). Open them briefly with R1 + Select + Start.\n• Surround sound: \"Automatic\" uses 5.1 if your TV or soundbar supports it; you can also force stereo, 5.1 or 7.1.\n• Play audio on PC: keep it off so the sound plays here.\n• Gamepad mouse emulation: drive the PC desktop with the gamepad.\n• Back menu: Back opens the menu instead of leaving.\n• Gamepad shortcuts: turn Select + Start + L1/R1 on or off.\n• Disconnect when idle: closes the connection after a while with no input (60 s warning; any button cancels it).\n• Update channel: \"Stable\" for everyday use; \"Testing\" gets new versions sooner, but they may break.\n• If the network drops mid-game, Diana tries to reconnect on its own for a minute. Back cancels it.</string>
+</resources>

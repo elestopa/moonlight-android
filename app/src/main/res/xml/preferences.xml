@@ -4,11 +4,22 @@
     xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar"
     app:iconSpaceReserved="false">
 
+    <Preference
+        android:key="pref_shortcuts_help"
+        android:summary="@string/shortcuts_help_summary"
+        android:title="@string/shortcuts_help_title"
+        app:iconSpaceReserved="false" />
+
     <PreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"
-        app:initialExpandedChildrenCount="3"
+        app:initialExpandedChildrenCount="4"
         app:iconSpaceReserved="false">
+        <Preference
+            android:key="pref_optimized_presets"
+            android:summary="@string/summary_optimized_presets"
+            android:title="@string/title_optimized_presets"
+            app:iconSpaceReserved="false" />
         <ListPreference
             android:defaultValue="1280x720"
             android:entries="@array/resolution_names"
@@ -51,6 +62,20 @@
             seekbar:min="0"
             seekbar:step="500"
             seekbar:zeroText="@string/seekbar_automatic" />
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="0"
+            android:dialogMessage="@string/summary_seekbar_metered_bitrate"
+            android:key="seekbar_metered_bitrate_kbps"
+            android:max="300000"
+            android:summary="@string/summary_seekbar_metered_bitrate"
+            android:text="@string/suffix_seekbar_bitrate_mbps"
+            android:title="@string/title_seekbar_metered_bitrate"
+            app:iconSpaceReserved="false"
+            seekbar:divisor="1000"
+            seekbar:keyStep="1000"
+            seekbar:min="0"
+            seekbar:step="500"
+            seekbar:zeroText="@string/seekbar_metered_quarter" />
 
         <ListPreference
             android:defaultValue="balanced"
@@ -105,6 +130,12 @@
             android:key="checkbox_use_virtual_display"
             android:summary="@string/summary_checkbox_use_virtual_display"
             android:title="@string/title_checkbox_use_virtual_display"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_protect_running_game"
+            android:summary="@string/summary_protect_running_game"
+            android:title="@string/title_protect_running_game"
             app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
@@ -207,7 +238,7 @@
         android:title="@string/category_audio_settings"
         app:iconSpaceReserved="false">
         <ListPreference
-            android:defaultValue="2"
+            android:defaultValue="auto"
             android:entries="@array/audio_config_names"
             android:entryValues="@array/audio_config_values"
             android:key="list_audio_config"
@@ -225,8 +256,14 @@
     <PreferenceCategory
         android:key="category_gamepad_settings"
         android:title="@string/category_gamepad_settings"
-        app:initialExpandedChildrenCount="1"
+        app:initialExpandedChildrenCount="2"
         app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_gamepad_shortcuts"
+            android:summary="@string/summary_gamepad_shortcuts"
+            android:title="@string/title_gamepad_shortcuts"
+            app:iconSpaceReserved="false" />
         <com.limelight.preferences.SeekBarPreference
             android:defaultValue="5"
             android:key="seekbar_deadzone"
@@ -629,6 +666,20 @@
             android:summary="@string/summary_checkbox_enable_pip"
             android:title="@string/title_checkbox_enable_pip"
             app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="30"
+            android:entries="@array/idle_disconnect_names"
+            android:entryValues="@array/idle_disconnect_values"
+            android:key="list_idle_disconnect_minutes"
+            android:summary="%s"
+            android:title="@string/title_idle_disconnect"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_idle_disconnect_quit_app"
+            android:summary="@string/summary_idle_disconnect_quit_app"
+            android:title="@string/title_idle_disconnect_quit_app"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -880,7 +931,7 @@
             android:title="@string/title_enable_perf_overlay"
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:dependency="checkbox_enable_perf_overlay"
             android:key="checkbox_enable_perf_overlay_lite"
             android:summary="@string/summary_checkbox_enable_perf_overlay_lite"
@@ -1027,10 +1078,27 @@
             android:title="@string/title_wol_port"
             app:iconSpaceReserved="false" />
 
+        <EditTextPreference
+            android:key="edit_wol_url"
+            android:defaultValue=""
+            android:dialogMessage="@string/summary_wol_url"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:summary="@string/summary_wol_url"
+            android:title="@string/title_wol_url"
+            app:iconSpaceReserved="false" />
+
         <Preference
             android:key="pref_device_setup"
             android:summary="@string/summary_device_setup"
             android:title="@string/title_device_setup"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:key="checkbox_home_continue_playing"
+            android:defaultValue="true"
+            android:summary="@string/summary_home_continue_playing"
+            android:title="@string/title_home_continue_playing"
             app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
@@ -1069,6 +1137,23 @@
             android:key="pref_debug_info"
             android:summary="@string/summary_debug_info"
             android:title="@string/title_debug_info"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="stable"
+            android:entries="@array/update_channel_names"
+            android:entryValues="@array/update_channel_values"
+            android:key="list_update_channel"
+            android:title="@string/title_update_channel"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+
+        <!-- Phones only (StreamSettings removes it on TVs): see utils.UpdateCheckJob -->
+        <CheckBoxPreference
+            android:key="checkbox_update_notifications"
+            android:defaultValue="true"
+            android:summary="@string/summary_update_notifications"
+            android:title="@string/title_update_notifications"
             app:iconSpaceReserved="false" />
 
         <com.limelight.preferences.CheckUpdatePreference

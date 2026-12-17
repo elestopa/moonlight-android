@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="updater_available_message">Build %1$s is available (installed: %2$d). Diana downloads it and Android asks you to confirm the install. Your settings and paired PCs are kept, and the downloaded file is deleted afterwards.</string>
+    <string name="updater_whats_new">What\'s new:</string>
+    <string name="updater_testing_title">New Diana test build</string>
+    <string name="updater_testing_warning">This is a test build: it may have bugs. To get only finished versions, set Settings > Update channel > Stable.</string>
+    <string name="title_update_channel">Update channel</string>
+    <string-array name="update_channel_names">
+        <item>Stable (recommended)</item>
+        <item>Testing: new versions first, may have bugs</item>
+    </string-array>
+    <string-array name="update_channel_values" translatable="false">
+        <item>stable</item>
+        <item>testing</item>
+    </string-array>
     <string name="updater_update_now">Update</string>
     <string name="updater_downloading">Downloading update…</string>
     <string name="updater_installing">Download done. Confirm the install on the next screen.</string>
@@ -29,4 +41,10 @@
     <string name="updater_reinstall_how_tv">After uninstalling, open Downloader and enter the code 8141310.</string>
     <string name="updater_reinstall_how_phone">After uninstalling, download diana-movil.apk from github.com/elestopa/moonlight-android/releases.</string>
     <string name="updater_reinstall_uninstall">Uninstall</string>
+    <!-- Phones: daily check with a notification, and the button on the PC list -->
+    <string name="updater_button">Update to %1$s</string>
+    <string name="updater_notification_channel">New Diana versions</string>
+    <string name="updater_notification_text">%1$s is available (you have %2$d). Tap to update.</string>
+    <string name="title_update_notifications">Notify new versions</string>
+    <string name="summary_update_notifications">Once a day, Diana checks for a new version and shows a notification, even if you don\'t open it. One small request a day: it barely uses battery.</string>
 </resources>

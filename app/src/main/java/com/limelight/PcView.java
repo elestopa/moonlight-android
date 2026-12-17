@@ -29,6 +29,7 @@ import com.limelight.utils.HelpLauncher;
 import com.limelight.profiles.AutoProfileSwitcher;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
+import com.limelight.utils.TvFocus;
 import com.limelight.utils.UiHelper;
 
 import android.app.ActivityManager;
@@ -71,7 +72,8 @@ import org.xmlpull.v1.XmlPullParserException;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
-public class PcView extends AppCompatActivity implements AdapterFragmentCallbacks {
+public class PcView extends AppCompatActivity implements AdapterFragmentCallbacks,
+        com.limelight.utils.UpdateChecker.Listener {
     private RelativeLayout noPcFoundLayout;
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
@@ -347,6 +349,70 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         }
     }
 
+    // requestPermissions code for POST_NOTIFICATIONS (update notice on phones)
+    private static final int NOTIFICATION_PERMISSION_CODE = 4210;
+    private static final String KEY_NOTIFICATION_PERMISSION_ASKED = "update_notification_permission_asked";
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // The update notification, tapped while Diana was already on this screen
+        setIntent(intent);
+    }
+
+    /** UpdateChecker.Listener: a check finished or a version was skipped */
+    @Override
+    public void onUpdateStateChanged() {
+        refreshUpdateButton();
+    }
+
+    private void refreshUpdateButton() {
+        ExtendedFloatingActionButton updateButton = findViewById(R.id.updateButton);
+        if (updateButton == null) {
+            return;
+        }
+        // TVs keep only the dialog: a new focusable button would change the remote's focus order
+        String name = com.limelight.utils.UpdateCheckJob.isSupported(this) ?
+                com.limelight.utils.UpdateChecker.pendingUpdateName(this) : null;
+        if (name == null) {
+            updateButton.setVisibility(View.GONE);
+            return;
+        }
+        updateButton.setText(getString(R.string.updater_button, name));
+        updateButton.setOnClickListener(v -> com.limelight.utils.UpdateChecker.checkNow(PcView.this, true));
+        updateButton.setVisibility(View.VISIBLE);
+    }
+
+    /** True once when Diana was opened from the update notification */
+    private boolean consumeUpdateNotificationTap() {
+        Intent intent = getIntent();
+        if (intent != null && intent.getBooleanExtra(com.limelight.utils.UpdateChecker.EXTRA_SHOW_UPDATE, false)) {
+            intent.removeExtra(com.limelight.utils.UpdateChecker.EXTRA_SHOW_UPDATE);
+            return true;
+        }
+        return false;
+    }
+
+    /** Phones: daily update check in the background, and the "new version" button */
+    private void handleUpdateNotice() {
+        com.limelight.utils.UpdateCheckJob.sync(this);
+
+        // Android 13+: without this OK the daily check can't show its notification. Asked once;
+        // after that only from Settings > Others > "Notify new versions".
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                com.limelight.utils.UpdateCheckJob.isEnabled(this) &&
+                !com.limelight.utils.UpdateCheckJob.canNotify(this)) {
+            android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+            if (!prefs.getBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, false)) {
+                prefs.edit().putBoolean(KEY_NOTIFICATION_PERMISSION_ASKED, true).apply();
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
+                        NOTIFICATION_PERMISSION_CODE);
+            }
+        }
+
+        refreshUpdateButton();
+    }
+
     private void refreshProfileButton() {
         ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
         // User report Samsung and Xiaomi devices have this problem
@@ -385,7 +451,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         com.limelight.preferences.SessionStats.maybeShowAdvice(this);
 
         // Diana builds: tell the user when a newer build has been published
-        com.limelight.utils.UpdateChecker.checkInBackground(this);
+        // (at once when its phone notification was tapped)
+        com.limelight.utils.UpdateChecker.checkInBackground(this, consumeUpdateNotificationTap());
+        handleUpdateNotice();
         // Back from Settings after allowing "install unknown apps": go on with the update
         com.limelight.utils.SelfUpdater.onResume(this);
 
@@ -626,6 +694,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         dialogBuilder.setNegativeButton(getString(R.string.cancel), (dialog, which) -> dialog.dismiss());
         AlertDialog dialog = dialogBuilder.create();
         dialog.show();
+        TvFocus.style(dialog);
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String pin = otpInput.getText().toString();
@@ -659,8 +728,14 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             public void run() {
                 String message;
                 try {
-                    WakeOnLanSender.sendWolPacket(PcView.this, computer);
-                    message = getResources().getString(R.string.wol_waking_msg);
+                    WakeOnLanSender.RelayResult relay = WakeOnLanSender.sendWolPacket(PcView.this, computer);
+                    if (relay == WakeOnLanSender.RelayResult.OK) {
+                        message = getResources().getString(R.string.wol_relay_ok);
+                    } else if (relay == WakeOnLanSender.RelayResult.FAILED) {
+                        message = getResources().getString(R.string.wol_relay_fail);
+                    } else {
+                        message = getResources().getString(R.string.wol_waking_msg);
+                    }
                 } catch (IOException e) {
                     message = getResources().getString(R.string.wol_fail);
                 }
@@ -910,6 +985,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
     @Override
     public void receiveAbsListView(AbsListView listView) {
+        TvFocus.styleGrid(listView);
         listView.setAdapter(pcGridAdapter);
         listView.setOnItemClickListener(new OnItemClickListener() {
             @Override

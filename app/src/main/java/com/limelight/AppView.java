@@ -14,6 +14,7 @@ import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.profiles.GameProfiles;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
@@ -22,6 +23,7 @@ import com.limelight.utils.Dialog;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
+import com.limelight.utils.TvFocus;
 import com.limelight.utils.UiHelper;
 
 import android.app.Activity;
@@ -79,6 +81,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private final static int CREATE_SHORTCUT_ID = 6;
     private final static int EXPORT_LAUNCHER_FILE_ID = 7;
     private final static int HIDE_APP_ID = 8;
+    private final static int GAME_SETTINGS_ID = 9;
     private final static int START_WITH_VDISPLAY = 20;
     private final static int START_WITH_QUIT_VDISPLAY = 21;
 
@@ -481,6 +484,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             hideAppItem.setChecked(selectedApp.isHidden);
         }
 
+        menu.add(Menu.NONE, GAME_SETTINGS_ID, 3, getResources().getString(
+                GameProfiles.has(this, pcUuid(), selectedApp.app.getAppId()) ?
+                        R.string.applist_menu_game_settings_set : R.string.applist_menu_game_settings));
+
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 4, getResources().getString(R.string.applist_menu_details));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -498,6 +505,11 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         }
 
         menu.add(Menu.NONE, EXPORT_LAUNCHER_FILE_ID, 6, getResources().getString(R.string.applist_menu_export_launcher));
+    }
+
+    // Same id the stream uses to look up the game's own settings (ServerHelper uses computer.uuid)
+    private String pcUuid() {
+        return computer != null && computer.uuid != null ? computer.uuid : uuidString;
     }
 
     @Override
@@ -573,6 +585,11 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                                 });
                     }
                 }, null);
+                return true;
+            }
+
+            case GAME_SETTINGS_ID: {
+                GameProfiles.showDialog(AppView.this, pcUuid(), app.app);
                 return true;
             }
 
@@ -745,6 +762,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
     @Override
     public void receiveAbsListView(AbsListView listView) {
+        TvFocus.styleGrid(listView);
         listView.setAdapter(appGridAdapter);
         listView.setOnItemClickListener(new OnItemClickListener() {
             @Override

@@ -9,7 +9,10 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -57,6 +60,95 @@ public class ShortcutTrampoline extends AppCompatActivity {
     private ComputerManagerService.ComputerManagerBinder managerBinder;
 
     private static final String TAG = "ShortcutTrampoline";
+
+    // Right after a session ends on another device the PC can take a few seconds to answer.
+    // Keep trying for this long, showing "Waiting for the PC…", before giving up.
+    private static final long WAIT_FOR_PC_MS = 15000;
+    private static final long SHOW_WAITING_AFTER_MS = 2500;
+    // A PC woken with Wake-on-LAN needs longer to boot
+    private static final long WAIT_FOR_WOKEN_PC_MS = 45000;
+    private boolean waitExtendedForWake;
+
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private volatile long waitDeadline;
+    // Set once we've launched something or shown a final message, so nothing else is shown
+    private boolean resolved;
+
+    private final Runnable showWaitingRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!resolved && blockingLoadSpinner != null) {
+                blockingLoadSpinner.setMessage(getResources().getString(R.string.scut_waiting_pc));
+            }
+        }
+    };
+
+    private final Runnable waitTimeoutRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (resolved) {
+                return;
+            }
+            resolved = true;
+
+            if (blockingLoadSpinner != null) {
+                blockingLoadSpinner.dismiss();
+                blockingLoadSpinner = null;
+            }
+
+            if (managerBinder != null) {
+                managerBinder.stopPolling();
+                unbindService(serviceConnection);
+                managerBinder = null;
+            }
+
+            showErrorOrOpenList(getResources().getString(R.string.scut_pc_not_responding));
+        }
+    };
+
+    private void extendWaitForWake() {
+        if (waitExtendedForWake) {
+            return;
+        }
+        waitExtendedForWake = true;
+        waitDeadline += WAIT_FOR_WOKEN_PC_MS - WAIT_FOR_PC_MS;
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (!resolved) {
+                    uiHandler.removeCallbacks(waitTimeoutRunnable);
+                    uiHandler.postDelayed(waitTimeoutRunnable,
+                            Math.max(0, waitDeadline - SystemClock.elapsedRealtime()));
+                }
+            }
+        });
+    }
+
+    private boolean isWaitingForPc() {
+        return SystemClock.elapsedRealtime() < waitDeadline;
+    }
+
+    // Never leave an empty screen: if the message can't be shown, go to the PC list.
+    private void showErrorOrOpenList(String message) {
+        if (isFinishing() || isDestroyed()) {
+            openPcList();
+            return;
+        }
+
+        Dialog.displayDialog(this, getResources().getString(R.string.conn_error_title), message, true);
+    }
+
+    private void openPcList() {
+        Intent i = new Intent(this, PcView.class);
+        i.setAction(Intent.ACTION_MAIN);
+        i.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(i);
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to open the PC list", e);
+        }
+        finish();
+    }
 
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName className, IBinder binder) {
@@ -112,6 +204,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                 try {
                                     // Make a best effort attempt to wake the target PC
                                     WakeOnLanSender.sendWolPacket(ShortcutTrampoline.this, computer);
+                                    extendWaitForWake();
 
                                     // If we sent at least one WoL packet, reset the computer state
                                     // to force ComputerManager to poll it again.
@@ -124,10 +217,25 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                 }
                             }
 
+                            // The PC may still be busy closing a session on another device:
+                            // keep polling (every ~1.5 s) instead of failing right away.
+                            if (details.state == ComputerDetails.State.OFFLINE && isWaitingForPc()) {
+                                runOnUiThread(showWaitingRunnable);
+                                return;
+                            }
+
                             if (details.state != ComputerDetails.State.UNKNOWN) {
                                 runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
+                                        // Another poll or the timeout already handled this
+                                        if (resolved) {
+                                            return;
+                                        }
+                                        resolved = true;
+                                        uiHandler.removeCallbacks(waitTimeoutRunnable);
+                                        uiHandler.removeCallbacks(showWaitingRunnable);
+
                                         // Stop showing the spinner
                                         if (blockingLoadSpinner != null) {
                                             blockingLoadSpinner.dismiss();
@@ -205,17 +313,14 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                             
                                         }
                                         else if (details.state == ComputerDetails.State.OFFLINE) {
-                                            // Computer offline - display an error dialog
-                                            Dialog.displayDialog(ShortcutTrampoline.this,
-                                                    getResources().getString(R.string.conn_error_title),
-                                                    getResources().getString(R.string.error_pc_offline),
-                                                    true);
+                                            // Computer still offline after waiting - display an error dialog
+                                            showErrorOrOpenList(getResources().getString(R.string.scut_pc_not_responding));
                                         } else if (details.pairState != PairingManager.PairState.PAIRED) {
                                             // Computer not paired - display an error dialog
-                                            Dialog.displayDialog(ShortcutTrampoline.this,
-                                                    getResources().getString(R.string.conn_error_title),
-                                                    getResources().getString(R.string.scut_not_paired),
-                                                    true);
+                                            showErrorOrOpenList(getResources().getString(R.string.scut_not_paired));
+                                        } else {
+                                            // Shouldn't happen, but never leave an empty screen
+                                            openPcList();
                                         }
 
                                         // We don't want any more callbacks from now on, so go ahead
@@ -506,11 +611,18 @@ public class ShortcutTrampoline extends AppCompatActivity {
 
         blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
                 getResources().getString(R.string.applist_connect_msg), true);
+
+        waitDeadline = SystemClock.elapsedRealtime() + WAIT_FOR_PC_MS;
+        uiHandler.postDelayed(showWaitingRunnable, SHOW_WAITING_AFTER_MS);
+        uiHandler.postDelayed(waitTimeoutRunnable, WAIT_FOR_PC_MS);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+
+        resolved = true;
+        uiHandler.removeCallbacksAndMessages(null);
 
         if (blockingLoadSpinner != null) {
             blockingLoadSpinner.dismiss();
