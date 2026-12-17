@@ -24,7 +24,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar.
 - **Fuera de casa el bitrate es automático y sin tope propio:** sube hasta tu bitrate normal si la conexión aguanta y baja si no. Lo más fácil para conectar es Tailscale o ZeroTier.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Diana avisa y te lleva a *Forzar detención*.
-- **Estadísticas anónimas: voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
+- **Estadísticas anónimas: voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida, y como mucho un aviso al día de que Diana se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
 
 ---
 
@@ -52,7 +52,7 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ## Fallos o aparatos nuevos
 
-*Ajustes → Otros → Informe para GitHub* prepara un informe sin datos privados, o ábrelo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose).
+*Ajustes → Otros → Informe para GitHub* prepara un informe sin datos privados, o ábrelo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). Si solo quieres contar qué tal te va, usa [Discussions → Funciona en mi aparato](https://github.com/elestopa/moonlight-android/discussions).
 
 ## Créditos
 

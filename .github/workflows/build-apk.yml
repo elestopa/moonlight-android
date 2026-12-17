@@ -133,10 +133,21 @@ jobs:
             --notes-file release/notes.md \
             --latest
 
+      # Before deleting releases, save their download counts in the "estadisticas" branch:
+      # GitHub loses them with the release. If saving fails, the cleanup waits for the next build.
+      - name: Guardar contadores de descargas
+        id: counts
+        if: env.DIANA_KEYSTORE != '' && github.ref == 'refs/heads/moonlight-noir' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/archive_github_stats.sh
+
       # Keep only the 3 newest releases, and drop any from the old format
       # (versioned diana-N-<abi>.apk files). Deleting the tag too keeps the list clean.
+      # The counts were saved just above, so deleting no longer loses them.
       - name: Limpiar releases antiguas
-        if: env.DIANA_KEYSTORE != '' && github.ref == 'refs/heads/moonlight-noir' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: steps.counts.outcome == 'success' && env.DIANA_KEYSTORE != '' && github.ref == 'refs/heads/moonlight-noir' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

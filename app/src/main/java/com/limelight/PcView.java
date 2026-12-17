@@ -386,6 +386,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         // Diana builds: tell the user when a newer build has been published
         com.limelight.utils.UpdateChecker.checkInBackground(this);
+        // Opt-in only: at most one anonymous "used today" a day, to count active installs
+        com.limelight.preferences.AnonymousStats.maybePingInBackground(this);
         // Back from Settings after allowing "install unknown apps": go on with the update
         com.limelight.utils.SelfUpdater.onResume(this);
 

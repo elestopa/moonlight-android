@@ -1047,6 +1047,14 @@
             android:title="@string/title_anonymous_stats"
             app:iconSpaceReserved="false" />
 
+        <CheckBoxPreference
+            android:key="checkbox_stats_tester"
+            android:defaultValue="false"
+            android:dependency="checkbox_anonymous_stats"
+            android:summary="@string/summary_stats_tester"
+            android:title="@string/title_stats_tester"
+            app:iconSpaceReserved="false" />
+
         <Preference
             android:key="pref_miracast_reactivate"
             android:summary="@string/summary_miracast_reactivate"

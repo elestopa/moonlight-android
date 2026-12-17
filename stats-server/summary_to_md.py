@@ -23,6 +23,39 @@ def num(v, fmt="{:.0f}"):
     return "-" if v is None else fmt.format(v)
 
 
+def active(out, a):
+    """Active installs: only totals, from the once-a-day ping of installs with the box ticked."""
+    out.append("## Instalaciones activas")
+    out.append("")
+    if not a or not (a.get("weeks") or a.get("months")):
+        out.append("Todavía sin datos (solo cuentan las instalaciones con la casilla marcada).")
+        out.append("")
+        return
+    out.append("Solo instalaciones con la casilla de estadísticas marcada, sin aparatos de pruebas. "
+               "Una instalación cuenta una vez por semana o por mes aunque se use cada día.")
+    out.append("")
+    if a.get("weeks"):
+        out.append("| Semana (lunes) | Instalaciones activas | Días de uso |")
+        out.append("|---|---|---|")
+        for w in reversed(a["weeks"]):
+            out.append(f"| {w['week_start']} | {w['installs']} | {w['daily_pings']} |")
+        out.append("")
+    if a.get("months"):
+        out.append("| Mes | Instalaciones activas |")
+        out.append("|---|---|")
+        for m in reversed(a["months"]):
+            out.append(f"| {m['month']} | {m['installs']} |")
+        out.append("")
+    if a.get("last_week"):
+        out.append("Última semana completa, por versión:")
+        out.append("")
+        out.append("| Versión | Tipo | Instalaciones |")
+        out.append("|---|---|---|")
+        for v in a["last_week"]:
+            out.append(f"| diana-{v['app_build']} | {DEVICE.get(v['device_type'], v['device_type'])} | {v['installs']} |")
+        out.append("")
+
+
 def main(src, dst):
     with open(src, encoding="utf-8") as f:
         data = json.load(f)
@@ -42,9 +75,13 @@ def main(src, dst):
         f"Resumen de los últimos {data.get('days', 90)} días, generado el {data.get('generated', '?')}: "
         f"{data.get('total_sessions', 0)} partidas de {data.get('total_models', 0)} modelos. "
         "Solo se publican grupos con 3 partidas o más. Así se recogen: "
-        "[Privacidad y estadísticas](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/README.es.md#privacidad-y-estadísticas)."
+        "[stats-server/README.md](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/stats-server/README.md)."
     )
+    if data.get("tester_sessions"):
+        out.append("")
+        out.append(f"No se cuentan {data['tester_sessions']} partidas de aparatos de pruebas.")
     out.append("")
+    active(out, data.get("active"))
     if not groups:
         out.append("Todavía no hay datos suficientes.")
     else:
