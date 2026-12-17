@@ -110,6 +110,27 @@ def main(src, dst):
                 f"| {num(g['shown_fps'], '{:.1f}')} "
                 f"| {num(g['lost_pct'], '{:.2f}')} % |"
             )
+        high = [g for g in groups if g["fps"] >= 90 and g.get("rx_fps")]
+        if high:
+            out.append("")
+            out.append("## Aviso de 60 fps (90 fps o más)")
+            out.append("")
+            out.append("Pico = percentil 90 de los fps por segundo mientras llega vídeo. "
+                       "«Bajo umbral» = partidas con mostrados/recibidos ≤ 0,80 (el aviso salta con la mediana).")
+            out.append("")
+            out.append("| Modelo | Vídeo | Códec | Ritmo | Partidas | Decod. | FPS del PC (pico) "
+                       "| Mostrados (pico) | Hz mín. | Mostrados/recibidos | Bajo umbral |")
+            out.append("|---|---|---|---|---|---|---|---|---|---|---|")
+            for g in high:
+                out.append(
+                    f"| {g['model']} | {g['resolution']}@{g['fps']} | {g['codec']} "
+                    f"| {PACING.get(g['frame_pacing'], g['frame_pacing'])} | {g['sessions']} "
+                    f"| {num(g.get('decode_ms'), '{:.1f}')} ms "
+                    f"| {num(g.get('rx_fps'), '{:.1f}')} ({num(g.get('peak_rx_fps'), '{:.0f}')}) "
+                    f"| {num(g['shown_fps'], '{:.1f}')} ({num(g.get('peak_shown_fps'), '{:.0f}')}) "
+                    f"| {num(g.get('display_hz_min'), '{:.0f}')} | {num(g.get('shown_rx_ratio'), '{:.2f}')} "
+                    f"| {g.get('low_ratio_sessions', '-')} |"
+                )
     out.append("")
     with open(dst, "w", encoding="utf-8") as f:
         f.write("\n".join(out))

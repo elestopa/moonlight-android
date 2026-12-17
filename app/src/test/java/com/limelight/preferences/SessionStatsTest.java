@@ -185,4 +185,72 @@ public class SessionStatsTest {
         }
         assertNull(SessionStats.decideFps(h60));
     }
+
+    @Test
+    public void fpsAdviceUsesPeakWhenMenusLowerTheAverage() {
+        // Average only 80 fps arrive (menus, loading screens), but while playing 118 arrive and
+        // ~50 are shown. The old 75 % of the average (90) would have blamed the PC.
+        List<SessionStats.Session> h = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            SessionStats.Session x = hfr(80, 36);
+            x.peakRxFps = 118;
+            x.peakShownFps = 52;
+            h.add(x);
+        }
+        SessionStats.FpsAdvice a = SessionStats.decideFps(h);
+        assertNotNull(a);
+        assertEquals(SessionStats.FpsAdvice.CAUSE_DEVICE, a.cause);
+    }
+
+    @Test
+    public void noFpsAdviceWhenPeakSaysPcIsTheLimit() {
+        // Even while playing only ~70 fps arrive: the PC/game is the limit
+        List<SessionStats.Session> h = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            SessionStats.Session x = hfr(100, 45);
+            x.peakRxFps = 70;
+            h.add(x);
+        }
+        assertNull(SessionStats.decideFps(h));
+    }
+
+    @Test
+    public void fpsAdviceForScreenAtSixtyHz() {
+        // HyperOS kept the panel at 60 Hz: 115 arrive, ~59 shown (ratio 0.51)
+        List<SessionStats.Session> h = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            SessionStats.Session x = hfr(115, 59);
+            x.peakRxFps = 119;
+            x.peakShownFps = 60;
+            x.displayHz = 60;
+            h.add(x);
+        }
+        SessionStats.FpsAdvice a = SessionStats.decideFps(h);
+        assertNotNull(a);
+        assertEquals(SessionStats.FpsAdvice.CAUSE_SCREEN, a.cause);
+        assertEquals(60, a.displayHz);
+        assertEquals(60, a.to);
+    }
+
+    @Test
+    public void noScreenAdviceAtFullRefreshRate() {
+        // Screen at 120 Hz and everything shown: nothing to say
+        List<SessionStats.Session> h = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            SessionStats.Session x = hfr(115, 113);
+            x.displayHz = 120;
+            h.add(x);
+        }
+        assertNull(SessionStats.decideFps(h));
+    }
+
+    @Test
+    public void histogramPercentile() {
+        int[] hist = new int[241];
+        assertEquals(-1f, SessionStats.histPercentile(hist, 0.9f), 0f);
+        hist[60] = 50;   // menus
+        hist[118] = 50;  // playing
+        assertEquals(118f, SessionStats.histPercentile(hist, 0.9f), 0f);
+        assertEquals(60f, SessionStats.histPercentile(hist, 0.5f), 0f);
+    }
 }

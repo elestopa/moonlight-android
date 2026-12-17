@@ -24,7 +24,10 @@ CREATE TABLE IF NOT EXISTS sessions (
   lost_pct      REAL    NOT NULL,
   duration_min  INTEGER NOT NULL,
   tester        INTEGER NOT NULL DEFAULT 0,  -- 1 = aparato de pruebas: no cuenta en el resumen
-  rx_fps        REAL                         -- fps que llegan del PC; NULL si la versión no lo manda
+  rx_fps        REAL,                        -- fps que llegan del PC; NULL si la versión no lo manda
+  peak_rx_fps   REAL,                        -- percentil 90 por segundo mientras llega vídeo
+  peak_shown_fps REAL,                       -- lo mismo, de los mostrados
+  display_hz    REAL                         -- Hz de la pantalla al terminar la partida
 );
 CREATE INDEX IF NOT EXISTS sessions_model ON sessions (model, frame_pacing);
 CREATE INDEX IF NOT EXISTS sessions_day ON sessions (day);

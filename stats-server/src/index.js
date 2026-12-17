@@ -39,6 +39,10 @@ const FIELDS = {
   // Opcionales (las versiones antiguas no los mandan)
   tester:       { type: "bool", optional: true, missing: 0 },
   rx_fps:       { type: "num", min: -1, max: 480, optional: true, missing: null }, // fps que llegan del PC
+  // Percentil 90 de los fps por segundo mientras llega vídeo (sin menús ni escenas quietas)
+  peak_rx_fps:    { type: "num", min: -1, max: 480, optional: true, missing: null },
+  peak_shown_fps: { type: "num", min: -1, max: 480, optional: true, missing: null },
+  display_hz:     { type: "num", min: -1, max: 480, optional: true, missing: null }, // Hz reales de la pantalla
 };
 const COLUMNS = Object.keys(FIELDS);
 
@@ -180,6 +184,14 @@ async function summary(env) {
             ROUND(AVG(latency_ms), 1) AS latency_ms,
             ROUND(AVG(CASE WHEN shown_fps > 0 THEN shown_fps END), 1) AS shown_fps,
             ROUND(AVG(CASE WHEN rx_fps > 0 THEN rx_fps END), 1) AS rx_fps,
+            ROUND(AVG(decode_ms), 1) AS decode_ms,
+            ROUND(AVG(CASE WHEN peak_rx_fps > 0 THEN peak_rx_fps END), 1) AS peak_rx_fps,
+            ROUND(AVG(CASE WHEN peak_shown_fps > 0 THEN peak_shown_fps END), 1) AS peak_shown_fps,
+            ROUND(MIN(CASE WHEN display_hz > 0 THEN display_hz END), 1) AS display_hz_min,
+            -- Mostrados / recibidos por partida, y cuántas partidas quedan por debajo del umbral
+            -- del aviso de 60 fps (DEVICE_DROPS_RATIO = 0,80 en SessionStats.java)
+            ROUND(AVG(CASE WHEN rx_fps > 0 AND shown_fps > 0 THEN MIN(1.0, shown_fps / rx_fps) END), 3) AS shown_rx_ratio,
+            SUM(CASE WHEN rx_fps > 0 AND shown_fps > 0 AND shown_fps <= rx_fps * 0.8 THEN 1 ELSE 0 END) AS low_ratio_sessions,
             ROUND(AVG(lost_pct), 2) AS lost_pct
        FROM sessions
       WHERE day >= date('now', '-90 days') AND perf_overlay = 0 AND tester = 0
