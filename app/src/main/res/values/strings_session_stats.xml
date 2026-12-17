@@ -19,4 +19,8 @@
     <string name="session_advice_never">Don\'t warn again</string>
     <string name="title_miracast_reactivate">Turn screen mirroring back on (experimental)</string>
     <string name="summary_miracast_reactivate">Starts the TV\'s screen mirroring (Miracast) again if you stopped it after the notice. Not yet tested mirroring a phone.</string>
+    <string name="title_app_version">Version</string>
+    <string name="stats_tester_steps_left">%d more presses to show the test device option</string>
+    <string name="stats_tester_unlocked">Test device option visible (above, under the anonymous stats)</string>
+    <string name="stats_tester_already_unlocked">The test device option is already visible</string>
 </resources>
