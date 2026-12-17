@@ -805,5 +805,14 @@
     <string name="title_credits">Credits and license</string>
     <string name="summary_credits">The projects and people that made Diana possible</string>
     <string name="credits_text">Diana exists thanks to the work of many people. It is a fork of:\n\n• Moonlight for Android (originally Limelight), by Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy and the Moonlight contributors.\ngithub.com/moonlight-stream/moonlight-android\n\n• Artemis (the \"noir\" branch), by ClassicOldSong (Yukino Song), with contributions from Janyger, tobitege and others.\ngithub.com/ClassicOldSong/moonlight-android\n\n• Artemide, by DerFlacco (IlFlacco): MediaTek and AV1 tuning, LFR and CPU affinity. Diana starts from this fork.\ngithub.com/derflacco/moonlight-android\n\nOn the PC it works with Apollo (by ClassicOldSong) and Sunshine (by LizardByte).\ngithub.com/ClassicOldSong/Apollo\ngithub.com/LizardByte/Sunshine\n\nLicense: GNU GPL v3, inherited from Moonlight. Copyright of each author is kept. Source code: github.com/elestopa/moonlight-android</string>
+    <!-- Package rename com.limelight.noirdebug -> com.limelight.diana (utils.PackageMigration) -->
+    <string name="migration_title">Diana has a new name</string>
+    <string name="migration_imported">Diana is now installed as a new app (com.limelight.diana). Your paired PCs and settings were brought over from the old one.\n\nYou can uninstall the old Diana now: it won\'t get any more updates.</string>
+    <string name="migration_not_imported">Diana is now installed as a new app (com.limelight.diana). The old one was too old to hand over its PCs and settings, so pair your PCs again (Settings → Other → Import settings brings back a saved settings file).\n\nYou can uninstall the old Diana now: it won\'t get any more updates.</string>
+    <string name="migration_moved">Diana is already installed with its new name and gets the updates from now on. Open it: your PCs and settings were brought over. This old copy can be uninstalled.</string>
+    <string name="migration_update_message">This update installs Diana with its new name (com.limelight.diana), as a separate app. Your paired PCs and settings are brought over; then you can uninstall this old copy.</string>
+    <string name="migration_uninstall_old">Uninstall the old one</string>
+    <string name="migration_uninstall_this">Uninstall this one</string>
+    <string name="migration_open_new">Open Diana</string>
 </resources>
 

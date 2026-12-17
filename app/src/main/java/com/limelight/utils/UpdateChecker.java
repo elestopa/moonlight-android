@@ -238,6 +238,8 @@ public class UpdateChecker {
         long apkSize;
         // Lower-case hex, or null when GitHub doesn't give it
         String apkSha256;
+        // Package from the "<!-- diana-package: X -->" marker in the notes, or null
+        String packageName;
     }
 
     private static Release fetchLatestRelease(Context context) throws Exception {
@@ -295,6 +297,7 @@ public class UpdateChecker {
         release.prerelease = json.optBoolean("prerelease", false);
         release.pageUrl = json.optString("html_url", null);
         release.notes = extractNotes(json.optString("body", ""));
+        release.packageName = PackageMigration.packageFromNotes(json.optString("body", null));
         pickApkForThisDevice(context, json.optJSONArray("assets"), release);
         return release;
     }
@@ -429,6 +432,13 @@ public class UpdateChecker {
         // The notice is on screen now: the phone notification for it is no longer needed
         UpdateCheckJob.cancelNotification(activity);
 
+        // Diana now lives under its new package name and it is already installed: point there
+        if (!activity.getPackageName().equals(PackageMigration.installTarget(activity, release.packageName)) &&
+                PackageMigration.isInstalled(activity, PackageMigration.NEW_PACKAGE)) {
+            PackageMigration.showMovedDialog(activity);
+            return;
+        }
+
         // A Diana signed with another key can't be updated in place: say so from the start,
         // instead of promising that settings are kept
         if (Boolean.FALSE.equals(SelfUpdater.signedWithReleaseKey(activity))) {
@@ -441,6 +451,9 @@ public class UpdateChecker {
 
         String message = activity.getString(R.string.updater_available_message,
                 release.name, BuildConfig.DIANA_BUILD);
+        if (!activity.getPackageName().equals(PackageMigration.installTarget(activity, release.packageName))) {
+            message += "\n\n" + activity.getString(R.string.migration_update_message);
+        }
         if (release.prerelease) {
             message += "\n\n" + activity.getString(R.string.updater_testing_warning);
         }
