@@ -4,7 +4,22 @@
 
 Diana es una versión de Moonlight para Android centrada en dos cosas: **la menor latencia posible** y **venir ya ajustada para tu aparato**. Está probada en móviles MediaTek Dimensity, Android TV, Google TV y Fire TV, con **Apollo** en el PC.
 
-Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → Artemide → **Diana**. Se instala aparte (paquete `com.limelight.noirdebug`), así que convive con Moonlight o Artemis.
+Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Diana**. Se instala aparte (paquete `com.limelight.noirdebug`), así que convive con Moonlight o Artemis.
+
+**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](https://github.com/elestopa/moonlight-android/issues/new/choose)
+
+## Índice
+
+1. [Instalar](#instalar)
+2. [Ajustes clave](#ajustes-clave)
+3. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
+4. [Jugar fuera de casa](#jugar-fuera-de-casa)
+5. [Atajos](#atajos)
+6. [Medido](#medido)
+7. [Novedades](#novedades)
+8. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
+9. [Estadísticas anónimas](#estadísticas-anónimas)
+10. [Créditos](#créditos)
 
 **[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](https://github.com/elestopa/moonlight-android/issues/new/choose)
 
@@ -153,6 +168,22 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ## Créditos
 
+<<<<<<< HEAD
+Diana existe gracias al trabajo de mucha gente. Su código viene, en este orden, de:
+
+| Proyecto | Autores | Qué aporta |
+|---|---|---|
+| [Moonlight para Android](https://github.com/moonlight-stream/moonlight-android) (antes *Limelight*) | Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy y los [colaboradores de Moonlight](https://github.com/moonlight-stream/moonlight-android/graphs/contributors) | La base de todo: protocolo de streaming, decodificación, mandos, emparejamiento |
+| [Artemis](https://github.com/ClassicOldSong/moonlight-android) (rama `noir`) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), con aportaciones de [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) y otros | Pantalla virtual, emparejamiento OTP, teclado y trackpad, perfiles, integración con Apollo |
+| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | Ajustes para MediaTek y AV1 (claves del fabricante, RFI), LFR y afinidad de CPU. **Diana es un fork directo de este repo** |
+
+En el PC, Diana funciona con [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong) y [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
+
+**Licencia:** [GNU GPL v3](LICENSE.txt), heredada de Moonlight. Se conservan los avisos de copyright de cada autor; los cambios de Diana se publican con la misma licencia. Los créditos también están en la app, en *Ajustes → Acerca de → Créditos y licencia*.
+
+¡Gracias a todos!
+=======
 Moonlight (Cameron Gutman y colaboradores), Artemis (ClassicOldSong) y Artemide (DerFlacco: RFI y claves MediaTek, LFR y afinidad de CPU). Licencia GPLv3, igual que Moonlight.
+>>>>>>> origin/moonlight-noir
 
 [↑ Índice](#índice)

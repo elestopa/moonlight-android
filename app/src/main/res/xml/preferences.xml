@@ -1171,4 +1171,17 @@
             app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_about"
+        android:title="@string/category_about"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="pref_credits"
+            android:summary="@string/summary_credits"
+            android:title="@string/title_credits"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
 </PreferenceScreen>
