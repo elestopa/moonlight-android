@@ -128,6 +128,8 @@ public final class AnonymousStats {
                 .put("latency_ms", Math.round(s.latencyMs * 10) / 10.0)
                 .put("decode_ms", s.decodeMs)
                 .put("shown_fps", Math.round(s.shownFps * 10) / 10.0)
+                // Ignored by Workers that don't store it yet (they only read the fields they know)
+                .put("rx_fps", Math.round(s.rxFps * 10) / 10.0)
                 .put("lost_pct", Math.round(s.lostPercent * 100) / 100.0)
                 .put("duration_min", Math.max(1, Math.round(s.durationSec / 60f)));
     }

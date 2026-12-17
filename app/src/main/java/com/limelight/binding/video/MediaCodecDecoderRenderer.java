@@ -486,6 +486,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // Whole-stream totals of the same measure, for the per-session stats (SessionStats)
     private int sessShownFrames, sessArrivalFrames;
     private long sessArrivalSumNs, sessFirstShownNs, sessLastShownNs;
+    // Frames that reached the client whole (distinct frame numbers), whole stream. Compared with
+    // the frames shown it says whether missing fps come from the PC/network (few arrive) or from
+    // this device (they arrive but are dropped or not shown). Only the decode-unit thread writes.
+    private volatile int sessRxFrames;
+    private volatile long sessRxFirstNs, sessRxLastNs;
 
     private void noteRelease(long ptsUs, long nowNs) {
         synchronized (displayStatsLock) {
@@ -2711,6 +2716,14 @@ if (preferLowerDelays) {
             ppsBuffers.clear();
         }
 
+        if (frameNumber != lastFrameNumber) {
+            long rxNs = System.nanoTime();
+            if (sessRxFrames++ == 0) {
+                sessRxFirstNs = rxNs;
+            }
+            sessRxLastNs = rxNs;
+        }
+
         lastFrameNumber = frameNumber;
 
         // Flip stats windows roughly every second
@@ -3104,6 +3117,13 @@ if (preferLowerDelays) {
             long ns = sessLastShownNs - sessFirstShownNs;
             return sessShownFrames >= 60 && ns > 0 ? (sessShownFrames - 1) * 1e9f / ns : -1f;
         }
+    }
+
+    /** Frames per second that arrived from the PC, whole stream; -1 if unknown. */
+    public float getSessionReceivedFps() {
+        int n = sessRxFrames;
+        long ns = sessRxLastNs - sessRxFirstNs;
+        return n >= 60 && ns > 0 ? (n - 1) * 1e9f / ns : -1f;
     }
 
     public float getFramesLostPercent() {

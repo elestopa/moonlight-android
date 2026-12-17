@@ -6,7 +6,7 @@ partida. El plan gratuito de Cloudflare basta de sobra.
 
 **Qué se guarda:** el día (no la hora), versión de Diana, fabricante, modelo y chip, tipo de
 aparato, versión de Android, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos,
-si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados, % de fotogramas perdidos y
+si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados y recibidos, % de fotogramas perdidos y
 duración en minutos. **Qué no:** la IP (el Worker no la lee y los registros están desactivados),
 el nombre o la dirección del PC, los juegos ni ningún identificador. Cualquier campo de más o con un
 valor raro hace que se rechace el envío entero.
