@@ -126,4 +126,63 @@ public class SessionStatsTest {
         h.add(x);
         assertTrue(SessionStats.snoozeOver(h, mark));
     }
+
+    private static SessionStats.Session hfr(float rx, float shown) {
+        SessionStats.Session s = s("latency", 11, shown);
+        s.resolution = "2712x1220";
+        s.fps = 120;
+        s.network = "mobile";
+        s.rxFps = rx;
+        return s;
+    }
+
+    @Test
+    public void fpsAdviceWhenDeviceDropsArrivingFrames() {
+        // PC sends ~115 fps, phone shows ~46: the phone is the bottleneck
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(hfr(114, 45));
+        h.add(hfr(116, 47));
+        h.add(hfr(115, 46));
+        SessionStats.FpsAdvice a = SessionStats.decideFps(h);
+        assertNotNull(a);
+        assertEquals(120, a.from);
+        assertEquals(60, a.to);
+        assertEquals(115, a.rxFps);
+        assertEquals(46, a.shownFps);
+    }
+
+    @Test
+    public void noFpsAdviceWhenPcIsTheLimit() {
+        // Only ~48 fps arrive and all are shown: the game/PC is slow, 60 fps wouldn't help
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(hfr(48, 47.5f));
+        h.add(hfr(49, 48.5f));
+        h.add(hfr(47, 46.8f));
+        assertNull(SessionStats.decideFps(h));
+    }
+
+    @Test
+    public void noFpsAdviceWithoutReceivedFps() {
+        // Sessions from builds that didn't measure received frames
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(hfr(-1, 45));
+        h.add(hfr(-1, 47));
+        h.add(hfr(-1, 46));
+        assertNull(SessionStats.decideFps(h));
+    }
+
+    @Test
+    public void noFpsAdviceAtSixtyOrWithFewSessions() {
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(hfr(115, 46));
+        h.add(hfr(115, 46));
+        assertNull(SessionStats.decideFps(h));
+        List<SessionStats.Session> h60 = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            SessionStats.Session k = hfr(58, 40);
+            k.fps = 60;
+            h60.add(k);
+        }
+        assertNull(SessionStats.decideFps(h60));
+    }
 }

@@ -6,7 +6,7 @@ partida. El plan gratuito de Cloudflare basta de sobra.
 
 **Qué se guarda:** el día (no la hora), versión de Diana, fabricante, modelo y chip, tipo de
 aparato, versión de Android, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos,
-si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados, % de fotogramas perdidos y
+si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados y recibidos (del PC), % de fotogramas perdidos y
 duración en minutos, y si el aparato está marcado *de pruebas*. Con la misma casilla, como mucho
 **un aviso al día** de que Diana se ha usado (`POST /v1/ping`): versión de Diana, tipo de aparato,
 si es el primero de esta instalación en la semana o en el mes, y si es de pruebas. Con eso se

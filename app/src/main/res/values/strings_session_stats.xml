@@ -12,6 +12,8 @@
     <string name="session_advice_title">There is a faster option</string>
     <string name="session_advice_measured">With \"%1$s\" your sessions here had about %2$d ms of latency. With \"%3$s\" they had about %4$d ms, %5$d ms less, just as smooth.\n\nSwitch to \"%3$s\"?</string>
     <string name="session_advice_try">With \"%1$s\" your sessions here have about %2$d ms of latency. On this device Diana recommends \"%3$s\", which usually lowers it a lot.\n\nTry \"%3$s\"? You can change it back in Settings.</string>
+    <string name="session_advice_fps_title">This device can\'t keep up with %1$d fps</string>
+    <string name="session_advice_fps">In your last sessions at %1$d fps about %2$d fps arrived from the PC, but the screen showed only %3$d: this device dropped the rest. At %4$d fps it can show them all, and the automatic bitrate adjusts on its own.\n\nSwitch to %4$d fps? You can change it back in Settings.</string>
     <string name="session_advice_switch">Switch</string>
     <string name="session_advice_later">Not now</string>
     <string name="session_advice_never">Don\'t warn again</string>

@@ -1974,6 +1974,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
                 s.decodeMs = averageDecoderLat;
                 s.shownFps = decoderRenderer.getSessionDisplayedFps();
+                s.rxFps = decoderRenderer.getSessionReceivedFps();
                 s.lostPercent = decoderRenderer.getFramesLostPercent();
                 s.durationSec = streamDurationSec;
                 s.when = System.currentTimeMillis();
