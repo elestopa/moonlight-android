@@ -1,0 +1,49 @@
+# Form for the "Works on my device" Discussions category. GitHub matches it by the category's
+# slug, so the category must keep that name (slug: works-on-my-device).
+title: "[Device]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! This tells us which devices run Diana and how well, without opening an issue. / ¡Gracias! Así sabemos en qué aparatos se usa Diana y qué tal va.
+
+        ⚠️ Do not paste IP addresses, host names, DDNS addresses or logs with keys. / No pegues IPs, nombres de equipo, direcciones DDNS ni logs con claves.
+  - type: input
+    id: device
+    attributes:
+      label: "Device model / Modelo"
+      placeholder: "Poco X6 Pro, TCL C805, Fire TV Stick 4K Max…"
+    validations:
+      required: true
+  - type: input
+    id: chip
+    attributes:
+      label: "Chip (if known) / Chip (si lo sabes)"
+      placeholder: "Dimensity 8300, MT9653, MT8696…"
+  - type: input
+    id: version
+    attributes:
+      label: "Diana version / Versión de Diana"
+      description: "Settings → Updates / Ajustes → Actualizaciones"
+      placeholder: "diana-90"
+  - type: dropdown
+    id: result
+    attributes:
+      label: "How does it run? / ¿Qué tal va?"
+      options:
+        - "Perfect / Perfecto"
+        - "Good, minor issues / Bien, con algún detalle"
+        - "So-so / Regular"
+        - "Doesn't work / No funciona"
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: "Resolution, fps, codec and network / Resolución, fps, códec y red"
+      placeholder: "1080p 60 fps HEVC, wifi 5 GHz"
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Notes / Comentarios"
+      description: "Latency shown, stutter, which settings work best… / Latencia, tirones, qué ajustes van mejor…"

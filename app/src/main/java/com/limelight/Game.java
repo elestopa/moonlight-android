@@ -8,8 +8,10 @@ import static com.limelight.utils.ExternalDisplayControlActivity.closeExternalDi
 import static com.limelight.utils.ServerHelper.getActiveDisplay;
 import static com.limelight.utils.ServerHelper.getSecondaryDisplay;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.audio.AndroidAudioRenderer;
+import com.limelight.binding.audio.AudioOutputCapabilities;
 import com.limelight.binding.input.ControllerHandler;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
@@ -45,6 +47,7 @@ import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
 import com.limelight.utils.AdaptiveRemoteBitrate;
 import com.limelight.utils.DeviceClass;
+import com.limelight.utils.ConnectionErrorText;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
 import com.limelight.utils.MiracastNotice;
@@ -53,7 +56,9 @@ import com.limelight.utils.PanZoomHandler;
 import com.limelight.utils.DeviceReport;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
+import com.limelight.utils.IdleDisconnect;
 import com.limelight.utils.ShortcutHelper;
+import com.limelight.utils.ReconnectPolicy;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
 
@@ -225,6 +230,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private float lastAbsTouchDownX, lastAbsTouchDownY;
 
     private boolean quitOnStop = false;
+    private IdleDisconnect idleDisconnect;
     private boolean isHidingOverlays;
     private boolean floatingButtonShown;
     private boolean overlayToggleZoomButtonShown;
@@ -283,6 +289,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_OVERRIDE_WIDTH = "OverrideWidth";
     public static final String EXTRA_OVERRIDE_HEIGHT = "OverrideHeight";
     public static final String EXTRA_OVERRIDE_FPS = "OverrideFps";
+    // Settings remembered for this game (GameProfiles), as JSON; applied over the normal settings
+    public static final String EXTRA_GAME_PROFILE = "GameProfile";
+    // Frame pacing chosen for this game, or null to use the setting
+    private String gameFramePacing;
+
+    private String framePacingName() {
+        return gameFramePacing != null ? gameFramePacing :
+                PreferenceConfiguration.getSelectedFramePacingName(getBaseContext());
+    }
+
+    // Reconexión automática tras un corte: guarda cuándo fue el primer corte (elapsedRealtime).
+    // Todos los reintentos comparten ese minuto; ver ReconnectPolicy.
+    public static final String EXTRA_AUTO_RECONNECT_AT = "AutoReconnectAt";
+    private static final long AUTO_RECONNECT_SETTLE_MS = 1000;
 
     public static final String CLIPBOARD_IDENTIFIER = "ArtemisStreaming";
 
@@ -390,11 +410,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
 
         // Start the spinner
-        spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
-                getResources().getString(R.string.conn_establishing_msg), true);
+        if (getIntent().hasExtra(EXTRA_AUTO_RECONNECT_AT)) {
+            spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_reconnecting_title),
+                    getResources().getString(R.string.conn_reconnecting_msg), true);
+        } else {
+            spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
+                    getResources().getString(R.string.conn_establishing_msg), true);
+        }
 
         // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
+        String gameProfile = getIntent().getStringExtra(EXTRA_GAME_PROFILE);
+        com.limelight.profiles.GameProfiles.applyTo(prefConfig, gameProfile);
+        gameFramePacing = com.limelight.profiles.GameProfiles.framePacingOf(gameProfile);
         int overrideWidth = getIntent().getIntExtra(EXTRA_OVERRIDE_WIDTH, 0);
         int overrideHeight = getIntent().getIntExtra(EXTRA_OVERRIDE_HEIGHT, 0);
         int overrideFps = getIntent().getIntExtra(EXTRA_OVERRIDE_FPS, 0);
@@ -408,11 +436,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         startedOnMeteredNetwork = ((ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE))
                 .isActiveNetworkMetered();
         if (prefConfig.remoteBitrateAuto) {
-            // Learned per PC and network from previous Internet sessions
-            remoteBitrateKey = AdaptiveRemoteBitrate.key(this, getIntent().getStringExtra(EXTRA_PC_UUID),
-                    startedOnMeteredNetwork);
-            prefConfig.remoteBitrate = AdaptiveRemoteBitrate.getCap(this, remoteBitrateKey,
-                    prefConfig.bitrate, startedOnMeteredNetwork);
+            // Automatic (0): away from home uses the normal bitrate, with no cap of its own and
+            // nothing learned between sessions (playing away is assumed to be on a good Wi-Fi).
+            // Only a value set by hand limits it.
+            prefConfig.remoteBitrate = 0;
+        }
+        // The two settings stack, never fight: on a metered network (mobile data, hotspot) the
+        // metered bitrate replaces the normal one, at home or away. Then, only when the stream
+        // is remote, a hand-set "away from home" value can lower it further (NvConnection takes
+        // the smaller of the two). Automatic away from home adds no limit of its own.
+        if (startedOnMeteredNetwork) {
+            prefConfig.bitrate = prefConfig.meteredBitrate > 0 ? prefConfig.meteredBitrate :
+                    Math.max(500, prefConfig.bitrate / 4);
+            LimeLog.info("Metered network: bitrate " + prefConfig.bitrate + " kbps");
         }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
@@ -809,7 +845,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .setSupportedVideoFormats(supportedVideoFormats)
                 .setAttachedGamepadMask(gamepadMask)
                 .setClientRefreshRateX100((int)(displayRefreshRate * 100))
-                .setAudioConfiguration(prefConfig.audioConfiguration)
+                .setAudioConfiguration(prefConfig.audioConfigAuto
+                        ? AudioOutputCapabilities.detect(this) : prefConfig.audioConfiguration)
                 .setColorSpace(decoderRenderer.getPreferredColorSpace())
                 .setColorRange(decoderRenderer.getPreferredColorRange())
                 .setPersistGamepadsAfterDisconnect(!prefConfig.multiController)
@@ -1373,6 +1410,72 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         return true;
     }
 
+    // Desconectar si no se usa: any input seen here counts as use (menus included).
+    // While the countdown is showing, the key that cancels it isn't passed on to the game.
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (idleDisconnect != null) {
+            boolean wasWarning = idleDisconnect.isWarningShown();
+            idleDisconnect.onUserActivity();
+            if (wasWarning && event.getAction() == KeyEvent.ACTION_DOWN) {
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        // Sticks are left to NvConnection, which only counts them after the deadzone: a resting
+        // stick that drifts a little sends motion events nonstop and would never let it disconnect
+        if (idleDisconnect != null && event.getActionMasked() != MotionEvent.ACTION_HOVER_MOVE &&
+                !event.isFromSource(InputDevice.SOURCE_CLASS_JOYSTICK)) {
+            idleDisconnect.onUserActivity();
+        }
+        return super.dispatchGenericMotionEvent(event);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (idleDisconnect != null) {
+            idleDisconnect.onUserActivity();
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    private void startIdleDisconnect() {
+        if (!IdleDisconnect.isEnabled(prefConfig.idleDisconnectMinutes) || idleDisconnect != null) {
+            return;
+        }
+        idleDisconnect = new IdleDisconnect(this, new IdleDisconnect.Host() {
+            @Override
+            public long getLastStreamInputAtMs() {
+                return conn != null ? conn.getLastUserInputAtMs() : 0;
+            }
+
+            @Override
+            public boolean isInPip() {
+                return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+            }
+
+            @Override
+            public void onIdleTimeout() {
+                if (isFinishing() || !connected) {
+                    return;
+                }
+                LimeLog.info("No input for " + prefConfig.idleDisconnectMinutes + " min, disconnecting");
+                if (prefConfig.idleDisconnectQuitApp) {
+                    quitOnStop = true;
+                }
+                Toast.makeText(Game.this, getString(R.string.idle_disconnect_done), Toast.LENGTH_LONG).show();
+                // Same path as "Disconnect" in the game menu: onStop() stops the stream,
+                // and it isn't an unexpected drop, so automatic reconnect doesn't kick in
+                disconnect();
+            }
+        }, prefConfig.idleDisconnectMinutes);
+        idleDisconnect.start();
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -1706,8 +1809,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     protected void onDestroy() {
         super.onDestroy();
 
-        instance = null;
+        // After an automatic reconnect the new Game may already be running
+        if (instance == this) {
+            instance = null;
+        }
         timerHandler.removeCallbacksAndMessages(null);
+        if (idleDisconnect != null) {
+            idleDisconnect.stop();
+        }
 
         if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
 
@@ -1846,14 +1955,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
                         streamBitrate, wasRemoteStream, averageDecoderLat, averageEndToEndLat,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
-                        PreferenceConfiguration.getSelectedFramePacingName(getBaseContext()));
+                        framePacingName());
             }
 
             // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
             // anonymously only if the user ticked "Send anonymous stats" (AnonymousStats)
             if (averageEndToEndLat > 0 || decoderRenderer.getSessionArrivalToDisplayMs() > 0) {
                 com.limelight.preferences.SessionStats.Session s = new com.limelight.preferences.SessionStats.Session();
-                s.pacing = PreferenceConfiguration.getSelectedFramePacingName(getBaseContext());
+                s.pacing = framePacingName();
                 s.resolution = prefConfig.width + "x" + prefConfig.height;
                 s.fps = Math.round(prefConfig.fps);
                 s.codec = selectedVideoFormat.replace("[", "").replace("]", "").trim();
@@ -1865,6 +1974,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
                 s.decodeMs = averageDecoderLat;
                 s.shownFps = decoderRenderer.getSessionDisplayedFps();
+                s.rxFps = decoderRenderer.getSessionReceivedFps();
                 s.lostPercent = decoderRenderer.getFramesLostPercent();
                 s.durationSec = streamDurationSec;
                 s.when = System.currentTimeMillis();
@@ -1884,7 +1994,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         displayWidth + "x" + displayHeight,
                         prefConfig.fps + " hz",
                         decoderRenderer.getAverageDecoderLatency() + " ms",
-                        PreferenceConfiguration.getSelectedFramePacingName(getBaseContext()),
+                        framePacingName(),
                         formatCurrentTime(System.currentTimeMillis())
                 );
             }
@@ -1987,6 +2097,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         break;
 
                     // Toggle cursor visibility
+                    // Show or hide the stats, as in Moonlight for PC
+                    case KeyEvent.KEYCODE_S:
+                        toggleHUD();
+                        break;
+
                     case KeyEvent.KEYCODE_C:
                         if (!grabbedInput) {
                             inputCaptureProvider.enableCapture();
@@ -2017,6 +2132,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 case KeyEvent.KEYCODE_Z:
                 case KeyEvent.KEYCODE_Q:
                 case KeyEvent.KEYCODE_C:
+                case KeyEvent.KEYCODE_S:
                     // Remember that a special key combo was activated, so we can consume all key
                     // events until the modifiers come up
                     specialKeyCode = androidKeyCode;
@@ -2052,6 +2168,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         if (event.isMetaPressed()) {
             modifier |= KeyboardPacket.MODIFIER_META;
+        }
+        return applyKeySpecificModifiers(event.getKeyCode(), modifier);
+    }
+
+    private byte getModifierState(int keyCode) {
+        return applyKeySpecificModifiers(keyCode, getModifierState());
+    }
+
+    private byte applyKeySpecificModifiers(int keyCode, byte modifier) {
+        if (keyCode == KeyEvent.KEYCODE_PLUS) {
+            // The host protocol has a single US =/+ virtual key, so Android's semantic plus key needs Shift.
+            modifier |= KeyboardPacket.MODIFIER_SHIFT;
         }
         return modifier;
     }
@@ -3494,7 +3622,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void stopConnection() {
         if (connecting || connected) {
-            if (connected && conn != null && prefConfig.remoteBitrateAuto && conn.isRemoteConnection() && streamStartedAtMs > 0) {
+            if (connected && conn != null && remoteBitrateKey != null && conn.isRemoteConnection() && streamStartedAtMs > 0) {
                 connectionMeter.setPoor(false);
                 AdaptiveRemoteBitrate.recordSession(this, remoteBitrateKey, conn.getNegotiatedBitrate(),
                         SystemClock.elapsedRealtime() - streamStartedAtMs, connectionMeter, startedOnMeteredNetwork);
@@ -3502,6 +3630,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
             connecting = connected = false;
             updatePipAutoEnter();
+            if (idleDisconnect != null) {
+                idleDisconnect.stop();
+            }
 
             controllerHandler.stop();
 
@@ -3534,11 +3665,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public boolean stageFailed(final String stage, final int portFlags, final int errorCode) {
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
-        final int portTestResult = MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
+        // While reconnecting the ports are known to work, and the test is slow without a network.
+        final boolean reconnecting = ReconnectPolicy.insideWindow(firstDropAt(), SystemClock.elapsedRealtime());
+        final int portTestResult = reconnecting ? MoonBridge.ML_TEST_RESULT_INCONCLUSIVE :
+                MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
 
         if (errorCode == 0 && portFlags != 0 && (portTestResult == MoonBridge.ML_TEST_RESULT_INCONCLUSIVE || portTestResult == 0)) {
-            spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
-            return true;
+            if (!reconnecting) {
+                spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
+            }
+            // Cancelled with Back: don't keep trying behind the user's back
+            return !isFinishing();
         }
 
         runOnUiThread(new Runnable() {
@@ -3553,12 +3690,29 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     displayedFailureDialog = true;
                     LimeLog.severe(stage + " failed: " + errorCode);
 
+                    if (ReconnectPolicy.afterFailedAttempt(firstDropAt(), SystemClock.elapsedRealtime(), errorCode) &&
+                            canRestartStream()) {
+                        stopConnection();
+                        startAutoReconnect();
+                        return;
+                    }
+
                     // If video initialization failed and the surface is still valid, display extra information for the user
                     if (stage.contains("video") && streamView.getHolder().getSurface().isValid()) {
                         Toast.makeText(Game.this, getResources().getText(R.string.video_decoder_init_failed), Toast.LENGTH_LONG).show();
                     }
 
-                    String dialogText = getResources().getString(R.string.conn_error_msg) + " " + stage +" (error "+errorCode+")";
+                    if (firstDropAt() >= 0 && !ReconnectPolicy.isRefusal(errorCode)) {
+                        // The automatic reconnection ran out of time: the ports and firewall
+                        // worked minutes ago, so don't send the user looking there
+                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title),
+                                getResources().getString(R.string.conn_reconnect_gave_up) + " (error " + errorCode + ")", true);
+                        finishSecondScreen();
+                        return;
+                    }
+
+                    String dialogText = getResources().getString(R.string.conn_error_msg) + ": " +
+                            ConnectionErrorText.stage(getResources(), stage) + " (error " + errorCode + ")";
 
                     switch (errorCode) {
                         case 403: {
@@ -3574,13 +3728,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         }
                     }
 
-                    if (portFlags != 0) {
-                        dialogText += "\n\n" + getResources().getString(R.string.check_ports_msg) + "\n" +
-                                MoonBridge.stringifyPortFlags(portFlags, "\n");
+                    if (ConnectionErrorText.testFoundBlockedPorts(portTestResult)) {
+                        // The device's own network is the problem: say so first, with the ports it blocks
+                        dialogText += "\n\n" + getResources().getString(R.string.nettest_text_blocked) + "\n" +
+                                ConnectionErrorText.ports(getResources(), portTestResult, "\n");
                     }
-
-                    if (portTestResult != MoonBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0)  {
-                        dialogText += "\n\n" + getResources().getString(R.string.nettest_text_blocked);
+                    else if (portFlags != 0) {
+                        dialogText += "\n\n" + getResources().getString(R.string.check_ports_msg) + "\n" +
+                                ConnectionErrorText.ports(getResources(), portFlags, "\n");
                     }
 
                     Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText, true);
@@ -3628,7 +3783,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (!displayedFailureDialog) {
                     displayedFailureDialog = true;
                     LimeLog.severe("Connection terminated: " + errorCode);
+
+                    // Read before stopConnection() resets it
+                    long streamedMs = streamStartedAtMs > 0 ?
+                            SystemClock.elapsedRealtime() - streamStartedAtMs : 0;
                     stopConnection();
+
+                    if (shouldAutoReconnect(errorCode, portTestResult, streamedMs)) {
+                        startAutoReconnect();
+                        return;
+                    }
 
                     // Display the error dialog if it was an unexpected termination.
                     // Otherwise, just finish the activity immediately.
@@ -3673,9 +3837,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                             }
                         }
 
-                        if (portFlags != 0) {
+                        if (ConnectionErrorText.testFoundBlockedPorts(portTestResult)) {
+                            message += "\n" + ConnectionErrorText.ports(getResources(), portTestResult, "\n");
+                        }
+                        else if (portFlags != 0) {
                             message += "\n\n" + getResources().getString(R.string.check_ports_msg) + "\n" +
-                                    MoonBridge.stringifyPortFlags(portFlags, "\n");
+                                    ConnectionErrorText.ports(getResources(), portFlags, "\n");
                         }
 
                         Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
@@ -3687,6 +3854,108 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
             }
         });
+    }
+
+    private boolean shouldAutoReconnect(int errorCode, int portTestResult, long streamedMs) {
+        switch (errorCode) {
+            case MoonBridge.ML_ERROR_GRACEFUL_TERMINATION:
+            case MoonBridge.ML_ERROR_UNEXPECTED_EARLY_TERMINATION:
+            case MoonBridge.ML_ERROR_PROTECTED_CONTENT:
+            case MoonBridge.ML_ERROR_FRAME_CONVERSION:
+                // The host ended the stream or the stream can't work: reconnecting won't help
+                return false;
+        }
+
+        if (portTestResult != MoonBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
+            // Blocked ports won't fix themselves
+            return false;
+        }
+
+        return ReconnectPolicy.afterDrop(firstDropAt(), SystemClock.elapsedRealtime(), streamedMs) &&
+                canRestartStream();
+    }
+
+    private long firstDropAt() {
+        return getIntent().getLongExtra(EXTRA_AUTO_RECONNECT_AT, -1);
+    }
+
+    private boolean canRestartStream() {
+        // Keep it simple with external displays and picture-in-picture
+        if (prefConfig.enableFullExDisplay || onExternelDisplay) {
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode()) {
+            return false;
+        }
+
+        return !isFinishing();
+    }
+
+    private void startAutoReconnect() {
+        LimeLog.info("Stream dropped, reconnecting automatically");
+
+        if (spinner != null) {
+            spinner.dismiss();
+        }
+        // Cancelable: Back closes the stream as before
+        spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_reconnecting_title),
+                getResources().getString(R.string.conn_reconnecting_msg), true);
+
+        final long now = SystemClock.elapsedRealtime();
+        final long dropAt = ReconnectPolicy.insideWindow(firstDropAt(), now) ? firstDropAt() : now;
+        final Intent reconnectIntent = new Intent(getIntent());
+        new Thread() {
+            @Override
+            public void run() {
+                long windowStart = dropAt;
+                try {
+                    // Give conn.stop() a moment and wait for the network to come back.
+                    // Time without any network doesn't use up the minute of attempts: a Wi-Fi
+                    // that came back after 70 s used to end in an error 1-2 s before it returned.
+                    sleep(AUTO_RECONNECT_SETTLE_MS);
+                    boolean waited = false;
+                    while (!isNetworkConnected() &&
+                            ReconnectPolicy.keepWaitingForNetwork(dropAt, SystemClock.elapsedRealtime())) {
+                        waited = true;
+                        sleep(250);
+                    }
+                    long back = SystemClock.elapsedRealtime();
+                    if (waited && isNetworkConnected() && !ReconnectPolicy.insideWindow(windowStart, back)) {
+                        LimeLog.info("Network back after the reconnect window, trying again");
+                        windowStart = back;
+                    }
+                } catch (InterruptedException e) {
+                    return;
+                }
+                reconnectIntent.putExtra(EXTRA_AUTO_RECONNECT_AT, windowStart);
+
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) {
+                            // Cancelled with Back
+                            return;
+                        }
+
+                        // Game is singleTask: finish first so a fresh instance is created
+                        // instead of delivering onNewIntent() to this one
+                        finish();
+                        startActivity(reconnectIntent);
+                        overridePendingTransition(0, 0);
+                    }
+                });
+            }
+        }.start();
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean isNetworkConnected() {
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) {
+            return true;
+        }
+        android.net.NetworkInfo info = cm.getActiveNetworkInfo();
+        return info != null && info.isConnected();
     }
 
     @Override
@@ -3702,7 +3971,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (connectionStatus == MoonBridge.CONN_STATUS_POOR) {
                     int activeBitrate = conn != null && conn.getNegotiatedBitrate() > 0 ?
                             conn.getNegotiatedBitrate() : prefConfig.bitrate;
-                    if (activeBitrate > 5000 && prefConfig.remoteBitrateAuto && conn != null && conn.isRemoteConnection()) {
+                    if (activeBitrate > 5000 && remoteBitrateKey != null && conn != null && conn.isRemoteConnection()) {
                         notificationOverlayView.setText(getResources().getString(R.string.slow_connection_auto_msg));
                     }
                     else if (activeBitrate > 5000) {
@@ -3774,6 +4043,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (prefConfig.preventPacketLoss) {
                     timerHandler.postDelayed(backgroundPing, 1000);
                 }
+
+                startIdleDisconnect();
             }
         });
 
@@ -3797,6 +4068,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void displayMessage(final String message) {
+        if (!connected && ReconnectPolicy.insideWindow(firstDropAt(), SystemClock.elapsedRealtime())) {
+            // One toast per failed attempt would cover the "Reconnecting" notice
+            LimeLog.warning("While reconnecting: " + message);
+            return;
+        }
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -4033,10 +4309,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
 
             if (buttonDown) {
-                conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_DOWN, getModifierState(), (byte)0);
+                conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_DOWN, getModifierState(keyCode), (byte)0);
             }
             else {
-                conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_UP, getModifierState(), (byte)0);
+                conn.sendKeyboardInput(keyMap, KeyboardPacket.KEY_UP, getModifierState(keyCode), (byte)0);
             }
         }
     }
@@ -4057,18 +4333,51 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
+    private String lastPerfText;
+    private final Runnable perfTextUpdater = new Runnable() {
+        @Override
+        public void run() {
+            String text = lastPerfText;
+            if (text != null) {
+                setOverlayTextWithoutRelayout(prefConfig.enablePerfOverlayLite
+                        ? performanceOverlayLite : performanceOverlayBig, text);
+            }
+        }
+    };
+
     @Override
     public void onPerfUpdate(final String text) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                if(prefConfig.enablePerfOverlayLite){
-                    performanceOverlayLite.setText(text);
-                }else{
-                    performanceOverlayBig.setText(text);
-                }
-            }
-        });
+        // Called about once a second from a background thread. Skip if nothing changed.
+        if (text.equals(lastPerfText)) {
+            return;
+        }
+        lastPerfText = text;
+        performanceOverlayView.removeCallbacks(perfTextUpdater);
+        performanceOverlayView.post(perfTextUpdater);
+    }
+
+    // A wrap_content TextView asks the whole window to lay out again on every setText(),
+    // and on the Fire TV that relayout lands on top of the video. Pin the box to the
+    // widest text seen so far: then a new number only redraws the box itself, and the
+    // window is laid out again only when the text gets wider (or gains a line).
+    private void setOverlayTextWithoutRelayout(TextView tv, String text) {
+        if (tv.getVisibility() != View.VISIBLE) {
+            tv.setText(text);
+            return;
+        }
+        int needed = 0;
+        for (String line : text.split("\n")) {
+            needed = Math.max(needed, (int) Math.ceil(tv.getPaint().measureText(line)));
+        }
+        needed += tv.getCompoundPaddingLeft() + tv.getCompoundPaddingRight();
+
+        ViewGroup.LayoutParams lp = tv.getLayoutParams();
+        if (lp.width == ViewGroup.LayoutParams.WRAP_CONTENT || lp.width < needed) {
+            // A little slack so the box doesn't grow again for one extra digit
+            lp.width = needed + (int) (8 * getResources().getDisplayMetrics().density);
+            tv.setLayoutParams(lp);
+        }
+        tv.setText(text);
     }
 
     @Override
@@ -4245,7 +4554,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         final MouseModeOption[] optionArray = options.toArray(new MouseModeOption[0]);
 
-        new AlertDialog.Builder(context)
+        TvFocus.style(new AlertDialog.Builder(context)
                 .setTitle(getString(R.string.game_menu_select_mouse_mode))
                 .setItems(labels, (dialog, which) -> {
                     dialog.dismiss();
@@ -4262,8 +4571,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         }
                     }
                 })
-                .create()
-                .show();
+                .show());
     }
 
     //本地鼠标光标切换
@@ -4322,6 +4630,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         updateZoomButtonAppearance();
     }
 
+    @Override
+    public void toggleStatsOverlay() {
+        toggleHUD();
+    }
+
+    @Override
+    public void showShortcutsMenu(GameInputDevice device) {
+        if (isOnExternalDisplay() || !(gameMenuCallbacks instanceof GameMenu)) {
+            showGameMenu(device);
+        } else {
+            ((GameMenu) gameMenuCallbacks).showShortcutsMenu(device);
+        }
+    }
+
     public void toggleHUD() {
         prefConfig.enablePerfOverlay = !prefConfig.enablePerfOverlay;
         if (prefConfig.enablePerfOverlay) {
@@ -4369,6 +4691,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         AlertDialog dialog = builder.create();
         dialog.show();
+        TvFocus.style(dialog);
     }
 
     @Override

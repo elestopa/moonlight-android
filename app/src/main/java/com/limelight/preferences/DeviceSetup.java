@@ -15,6 +15,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.utils.DeviceClass;
@@ -172,6 +173,7 @@ public final class DeviceSetup {
         AlertDialog dialog = b.create();
         dialog.setOnShowListener(d -> focusPositive(dialog));
         dialog.show();
+        TvFocus.style(dialog);
         // Some TVs (TCL, Realtek) leave nothing focused after onShow: ask again once laid out
         Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         if (ok != null) {
@@ -310,7 +312,7 @@ public final class DeviceSetup {
                 (DeviceClass.isLowEnd(context) ? "\n" + context.getString(R.string.device_setup_low_end) : "");
     }
 
-    private static String resolutionLabel(String res) {
+    static String resolutionLabel(String res) {
         switch (res) {
             case "1280x720": return "720p";
             case "1920x1080": return "1080p";
@@ -320,7 +322,7 @@ public final class DeviceSetup {
         }
     }
 
-    private static String codecLabel(Context context, String codec) {
+    static String codecLabel(Context context, String codec) {
         switch (codec) {
             case "forceh265": return "HEVC (H.265)";
             case "forceav1": return "AV1";
@@ -343,6 +345,8 @@ public final class DeviceSetup {
     private static String vsyncLabel(Context context, String value) {
         if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(value)) {
             return context.getString(R.string.vsync_present_on);
+        } else if (PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(value)) {
+            return context.getString(R.string.vsync_present_fast);
         } else if (PreferenceConfiguration.VSYNC_PRESENT_OFF.equals(value)) {
             return context.getString(R.string.vsync_present_off);
         }
@@ -353,7 +357,7 @@ public final class DeviceSetup {
         return context.getString(on ? R.string.device_setup_on : R.string.device_setup_off);
     }
 
-    private static String mbps(int kbps) {
+    static String mbps(int kbps) {
         return (kbps % 1000 == 0 ? Integer.toString(kbps / 1000) :
                 String.format(Locale.US, "%.1f", kbps / 1000f)) + " Mbps";
     }

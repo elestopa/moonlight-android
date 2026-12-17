@@ -48,15 +48,18 @@ public class PreferenceConfiguration {
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String REMOTE_BITRATE_PREF_STRING = "seekbar_remote_bitrate_kbps";
+    private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
     private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
     private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
-    // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (Realtek TV decoders), on, off
+    // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (smoothest on Realtek TV
+    // decoders, off elsewhere), fast (intermediate: less delay), on (smoothest), off
     static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
     public static final String VSYNC_PRESENT_AUTO = "auto";
     public static final String VSYNC_PRESENT_ON = "on";
+    public static final String VSYNC_PRESENT_FAST = "fast";
     public static final String VSYNC_PRESENT_OFF = "off";
     private static final String ENFORCE_DISPLAY_MODE_PREF_STRING = "checkbox_enforce_display_mode";
     private static final String USE_VIRTUAL_DISPLAY_PREF_STRING = "checkbox_use_virtual_display";
@@ -84,6 +87,8 @@ public class PreferenceConfiguration {
     private static final String CHECKBOX_ENABLE_ASYNC_DECODER = "checkbox_enable_async_decoder";
 
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
+    private static final String IDLE_DISCONNECT_PREF_STRING = "list_idle_disconnect_minutes";
+    private static final String IDLE_DISCONNECT_QUIT_APP_PREF_STRING = "checkbox_idle_disconnect_quit_app";
     private static final String ENABLE_PERF_OVERLAY_STRING = "checkbox_enable_perf_overlay";
     private static final String ENABLE_PERF_LOGGING = "checkbox_enable_perf_logging";
     private static final String BIND_ALL_USB_STRING = "checkbox_usb_bind_all";
@@ -126,6 +131,7 @@ public class PreferenceConfiguration {
     private static final String CHECKBOX_ENABLE_STICKY_MODIFIER_KEY_VIRTUAL_KEYBOARD = "checkbox_enable_sticky_modifier_key_virtual_keyboard";
 
     private static final String CHECKBOX_ENABLE_QUIT_DIALOG = "checkbox_enable_quit_dialog";
+    private static final String CHECKBOX_GAMEPAD_SHORTCUTS = "checkbox_gamepad_shortcuts";
 
     private static final String CHECKBOX_ENABLE_FLOATING_BUTTON = "checkbox_enable_floating_button";
 
@@ -178,6 +184,8 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_SNAPPY_INPUT = false;
     private static final boolean DEFAULT_ENABLE_HDR = false;
     private static final boolean DEFAULT_ENABLE_PIP = false;
+    private static final String DEFAULT_IDLE_DISCONNECT = "30";
+    private static final boolean DEFAULT_IDLE_DISCONNECT_QUIT_APP = false;
     private static final boolean DEFAULT_ENABLE_PERF_OVERLAY = false;
     private static final boolean DEFAULT_PERF_OVERLAY_BOTTOM = false;
     private static final boolean DEFAULT_ENABLE_PERF_LOGGING = false;
@@ -192,7 +200,8 @@ public class PreferenceConfiguration {
     private static final int DEFAULT_VIBRATE_FALLBACK_STRENGTH = 100;
     private static final boolean DEFAULT_FLIP_FACE_BUTTONS = false;
     private static final boolean DEFAULT_TOUCHSCREEN_TRACKPAD = true;
-    private static final String DEFAULT_AUDIO_CONFIG = "2"; // Stereo
+    private static final String DEFAULT_AUDIO_CONFIG = "auto"; // 5.1 if the TV/soundbar takes it, else stereo
+    private static final String AUDIO_AUTO_MIGRATED_PREF_STRING = "audio_config_auto_migrated";
     private static final boolean DEFAULT_LATENCY_TOAST = false;
     // Balanced: measured best on MediaTek Dimensity (117 fps, 1-2% stutter vs 106-110 fps,
     // 7-13% stutter with "latency"). It is also what the app always used before, because the
@@ -257,6 +266,8 @@ public class PreferenceConfiguration {
     public String customRefreshRate;
     // Kbps cap applied only when the stream is detected as remote (Internet, VPN, cellular)
     public int remoteBitrate;
+    // Kbps on metered networks (mobile data, hotspots), or 0 for a quarter of the stream's bitrate
+    public int meteredBitrate;
     // True when the Internet bitrate is left at 0: the cap is then learned per PC
     public boolean remoteBitrateAuto;
     public FormatOption videoFormat;
@@ -287,6 +298,9 @@ public class PreferenceConfiguration {
     public boolean showGuideButton;
     public boolean enableHdr;
     public boolean enablePip;
+    // Desconectar si no se usa: minutos sin entrada (0 = nunca) y si además cierra el juego en el PC
+    public int idleDisconnectMinutes;
+    public boolean idleDisconnectQuitApp;
     public boolean enablePerfOverlay;
     public boolean enablePerfLogging;
     //简化版性能信息
@@ -298,6 +312,8 @@ public class PreferenceConfiguration {
 
     public boolean enableLatencyToast;
     public boolean enableBackMenu;
+    // Select + Start + L1 / R1 (Diana)
+    public boolean gamepadShortcuts;
     public boolean enableFloatingButton;
     public boolean showOverlayZoomToggleButton;
 
@@ -385,6 +401,8 @@ public class PreferenceConfiguration {
     public int vibrateFallbackToDeviceStrength;
     public boolean touchscreenTrackpad;
     public MoonBridge.AudioConfiguration audioConfiguration;
+    // True when the surround setting is "Automatic": Game picks stereo or 5.1 from the output
+    public boolean audioConfigAuto;
     public int framePacing;
     public boolean absoluteMouseMode;
     public boolean enableAudioFx;
@@ -609,8 +627,36 @@ public class PreferenceConfiguration {
                 return Math.min(bitrate,
                         com.limelight.utils.DeviceClass.getFireTvTier(context) == com.limelight.utils.DeviceClass.FireTvTier.LOW ? 15000 : 35000);
             }
+            // Realtek TV decoders declare 40 Mbps at most; 30 is what was measured (1440p60 HEVC)
+            if (context != null && com.limelight.utils.DeviceClass.isTv(context) && isRealtekSoc()) {
+                return Math.min(bitrate, 30000);
+            }
         } catch (Throwable ignored) {}
         return bitrate;
+    }
+
+    /** Codec setting value ("auto", "forceav1", "forceh265", "neverh265") to its option; null if unknown. */
+    public static FormatOption formatFromValue(String str) {
+        switch (str) {
+            case "auto": return FormatOption.AUTO;
+            case "forceav1": return FormatOption.FORCE_AV1;
+            case "forceh265": return FormatOption.FORCE_HEVC;
+            case "neverh265": return FormatOption.FORCE_H264;
+            default: return null;
+        }
+    }
+
+    /** Frame pacing setting value (video_frame_pacing_values) applied the same way readPreferences() does. */
+    public static void applyFramePacingValue(PreferenceConfiguration config, String str) {
+        config.framePacingWarpFactor = 0;
+        switch (str) {
+            case "balanced": config.framePacing = FRAME_PACING_BALANCED; break;
+            case "cap-fps": config.framePacing = FRAME_PACING_CAP_FPS; break;
+            case "smoothness": config.framePacing = FRAME_PACING_MAX_SMOOTHNESS; break;
+            case "warp": config.framePacing = FRAME_PACING_MIN_LATENCY; config.framePacingWarpFactor = 2; break;
+            case "warp2": config.framePacing = FRAME_PACING_MIN_LATENCY; config.framePacingWarpFactor = 4; break;
+            default: config.framePacing = FRAME_PACING_MIN_LATENCY; break;
+        }
     }
 
     private static FormatOption getVideoFormatValue(Context context) {
@@ -773,7 +819,7 @@ public class PreferenceConfiguration {
      * - TV, box, Fire TV: 1080p60 (bitrate then defaults to 20 Mbps, 15 on low-end Fire TV sticks).
      *   Fire TV 4K Max (MT8696): HEVC/H.264 ~6 ms, AV1 ~24 ms. TCL G10 (Realtek RTD2875P): HEVC
      *   7.8-8 ms, H.264 14 ms. So HEVC on Fire TV, MediaTek and Realtek TVs; AV1 is never offered
-     *   on TVs unless forced.
+     *   on TVs unless forced. Realtek TVs get 1440p60 HEVC: see below.
      * - Dimensity phone: native resolution without the notch area, up to 120 fps, AV1 when there
      *   is a hardware AV1 decoder. Poco X6 Pro (Dimensity 8300): 2592x1220 @ 120, ~47 Mbps,
      *   117-118 fps with 6-7 ms decode.
@@ -785,6 +831,12 @@ public class PreferenceConfiguration {
             if ((com.limelight.utils.DeviceClass.isFireTv(context) || isMediaTekSoc() || isRealtekSoc()) &&
                     com.limelight.utils.DeviceClass.hasHardwareDecoder("video/hevc")) {
                 codec = "forceh265";
+            }
+            // TCL with a Realtek RTD6748: HEVC smears colours at 1080p and is clean at 1440p, with the
+            // same delay. Another TCL (RTD2875P) was also played at 1440p without trouble.
+            if (isRealtekSoc() && codec != null &&
+                    com.limelight.utils.DeviceClass.hardwareDecoderHandles("video/hevc", 2560, 1440, 60)) {
+                return new String[] {RES_1440P, "60", codec};
             }
             return new String[] {RES_1080P, "60", codec};
         }
@@ -835,6 +887,20 @@ public class PreferenceConfiguration {
         android.hardware.display.DisplayManager dm =
                 (android.hardware.display.DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE);
         return dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+    }
+
+    /** Whether the screen has a mode at least this tall (TVs often run their menus at 1080p). */
+    static boolean hasDisplayMode(Context context, int height) {
+        Display display = getDefaultDisplay(context);
+        if (display == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return false;
+        }
+        for (Display.Mode mode : display.getSupportedModes()) {
+            if (Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight()) >= height) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static float getMaxDisplayRefreshRate(Context context) {
@@ -991,6 +1057,16 @@ private static int getFramePacingValue(Context context) {
             }
         }
 
+        // Stereo used to be the default, so a stored "2" is almost always the old default and not a
+        // choice. Move it once to "auto" (which still gives stereo where 5.1 isn't supported).
+        if (!prefs.getBoolean(AUDIO_AUTO_MIGRATED_PREF_STRING, false)) {
+            SharedPreferences.Editor editor = prefs.edit().putBoolean(AUDIO_AUTO_MIGRATED_PREF_STRING, true);
+            if ("2".equals(prefs.getString(AUDIO_CONFIG_PREF_STRING, null))) {
+                editor.putString(AUDIO_CONFIG_PREF_STRING, "auto");
+            }
+            editor.apply();
+        }
+
         String str = prefs.getString(LEGACY_RES_FPS_PREF_STRING, null);
         if (str != null) {
             if (str.equals("360p30")) {
@@ -1098,18 +1174,21 @@ private static int getFramePacingValue(Context context) {
             config.bitrate = getDefaultBitrate(context);
         }
 
-        // 0 (the default) means "automatic": Game then asks AdaptiveRemoteBitrate, which learns per PC and network
+        // 0 (the default) means "automatic": no cap away from home (see Game)
         config.remoteBitrate = prefs.getInt(REMOTE_BITRATE_PREF_STRING, 0);
+        // 0 (the default): a quarter of the bitrate, worked out in Game once per-game settings apply
+        config.meteredBitrate = prefs.getInt(METERED_BITRATE_PREF_STRING, 0);
         config.remoteBitrateAuto = config.remoteBitrate == 0;
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
+        config.audioConfigAuto = audioConfig.equals("auto");
         if (audioConfig.equals("71")) {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_71_SURROUND;
         }
         else if (audioConfig.equals("51")) {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_51_SURROUND;
         }
-        else /* if (audioConfig.equals("2")) */ {
+        else /* "2" or "auto" (resolved by Game when the stream starts) */ {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_STEREO;
         }
 
@@ -1182,9 +1261,15 @@ private static int getFramePacingValue(Context context) {
         config.showGuideButton = prefs.getBoolean(SHOW_GUIDE_BUTTON_PREF_STRING, SHOW_GUIDE_BUTTON_DEFAULT);
         config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR) && !isShieldAtvFirmwareWithBrokenHdr();
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
+        try {
+            config.idleDisconnectMinutes = Integer.parseInt(prefs.getString(IDLE_DISCONNECT_PREF_STRING, DEFAULT_IDLE_DISCONNECT));
+        } catch (NumberFormatException e) {
+            config.idleDisconnectMinutes = Integer.parseInt(DEFAULT_IDLE_DISCONNECT);
+        }
+        config.idleDisconnectQuitApp = prefs.getBoolean(IDLE_DISCONNECT_QUIT_APP_PREF_STRING, DEFAULT_IDLE_DISCONNECT_QUIT_APP);
         config.enablePerfOverlay = prefs.getBoolean(ENABLE_PERF_OVERLAY_STRING, DEFAULT_ENABLE_PERF_OVERLAY);
         config.enablePerfLogging = prefs.getBoolean(ENABLE_PERF_LOGGING, DEFAULT_ENABLE_PERF_LOGGING);
-        config.enablePerfOverlayLite = prefs.getBoolean("checkbox_enable_perf_overlay_lite",DEFAULT_ENABLE_PERF_OVERLAY);
+        config.enablePerfOverlayLite = prefs.getBoolean("checkbox_enable_perf_overlay_lite", true);
         config.enablePerfOverlayBottom = prefs.getBoolean("checkbox_enable_perf_overlay_bottom",DEFAULT_PERF_OVERLAY_BOTTOM);
         config.bindAllUsb = prefs.getBoolean(BIND_ALL_USB_STRING, DEFAULT_BIND_ALL_USB);
         config.mouseEmulation = prefs.getBoolean(MOUSE_EMULATION_STRING, DEFAULT_MOUSE_EMULATION);
@@ -1198,6 +1283,7 @@ private static int getFramePacingValue(Context context) {
 //        config.touchscreenTrackpad = prefs.getBoolean(TOUCHSCREEN_TRACKPAD_PREF_STRING, DEFAULT_TOUCHSCREEN_TRACKPAD);
         config.enableLatencyToast = prefs.getBoolean(LATENCY_TOAST_PREF_STRING, DEFAULT_LATENCY_TOAST);
         config.enableBackMenu = prefs.getBoolean(CHECKBOX_ENABLE_QUIT_DIALOG,true);
+        config.gamepadShortcuts = prefs.getBoolean(CHECKBOX_GAMEPAD_SHORTCUTS, true);
         config.enableFloatingButton = prefs.getBoolean(CHECKBOX_ENABLE_FLOATING_BUTTON,DEFAULT_ENABLE_FLOATING_BUTTON);
         config.showOverlayZoomToggleButton = prefs.getBoolean(CHECKBOX_SHOW_OVERLAY_ZOOM_TOGGLE_BUTTON, DEFAULT_SHOW_OVERLAY_TOGGLE_BUTTON);
         config.autoOrientation = prefs.getBoolean(CHECKBOX_AUTO_ORIENTATION,false);

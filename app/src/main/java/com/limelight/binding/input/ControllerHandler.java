@@ -71,6 +71,15 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private static final int EMULATING_SELECT = 0x2;
     private static final int EMULATING_TOUCHPAD = 0x4;
 
+    // Diana gamepad shortcuts: Select + Start + one bumper, acted on when every button is up
+    private static final int SHORTCUT_NONE = 0;
+    private static final int SHORTCUT_MENU = 1;
+    private static final int SHORTCUT_STATS = 2;
+    private static final long SHORTCUT_RELEASE_GRACE_MS = 300;
+    private static final int SHORTCUT_BUTTONS = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG |
+            ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG | ControllerPacket.SPECIAL_BUTTON_FLAG |
+            ControllerPacket.TOUCHPAD_FLAG;
+
     private static final short MAX_GAMEPADS = 16; // Limited by bits in activeGamepadMask
 
     private static final int BATTERY_RECHECK_INTERVAL_MS = 120 * 1000;
@@ -154,7 +163,16 @@ private final int[] lastSentInputMap = new int[MAX_CONTROLLERS];
         this.conn = conn;
         this.gestures = gestures;
         this.prefConfig = prefConfig;
-        this.deviceVibrator = (Vibrator) activityContext.getSystemService(Context.VIBRATOR_SERVICE);
+		
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            this.deviceVibratorManager = (VibratorManager) activityContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+            this.deviceVibrator = (Vibrator) this.deviceVibratorManager.getDefaultVibrator();
+        }
+        else {
+            this.deviceVibratorManager = null;
+            this.deviceVibrator = (Vibrator) activityContext.getSystemService(Context.VIBRATOR_SERVICE);
+        }
+		
         this.deviceSensorManager = (SensorManager) activityContext.getSystemService(Context.SENSOR_SERVICE);
         this.inputManager = (InputManager) activityContext.getSystemService(Context.INPUT_SERVICE);
         this.mainThreadHandler = new Handler(Looper.getMainLooper());
@@ -172,13 +190,6 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
     this.inputSender = null;
 }
 
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            this.deviceVibratorManager = (VibratorManager) activityContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-        }
-        else {
-            this.deviceVibratorManager = null;
-        }
 
         this.sceManager = new SceManager(activityContext);
         this.sceManager.start();
@@ -800,12 +811,12 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
         // created upon the first call to InputDevice.getSensorManager(), so we avoid calling this
         // on Android 12 unless we have a gamepad that could plausibly have motion sensors.
         // https://cs.android.com/android/_/android/platform/frameworks/base/+/8970010a5e9f3dc5c069f56b4147552accfcbbeb
-        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ||
-                (Build.VERSION.SDK_INT == Build.VERSION_CODES.S &&
-                        (context.vendorId == 0x054c || context.vendorId == 0x057e))) && // Sony or Nintendo
-                prefConfig.gamepadMotionSensors) {
-            if (dev.getSensorManager().getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null || dev.getSensorManager().getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null) {
-                context.sensorManager = dev.getSensorManager();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU || context.vendorId == 0x054c || context.vendorId == 0x057e) && // Sony or Nintendo
+                    prefConfig.gamepadMotionSensors) {
+                if (dev.getSensorManager().getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null || dev.getSensorManager().getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null) {
+                    context.sensorManager = dev.getSensorManager();
+                }
             }
         }
 
@@ -816,6 +827,13 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
                     context.hasRgbLed = true;
                     break;
                 }
+            }
+
+            // Light.hasRgbControl() was totally broken prior to Android 14.
+            // It always returned true because LIGHT_CAPABILITY_RGB was defined as 0,
+            // so we will just guess RGB is supported if it's a PlayStation controller.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && context.vendorId != 0x054c) {
+                context.hasRgbLed = false;
             }
         }
 
@@ -1290,6 +1308,10 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
             rightStickX |= maxByMagnitude(rightStickX, defaultContext.rightStickX);
             rightStickY |= maxByMagnitude(rightStickY, defaultContext.rightStickY);
         }
+
+        // While a shortcut combo is held, the PC sees those buttons as released so the game
+        // doesn't pause or open its overlay
+        inputMap &= ~originalContext.shortcutSuppressMask;
 
         if (originalContext.mouseEmulationActive) {
             int changedMask = inputMap ^  originalContext.mouseEmulationLastInputMap;
@@ -2482,25 +2504,11 @@ if (inputSender != null) {
 
                 // Ignore input devices without an RGB LED
                 if (deviceContext.controllerNumber == controllerNumber && deviceContext.hasRgbLed) {
-                    // Create a new light session if one doesn't already exist
-                    if (deviceContext.lightsSession == null) {
-                        deviceContext.lightsSession = deviceContext.inputDevice.getLightsManager().openSession();
-                    }
-
                     // Convert the RGB components into the integer value that LightState uses
-                    int argbValue = 0xFF000000 | ((r << 16) & 0xFF0000) | ((g << 8) & 0xFF00) | (b & 0xFF);
-                    LightState lightState = new LightState.Builder().setColor(argbValue).build();
+                    deviceContext.ledArgbValue = 0xFF000000 | ((r << 16) & 0xFF0000) | ((g << 8) & 0xFF00) | (b & 0xFF);
 
-                    // Set the RGB value for each RGB-controllable LED on the device
-                    LightsRequest.Builder lightsRequestBuilder = new LightsRequest.Builder();
-                    for (Light light : deviceContext.inputDevice.getLightsManager().getLights()) {
-                        if (light.hasRgbControl()) {
-                            lightsRequestBuilder.addLight(light, lightState);
-                        }
-                    }
-
-                    // Apply the LED changes
-                    deviceContext.lightsSession.requestLights(lightsRequestBuilder.build());
+                    backgroundThreadHandler.removeCallbacks(deviceContext.setLedStateRunnable);
+                    backgroundThreadHandler.post(deviceContext.setLedStateRunnable);
                 }
             }
         }
@@ -2519,6 +2527,12 @@ if (inputSender != null) {
 
         if (prefConfig.flipFaceButtons) {
             keyCode = handleFlipFaceButtons(keyCode);
+        }
+        int releasedBit = shortcutBit(keyCode);
+        if ((context.shortcutButtons & releasedBit) != 0) {
+            context.shortcutButtons &= ~releasedBit;
+            context.shortcutLastReleased = releasedBit;
+            context.shortcutLastReleasedAt = event.getEventTime();
         }
 
         // If the button hasn't been down long enough, sleep for a bit before sending the up event
@@ -2551,7 +2565,9 @@ if (inputSender != null) {
             // Sometimes we'll get a spurious key up event on controller disconnect.
             // Make sure it's real by checking that the key is actually down before taking
             // any action.
+            // Not when Start was part of a shortcut or quit combo held for a while
             if ((context.inputMap & ControllerPacket.PLAY_FLAG) != 0 &&
+                    context.shortcutSuppressMask == 0 && !context.pendingExit &&
                     context.startUpTime - context.startDownTime > ControllerHandler.START_DOWN_TIME_MOUSE_MODE_MS) {
                 if (prefConfig.enableBackMenu && context.backMenuPending){
                     //todo 展示快捷菜单
@@ -2749,6 +2765,25 @@ if (inputSender != null) {
             // All buttons from the quit combo are lifted. Finish the activity now.
             activityContext.finish();
         }
+        else if (context.shortcutSuppressMask != 0 && context.shortcutButtons == 0 &&
+                (context.inputMap & ~SHORTCUT_BUTTONS) == 0) {
+            // All buttons from a shortcut combo are lifted: stop hiding them and run it
+            int shortcut = context.pendingShortcut;
+            context.pendingShortcut = SHORTCUT_NONE;
+            // Drop whatever an emulation left of the combo, so the PC doesn't see it once unhidden
+            if ((context.inputMap & SHORTCUT_BUTTONS) != 0) {
+                context.inputMap &= ~SHORTCUT_BUTTONS;
+                context.emulatingButtonFlags = 0;
+            }
+            context.shortcutSuppressMask = 0;
+            sendControllerInputPacket(context);
+            if (shortcut == SHORTCUT_MENU) {
+                gestures.showShortcutsMenu(context);
+            }
+            else if (shortcut == SHORTCUT_STATS) {
+                gestures.toggleStatsOverlay();
+            }
+        }
 
         return true;
     }
@@ -2767,6 +2802,7 @@ if (inputSender != null) {
         if (prefConfig.flipFaceButtons) {
             keyCode = handleFlipFaceButtons(keyCode);
         }
+        context.shortcutButtons |= shortcutBit(keyCode);
 
         switch (keyCode) {
         case KeyEvent.KEYCODE_BUTTON_MODE:
@@ -2932,6 +2968,8 @@ if (inputSender != null) {
             context.pendingExit = true;
         }
 
+        checkShortcutCombo(context);
+
         // Start+LB acts like select for controllers with one button
         if (!context.hasSelect) {
             if (context.inputMap == (ControllerPacket.PLAY_FLAG | ControllerPacket.LB_FLAG) ||
@@ -2988,6 +3026,72 @@ if (inputSender != null) {
         return true;
     }
 
+    // The four buttons of the shortcuts as they are physically held, before any emulation
+    // (Start + L1 as Select, Start + R1 or Select + Start as Guide, Select + L1 as touchpad click)
+    private int shortcutBit(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_BUTTON_START:
+            case KeyEvent.KEYCODE_MENU:
+                return ControllerPacket.PLAY_FLAG;
+            case KeyEvent.KEYCODE_BACK:
+                return prefConfig.backAsGuide ? 0 : ControllerPacket.BACK_FLAG;
+            case KeyEvent.KEYCODE_BUTTON_SELECT:
+                return ControllerPacket.BACK_FLAG;
+            case KeyEvent.KEYCODE_BUTTON_L1:
+                return ControllerPacket.LB_FLAG;
+            case KeyEvent.KEYCODE_BUTTON_R1:
+                return ControllerPacket.RB_FLAG;
+            default:
+                return 0;
+        }
+    }
+
+    /**
+     * Select + Start + L1 opens the shortcuts menu, Select + Start + R1 shows or hides the stats.
+     * Three buttons that no game uses together, so it can't fire by accident in the middle of a
+     * game. Works in any order: Select + Start may already have been turned into Guide, and
+     * Select + L1 into the touchpad click, by the emulation below.
+     */
+    private void checkShortcutCombo(InputDeviceContext context) {
+        if (!prefConfig.gamepadShortcuts) {
+            return;
+        }
+
+        // Read the buttons as held, not inputMap: the emulations below rewrite it depending on
+        // the order of the presses and on whether Android says the pad has a Select button.
+        // With no Select reported, L1 + Start became Select before Select itself was pressed,
+        // and the shortcut never matched (likely why it did nothing with a DualShock 4 on the TCL).
+        int physical = context.shortcutButtons;
+        // A little tolerance: a button of the combo let go just before the last one goes down
+        // still counts (pressing three buttons at once with the thumb and a finger is fiddly)
+        if (context.shortcutLastReleased != 0 &&
+                android.os.SystemClock.uptimeMillis() - context.shortcutLastReleasedAt <= SHORTCUT_RELEASE_GRACE_MS) {
+            physical |= context.shortcutLastReleased;
+        }
+
+        final int base = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG;
+        if (physical == (base | ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
+            // The quit combo, reached in an order the exact check above misses
+            context.pendingExit = true;
+            context.pendingShortcut = SHORTCUT_NONE;
+        }
+        else if (context.pendingExit) {
+            return;
+        }
+        else if (physical == (base | ControllerPacket.LB_FLAG)) {
+            context.pendingShortcut = SHORTCUT_MENU;
+        }
+        else if (physical == (base | ControllerPacket.RB_FLAG)) {
+            context.pendingShortcut = SHORTCUT_STATS;
+        }
+        else {
+            return;
+        }
+
+        // From now until everything is released, the PC doesn't see these buttons
+        context.shortcutSuppressMask = SHORTCUT_BUTTONS;
+    }
+
     public void reportOscState(int buttonFlags,
                                short leftStickX, short leftStickY,
                                short rightStickX, short rightStickY,
@@ -3011,7 +3115,7 @@ if (inputSender != null) {
                                       float leftStickX, float leftStickY,
                                       float rightStickX, float rightStickY,
                                       float leftTrigger, float rightTrigger) {
-        GenericControllerContext context = usbDeviceContexts.get(controllerId);
+        UsbDeviceContext context = usbDeviceContexts.get(controllerId);
         if (context == null) {
             return;
         }
@@ -3041,13 +3145,57 @@ if (inputSender != null) {
         context.rightTrigger = (byte)(rightTrigger * 0xFF);
 
         context.inputMap = buttonFlags;
+        checkUsbShortcutCombo(context);
 
         sendControllerInputPacket(context);
+
+        if (context.shortcutSuppressMask != 0 && buttonFlags == 0) {
+            // All buttons of the combo are lifted: stop hiding them and run it
+            final int shortcut = context.pendingShortcut;
+            final GameInputDevice device = context;
+            context.pendingShortcut = SHORTCUT_NONE;
+            context.shortcutSuppressMask = 0;
+            // Pads on Diana's own USB driver report from their own thread
+            activityContext.runOnUiThread(() -> {
+                if (shortcut == SHORTCUT_MENU) {
+                    gestures.showShortcutsMenu(device);
+                }
+                else if (shortcut == SHORTCUT_STATS) {
+                    gestures.toggleStatsOverlay();
+                }
+            });
+        }
+    }
+
+    // Pads on Diana's own USB driver: same Select + Start + L1/R1 shortcuts. Their state arrives
+    // whole, with no Guide or touchpad emulation in between, so the buttons are read as they are.
+    private void checkUsbShortcutCombo(UsbDeviceContext context) {
+        if (!prefConfig.gamepadShortcuts) {
+            return;
+        }
+        final int base = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG;
+        final int buttons = context.inputMap;
+        if (buttons == (base | ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
+            // The quit combo: leave it alone, the PC sees it as before
+            context.pendingShortcut = SHORTCUT_NONE;
+            context.shortcutSuppressMask = 0;
+            return;
+        }
+        if (buttons == (base | ControllerPacket.LB_FLAG)) {
+            context.pendingShortcut = SHORTCUT_MENU;
+        }
+        else if (buttons == (base | ControllerPacket.RB_FLAG)) {
+            context.pendingShortcut = SHORTCUT_STATS;
+        }
+        else {
+            return;
+        }
+        context.shortcutSuppressMask = SHORTCUT_BUTTONS;
     }
 
     @Override
     public void reportControllerMotion(int controllerId, byte motionType, float motionX, float motionY, float motionZ) {
-        GenericControllerContext context = usbDeviceContexts.get(controllerId);
+        UsbDeviceContext context = usbDeviceContexts.get(controllerId);
         if (context == null) {
             return;
         }
@@ -3092,6 +3240,7 @@ if (inputSender != null) {
         public short controllerNumber;
 
         public int inputMap = 0;
+        public int shortcutSuppressMask = 0;
         public byte leftTrigger = 0x00;
         public byte rightTrigger = 0x00;
         public short rightStickX = 0x0000;
@@ -3182,6 +3331,7 @@ if (inputSender != null) {
 
         public boolean hasRgbLed;
         public LightsManager.LightsSession lightsSession;
+        public int ledArgbValue;
 
         // These are BatteryState values, not Moonlight values
         public int lastReportedBatteryStatus;
@@ -3216,6 +3366,10 @@ if (inputSender != null) {
         public boolean ignoreBack;
         public boolean hasJoystickAxes;
         public boolean pendingExit;
+        public int pendingShortcut = SHORTCUT_NONE;
+        public int shortcutButtons = 0;
+        public int shortcutLastReleased = 0;
+        public long shortcutLastReleasedAt = 0;
         public boolean isDualShockStandaloneTouchpad;
 
         public int emulatingButtonFlags = 0;
@@ -3260,6 +3414,34 @@ if (inputSender != null) {
             }
         };
 
+        public final Runnable setLedStateRunnable = new Runnable() {
+            @TargetApi(Build.VERSION_CODES.S)
+            @Override
+            public void run() {
+                LightState lightState = new LightState.Builder().setColor(ledArgbValue).build();
+
+                // Set the RGB value for each RGB-controllable LED on the device
+                boolean hasRgbLight = false;
+                LightsRequest.Builder lightsRequestBuilder = new LightsRequest.Builder();
+                for (Light light : inputDevice.getLightsManager().getLights()) {
+                    if (light.hasRgbControl()) {
+                        lightsRequestBuilder.addLight(light, lightState);
+                        hasRgbLight = true;
+                    }
+                }
+
+                if (hasRgbLight) {
+                    // Create a new light session if one doesn't already exist
+                    if (lightsSession == null) {
+                        lightsSession = inputDevice.getLightsManager().openSession();
+                    }
+
+                    // Apply the LED changes
+                    lightsSession.requestLights(lightsRequestBuilder.build());
+                }
+            }
+        };
+
         @Override
         public void destroy() {
         if (inputSender != null) { try { inputSender.shutdown(); } catch (Throwable ignored) {} }
@@ -3273,6 +3455,7 @@ if (inputSender != null) {
             }
 
             backgroundThreadHandler.removeCallbacks(enableSensorRunnable);
+            backgroundThreadHandler.removeCallbacks(setLedStateRunnable);
 
             if (gyroListener != null) {
                 sensorManager.unregisterListener(gyroListener);
@@ -3283,7 +3466,11 @@ if (inputSender != null) {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 if (lightsSession != null) {
-                    lightsSession.close();
+                    try {
+                        lightsSession.close();
+                    } catch (RuntimeException e) {
+                        LimeLog.warning("Error closing LightsSession: " + e.getMessage());
+                    }
                 }
             }
 
@@ -3355,10 +3542,7 @@ if (inputSender != null) {
                     capabilities |= MoonBridge.LI_CCAP_BATTERY_STATE;
                 }
 
-                // Light.hasRgbControl() was totally broken prior to Android 14.
-                // It always returned true because LIGHT_CAPABILITY_RGB was defined as 0,
-                // so we will just guess RGB is supported if it's a PlayStation controller.
-                if (hasRgbLed && (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE || type == MoonBridge.LI_CTYPE_PS)) {
+                if (hasRgbLed) {
                     capabilities |= MoonBridge.LI_CCAP_RGB_LED;
                 }
             }
@@ -3426,6 +3610,7 @@ if (inputSender != null) {
                 this.lightsSession = oldContext.lightsSession;
                 oldContext.lightsSession = null;
             }
+            this.ledArgbValue = oldContext.ledArgbValue;
             this.gyroReportRateHz = oldContext.gyroReportRateHz;
             this.accelReportRateHz = oldContext.accelReportRateHz;
 
@@ -3449,6 +3634,12 @@ if (inputSender != null) {
 
             // Re-enable sensors on the new context
             enableSensors();
+
+            // Refresh the LED state if it's set. We don't know if there was a pending LED state
+            // callback when the context was migrated, so we'll reset it just to be safe.
+            if (this.lightsSession != null) {
+                backgroundThreadHandler.post(setLedStateRunnable);
+            }
 
             // Refresh battery state and start the battery state polling again
             backgroundThreadHandler.post(batteryStateUpdateRunnable);

@@ -23,6 +23,16 @@
         <item name="android:navigationBarColor">#1A1A1A</item>
         <item name="android:colorBackground">#1A1A1A</item>
         <item name="android:windowBackground">#1A1A1A</item>
+        <!-- Diana focus style for menus and context menus (TV, D-pad, gamepad) -->
+        <item name="android:listViewStyle">@style/Diana.ListView</item>
+        <!-- Focused rows of Settings and of list dialogs (ripple focus state): violet, not grey -->
+        <item name="android:colorControlHighlight">@color/diana_focus_highlight</item>
+        <item name="colorControlHighlight">@color/diana_focus_highlight</item>
+    </style>
+
+    <style name="Diana.ListView" parent="@android:style/Widget.Material.ListView">
+        <item name="android:listSelector">@drawable/diana_focus_list</item>
+        <item name="android:drawSelectorOnTop">false</item>
     </style>
 
     <style name="StreamBaseTheme" parent="AppBaseTheme">
@@ -54,6 +64,9 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:colorBackground">@android:color/transparent</item>
         <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:listViewStyle">@style/Diana.ListView</item>
+        <item name="android:colorControlHighlight">@color/diana_focus_highlight</item>
+        <item name="colorControlHighlight">@color/diana_focus_highlight</item>
     </style>
 
     <style name="ExternalDisplayControllerTheme" parent="AppTheme">

@@ -73,7 +73,9 @@
 
         <TextView
             android:id="@+id/performanceOverlayLite"
-            tools:text="延迟/解码：109ms/7ms 丢包率：69% FPS：60"
+            tools:text="Red 12 ms · Decod. 3.4 ms · Pérdida 0.0% · 60 FPS · 25.3 Mb/s"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:textSize="10sp"
             android:layout_marginTop="4dp"
             android:background="@drawable/ic_hud_bg"

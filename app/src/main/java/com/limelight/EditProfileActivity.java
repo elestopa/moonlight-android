@@ -17,6 +17,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceManager;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
@@ -164,7 +165,7 @@ public class EditProfileActivity extends AppCompatActivity {
         input.setText(initial);
         input.setSelection(initial.length());
 
-        new AlertDialog.Builder(this)
+        TvFocus.style(new AlertDialog.Builder(this)
                 .setTitle(R.string.profile_manager_edit_profile_name)
                 .setView(input)
                 .setPositiveButton("OK", (dialog, which) -> {
@@ -185,7 +186,7 @@ public class EditProfileActivity extends AppCompatActivity {
                     }
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
-                .show();
+                .show());
     }
 
     public SharedPreferences getInMemoryPrefs() {

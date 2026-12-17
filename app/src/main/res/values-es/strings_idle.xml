@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_idle_disconnect">Desconectar si no se usa</string>
+    <string name="title_idle_disconnect_quit_app">Cerrar también el juego en el PC</string>
+    <string name="summary_idle_disconnect_quit_app">Al desconectar por inactividad, cierra también el juego en el PC en vez de dejarlo abierto para reanudar</string>
+    <string name="idle_disconnect_warning">Sin actividad: desconectando en %1$d s\nPulsa cualquier botón para seguir</string>
+    <string name="idle_disconnect_done">Desconectado tras un rato sin usarse</string>
+    <string-array name="idle_disconnect_names">
+        <item>Nunca</item>
+        <item>Tras 5 minutos sin usarse</item>
+        <item>Tras 15 minutos sin usarse</item>
+        <item>Tras 30 minutos sin usarse</item>
+        <item>Tras 1 hora sin usarse</item>
+    </string-array>
+</resources>

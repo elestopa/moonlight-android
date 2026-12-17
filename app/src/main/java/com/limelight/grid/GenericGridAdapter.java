@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AbsListView;
 import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -70,6 +71,15 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
         ProgressBar prgView = convertView.findViewById(R.id.grid_spinner);
 
         populateView(convertView, imgView, gridMask, prgView, txtView, overlayView, itemList.get(i));
+
+        // Recycled cards must not keep the focus zoom of another position
+        boolean zoomed = viewGroup instanceof AbsListView &&
+                !viewGroup.isInTouchMode() && viewGroup.hasFocus() &&
+                ((AbsListView) viewGroup).getSelectedItemPosition() == i;
+        convertView.animate().cancel();
+        float scale = zoomed ? 1.06f : 1f;
+        convertView.setScaleX(scale);
+        convertView.setScaleY(scale);
 
         return convertView;
     }

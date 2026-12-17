@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="updater_available_message">Está disponible %1$s (tienes la %2$d). Diana la descarga y Android te pide confirmar la instalación. Se conservan tus ajustes y PCs emparejados, y el archivo descargado se borra después.</string>
+    <string name="updater_whats_new">Novedades:</string>
+    <string name="updater_testing_title">Nueva versión de pruebas de Diana</string>
+    <string name="updater_testing_warning">Es una versión de pruebas: puede tener fallos. Para recibir solo versiones terminadas, elige Ajustes > Canal de actualizaciones > Estable.</string>
+    <string name="title_update_channel">Canal de actualizaciones</string>
+    <string-array name="update_channel_names">
+        <item>Estable (recomendado)</item>
+        <item>Pruebas: versiones nuevas antes, pueden fallar</item>
+    </string-array>
     <string name="updater_update_now">Actualizar</string>
     <string name="updater_downloading">Descargando actualización…</string>
     <string name="updater_installing">Descarga lista. Confirma la instalación en la siguiente pantalla.</string>
@@ -29,4 +37,10 @@
     <string name="updater_reinstall_how_tv">Después de desinstalarla, abre Downloader y escribe el código 8141310.</string>
     <string name="updater_reinstall_how_phone">Después de desinstalarla, descarga diana-movil.apk de github.com/elestopa/moonlight-android/releases.</string>
     <string name="updater_reinstall_uninstall">Desinstalar</string>
+    <!-- Móviles: comprobación diaria con notificación, y botón en la lista de PCs -->
+    <string name="updater_button">Actualizar a %1$s</string>
+    <string name="updater_notification_channel">Nuevas versiones de Diana</string>
+    <string name="updater_notification_text">Está disponible %1$s (tienes la %2$d). Toca para actualizar.</string>
+    <string name="title_update_notifications">Avisar de nuevas versiones</string>
+    <string name="summary_update_notifications">Una vez al día, Diana mira si hay versión nueva y te avisa con una notificación, aunque no la abras. Es una consulta pequeña al día: apenas gasta batería.</string>
 </resources>

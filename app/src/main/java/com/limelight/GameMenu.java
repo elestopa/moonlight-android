@@ -14,11 +14,13 @@ import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
+import com.limelight.utils.TvFocus;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.KeyConfigHelper;
 import com.limelight.utils.KeyMapper;
+import com.limelight.utils.ShortcutsHelp;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -128,7 +130,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
         if (currentDialog != null) {
             currentDialog.dismiss();
         }
-        currentDialog = builder.show();
+        currentDialog = TvFocus.style(builder.show());
 
         Window window = currentDialog.getWindow();
 
@@ -285,6 +287,33 @@ public class GameMenu implements Game.GameMenuCallbacks {
         showMenuDialog(getString(R.string.game_menu_server_cmd), options.toArray(new MenuOption[options.size()]));
     }
 
+    /**
+     * Select + Start + L1: the few things you want without leaving the game, plus the help.
+     */
+    public void showShortcutsMenu(GameInputDevice device) {
+        List<MenuOption> options = new ArrayList<>();
+
+        options.add(new MenuOption(getString(R.string.shortcuts_menu_resume), null));
+        options.add(new MenuOption(getString(R.string.game_menu_toggle_hud), true, game::toggleHUD));
+        options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard), true, game::toggleKeyboard));
+        if (device != null) {
+            // Gamepad as mouse on/off
+            options.addAll(device.getGameMenuOptions());
+        }
+        options.add(new MenuOption(getString(R.string.shortcuts_menu_full), () -> {
+            hideMenu();
+            showMenu(device);
+        }));
+        options.add(new MenuOption(getString(R.string.shortcuts_help_title), () -> {
+            hideMenu();
+            ShortcutsHelp.show(dialogScreenContext);
+        }));
+        options.add(new MenuOption(getString(R.string.game_menu_disconnect), game::disconnect));
+        options.add(new MenuOption(getString(R.string.game_menu_quit_session), game::quit));
+
+        showMenuDialog(getString(R.string.shortcuts_menu_title), options.toArray(new MenuOption[0]));
+    }
+
     public void showMenu(GameInputDevice device) {
         List<MenuOption> options = new ArrayList<>();
 
@@ -304,10 +333,10 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     if (serverCmds.isEmpty()) {
                         int themeResId = game.getApplicationInfo().theme;
                         Context themedContext = new ContextThemeWrapper(dialogScreenContext, themeResId);
-                        new AlertDialog.Builder(themedContext)
+                        TvFocus.style(new AlertDialog.Builder(themedContext)
                                 .setTitle(R.string.game_dialog_title_server_cmd_empty)
                                 .setMessage(R.string.game_dialog_message_server_cmd_empty)
-                                .show();
+                                .show());
                     } else {
                         hideMenu();
                         this.showServerCmd(serverCmds);
@@ -327,6 +356,11 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
         options.add(new MenuOption(getString(R.string.game_menu_advanced), true,
                 () -> showAdvancedMenu(device)));
+
+        options.add(new MenuOption(getString(R.string.shortcuts_help_title), () -> {
+            hideMenu();
+            ShortcutsHelp.show(dialogScreenContext);
+        }));
 
         options.add(new MenuOption(getString(R.string.game_menu_cancel), null));
 
