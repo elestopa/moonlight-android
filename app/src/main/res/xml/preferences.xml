@@ -1170,5 +1170,25 @@
             android:title="@string/title_software_update"
             app:iconSpaceReserved="false" />
 
+        <!-- Shows the installed version. Pressing it 7 times shows "This is a test device"
+             (see StreamSettings), like Android's developer options -->
+        <Preference
+            android:key="pref_app_version"
+            android:title="@string/title_app_version"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_about"
+        android:title="@string/category_about"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="pref_credits"
+            android:summary="@string/summary_credits"
+            android:title="@string/title_credits"
+            app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 </PreferenceScreen>

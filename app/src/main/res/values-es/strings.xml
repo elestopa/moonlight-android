@@ -748,6 +748,11 @@
     <string name="conn_port_use_video">vídeo</string>
     <string name="conn_port_use_control">mando y control</string>
     <string name="conn_port_use_audio">sonido</string>
+    <!-- Ajustes > Acerca de: créditos a los proyectos de origen -->
+    <string name="category_about">Acerca de</string>
+    <string name="title_credits">Créditos y licencia</string>
+    <string name="summary_credits">Los proyectos y las personas que han hecho posible Diana</string>
+    <string name="credits_text">Diana existe gracias al trabajo de mucha gente. Es un fork de:\n\n• Moonlight para Android (antes Limelight), de Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy y los colaboradores de Moonlight.\ngithub.com/moonlight-stream/moonlight-android\n\n• Artemis (la rama \"noir\"), de ClassicOldSong (Yukino Song), con aportaciones de Janyger, tobitege y otros.\ngithub.com/ClassicOldSong/moonlight-android\n\n• Artemide, de DerFlacco (IlFlacco): ajustes para MediaTek y AV1, LFR y afinidad de CPU. Diana parte de este fork.\ngithub.com/derflacco/moonlight-android\n\nEn el PC funciona con Apollo (de ClassicOldSong) y Sunshine (de LizardByte).\ngithub.com/ClassicOldSong/Apollo\ngithub.com/LizardByte/Sunshine\n\nLicencia: GNU GPL v3, heredada de Moonlight. Se mantiene el copyright de cada autor. Código fuente: github.com/elestopa/moonlight-android</string>
     <!-- Cambio de paquete com.limelight.noirdebug -> com.limelight.diana (utils.PackageMigration) -->
     <string name="migration_title">Diana cambia de nombre</string>
     <string name="migration_imported">Diana se ha instalado como app nueva (com.limelight.diana). Se han traído tus PCs emparejados y tus ajustes de la antigua.\n\nYa puedes desinstalar la Diana antigua: no recibirá más actualizaciones.</string>

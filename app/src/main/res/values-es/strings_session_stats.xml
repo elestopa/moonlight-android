@@ -19,4 +19,8 @@
     <string name="session_advice_never">No avisar más</string>
     <string name="title_miracast_reactivate">Reactivar la duplicación de pantalla (experimental)</string>
     <string name="summary_miracast_reactivate">Vuelve a poner en marcha la duplicación de pantalla (Miracast) de la tele si la paraste por el aviso. Aún no está probado duplicando un móvil.</string>
+    <string name="title_app_version">Versión</string>
+    <string name="stats_tester_steps_left">Faltan %d pulsaciones para mostrar la opción de aparato de pruebas</string>
+    <string name="stats_tester_unlocked">Opción de aparato de pruebas visible (más arriba, bajo las estadísticas anónimas)</string>
+    <string name="stats_tester_already_unlocked">La opción de aparato de pruebas ya está visible</string>
 </resources>
