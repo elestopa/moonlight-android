@@ -21,21 +21,6 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 9. [Estadísticas anónimas](#estadísticas-anónimas)
 10. [Créditos](#créditos)
 
-**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](https://github.com/elestopa/moonlight-android/issues/new/choose)
-
-## Índice
-
-1. [Instalar](#instalar)
-2. [Ajustes clave](#ajustes-clave)
-3. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
-4. [Jugar fuera de casa](#jugar-fuera-de-casa)
-5. [Atajos](#atajos)
-6. [Medido](#medido)
-7. [Novedades](#novedades)
-8. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
-9. [Estadísticas anónimas](#estadísticas-anónimas)
-10. [Créditos](#créditos)
-
 ---
 
 ## Instalar
