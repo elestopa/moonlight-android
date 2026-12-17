@@ -132,7 +132,7 @@ android {
             buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
             buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
             buildConfigField "String", "STATS_URL", "\"${dianaStatsUrl}\""
-            applicationIdSuffix ".noirdebug"
+            applicationIdSuffix ".diana.debug"
             resValue "string", "app_label", "Diana"
             resValue "string", "app_label_root", "Diana (Root)"
             resValue "string", "app_label_game", "Diana (Game)"
@@ -140,9 +140,10 @@ android {
             minifyEnabled false // Disabled in debug to avoid R8 stripping JNI classes
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
-        // Diana publishes this build type (optimized with R8, not debuggable). It keeps the
-        // package name and signing key of the earlier debug releases (com.limelight.noirdebug,
-        // Diana key) so it installs over them and keeps settings and pairing.
+        // Diana publishes this build type (optimized with R8, not debuggable) as com.limelight.diana,
+        // signed with the Diana key. Until diana-N it was com.limelight.noirdebug (the name came
+        // from Artemis "noir"); utils.PackageMigration moves those installs over with their
+        // paired PCs and settings. Debug builds are com.limelight.diana.debug, a separate app.
         release {
             // Without the Diana key (forks, local PCs) sign with the local debug key so the APK
             // still installs; it just won't update over published Diana builds.
@@ -150,7 +151,7 @@ android {
             buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
             buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
             buildConfigField "String", "STATS_URL", "\"${dianaStatsUrl}\""
-            applicationIdSuffix ".noirdebug"
+            applicationIdSuffix ".diana"
             resValue "string", "app_label", "Diana"
             resValue "string", "app_label_root", "Diana (Root)"
             resValue "string", "app_label_game", "Diana (Game)"

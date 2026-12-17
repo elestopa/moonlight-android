@@ -4,22 +4,7 @@
 
 Diana is a Moonlight build for Android focused on two things: **the lowest possible latency** and **coming already tuned for your device**. It is tested on MediaTek Dimensity phones, Android TV, Google TV and Fire TV, with **Apollo** on the PC.
 
-Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Diana**. It installs separately (package `com.limelight.noirdebug`), so it can live alongside Moonlight or Artemis.
-
-**[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/elestopa/moonlight-android/issues/new/choose)
-
-## Contents
-
-1. [Install](#install)
-2. [Key settings](#key-settings)
-3. [Network and router: if it stutters](#network-and-router-if-it-stutters)
-4. [Playing away from home](#playing-away-from-home)
-5. [Shortcuts](#shortcuts)
-6. [Measured](#measured)
-7. [What's new](#whats-new)
-8. [Bugs or new devices](#bugs-or-new-devices)
-9. [Anonymous stats](#anonymous-stats)
-10. [Credits](#credits)
+Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Diana**. It installs separately (package `com.limelight.diana`), so it can live alongside Moonlight or Artemis.
 
 **[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/elestopa/moonlight-android/issues/new/choose)
 
@@ -41,6 +26,7 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 ## Install
 
 - **TV, Google TV or Fire TV:** install **Downloader**, allow it to install apps and enter code **8141310**. It always gets the latest TV build (`diana-tv.apk`, which also works on 32-bit systems like the Fire TV 4K Max).
+- **Coming from `com.limelight.noirdebug`:** Diana changed its package name to `com.limelight.diana`, so it installs as a new app. The update button does it for you and brings over your paired PCs and settings; then uninstall the old one. Very old builds can't hand them over: pair again, or use *Settings → Other → Export/Import settings* first.
 - **Phone:** download `diana-movil.apk` from [Releases](https://github.com/elestopa/moonlight-android/releases/latest).
 - **Updating:** Diana tells you when there's a new version and updates from inside the app (**Update** button), keeping settings and pairing. If you come from an old Diana signed with another key, uninstall it once and pair again.
 

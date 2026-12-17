@@ -180,6 +180,14 @@ jobs:
             fi
             echo '- **Móvil:** `diana-movil.apk` (arm64).'
           } > release/notes.md
+          # Package rename. The updater of the old com.limelight.noirdebug builds reads the marker
+          # (utils.PackageMigration) and installs this release as the new app instead of failing.
+          {
+            echo
+            echo 'Paquete `com.limelight.diana` (antes `com.limelight.noirdebug`): se instala como app nueva y se trae tus PCs y ajustes de la antigua; luego desinstala la antigua.'
+            echo
+            echo '<!-- diana-package: com.limelight.diana -->'
+          } >> release/notes.md
           cat release/notes.md
           # shellcheck disable=SC2086
           gh release create "diana-${BUILD}" release/diana-tv.apk release/diana-movil.apk \
