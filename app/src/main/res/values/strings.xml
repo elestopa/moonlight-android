@@ -44,7 +44,7 @@
     <string name="nettest_text_success">Your network does not appear to be blocking Diana. If you still have trouble connecting, check your PC\'s firewall settings.\n\nIf you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your PC and run the included Internet Streaming Tester to check your PC\'s Internet connection.</string>
     <string name="nettest_text_inconclusive">The network test could not be performed because none of Diana\'s connection testing servers were reachable. Check your Internet connection or try again later.</string>
     <string name="nettest_text_failure">Your device\'s current network connection seems to be blocking Diana. Streaming over the Internet may not work while connected to this network.\n\nThe following network ports were blocked:\n</string>
-    <string name="nettest_text_blocked">Your device\'s current network connection is blocking Diana. Streaming over the Internet may not work while connected to this network.</string>
+    <string name="nettest_text_blocked">Your device\'s current network connection is blocking Diana. Streaming over the Internet may not work while connected to this network. Blocked ports:</string>
 
     <!-- Pair messages -->
     <string name="pairing">Pairing…</string>
@@ -72,6 +72,8 @@
 	    If it doesn\'t, make sure it\'s configured properly for Wake-On-LAN.
     </string>
     <string name="wol_fail">Failed to send Wake-On-LAN packets</string>
+    <string name="wol_relay_ok">Wake-up request sent through your home device. The PC may take up to a minute to appear.</string>
+    <string name="wol_relay_fail">Wake-up packets sent, but the relay URL didn\'t answer. Check the address in Settings and that the device at home is on.</string>
 
     <!-- Unpair messages -->
     <string name="unpairing">Unpairing…</string>
@@ -208,7 +210,7 @@
 
     <string name="category_audio_settings">Audio Settings</string>
     <string name="title_audio_config_list">Surround sound configuration</string>
-    <string name="summary_audio_config_list">Enable 5.1 or 7.1 surround sound for home-theater systems</string>
+    <string name="summary_audio_config_list">Automatic uses 5.1 when the TV or soundbar accepts it over HDMI, otherwise stereo. You can also force stereo, 5.1 or 7.1.</string>
     <string name="title_checkbox_enable_audiofx">Enable system equalizer support</string>
     <string name="summary_checkbox_enable_audiofx">Allows audio effects to function while streaming, but may increase audio latency</string>
 
@@ -336,6 +338,7 @@
     <string name="fps_90">90 FPS</string>
     <string name="fps_120">120 FPS</string>
 
+    <string name="audioconf_auto">Automatic (5.1 if the TV or soundbar supports it)</string>
     <string name="audioconf_stereo">Stereo</string>
     <string name="audioconf_51surround">5.1 Surround Sound</string>
     <string name="audioconf_71surround">7.1 Surround Sound</string>
@@ -431,7 +434,7 @@
     <string name="title_checkbox_onscreen_style_official">Official Virtual Gamepad Skin</string>
     <string name="summary_checkbox_onscreen_style_official">If you still like the old style of official virtual gamepad buttons, you can select this option.\nButton shapes can be square if you selected the bottom virtual button [Normal buttons are square buttons]</string>
     <string name="title_checkbox_enable_perf_overlay_lite">Enable Lite mode</string>
-    <string name="summary_checkbox_enable_perf_overlay_lite">Display simplified performance information: Network Speed / Latency / Decode / Packet Loss Rate / FPS</string>
+    <string name="summary_checkbox_enable_perf_overlay_lite">One line, the lightest option: network, decode, loss, FPS and Mb/s</string>
     <string name="title_checkbox_enable_perf_logging">Enable Performance Logging</string>
     <string name="summary_checkbox_enable_perf_logging">"Stores performance data per configuration. (Offline only) "</string>
     <string name="title_checkbox_enable_perf_overlay_lite_dialog">Lite mode click to pop up quick options</string>
@@ -532,6 +535,8 @@
     <string name="title_hide_clipboard_content">Hide clipboard content</string>
     <string name="summary_hide_clipboard_content">Mark remote clipboard as sensitive information</string>
     <string name="title_settings_misc">MISC</string>
+    <string name="perf_overlay_lite_line">Net %1$d ms \u00b7 Decode %2$.1f ms \u00b7 Loss %3$.1f%% \u00b7 %4$.0f FPS</string>
+    <string name="perf_overlay_lite_mbps">%1$.1f Mb/s</string>
     <string name="perf_overlay_lite_bandwidth">Bandwidth</string>
     <string name="perf_overlay_lite_network_decoding_delay">Network/Decoding delay</string>
     <string name="perf_overlay_lite_packet_loss">Packet loss</string>
@@ -716,11 +721,14 @@
     <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">For MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate. Uses the decoder\'s own game mode; may add about one frame of latency. Only applies if the decoder supports it.</string>
     <string name="title_seekbar_remote_bitrate">Video bitrate away from home</string>
-    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming over the Internet, a VPN (Tailscale, ZeroTier) or mobile data. It never goes above the bitrate above, which is the one used at home.\nAutomatic (0): starts at up to 30 Mbps and learns what your connection can handle with each PC and network. With good fiber it reaches your normal bitrate in one or two sessions. On metered networks such as mobile data it starts at 10 and never goes above 20.</string>
+    <string name="summary_seekbar_remote_bitrate">Maximum bitrate when streaming over the Internet or mobile data. It never goes above the bitrate above, which is the one used at home.\nAutomatic (0): no limit of its own, the same bitrate as at home (mobile data uses the metered networks setting below). Set a value only if you want to cap it.</string>
     <string name="remote_bitrate_recommended">Recommended after your last session away from home: %1$.0f Mbps</string>
     <string name="slow_connection_auto_msg">Slow connection to PC\nDiana will use a lower bitrate next time you connect</string>
     <string name="conn_remote_lower_resolution">This connection is tight for this resolution. A lower one will look better.</string>
     <string name="seekbar_automatic">Automatic</string>
+    <string name="seekbar_metered_quarter">¼ of the bitrate</string>
+    <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
+    <string name="summary_seekbar_metered_bitrate">Used instead of the normal bitrate on mobile data and hotspots, at home or away. 0: a quarter of the normal bitrate. If you also set a bitrate away from home, the lower of the two is used.</string>
     <string name="conn_remote_bitrate_capped">Remote connection: bitrate limited to %1$.1f Mbps</string>
     <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
     <string name="miracast_notice_message">This TV\'s screen mirroring (Miracast) is running and can cause stutter. Press Open and choose Force stop. To use it again, open it on the TV as usual.</string>
@@ -739,7 +747,7 @@
     <string name="pcview_menu_auto_profile">Automatic profile…</string>
     <string name="auto_profile_title">Automatic profile for %1$s</string>
     <string name="auto_profile_local">At home (local network): %1$s</string>
-    <string name="auto_profile_remote">Away (Internet or VPN): %1$s</string>
+    <string name="auto_profile_remote">Away (Internet): %1$s</string>
     <string name="auto_profile_local_title">Profile at home</string>
     <string name="auto_profile_remote_title">Profile when away</string>
     <string name="auto_profile_dont_change">Don\'t change</string>
@@ -759,6 +767,8 @@
     <string name="summary_wol_host">Only if you want to wake your PC from outside home. Your DDNS name or public IP, e.g. myhome.duckdns.org. Leave empty if you don\'t use it. Needs router setup (see the README).</string>
     <string name="title_wol_port">Wake over the Internet: UDP port (optional)</string>
     <string name="summary_wol_port">The UDP port your router forwards to the PC for Wake-on-LAN, e.g. 9. Leave empty to use only the usual ports (9 and 47009).</string>
+    <string name="title_wol_url">Wake over the Internet: relay URL (optional)</string>
+    <string name="summary_wol_url">The most reliable way to wake the PC from outside home. Address of a device that is always on at home (Home Assistant, router, Raspberry Pi…) that sends the wake-up for Diana, e.g. http://100.64.0.5:8123/api/webhook/diana-wake. Diana sends it a POST with the PC\'s MAC. Leave empty if you don\'t use it.</string>
     <string name="summary_ull_no_effect">Has no effect on this device: its decoder lacks Android 11\'s low-latency mode, so Diana always sends the vendor keys anyway.</string>
     <string name="toast_hdr_display_unsupported">This display doesn\'t support HDR10</string>
     <string name="toast_hdr_needs_android7">HDR requires Android 7.0 or later</string>
@@ -770,11 +780,26 @@
     <string name="toast_language_reset">The language was reset to the default. Please restart the app.</string>
     <string name="mode_guard_native">native @ %1$d fps</string>
     <string name="title_vsync_present">Sync frames to the screen (Balanced)</string>
-    <string name="summary_vsync_present">Android 13+. Each frame is aimed at its own screen refresh as soon as it is decoded, so the system does not throw frames away and they reach the screen sooner. Automatic turns it on for Realtek TVs.</string>
+    <string name="summary_vsync_present">Android 13+. Each frame is aimed at its own screen refresh as soon as it is decoded, so the system does not throw frames away and they reach the screen sooner. Intermediate: less delay, with an occasional skipped frame. Always: smoothest. Automatic uses Always on Realtek TVs and nothing elsewhere.</string>
     <string name="vsync_present_auto">Automatic</string>
+    <string name="vsync_present_fast">Intermediate</string>
     <string name="vsync_present_on">Always</string>
     <string name="vsync_present_off">Never</string>
     <string name="perf_overlay_displayed">Shown on screen: %1$.1f FPS · arrival to screen: %2$.1f ms</string>
+    <!-- Connection error details: which step failed and what each port is for -->
+    <string name="conn_stage_platform">the device could not prepare its network</string>
+    <string name="conn_stage_name_resolution">the PC\'s address could not be found</string>
+    <string name="conn_stage_rtsp">the PC did not answer when setting up the session</string>
+    <string name="conn_stage_audio">the PC\'s audio did not arrive</string>
+    <string name="conn_stage_video">the PC\'s video did not arrive</string>
+    <string name="conn_stage_control">the control channel with the PC could not be opened</string>
+    <string name="conn_stage_input">the controller and keyboard channel could not be opened</string>
+    <string name="conn_port_use_pairing">pairing and starting games</string>
+    <string name="conn_port_use_discovery">finding the PC</string>
+    <string name="conn_port_use_session">setting up the session</string>
+    <string name="conn_port_use_video">video</string>
+    <string name="conn_port_use_control">controller and control</string>
+    <string name="conn_port_use_audio">audio</string>
     <!-- Package rename com.limelight.noirdebug -> com.limelight.diana (utils.PackageMigration) -->
     <string name="migration_title">Diana has a new name</string>
     <string name="migration_imported">Diana is now installed as a new app (com.limelight.diana). Your paired PCs and settings were brought over from the old one.\n\nYou can uninstall the old Diana now: it won\'t get any more updates.</string>

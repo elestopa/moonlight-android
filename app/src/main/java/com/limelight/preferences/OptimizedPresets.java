@@ -1,0 +1,74 @@
+package com.limelight.preferences;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Ready-made settings to pick from, built for what this device can do. Nothing here is applied
+ * until the user chooses one ({@link OptimizedPresetsDialog}). No Android classes, so it can be
+ * tested on the PC.
+ *
+ * The numbers come from measurements on real devices:
+ * - TCL TV, Realtek RTD6748: HEVC at 1080p smears colours whatever the decoder options, HEVC at
+ *   1440p is clean and reaches the screen in ~60 ms. So no preset uses HEVC below 1440p there.
+ * - Fire TV Stick 4K Max: Balanced 103-112 ms, lowest latency 50-69 ms.
+ */
+final class OptimizedPresets {
+    enum Kind { RECOMMENDED, LESS_DELAY, SMOOTHER, SHARPER, WEAK_NETWORK }
+
+    static final String PACING_BALANCED = "balanced";
+    static final String PACING_LATENCY = "latency";
+    static final String H264 = "neverh265";
+    static final String HEVC = "forceh265";
+    static final String RES_1080P = "1920x1080";
+    static final String RES_4K = "3840x2160";
+
+    /** What the device can do and what Diana already recommends for it. */
+    static final class Device {
+        String resolution;
+        String fps;
+        String codec;
+        String pacing;
+        int bitrateKbps;
+        boolean realtekTv;
+        boolean plays4k;
+        int maxBitrateKbps;
+    }
+
+    static final class Preset {
+        final Kind kind;
+        final String resolution;
+        final String fps;
+        final String codec;
+        final String pacing;
+        final int bitrateKbps;
+
+        Preset(Kind kind, String resolution, String fps, String codec, String pacing, int bitrateKbps) {
+            this.kind = kind;
+            this.resolution = resolution;
+            this.fps = fps;
+            this.codec = codec;
+            this.pacing = pacing;
+            this.bitrateKbps = bitrateKbps;
+        }
+    }
+
+    private OptimizedPresets() {}
+
+    static List<Preset> forDevice(Device d) {
+        List<Preset> list = new ArrayList<>();
+        list.add(new Preset(Kind.RECOMMENDED, d.resolution, d.fps, d.codec, d.pacing, d.bitrateKbps));
+
+        // The recommended one already takes a side; offer the other
+        boolean balanced = PACING_BALANCED.equals(d.pacing);
+        list.add(new Preset(balanced ? Kind.LESS_DELAY : Kind.SMOOTHER, d.resolution, d.fps, d.codec,
+                balanced ? PACING_LATENCY : PACING_BALANCED, d.bitrateKbps));
+
+        if (d.plays4k && !RES_4K.equals(d.resolution)) {
+            list.add(new Preset(Kind.SHARPER, RES_4K, "60", HEVC, d.pacing, Math.min(40000, d.maxBitrateKbps)));
+        }
+
+        list.add(new Preset(Kind.WEAK_NETWORK, RES_1080P, "60", d.realtekTv ? H264 : d.codec, d.pacing, 10000));
+        return list;
+    }
+}

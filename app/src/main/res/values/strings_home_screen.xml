@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_home_continue_playing">Keep playing from the TV home screen</string>
+    <string name="summary_home_continue_playing">Your last games appear on the Google TV, Android TV or Fire TV home screen so you can start them with one click.</string>
+    <string name="home_continue_playing_description">Play on %1$s</string>
+    <string name="home_continue_playing_channel">Recent games</string>
+</resources>

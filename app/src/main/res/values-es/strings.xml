@@ -22,6 +22,8 @@
 	    Si no se inicia asegúrate que está configurado correctamente para Wake-On-LAN.
     </string>
     <string name="wol_fail">Fallo al enviar paquetes Wake-On-LAN</string>
+    <string name="wol_relay_ok">Petición enviada al aparato de casa. El PC puede tardar hasta un minuto en aparecer.</string>
+    <string name="wol_relay_fail">Paquetes enviados, pero la URL de ayuda no respondió. Revisa la dirección en Ajustes y que el aparato de casa esté encendido.</string>
     <!-- Unpair messages -->
     <string name="unpairing">Desemparejando…</string>
     <string name="unpair_success">Desemparejado con éxito</string>
@@ -138,7 +140,7 @@
     <string name="nettest_text_success">Tu red parece no estar bloqueando Moonlight. Si aun tienes problemas de conexión, comprueba la configuración del firewall de tu PC.
 \n
 \nSi estas intentado transmitir mediante Internet, instala en tu pc la Moonlight Internet Hosting Tool y ejecuta el Internet Streaming Tester incluido para comprobar la conexión de tu PC a internet.</string>
-    <string name="nettest_text_blocked">La conexión de red actual de tu dispositivo esta bloqueando Moonlight. La Transmisión mediante Internet puede no funcionar mientras estés conectado a esta red.</string>
+    <string name="nettest_text_blocked">La red a la que está conectado este aparato bloquea a Diana. Jugar por Internet puede no funcionar mientras sigas en esta red. Puertos bloqueados:</string>
     <string name="pair_already_in_progress">Emparejamiento ya en progreso</string>
     <string name="resolution_prefix_native_fullscreen">Pantalla Completa Nativa</string>
     <string name="title_audio_config_list">Sonido envolvente</string>
@@ -174,8 +176,9 @@
     <string name="summary_frame_pacing">Elige el equilibrio entre menor latencia y una imagen más fluida.</string>
     <string name="pacing_balanced_alt">Equilibrado con limitador de FPS (Cuadros por Segundo)</string>
     <string name="audioconf_51surround">5.1 Sonido Envolvente</string>
+    <string name="audioconf_auto">Automático (5.1 si la tele o la barra lo admiten)</string>
     <string name="audioconf_stereo">Estéreo</string>
-    <string name="check_ports_msg">Revisa la configuración de tu firewall, así como, las reglas de redireccionamiento para él(los) puerto(s):</string>
+    <string name="check_ports_msg">Revisa el firewall del PC y, si juegas fuera de casa, la redirección de puertos del router para:</string>
     <string name="error_usb_prohibited">El acceso a USB está restringido en tu dispositivo por el administrador. Revisar tus ajustes en MDM o Knox.</string>
     <string name="message_decoding_error">Moonlight se ha bloqueado debido a una incompatibilidad con el descodificador de vídeo de este dispositivo. Intenta ajustar la configuración de streaming si los bloqueos continúan.</string>
     <string name="message_decoding_reset">La decodificación de video de tu equipo sigue fallando con las opciones elegidas. Las opciones de la transmisión han sido revertidas a las predeterminadas.</string>
@@ -201,7 +204,7 @@
 \n
 \nEs posible que tu monitor no admita la configuración de pantalla necesaria. Si es así, puede intentar configurar un monitor virtual. Por último, si tu dispositivo o PC anfitrión no soporta streaming a una resolución o frecuencia de refresco específica, lamentablemente no tienes suerte.</string>
     <string name="resolution_prefix_native">Nativo</string>
-    <string name="summary_audio_config_list">Activa sonido 5.1 o 7.1 para barras de sonido y equipos de cine en casa.</string>
+    <string name="summary_audio_config_list">Automático usa 5.1 si la tele o la barra de sonido lo aceptan por HDMI; si no, estéreo. También puedes forzar estéreo, 5.1 o 7.1.</string>
     <string name="title_checkbox_vibrate_fallback">Vibrar el dispositivo si el mando no puede</string>
     <string name="summary_checkbox_enable_audiofx">Deja que los efectos de sonido del sistema funcionen durante la transmisión. Puede añadir algo de latencia al audio.</string>
     <string name="summary_checkbox_usb_bind_all">Usa el driver USB de Diana para todos los mandos compatibles, aunque el sistema ya los reconozca.</string>
@@ -298,11 +301,14 @@
     <string name="title_checkbox_mtk_codec2_game_mode">Modo juego del decodificador MediaTek (TV)</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">Para TVs MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps. Usa el modo juego del propio decodificador; puede añadir alrededor de un frame de latencia. Solo se aplica si el decodificador lo admite.</string>
     <string name="title_seekbar_remote_bitrate">Bitrate de vídeo fuera de casa</string>
-    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar por Internet, VPN (Tailscale, ZeroTier) o datos móviles. Nunca pasa del bitrate de arriba, que es el que se usa en casa.\nAutomático (0): empieza en 30 Mbps como mucho y aprende lo que aguanta tu conexión con cada PC y cada red. Con buena fibra llega a tu bitrate normal en una o dos partidas. En redes de uso medido, como los datos móviles, empieza en 10 y nunca pasa de 20.</string>
+    <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar por Internet o con datos móviles. Nunca pasa del bitrate de arriba, que es el que se usa en casa.\nAutomático (0): sin límite propio, el mismo bitrate que en casa (con datos móviles manda el ajuste de redes limitadas, abajo). Pon un valor solo si quieres limitarlo.</string>
     <string name="remote_bitrate_recommended">Recomendado según tu última partida fuera de casa: %1$.0f Mbps</string>
     <string name="slow_connection_auto_msg">Conexión lenta al PC\nDiana usará menos bitrate la próxima vez que te conectes</string>
     <string name="conn_remote_lower_resolution">Esta conexión va justa para esta resolución. Con una menor se verá mejor.</string>
     <string name="seekbar_automatic">Automático</string>
+    <string name="seekbar_metered_quarter">¼ del bitrate</string>
+    <string name="title_seekbar_metered_bitrate">Bitrate en redes de datos limitados</string>
+    <string name="summary_seekbar_metered_bitrate">Se usa en lugar del bitrate normal con datos móviles o compartiendo datos, en casa o fuera. 0: una cuarta parte del bitrate normal. Si además pones un bitrate fuera de casa, se usa el más bajo de los dos.</string>
     <string name="conn_remote_bitrate_capped">Conexión remota: bitrate limitado a %1$.1f Mbps</string>
     <string name="miracast_notice_title">La duplicación de pantalla puede causar tirones</string>
     <string name="miracast_notice_message">La duplicación de pantalla (Miracast) de esta tele está activa y puede causar tirones. Pulsa Abrir y elige Forzar detención. Para volver a usarla, ábrela en la tele como siempre.</string>
@@ -420,7 +426,7 @@
     <string name="title_checkbox_onscreen_style_official">Aspecto clásico del mando en pantalla</string>
     <string name="summary_checkbox_onscreen_style_official">Usa el estilo antiguo de los botones del mando en pantalla.\nLos botones pueden ser cuadrados si activas [Botones normales cuadrados]</string>
     <string name="title_checkbox_enable_perf_overlay_lite">Modo ligero</string>
-    <string name="summary_checkbox_enable_perf_overlay_lite">Muestra estadísticas simplificadas: velocidad de red / latencia / decodificación / pérdida de paquetes / FPS</string>
+    <string name="summary_checkbox_enable_perf_overlay_lite">Una sola línea, la opción más ligera: red, decodificación, pérdida, FPS y Mb/s</string>
     <string name="title_checkbox_enable_perf_logging">Guardar registro de rendimiento</string>
     <string name="summary_checkbox_enable_perf_logging">Guarda datos de rendimiento de cada configuración. Solo se guardan en el dispositivo.</string>
     <string name="title_checkbox_enable_perf_overlay_lite_dialog">Pulsar en modo ligero abre opciones rápidas</string>
@@ -519,6 +525,8 @@
     <string name="title_hide_clipboard_content">Ocultar contenido del portapapeles</string>
     <string name="summary_hide_clipboard_content">Marca el portapapeles remoto como información sensible</string>
     <string name="title_settings_misc">Otros</string>
+    <string name="perf_overlay_lite_line">Red %1$d ms \u00b7 Decod. %2$.1f ms \u00b7 Pérdida %3$.1f%% \u00b7 %4$.0f FPS</string>
+    <string name="perf_overlay_lite_mbps">%1$.1f Mb/s</string>
     <string name="perf_overlay_lite_bandwidth">Ancho de banda</string>
     <string name="perf_overlay_lite_network_decoding_delay">Retardo de red/decodificación</string>
     <string name="perf_overlay_lite_packet_loss">Pérdida de paquetes</string>
@@ -686,7 +694,7 @@
     <string name="pcview_menu_auto_profile">Perfil automático…</string>
     <string name="auto_profile_title">Perfil automático para %1$s</string>
     <string name="auto_profile_local">En casa (red local): %1$s</string>
-    <string name="auto_profile_remote">Fuera de casa (Internet o VPN): %1$s</string>
+    <string name="auto_profile_remote">Fuera de casa (Internet): %1$s</string>
     <string name="auto_profile_local_title">Perfil en casa</string>
     <string name="auto_profile_remote_title">Perfil fuera de casa</string>
     <string name="auto_profile_dont_change">No cambiar</string>
@@ -706,6 +714,8 @@
     <string name="summary_wol_host">Solo si quieres encender el PC desde fuera de casa. Tu DDNS o IP pública, por ejemplo micasa.duckdns.org. Déjalo vacío si no lo usas. Requiere configurar el router (mira el README).</string>
     <string name="title_wol_port">Encender por Internet: puerto UDP (opcional)</string>
     <string name="summary_wol_port">El puerto UDP que reenvía tu router al PC para Wake-on-LAN, por ejemplo 9. Déjalo vacío para usar solo los puertos de siempre (9 y 47009).</string>
+    <string name="title_wol_url">Encender por Internet: URL de ayuda (opcional)</string>
+    <string name="summary_wol_url">La forma más fiable de encender el PC desde fuera. Dirección de un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi…) que enciende el PC por Diana, por ejemplo http://100.64.0.5:8123/api/webhook/diana-encender. Diana le manda la MAC del PC. Déjalo vacío si no lo usas.</string>
     <string name="summary_ull_no_effect">No cambia nada en este dispositivo: su decodificador no tiene el modo de baja latencia de Android 11, así que Diana ya le envía siempre las claves del fabricante.</string>
     <string name="toast_hdr_display_unsupported">Esta pantalla no admite HDR10</string>
     <string name="toast_hdr_needs_android7">HDR necesita Android 7.0 o superior</string>
@@ -718,11 +728,26 @@
     <string name="mode_guard_native">nativa @ %1$d fps</string>
     <string name="export_launcher_computer_details_incomplete">No se puede exportar: faltan datos del PC.</string>
     <string name="title_vsync_present">Sincronizar fotogramas con la pantalla (Equilibrado)</string>
-    <string name="summary_vsync_present">Android 13 o superior. Cada fotograma se asigna a su propio refresco de pantalla en cuanto se decodifica, así el sistema no tira fotogramas y llegan antes a la pantalla. En automático se activa en las TV con Realtek.</string>
+    <string name="summary_vsync_present">Android 13 o superior. Cada fotograma se asigna a su propio refresco de pantalla en cuanto se decodifica, así el sistema no tira fotogramas y llegan antes a la pantalla. Intermedio: menos retardo, con algún salto suelto. Siempre: lo más fluido. Automático usa Siempre en las TV con Realtek y nada en el resto.</string>
     <string name="vsync_present_auto">Automático</string>
+    <string name="vsync_present_fast">Intermedio</string>
     <string name="vsync_present_on">Siempre</string>
     <string name="vsync_present_off">Nunca</string>
     <string name="perf_overlay_displayed">Mostrados en pantalla: %1$.1f FPS · llegada a pantalla: %2$.1f ms</string>
+    <!-- Detalle del error de conexión: qué paso falló y para qué sirve cada puerto -->
+    <string name="conn_stage_platform">el aparato no pudo preparar su red</string>
+    <string name="conn_stage_name_resolution">no se encontró la dirección del PC</string>
+    <string name="conn_stage_rtsp">el PC no respondió al preparar la sesión</string>
+    <string name="conn_stage_audio">no llegó el sonido del PC</string>
+    <string name="conn_stage_video">no llegó el vídeo del PC</string>
+    <string name="conn_stage_control">no se pudo abrir el canal de control con el PC</string>
+    <string name="conn_stage_input">no se pudo abrir el canal del mando y el teclado</string>
+    <string name="conn_port_use_pairing">emparejar y lanzar juegos</string>
+    <string name="conn_port_use_discovery">encontrar el PC</string>
+    <string name="conn_port_use_session">preparar la sesión</string>
+    <string name="conn_port_use_video">vídeo</string>
+    <string name="conn_port_use_control">mando y control</string>
+    <string name="conn_port_use_audio">sonido</string>
     <!-- Cambio de paquete com.limelight.noirdebug -> com.limelight.diana (utils.PackageMigration) -->
     <string name="migration_title">Diana cambia de nombre</string>
     <string name="migration_imported">Diana se ha instalado como app nueva (com.limelight.diana). Se han traído tus PCs emparejados y tus ajustes de la antigua.\n\nYa puedes desinstalar la Diana antigua: no recibirá más actualizaciones.</string>

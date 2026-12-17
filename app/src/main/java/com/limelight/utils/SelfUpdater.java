@@ -132,6 +132,7 @@ public final class SelfUpdater {
             }
         });
         dialog.show();
+        TvFocus.style(dialog);
     }
 
     // Release waiting for the user to grant "install unknown apps" in Settings
@@ -220,6 +221,7 @@ public final class SelfUpdater {
                 .create();
         focusPositiveOnShow(dialog);
         dialog.show();
+        TvFocus.style(dialog);
     }
 
     private static void openInstallSettings(Activity activity) {
@@ -325,6 +327,7 @@ public final class SelfUpdater {
         final boolean[] cancelled = {false};
         final ProgressUi ui = new ProgressUi(activity, () -> cancelled[0] = true);
         ui.dialog.show();
+        TvFocus.style(ui.dialog);
 
         new Thread(() -> {
             PackageInstaller installer = app.getPackageManager().getPackageInstaller();
@@ -481,6 +484,7 @@ public final class SelfUpdater {
                 .create();
         focusPositiveOnShow(dialog);
         dialog.show();
+        TvFocus.style(dialog);
     }
 
     static void focusPositiveOnShow(final AlertDialog dialog) {

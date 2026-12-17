@@ -192,6 +192,8 @@ dependencies {
     implementation 'org.jmdns:jmdns:3.6.2'
     implementation 'com.github.cgutman:ShieldControllerExtensions:1.0.1'
     implementation 'com.google.code.gson:gson:2.13.1'
+    // QR codes for sending reports from a TV. 3.3.x: newer cores need Java 8 APIs missing below Android 7
+    implementation 'com.google.zxing:core:3.3.3'
     implementation 'androidx.annotation:annotation:1.9.1'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'androidx.appcompat:appcompat:1.7.1'
