@@ -6,6 +6,21 @@ Diana is a Moonlight build for Android focused on two things: **the lowest possi
 
 Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → Artemide → **Diana**. It installs separately (package `com.limelight.noirdebug`), so it can live alongside Moonlight or Artemis.
 
+**[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/elestopa/moonlight-android/issues/new/choose)
+
+## Contents
+
+1. [Install](#install)
+2. [Key settings](#key-settings)
+3. [Network and router: if it stutters](#network-and-router-if-it-stutters)
+4. [Playing away from home](#playing-away-from-home)
+5. [Shortcuts](#shortcuts)
+6. [Measured](#measured)
+7. [What's new](#whats-new)
+8. [Bugs or new devices](#bugs-or-new-devices)
+9. [Anonymous stats](#anonymous-stats)
+10. [Credits](#credits)
+
 ---
 
 ## Install
@@ -14,28 +29,56 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 - **Phone:** download `diana-movil.apk` from [Releases](https://github.com/elestopa/moonlight-android/releases/latest).
 - **Updating:** Diana tells you when there's a new version and updates from inside the app (**Update** button), keeping settings and pairing. If you come from an old Diana signed with another key, uninstall it once and pair again.
 
+Then have a look at the [key settings](#key-settings).
+
 ---
 
-## What you should know
+## Key settings
 
 - **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
 - **Recommended settings.** On first launch Diana detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
 - **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* only on Realtek TVs like TCL, where it works better with display sync.
-- **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play.
-- **Away from home your normal bitrate is used, with no limit.** To cap it, set a value in *Video bitrate away from home*.
-- **Waking the PC from outside home:** the reliable way is *Settings → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `diana-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Forwarding a UDP port on the router can work too, but many routers forget a powered-off PC after a few minutes.
+- **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Diana warns you and takes you to *Force stop*.
-- **Anonymous stats: optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements, plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
+
+Still stuttering? It's almost always the Wi‑Fi: see [Network and router](#network-and-router-if-it-stutters).
+
+[↑ Contents](#contents)
 
 ---
 
-## Measured
+## Network and router: if it stutters
 
-| Device | Before | With Diana |
-|---|---|---|
-| Fire TV 4K Max | ~105 ms | ~60 ms (lowest latency) |
-| TCL TV (Realtek) | ~77 ms | ~54 ms (Balanced + display sync) |
-| Dimensity phone | ~19 ms | ~8 ms |
+If the picture freezes now and then (gaps of 100 ms or more with no frames) even though ping looks fine, the router is usually to blame. On a Wi‑Fi 6 router (tested with a TP-Link AX3000) this fixed it:
+
+- **Turn off TWT (Target Wake Time), OFDMA and Airtime Fairness.** They are power-saving and airtime-sharing features meant for many devices, and they add pauses to the video. With them off:
+
+  | Measure | Before | After |
+  |---|---|---|
+  | Gaps over 30 ms | ~16/min | ~3/min |
+  | Max ping to the router | 45 ms | 6 ms |
+  | Arrival → display | 8.3 ms | 5.1 ms |
+
+- **A fixed 5 GHz channel** (not automatic), so the router doesn't switch channels mid-game.
+- **WMM on** (it prioritises game and video traffic).
+- **Smart Connect / band steering off**, so the TV or phone doesn't jump between 2.4 and 5 GHz.
+- **To rule out Wi‑Fi**, try a network cable or USB tethering. If the stutter goes away, the Wi‑Fi is the problem.
+
+Names vary by brand; they're usually under the advanced or "professional" Wi‑Fi settings.
+
+[↑ Contents](#contents)
+
+---
+
+## Playing away from home
+
+- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Video bitrate on metered networks*). If the connection is weak, lower it by hand in *Video bitrate away from home*.
+- **Internet latency adds on top** of the home latency: don't expect the same numbers as on the [couch](#measured).
+- **The Wi‑Fi where you are** may have the same TWT issue described in [Network and router](#network-and-router-if-it-stutters), and you can't always change it.
+- **VPN:** WireGuard adds 1-2 ms. If you get odd drops, check the MTU (try 1280).
+- **Waking the PC from outside home:** the reliable way is *Settings → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `diana-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Forwarding a UDP port on the router can work too, but many routers forget a powered-off PC after a few minutes.
+
+[↑ Contents](#contents)
 
 ---
 
@@ -58,19 +101,35 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 
 In the next version, *Settings → Help: shortcuts and settings* lists them all, with one line for each important setting.
 
+[↑ Contents](#contents)
+
+---
+
+## Measured
+
+| Device | Before | With Diana |
+|---|---|---|
+| Fire TV 4K Max | ~105 ms | ~60 ms (lowest latency) |
+| TCL TV (Realtek) | ~77 ms | ~54 ms (Balanced + display sync) |
+| Dimensity phone | ~19 ms | ~8 ms |
+
+The settings behind these numbers are in [Key settings](#key-settings).
+
+[↑ Contents](#contents)
+
 ---
 
 ## What's new
 
-**Available now**
+**Available now** ([download](https://github.com/elestopa/moonlight-android/releases/latest))
 - Automatic per-device settings with a recommended settings window.
 - Diana learns from your sessions and suggests the fastest frame pacing.
-- Automatic away-from-home bitrate, uncapped, learned per PC and per network.
+- Away-from-home bitrate with no limit: the same as at home unless you set one (see [Playing away from home](#playing-away-from-home)).
 - Updates from inside the app, designed for the TV remote.
 - Less stutter on Realtek TVs and a visual full-range test.
 
 **In the next version** (being tested)
-- Gamepad shortcuts menu and a help screen with every shortcut.
+- Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
 - Automatic reconnect after a short network drop, without going back to the menu.
 - The TV home screen shortcut waits for the PC ("Waiting for the PC…") instead of showing a blank screen.
 - Lighter one-line stats.
@@ -80,12 +139,20 @@ In the next version, *Settings → Help: shortcuts and settings* lists them all,
 
 Full details in the [changelog](CHANGELOG.md).
 
+[↑ Contents](#contents)
+
 ---
 
 ## Bugs or new devices
 
-*Settings → Other → GitHub report* builds a report with no private data, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+*Settings → Other → Send a report* builds a report with no private data and passes it to your phone with a QR code, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+
+## Anonymous stats
+
+**Optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements, plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
 ## Credits
 
 Moonlight (Cameron Gutman and contributors), Artemis (ClassicOldSong) and Artemide (DerFlacco: RFI and MediaTek keys, LFR and CPU affinity). Licensed under GPLv3, like Moonlight.
+
+[↑ Contents](#contents)
