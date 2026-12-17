@@ -1,0 +1,37 @@
+{
+ "releases": {
+  "diana-135": {
+   "assets": {
+    "diana-movil.apk": 1,
+    "diana-tv.apk": 1
+   },
+   "published_at": "2026-12-17T19:25:09Z",
+   "seen": "2026-12-17"
+  },
+  "diana-139": {
+   "assets": {
+    "diana-movil.apk": 0,
+    "diana-tv.apk": 0
+   },
+   "published_at": "2026-12-17T21:01:24Z",
+   "seen": "2026-12-17"
+  },
+  "diana-86": {
+   "assets": {
+    "diana-movil.apk": 1,
+    "diana-tv.apk": 1
+   },
+   "published_at": "2026-12-14T13:05:17Z",
+   "seen": "2026-12-17"
+  },
+  "diana-90": {
+   "assets": {
+    "diana-movil.apk": 18,
+    "diana-tv.apk": 10
+   },
+   "published_at": "2026-12-14T13:14:17Z",
+   "seen": "2026-12-17"
+  }
+ },
+ "updated": "2026-12-17"
+}
