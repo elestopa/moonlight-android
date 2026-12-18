@@ -83,4 +83,34 @@ public class OptimizedPresetsTest {
             }
         }
     }
+
+    @Test
+    public void highFpsOnlyWhenTheTvTakes120AndNeverAsRecommended() {
+        OptimizedPresets.Device d = device("1920x1080", OptimizedPresets.HEVC, OptimizedPresets.PACING_LATENCY, 20000);
+        d.maxBitrateKbps = 35000;
+        d.highFpsBitrateKbps = 28000;
+        assertFalse(kinds(OptimizedPresets.forDevice(d)).contains(OptimizedPresets.Kind.HIGH_FPS));
+        d.plays1080p120 = true;
+        List<OptimizedPresets.Preset> presets = OptimizedPresets.forDevice(d);
+        assertEquals(OptimizedPresets.Kind.RECOMMENDED, presets.get(0).kind);
+        assertEquals("60", presets.get(0).fps);
+        boolean found = false;
+        for (OptimizedPresets.Preset p : presets) {
+            if (p.kind == OptimizedPresets.Kind.HIGH_FPS) {
+                found = true;
+                assertEquals("120", p.fps);
+                assertEquals(OptimizedPresets.RES_1080P, p.resolution);
+                assertEquals(OptimizedPresets.HEVC, p.codec);
+                assertEquals(OptimizedPresets.PACING_LATENCY, p.pacing);
+                assertEquals(28000, p.bitrateKbps);
+            }
+        }
+        assertTrue(found);
+        d.highFpsBitrateKbps = 50000;
+        for (OptimizedPresets.Preset p : OptimizedPresets.forDevice(d)) {
+            if (p.kind == OptimizedPresets.Kind.HIGH_FPS) {
+                assertEquals(35000, p.bitrateKbps);
+            }
+        }
+    }
 }

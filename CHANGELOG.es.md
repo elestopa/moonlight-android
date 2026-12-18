@@ -25,6 +25,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Configuraciones optimizadas
 - Primer apartado de *Vídeo*: perfiles listos para tu aparato (*Recomendada*, *Menos retardo* o *Más fluidez*, *Más nitidez 4K* si tu tele y tu aparato pueden, y *Wifi flojo o fuera de casa*). Cada uno enseña lo que cambia y no se aplica nada hasta que confirmas.
 - En la TCL, la recomendada pasa a 1440p HEVC a 30 Mbps: 60 fps estables y unos 56 ms. En Fire TV avisa de poner la tele en modo Juego.
+- *120 fps (prueba)* en Fire TV: 1080p120 HEVC con menor latencia. Solo sale si la tele admite 1080p a 120 Hz; nunca se pone sola y la *Recomendada* (1080p60) sigue siendo la de siempre.
 
 ### Ajustes por juego
 - Mantén pulsado un juego y elige *Ajustes de este juego*: resolución, fps, bitrate, códec y ritmo de fotogramas solo para ese juego de ese PC. Lo que no toques sale de los ajustes normales (los optimizados de tu aparato). Al lanzarlo, un aviso corto dice qué se aplica.

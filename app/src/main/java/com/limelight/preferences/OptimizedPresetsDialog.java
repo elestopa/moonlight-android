@@ -81,6 +81,9 @@ final class OptimizedPresetsDialog {
             if (p.kind == OptimizedPresets.Kind.SMOOTHER) {
                 msg.append("\n\n").append(activity.getString(R.string.presets_note_firetv_smoother));
             }
+            if (p.kind == OptimizedPresets.Kind.HIGH_FPS) {
+                msg.append("\n\n").append(activity.getString(R.string.presets_note_firetv_high_fps));
+            }
             // ALLM (asking the TV for its game mode) needs Android 11: Fire OS 8. The 4K Max (2021)
             // is on Fire OS 7, so the TV has to be put in game mode by hand there.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
@@ -144,6 +147,14 @@ final class OptimizedPresetsDialog {
         d.plays4k = tv && decoderMayPlay4k(context) && PreferenceConfiguration.hasDisplayMode(context, 2160) &&
                 DeviceClass.hasHardwareDecoder("video/hevc") &&
                 DeviceClass.hardwareDecoderHandles("video/hevc", 3840, 2160, 60);
+        // 120 fps only on Fire TV for now (the TCL is measured and happy at 60 with Balanced). The
+        // option only shows up if the TV really offers 1080p at ~120 Hz over HDMI.
+        d.plays1080p120 = DeviceClass.isFireTv(context) &&
+                PreferenceConfiguration.hasDisplayMode(context, 1080, 119) &&
+                DeviceClass.hasHardwareDecoder("video/hevc") &&
+                DeviceClass.hardwareDecoderHandles("video/hevc", 1920, 1080, 120);
+        d.highFpsBitrateKbps = PreferenceConfiguration.capDefaultBitrateForDevice(context,
+                PreferenceConfiguration.getDefaultBitrate(OptimizedPresets.RES_1080P, "120"));
         return d;
     }
 
@@ -168,6 +179,7 @@ final class OptimizedPresetsDialog {
             case LESS_DELAY: return context.getString(R.string.preset_less_delay);
             case SMOOTHER: return context.getString(R.string.preset_smoother);
             case SHARPER: return context.getString(R.string.preset_sharper);
+            case HIGH_FPS: return context.getString(R.string.preset_high_fps);
             case WEAK_NETWORK: return context.getString(R.string.preset_weak_network);
             default: return context.getString(R.string.preset_recommended);
         }
@@ -178,6 +190,7 @@ final class OptimizedPresetsDialog {
             case LESS_DELAY: return R.string.preset_less_delay_info;
             case SMOOTHER: return R.string.preset_smoother_info;
             case SHARPER: return R.string.preset_sharper_info;
+            case HIGH_FPS: return R.string.preset_high_fps_info;
             case WEAK_NETWORK: return R.string.preset_weak_network_info;
             default: return R.string.preset_recommended_info;
         }
