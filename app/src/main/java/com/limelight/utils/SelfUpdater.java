@@ -215,11 +215,51 @@ public final class SelfUpdater {
             // From an activity in front: never a "background start", so no OEM blocks it
             activity.startActivity(new Intent(confirm));
             LimeLog.info("SelfUpdater: install prompt shown for session " + pendingSessionId);
+            // If Android's screen still hasn't covered us after a moment, something swallowed
+            // it: ask the user to press Install, a start from a click is never blocked
+            final int session = pendingSessionId;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                if (pendingConfirm != null && pendingSessionId == session &&
+                        resumedActivity.get() == activity && !activity.isFinishing()) {
+                    LimeLog.warning("SelfUpdater: install prompt didn't appear, asking the user");
+                    showInstallButton(activity);
+                }
+            }, 2500);
         } catch (Exception e) {
             LimeLog.warning("SelfUpdater: can't show install prompt: " + e);
             Toast.makeText(activity.getApplicationContext(), activity.getString(R.string.updater_error_install,
                     String.valueOf(e.getMessage())), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private static AlertDialog installButtonDialog;
+
+    private static void showInstallButton(final Activity activity) {
+        if (installButtonDialog != null && installButtonDialog.isShowing()) {
+            return;
+        }
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.updater_confirm_title)
+                .setMessage(R.string.updater_confirm_message)
+                .setPositiveButton(R.string.updater_confirm_install, (d, w) -> {
+                    Intent confirm = pendingConfirm;
+                    if (confirm == null) {
+                        return;
+                    }
+                    try {
+                        activity.startActivity(new Intent(confirm));
+                    } catch (Exception e) {
+                        LimeLog.warning("SelfUpdater: can't show install prompt: " + e);
+                        showError(activity, activity.getString(R.string.updater_error_install,
+                                String.valueOf(e.getMessage())));
+                    }
+                })
+                .setNegativeButton(R.string.update_available_later, null)
+                .create();
+        focusPositiveOnShow(dialog);
+        installButtonDialog = dialog;
+        dialog.show();
+        TvFocus.style(dialog);
     }
 
     /** The session ended (installed, cancelled or failed): forget its prompt. */
