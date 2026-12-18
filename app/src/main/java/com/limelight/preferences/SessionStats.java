@@ -73,6 +73,10 @@ public final class SessionStats {
         public float shownFps;
         /** Frames per second that arrived from the PC; -1 if unknown (older builds). */
         public float rxFps = -1;
+        /** 90th percentile of the per-second fps while video flows; -1 if unknown (older builds). */
+        public float peakRxFps = -1, peakShownFps = -1;
+        /** Refresh rate the screen reported at the end of the stream; -1 if unknown. */
+        public float displayHz = -1;
         public float lostPercent;
         public long durationSec;
         public long when;
@@ -88,7 +92,8 @@ public final class SessionStats {
                     .put("pacing", pacing).put("res", resolution).put("fps", fps).put("codec", codec)
                     .put("kbps", bitrateKbps).put("remote", remote).put("net", network).put("overlay", overlay)
                     .put("lat", latencyMs).put("dec", decodeMs).put("shown", shownFps)
-                    .put("rx", rxFps).put("lost", lostPercent).put("dur", durationSec).put("when", when);
+                    .put("rx", rxFps).put("prx", peakRxFps).put("pshown", peakShownFps).put("hz", displayHz)
+                    .put("lost", lostPercent).put("dur", durationSec).put("when", when);
         }
 
         static Session fromJson(JSONObject j) {
@@ -105,6 +110,9 @@ public final class SessionStats {
             s.decodeMs = j.optInt("dec");
             s.shownFps = (float) j.optDouble("shown", -1);
             s.rxFps = (float) j.optDouble("rx", -1);
+            s.peakRxFps = (float) j.optDouble("prx", -1);
+            s.peakShownFps = (float) j.optDouble("pshown", -1);
+            s.displayHz = (float) j.optDouble("hz", -1);
             s.lostPercent = (float) j.optDouble("lost", 0);
             s.durationSec = j.optLong("dur");
             s.when = j.optLong("when");
@@ -289,19 +297,39 @@ public final class SessionStats {
 
     /** Frame rate to drop to when this device can't show what the PC sends. */
     static final class FpsAdvice {
+        /** Frames arrive but this device drops them (decoder, GPU or compositor). */
+        static final int CAUSE_DEVICE = 0;
+        /** The screen ran below the stream's frame rate (e.g. a phone left at 60 Hz). */
+        static final int CAUSE_SCREEN = 1;
+
         final int from, to;
         final int rxFps, shownFps;
+        final int cause;
+        final int displayHz;
 
-        FpsAdvice(int from, int to, int rxFps, int shownFps) {
+        FpsAdvice(int from, int to, int rxFps, int shownFps, int cause, int displayHz) {
             this.from = from;
             this.to = to;
             this.rxFps = rxFps;
             this.shownFps = shownFps;
+            this.cause = cause;
+            this.displayHz = displayHz;
         }
     }
 
     /** Sessions needed before saying the device can't keep up (one bad game says little). */
     static final int FPS_ADVICE_MIN_SESSIONS = 3;
+    /**
+     * The PC keeps up: share of the requested fps that arrive. With the per-second peak (90th
+     * percentile while video flows) menus and still scenes don't count, so it can be strict.
+     * The whole-session average includes them, so it stays looser (builds before the peak).
+     */
+    static final float PC_KEEPS_UP_PEAK = 0.85f;
+    static final float PC_KEEPS_UP_AVG = 0.75f;
+    /** The device drops frames: shown / received at or below this, per session (median). */
+    static final float DEVICE_DROPS_RATIO = 0.80f;
+    /** The screen can't show the stream: reported refresh rate below this share of the fps. */
+    static final float SCREEN_BELOW_FPS = 0.90f;
 
     /**
      * At 90 fps or more, whether this device drops a good part of the frames that do arrive.
@@ -309,8 +337,9 @@ public final class SessionStats {
      * shown 45-48 fps, with the same ~11 ms latency as at 60. Those numbers alone can't tell a PC
      * that renders ~50 fps from a phone that drops frames, so this compares the frames received
      * with the frames shown: only when most of the requested frames arrive (the PC keeps up) and
-     * clearly fewer reach the screen does it suggest 60 fps. The bitrate follows the frame rate
-     * on its own while the user hasn't set one. Pure logic, unit tested.
+     * clearly fewer reach the screen does it suggest 60 fps. A screen that reported less than the
+     * stream's rate (a phone at 60 Hz) also gets the suggestion, with its own message. The bitrate
+     * follows the frame rate on its own while the user hasn't set one. Pure logic, unit tested.
      */
     static FpsAdvice decideFps(List<Session> history) {
         if (history.isEmpty()) {
@@ -322,11 +351,21 @@ public final class SessionStats {
         }
         List<Float> rx = new ArrayList<>();
         List<Float> shown = new ArrayList<>();
+        List<Float> ratio = new ArrayList<>();
+        List<Float> keepUp = new ArrayList<>();
+        List<Float> hz = new ArrayList<>();
         for (Session s : history) {
             if (s.durationSec >= MIN_SESSION_SEC && s.rxFps > 0 && s.shownFps > 0 &&
                     s.sameContext(last) && s.pacing.equals(last.pacing)) {
                 rx.add(s.rxFps);
                 shown.add(s.shownFps);
+                ratio.add(Math.min(1f, s.shownFps / s.rxFps));
+                // Share of the requested fps that arrive, by the best measure this session has
+                keepUp.add(s.peakRxFps > 0 ? s.peakRxFps / (s.fps * PC_KEEPS_UP_PEAK)
+                        : s.rxFps / (s.fps * PC_KEEPS_UP_AVG));
+                if (s.displayHz > 0) {
+                    hz.add(s.displayHz);
+                }
             }
         }
         if (rx.size() < FPS_ADVICE_MIN_SESSIONS) {
@@ -334,13 +373,43 @@ public final class SessionStats {
         }
         float rxMed = median(rx);
         float shownMed = median(shown);
-        boolean pcKeepsUp = rxMed >= last.fps * 0.75f;
-        boolean deviceDrops = shownMed <= rxMed * 0.8f;
+        boolean pcKeepsUp = median(keepUp) >= 1f;
+        if (!pcKeepsUp) {
+            return null;
+        }
+        // Most sessions with a known refresh rate say the screen ran below the stream
+        if (hz.size() * 2 > rx.size()) {
+            float hzMed = median(hz);
+            if (hzMed < last.fps * SCREEN_BELOW_FPS && hzMed >= 50) {
+                return new FpsAdvice(last.fps, 60, Math.round(rxMed), Math.round(shownMed),
+                        FpsAdvice.CAUSE_SCREEN, Math.round(hzMed));
+            }
+        }
+        boolean deviceDrops = median(ratio) <= DEVICE_DROPS_RATIO;
         // At 60 it must still be a real gain: what is shown now is below 60
-        if (pcKeepsUp && deviceDrops && shownMed < 60) {
-            return new FpsAdvice(last.fps, 60, Math.round(rxMed), Math.round(shownMed));
+        if (deviceDrops && shownMed < 60) {
+            return new FpsAdvice(last.fps, 60, Math.round(rxMed), Math.round(shownMed),
+                    FpsAdvice.CAUSE_DEVICE, -1);
         }
         return null;
+    }
+
+    /** q-quantile of a histogram with 1 fps bins; -1 with fewer than 30 samples. */
+    public static float histPercentile(int[] hist, float q) {
+        int n = 0;
+        for (int c : hist) n += c;
+        if (n < 30) {
+            return -1f;
+        }
+        int target = (int) Math.ceil(n * q);
+        int acc = 0;
+        for (int i = 0; i < hist.length; i++) {
+            acc += hist[i];
+            if (acc >= target) {
+                return i;
+            }
+        }
+        return hist.length - 1;
     }
 
     private static float medianLatency(List<Session> l) {
@@ -455,12 +524,17 @@ public final class SessionStats {
         }
         final long newest = history.get(history.size() - 1).when;
         LimeLog.info("SessionStats: fps advice " + advice.from + " -> " + advice.to +
-                " (received " + advice.rxFps + ", shown " + advice.shownFps + ")");
+                " (received " + advice.rxFps + ", shown " + advice.shownFps +
+                ", cause " + advice.cause + ", screen " + advice.displayHz + " Hz)");
+        final String msg = advice.cause == FpsAdvice.CAUSE_SCREEN ?
+                activity.getString(R.string.session_advice_fps_screen, advice.from, advice.displayHz,
+                        advice.rxFps, advice.shownFps, advice.to) :
+                activity.getString(R.string.session_advice_fps, advice.from, advice.rxFps,
+                        advice.shownFps, advice.to);
 
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(activity.getString(R.string.session_advice_fps_title, advice.from))
-                .setMessage(activity.getString(R.string.session_advice_fps, advice.from, advice.rxFps,
-                        advice.shownFps, advice.to))
+                .setMessage(msg)
                 .setPositiveButton(R.string.session_advice_switch, (d, w) -> {
                     applyFps(prefs, advice.to);
                     LimeLog.info("SessionStats: fps " + advice.from + " -> " + advice.to);

@@ -1975,6 +1975,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.decodeMs = averageDecoderLat;
                 s.shownFps = decoderRenderer.getSessionDisplayedFps();
                 s.rxFps = decoderRenderer.getSessionReceivedFps();
+                s.peakRxFps = decoderRenderer.getSessionPeakReceivedFps();
+                s.peakShownFps = decoderRenderer.getSessionPeakDisplayedFps();
+                try {
+                    // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz)
+                    s.displayHz = getWindowManager().getDefaultDisplay().getRefreshRate();
+                } catch (Throwable ignored) {
+                }
                 s.lostPercent = decoderRenderer.getFramesLostPercent();
                 s.durationSec = streamDurationSec;
                 s.when = System.currentTimeMillis();

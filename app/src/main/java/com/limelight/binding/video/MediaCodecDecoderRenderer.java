@@ -491,6 +491,14 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // this device (they arrive but are dropped or not shown). Only the decode-unit thread writes.
     private volatile int sessRxFrames;
     private volatile long sessRxFirstNs, sessRxLastNs;
+    // Per-second histograms (1 fps bins) of the frames received and shown, whole stream. The
+    // session averages above include menus and still scenes, where the PC sends little; the 90th
+    // percentile of the one-second windows says what the PC and the screen really reach while the
+    // game moves. A screen stuck at 60 Hz shows ~60 here even when 120 arrive.
+    private static final int FPS_HIST_MAX = 240;
+    private final int[] sessRxHist = new int[FPS_HIST_MAX + 1];
+    private final int[] sessShownHist = new int[FPS_HIST_MAX + 1];
+    private int winRxFrames;
 
     private void noteRelease(long ptsUs, long nowNs) {
         synchronized (displayStatsLock) {
@@ -544,7 +552,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 float secs = (now - dispWindowStartNs) / 1e9f;
                 lastDisplayedFps = dispFrames / secs;
                 lastArrivalToDisplayMs = dispFrames > 0 ? (dispArrivalSumNs / 1e6f) / dispFrames : -1f;
+                // Only windows where the PC really sent video (not idle menus or a paused game)
+                if (secs <= 2f && winRxFrames >= 10) {
+                    sessRxHist[Math.min(FPS_HIST_MAX, Math.round(winRxFrames / secs))]++;
+                    sessShownHist[Math.min(FPS_HIST_MAX, Math.round(dispFrames / secs))]++;
+                }
             }
+            winRxFrames = 0;
             dispWindowStartNs = now;
             dispFrames = 0;
             dispArrivalSumNs = 0;
@@ -2722,6 +2736,7 @@ if (preferLowerDelays) {
                 sessRxFirstNs = rxNs;
             }
             sessRxLastNs = rxNs;
+            winRxFrames++;
         }
 
         lastFrameNumber = frameNumber;
@@ -3124,6 +3139,20 @@ if (preferLowerDelays) {
         int n = sessRxFrames;
         long ns = sessRxLastNs - sessRxFirstNs;
         return n >= 60 && ns > 0 ? (n - 1) * 1e9f / ns : -1f;
+    }
+
+    /** 90th percentile of the per-second received fps while video flows; -1 if too few windows. */
+    public float getSessionPeakReceivedFps() {
+        synchronized (displayStatsLock) {
+            return com.limelight.preferences.SessionStats.histPercentile(sessRxHist, 0.9f);
+        }
+    }
+
+    /** 90th percentile of the per-second shown fps, same windows; -1 if too few. */
+    public float getSessionPeakDisplayedFps() {
+        synchronized (displayStatsLock) {
+            return com.limelight.preferences.SessionStats.histPercentile(sessShownHist, 0.9f);
+        }
     }
 
     public float getFramesLostPercent() {

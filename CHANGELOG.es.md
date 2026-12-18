@@ -30,6 +30,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Mantén pulsado un juego y elige *Ajustes de este juego*: resolución, fps, bitrate, códec y ritmo de fotogramas solo para ese juego de ese PC. Lo que no toques sale de los ajustes normales (los optimizados de tu aparato). Al lanzarlo, un aviso corto dice qué se aplica.
 - *Proteger la partida abierta* (activado): si reanudas un juego que sigue abierto en el PC y has cambiado resolución o fps, Diana reanuda con los de antes y te lo dice, sin preguntar. Así Apollo no cambia la pantalla virtual con el juego abierto (pantallazo azul con NVIDIA).
 
+### Aviso de 60 fps más fino
+- A 90 fps o más, Diana mide los fps por segundo mientras juegas (sin contar menús ni pantallas de carga) y los Hz reales de la pantalla. Si la pantalla iba a 60 Hz (pasa en algunos móviles Xiaomi/HyperOS), el aviso lo dice y recuerda activar 120 Hz en Ajustes de pantalla.
+
 ### Seguir jugando desde el inicio
 - Tus últimos 5 juegos salen en la pantalla de inicio de la tele para abrirlos con un clic del mando: en Google TV y Android TV en la fila «Seguir viendo», y en Fire TV como recomendaciones de Diana. Se puede quitar en Ajustes → Otros.
 
