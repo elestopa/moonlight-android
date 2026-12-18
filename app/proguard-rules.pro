@@ -51,3 +51,8 @@
 
 # "Seguir jugando" recents list is stored with Gson
 -keep class com.limelight.utils.HomeScreenGames$Recent {*;}
+
+# AGP 9 only accepts proguard-android-optimize.txt as the default file. The old
+# proguard-android.txt was that same file plus -dontoptimize: keep R8 from optimizing
+# so release builds behave exactly as before the toolchain update.
+-dontoptimize
