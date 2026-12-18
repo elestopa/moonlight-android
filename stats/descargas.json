@@ -74,10 +74,18 @@
   },
   "diana-167": {
    "assets": {
+    "diana-movil.apk": 3,
+    "diana-tv.apk": 1
+   },
+   "published_at": "2026-12-18T09:16:24Z",
+   "seen": "2026-12-18"
+  },
+  "diana-169": {
+   "assets": {
     "diana-movil.apk": 0,
     "diana-tv.apk": 0
    },
-   "published_at": "2026-12-18T09:16:24Z",
+   "published_at": "2026-12-18T09:34:51Z",
    "seen": "2026-12-18"
   },
   "diana-86": {
