@@ -903,6 +903,20 @@ public class PreferenceConfiguration {
         return false;
     }
 
+    /** Whether the screen has a mode at least this tall at this refresh rate or more (1080p120 on a TV). */
+    static boolean hasDisplayMode(Context context, int height, float minHz) {
+        Display display = getDefaultDisplay(context);
+        if (display == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return false;
+        }
+        for (Display.Mode mode : display.getSupportedModes()) {
+            if (Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight()) >= height && mode.getRefreshRate() >= minHz) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static float getMaxDisplayRefreshRate(Context context) {
         Display display = getDefaultDisplay(context);
         if (display == null) {
