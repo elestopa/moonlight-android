@@ -43,4 +43,7 @@
     <string name="updater_notification_text">Está disponible %1$s (tienes la %2$d). Toca para actualizar.</string>
     <string name="title_update_notifications">Avisar de nuevas versiones</string>
     <string name="summary_update_notifications">Una vez al día, Diana mira si hay versión nueva y te avisa con una notificación, aunque no la abras. Es una consulta pequeña al día: apenas gasta batería.</string>
+    <string name="updater_confirm_title">Actualización lista</string>
+    <string name="updater_confirm_message">La descarga ha terminado. Pulsa Instalar para abrir la pantalla de instalación de Android.</string>
+    <string name="updater_confirm_install">Instalar</string>
 </resources>
