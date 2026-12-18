@@ -6,6 +6,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Actualizador: la pantalla de instalación siempre aparece
+- Tras descargar una versión nueva, la pantalla de Android «¿Instalar esta actualización?» a veces no salía (sobre todo en Xiaomi/HyperOS) y había que descargarla otra vez. Ahora se abre desde la propia Diana y, si aun así no aparece, pulsar *Actualizar* la vuelve a mostrar sin descargar nada.
+
 ### Donaciones voluntarias
 - Enlace de PayPal en el README y en *Ajustes → Acerca de → Créditos y licencia* para quien quiera apoyar el proyecto. Es opcional: Diana sigue siendo gratis y GPL v3, sin anuncios ni funciones de pago.
 

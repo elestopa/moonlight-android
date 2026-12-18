@@ -2,6 +2,7 @@ package com.limelight.utils;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Application;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -9,6 +10,7 @@ import android.content.Intent;
 import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -27,6 +29,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
@@ -139,9 +142,119 @@ public final class SelfUpdater {
     private static UpdateChecker.Release pendingRelease;
     private static volatile boolean busy;
 
+    // Android's "install this update?" screen for a committed session, kept until the session
+    // ends. Launching it from the broadcast receiver is a background activity start, which
+    // HyperOS/MIUI (and Android 10+ in some timings) block without any error: the download
+    // finished but no screen appeared, and the user had to download it all again. So we
+    // launch it from our resumed activity instead, and keep it so "Update" can show it again.
+    private static Intent pendingConfirm;
+    private static int pendingSessionId = -1;
+    private static boolean confirmShownSinceResume;
+    private static WeakReference<Activity> resumedActivity = new WeakReference<>(null);
+    private static boolean lifecycleRegistered;
+
+    private static void trackActivities(Activity activity) {
+        if (!activity.isFinishing()) {
+            resumedActivity = new WeakReference<>(activity);
+        }
+        if (lifecycleRegistered) {
+            return;
+        }
+        lifecycleRegistered = true;
+        activity.getApplication().registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityCreated(Activity a, Bundle b) {}
+            @Override public void onActivityStarted(Activity a) {}
+            @Override public void onActivityResumed(Activity a) {
+                resumedActivity = new WeakReference<>(a);
+                // The prompt was blocked while we were in the background: show it now, once
+                if (pendingConfirm != null && !confirmShownSinceResume) {
+                    showConfirm(a);
+                }
+            }
+            @Override public void onActivityPaused(Activity a) {
+                if (resumedActivity.get() == a) {
+                    resumedActivity = new WeakReference<>(null);
+                }
+            }
+            @Override public void onActivityStopped(Activity a) {}
+            @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
+            @Override public void onActivityDestroyed(Activity a) {}
+        });
+    }
+
+    /** Called by UpdateInstallReceiver when Android wants the user to confirm the install. */
+    static void onConfirmNeeded(Context context, int sessionId, Intent confirm) {
+        pendingConfirm = confirm;
+        pendingSessionId = sessionId;
+        confirmShownSinceResume = false;
+        Activity activity = resumedActivity.get();
+        if (activity != null && !activity.isFinishing()) {
+            showConfirm(activity);
+            return;
+        }
+        // Not in the foreground: try anyway (allowed on stock Android with a visible window);
+        // if it's blocked, onActivityResumed shows it when the user comes back to Diana
+        try {
+            Intent i = new Intent(confirm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(i);
+            // Not marked as shown: a blocked start throws nothing, so onActivityResumed
+            // shows it again when the user comes back to Diana
+            LimeLog.info("SelfUpdater: install prompt started from the receiver");
+        } catch (Exception e) {
+            LimeLog.info("SelfUpdater: install prompt deferred until Diana is in front: " + e);
+        }
+    }
+
+    private static void showConfirm(Activity activity) {
+        Intent confirm = pendingConfirm;
+        if (confirm == null) {
+            return;
+        }
+        confirmShownSinceResume = true;
+        try {
+            // From an activity in front: never a "background start", so no OEM blocks it
+            activity.startActivity(new Intent(confirm));
+            LimeLog.info("SelfUpdater: install prompt shown for session " + pendingSessionId);
+        } catch (Exception e) {
+            LimeLog.warning("SelfUpdater: can't show install prompt: " + e);
+            Toast.makeText(activity.getApplicationContext(), activity.getString(R.string.updater_error_install,
+                    String.valueOf(e.getMessage())), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** The session ended (installed, cancelled or failed): forget its prompt. */
+    static void onSessionFinished(int sessionId) {
+        if (sessionId < 0 || sessionId == pendingSessionId) {
+            pendingConfirm = null;
+            pendingSessionId = -1;
+        }
+    }
+
+    /** True when a downloaded update is still waiting for the user's OK on Android's screen. */
+    private static boolean pendingSessionAlive(Context context) {
+        if (pendingConfirm == null || pendingSessionId < 0) {
+            return false;
+        }
+        try {
+            if (context.getPackageManager().getPackageInstaller().getSessionInfo(pendingSessionId) != null) {
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        onSessionFinished(pendingSessionId);
+        return false;
+    }
+
     /** Called from the "Update" button of the new-version dialog. */
     static void start(Activity activity, UpdateChecker.Release release) {
+        trackActivities(activity);
         if (busy) {
+            return;
+        }
+        if (pendingSessionAlive(activity)) {
+            // Already downloaded and waiting for the OK: show Android's screen again, don't
+            // download it all a second time
+            showConfirm(activity);
             return;
         }
         if (release.apkUrl == null) {
@@ -179,7 +292,7 @@ public final class SelfUpdater {
         try {
             PackageInstaller installer = context.getPackageManager().getPackageInstaller();
             for (PackageInstaller.SessionInfo info : installer.getMySessions()) {
-                if (!busy) {
+                if (!busy && info.getSessionId() != pendingSessionId) {
                     LimeLog.info("SelfUpdater: abandoning leftover session " + info.getSessionId());
                     installer.abandonSession(info.getSessionId());
                 }
@@ -360,7 +473,8 @@ public final class SelfUpdater {
                 }
 
                 Intent status = new Intent(app, UpdateInstallReceiver.class).setAction(ACTION_INSTALL_STATUS)
-                        .putExtra(UpdateInstallReceiver.EXTRA_TARGET, target);
+                        .putExtra(UpdateInstallReceiver.EXTRA_TARGET, target)
+                        .putExtra(UpdateInstallReceiver.EXTRA_SESSION, sessionId);
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT;
                 if (Build.VERSION.SDK_INT >= 31) {
                     // The installer fills in the status extras
