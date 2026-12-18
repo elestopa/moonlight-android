@@ -20,6 +20,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 8. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
 9. [Estadísticas anónimas](#estadísticas-anónimas)
 10. [Créditos](#créditos)
+11. [Apoyar a Diana](#apoyar-a-diana)
 
 ---
 
@@ -153,7 +154,6 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ## Créditos
 
-<<<<<<< HEAD
 Diana existe gracias al trabajo de mucha gente. Su código viene, en este orden, de:
 
 | Proyecto | Autores | Qué aporta |
@@ -167,8 +167,23 @@ En el PC, Diana funciona con [Apollo](https://github.com/ClassicOldSong/Apollo) 
 **Licencia:** [GNU GPL v3](LICENSE.txt), heredada de Moonlight. Se conservan los avisos de copyright de cada autor; los cambios de Diana se publican con la misma licencia. Los créditos también están en la app, en *Ajustes → Acerca de → Créditos y licencia*.
 
 ¡Gracias a todos!
-=======
-Moonlight (Cameron Gutman y colaboradores), Artemis (ClassicOldSong) y Artemide (DerFlacco: RFI y claves MediaTek, LFR y afinidad de CPU). Licencia GPLv3, igual que Moonlight.
->>>>>>> origin/moonlight-noir
+
+[↑ Índice](#índice)
+
+## Apoyar a Diana
+
+¡Hola! Soy elestopa, quien está detrás de Diana. La empecé porque quería jugar desde mi PC en el móvil y en las teles con el menor retardo posible, y poco a poco ha crecido hasta ser lo que es. Muchísimas gracias por usarla 💙
+
+Diana es gratis y **lo seguirá siendo siempre, con el código abierto (GPL v3)**: sin anuncios, sin funciones de pago, sin nada bloqueado. Si te ha alegrado las partidas y te apetece invitarme a un café, puedes hacerlo por [PayPal](https://paypal.me/elestopa). Es totalmente voluntario, y de verdad que solo con usarla y contarme qué tal te va ya me ayudas un montón.
+
+Quiero ser totalmente transparente contigo:
+- **El dinero me llega a mí, elestopa, como persona.** No va a Moonlight, Artemis, Artemide, Apollo ni Sunshine.
+- **Lo uso para** las horas que le dedico a Diana y para aparatos de prueba (móviles, teles, sticks), para que vaya bien en más sitios.
+- **Donar no te da nada extra**: ni funciones, ni prioridad, ni ventajas. Diana es exactamente igual para todos, dones o no.
+- **Las donaciones y las [estadísticas anónimas](#estadísticas-anónimas) no tienen nada que ver**: las estadísticas son opcionales, no llevan datos personales y nunca se asocian a una donación.
+
+Diana es un fork no oficial y no tiene relación con Moonlight, Artemis ni Apollo, pero sin ellos no existiría. Si quieres apoyarlos también: Moonlight y Apollo no aceptan donaciones, así que una estrella en GitHub, un buen aviso de fallo o algo de código es la mejor forma de darles las gracias. Sunshine sí las acepta, por [GitHub Sponsors](https://github.com/sponsors/LizardByte) y [Patreon](https://www.patreon.com/LizardByte).
+
+Gracias por estar aquí, de verdad ❤️
 
 [↑ Índice](#índice)

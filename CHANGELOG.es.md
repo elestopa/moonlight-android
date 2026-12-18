@@ -6,6 +6,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Donaciones voluntarias
+- Enlace de PayPal en el README y en *Ajustes → Acerca de → Créditos y licencia* para quien quiera apoyar el proyecto. Es opcional: Diana sigue siendo gratis y GPL v3, sin anuncios ni funciones de pago.
+
 ### Bitrate fuera de casa sin límite
 - En *Automático*, fuera de casa se usa tu bitrate normal desde el primer momento. Ya no empieza más bajo ni se queda en 20 Mbps. Si quieres un tope, pon un valor en *Bitrate de vídeo fuera de casa*.
 - Vuelve *Bitrate en redes de datos limitados*: con datos móviles o compartiendo datos usa una cuarta parte del bitrate normal (o el valor que pongas). Si además hay tope fuera de casa, se usa el más bajo.
