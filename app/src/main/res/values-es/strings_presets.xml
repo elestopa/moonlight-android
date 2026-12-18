@@ -14,6 +14,9 @@
     <string name="preset_smoother_info">La imagen va más regular. A cambio el mando responde un poco más tarde.</string>
     <string name="preset_sharper">Más nitidez (4K)</string>
     <string name="preset_sharper_info">Más detalle. Añade algo de retardo y necesita cable o un wifi muy bueno.</string>
+    <string name="preset_high_fps">120 fps (prueba)</string>
+    <string name="preset_high_fps_info">El doble de fotogramas: la imagen debería llegar antes a la pantalla e ir más suave. Aún no se ha medido en este aparato.</string>
+    <string name="presets_note_firetv_high_fps">Opción de prueba. Pon también el juego del PC a 120 fps. Si las estadísticas muestran muchos menos de 120 fps o muchos fotogramas descartados, vuelve a «Recomendada».</string>
     <string name="preset_weak_network">Wifi flojo o fuera de casa</string>
     <string name="preset_weak_network_info">Usa menos datos para que no se corte. La imagen pierde algo de detalle.</string>
     <string name="presets_note_game_resolution">Pon también el juego a esta resolución: no siempre cambia solo.</string>
