@@ -1,9 +1,9 @@
 apply plugin: 'com.android.application'
 
 android {
-    ndkVersion "27.0.12077973"
+    ndkVersion "30.0.16248370"
 
-    compileSdk 36
+    compileSdk 37
 
     namespace 'com.limelight'
 
@@ -53,6 +53,8 @@ android {
 
     buildFeatures {
         buildConfig = true
+        // AGP 9 turns resValue off by default; the flavors and build types below use it
+        resValues = true
     }
 
     productFlavors {
@@ -138,7 +140,7 @@ android {
             resValue "string", "app_label_game", "Diana (Game)"
 
             minifyEnabled false // Disabled in debug to avoid R8 stripping JNI classes
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         // Diana publishes this build type (optimized with R8, not debuggable). It keeps the
         // package name and signing key of the earlier debug releases (com.limelight.noirdebug,
@@ -156,7 +158,7 @@ android {
             resValue "string", "app_label_game", "Diana (Game)"
 
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
