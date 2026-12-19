@@ -101,8 +101,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/normal" && cp app/build/outputs/apk/nonRoot_game/release/*.apk "$RUNNER_TEMP/normal/"
           ./gradlew --no-daemon assembleNonRoot_gameRelease -PdianaBuild=1
           mkdir -p prueba-actualizador
-          cp app/build/outputs/apk/nonRoot_game/release/*-universal-*.apk prueba-actualizador/diana-tv-prueba-actualizador.apk
-          cp app/build/outputs/apk/nonRoot_game/release/*-arm64-v8a-*.apk prueba-actualizador/diana-movil-prueba-actualizador.apk
+          cp app/build/outputs/apk/nonRoot_game/release/*.apk prueba-actualizador/diana-prueba-actualizador.apk
           # Leave the normal APKs where later steps expect them
           rm app/build/outputs/apk/nonRoot_game/release/*.apk && cp "$RUNNER_TEMP/normal/"*.apk app/build/outputs/apk/nonRoot_game/release/
 
@@ -133,14 +132,18 @@ jobs:
         run: |
           mkdir -p release
           APK_DIR=app/build/outputs/apk/nonRoot_game/release
-          # Names look like app-nonRoot_game-arm64-v8a-release.apk. Only two APKs per release,
-          # with stable names so these links always serve the newest stable build:
-          #   .../releases/latest/download/diana-tv.apk    (Android TV / Google TV / Fire TV:
-          #                                                 universal, armeabi-v7a + arm64-v8a)
-          #   .../releases/latest/download/diana-movil.apk (phones, arm64)
-          # The Downloader code 8141310 points to diana-tv.apk, so keep that name.
-          cp "$APK_DIR"/*-universal-*.apk release/diana-tv.apk
-          cp "$APK_DIR"/*-arm64-v8a-*.apk release/diana-movil.apk
+          # One APK for every device: diana.apk (armeabi-v7a + arm64-v8a), with a stable name so
+          #   .../releases/latest/download/diana.apk always serves the newest stable build.
+          # Old names, as byte-identical copies of diana.apk (same file, same sha256):
+          #   diana-tv.apk:    the Downloader code 8141310 points to it, and Dianas up to diana-169
+          #                    look for it on TVs. Keep it while Downloader points there.
+          #   diana-movil.apk: Dianas up to diana-169 look for it on phones. Remove it once the
+          #                    stats pings show (almost) every phone on a build that looks for diana.apk.
+          N=$(ls "$APK_DIR"/*.apk | wc -l)
+          if [ "$N" -ne 1 ]; then echo "Se esperaba 1 APK y hay $N"; ls "$APK_DIR"; exit 1; fi
+          cp "$APK_DIR"/*.apk release/diana.apk
+          cp release/diana.apk release/diana-tv.apk
+          cp release/diana.apk release/diana-movil.apk
 
           # What's new since the latest stable release, in Spanish. The app shows the
           # "## Novedades" section inside its update notice.
@@ -174,15 +177,15 @@ jobs:
             echo
             echo "Diana ${BUILD} · ${AVISO} Rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
             echo
-            echo '- **TV, Google TV y Fire TV:** `diana-tv.apk` (32 y 64 bits: usa 64 bits si el sistema lo permite).'
+            echo '- **Una sola APK para todo:** `diana.apk` (móvil, tablet, Android TV, Google TV y Fire TV; 32 y 64 bits: usa 64 bits si el sistema lo permite).'
             if [ "$CANAL" = "estable" ]; then
-              echo '  En la app *Downloader* escribe el código **8141310** (o abre `aftv.news/8141310` en un navegador).'
+              echo '- **TV y Fire TV:** en la app *Downloader* escribe el código **8141310** (o abre `aftv.news/8141310` en un navegador).'
             fi
-            echo '- **Móvil:** `diana-movil.apk` (arm64).'
+            echo '- `diana-tv.apk` y `diana-movil.apk` son copias idénticas de `diana.apk`, para que las versiones antiguas se sigan actualizando solas.'
           } > release/notes.md
           cat release/notes.md
           # shellcheck disable=SC2086
-          gh release create "diana-${BUILD}" release/diana-tv.apk release/diana-movil.apk \
+          gh release create "diana-${BUILD}" release/diana.apk release/diana-tv.apk release/diana-movil.apk \
             --target "${GITHUB_SHA}" \
             --title "$TITLE" \
             --notes-file release/notes.md \

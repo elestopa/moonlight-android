@@ -27,9 +27,10 @@ import java.net.URL;
  *
  * CI publishes every build of the main branch as a GitHub release tagged "diana-N", where N is
  * the build number that is also compiled into BuildConfig.DIANA_BUILD. When the newest release
- * has a higher N than the running app, we offer to update: SelfUpdater downloads the right APK
- * (each release holds only diana-tv.apk, universal: armeabi-v7a + arm64-v8a, and diana-movil.apk,
- * arm64-v8a) and hands it to Android's installer, with no browser and no APK left behind.
+ * has a higher N than the running app, we offer to update: SelfUpdater downloads diana.apk (one
+ * APK for every device: armeabi-v7a + arm64-v8a) and hands it to Android's installer, with no
+ * browser and no APK left behind. Releases also carry diana-tv.apk and diana-movil.apk, identical
+ * copies for older Dianas; we fall back to them only if a release has no diana.apk.
  *
  * All Diana builds are signed with the same key (kept in GitHub secrets), so the
  * downloaded APK installs over the current one and keeps the settings.
@@ -387,12 +388,15 @@ public class UpdateChecker {
                 .trim();
     }
 
+    // One APK for every device since diana-N > 169. Older releases only have the two old names:
+    // diana-tv.apk was universal (armeabi-v7a + arm64-v8a), so it is the safe fallback anywhere.
+    static final String APK_UNIVERSAL = "diana.apk";
     static final String APK_TV = "diana-tv.apk";
     static final String APK_MOBILE = "diana-movil.apk";
 
-    // TVs (Android TV, Google TV, Fire TV) and 32-bit-only devices get the universal TV build;
-    // everything else gets the arm64 one.
-    static String apkNameForThisDevice(Context context) {
+    // Asset names to look for, best first. diana-movil.apk (arm64 only, in old releases) is last
+    // and only for devices that can run arm64 code.
+    static String[] apkNamesForThisDevice(Context context) {
         boolean has64BitArm = false;
         if (Build.VERSION.SDK_INT >= 21) {
             for (String abi : Build.SUPPORTED_64_BIT_ABIS) {
@@ -402,25 +406,27 @@ public class UpdateChecker {
                 }
             }
         }
-        return (DeviceClass.isTv(context) || !has64BitArm) ? APK_TV : APK_MOBILE;
+        return has64BitArm ? new String[] {APK_UNIVERSAL, APK_TV, APK_MOBILE}
+                : new String[] {APK_UNIVERSAL, APK_TV};
     }
 
     private static void pickApkForThisDevice(Context context, JSONArray assets, Release release) {
         if (assets == null) {
             return;
         }
-        String wanted = apkNameForThisDevice(context);
-        for (int i = 0; i < assets.length(); i++) {
-            JSONObject asset = assets.optJSONObject(i);
-            if (asset != null && wanted.equals(asset.optString("name", ""))) {
-                release.apkUrl = asset.optString("browser_download_url", null);
-                release.apkSize = asset.optLong("size", 0);
-                // GitHub gives "sha256:<hex>" for release assets
-                String digest = asset.optString("digest", "");
-                if (digest.startsWith("sha256:")) {
-                    release.apkSha256 = digest.substring("sha256:".length()).toLowerCase(java.util.Locale.ROOT);
+        for (String wanted : apkNamesForThisDevice(context)) {
+            for (int i = 0; i < assets.length(); i++) {
+                JSONObject asset = assets.optJSONObject(i);
+                if (asset != null && wanted.equals(asset.optString("name", ""))) {
+                    release.apkUrl = asset.optString("browser_download_url", null);
+                    release.apkSize = asset.optLong("size", 0);
+                    // GitHub gives "sha256:<hex>" for release assets
+                    String digest = asset.optString("digest", "");
+                    if (digest.startsWith("sha256:")) {
+                        release.apkSha256 = digest.substring("sha256:".length()).toLowerCase(java.util.Locale.ROOT);
+                    }
+                    return;
                 }
-                return;
             }
         }
     }

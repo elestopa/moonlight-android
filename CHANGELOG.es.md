@@ -6,6 +6,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Una sola APK para todo
+- Cada versión trae una sola APK, `diana.apk`, para móvil, tablet, Android TV, Google TV y Fire TV (32 y 64 bits). Ya no hay que elegir entre la de TV y la de móvil, y todos usáis la misma app.
+- Se instala encima de la que tengas, sin desinstalar ni perder ajustes. El código 8141310 de Downloader y la actualización desde la app siguen funcionando igual: `diana-tv.apk` y `diana-movil.apk` siguen en cada versión como copias idénticas, para que las versiones antiguas se actualicen solas.
+
 ### Donaciones voluntarias
 - Enlace de PayPal en el README y en *Ajustes → Acerca de → Créditos y licencia* para quien quiera apoyar el proyecto. Es opcional: Diana sigue siendo gratis y GPL v3, sin anuncios ni funciones de pago.
 
