@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for reporting! / ¡Gracias por avisar!
-        **Tip:** *Settings → Misc → Report for GitHub → Bug report* in the app fills your device details. / En la app, *Ajustes → Otros → Informe para GitHub → Informe de fallo* rellena los datos del dispositivo.
+        **Tip:** *Settings → Other → Send a report* in the app sends your device details in two presses; paste its code here. / En la app, *Ajustes → Otros → Enviar un informe* manda los datos del dispositivo en dos pulsaciones; pega aquí su código.
 
         ⚠️ Before pasting logs, remove IP addresses, host names, DDNS addresses, pairing certificates and keys. / Antes de pegar logs, quita IPs, nombres de equipo, direcciones DDNS, certificados y claves.
   - type: textarea

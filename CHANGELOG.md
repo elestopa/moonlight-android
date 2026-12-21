@@ -6,6 +6,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Send a report in two presses
+- New speech-bubble button on the main screen (also in *Settings → Other → Send a report*): pick how it runs (well, stutter, latency, disconnects…), read the whole text and press *Send*. No account, no QR and no typing.
+- Reports no longer go to dpaste.com, where anyone with the link could read them and they expired after 7 days. They go to Diana's own server, only the developer reads them and they are deleted after 90 days. You get a short code in case you want to explain more on GitHub.
+- The report holds the measurements of your last 10 sessions and, if you turned it on, the performance log, which is no longer saved as a loose file on the device.
+- More privacy: bug reports now also drop the names and addresses (DDNS included) of your PCs, which could show up in the app's warnings.
+- After a session of 10 minutes or more, Diana asks at most every two weeks if you want to send one. It never sends anything by itself, and you can turn the question off there.
+
 ### One APK for everything
 - Each version ships a single APK, `diana.apk`, for phones, tablets, Android TV, Google TV and Fire TV (32 and 64 bits). No more choosing between the TV and the phone build, and everyone runs the same app.
 - It installs over the one you have, without uninstalling or losing settings. Downloader code 8141310 and in-app updates keep working: `diana-tv.apk` and `diana-movil.apk` stay in every release as identical copies, so older versions keep updating themselves.

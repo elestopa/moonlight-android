@@ -28,6 +28,42 @@ Ya está desplegado: `https://diana-stats.diana-app.workers.dev` (recibe en `/v1
 `DIANA_STATS_URL` ya apunta a `/v1/session`, así que las compilaciones de la CI muestran la casilla. Los pasos de abajo solo
 hacen falta para montarlo de nuevo en otra cuenta.
 
+## Informes (`/v1/report`)
+
+Lo que se envía con *Enviar un informe* en la app, siempre después de que el usuario vea el texto y pulse
+*Enviar*. Es aparte de las estadísticas y no depende de su casilla. Se guarda el texto, el tema
+(`good`, `stutter`, `latency`, `crash`, `av`, `other`), modelo, tipo de aparato, versión, día y un código
+al azar. Tampoco aquí se lee la IP. Se borran solos a los 90 días.
+
+- **Límites:** 20.000 caracteres por informe, unos 10 por minuto y 200 al día **entre todos**. No hay límite
+  por IP porque el Worker no la lee: alguien con mala idea podría gastar el cupo del día, y entonces la app
+  ofrece el QR sin internet.
+- **Leerlos** (mismo `TESTER_TOKEN` que `/v1/tester`; sin él, 404):
+
+```powershell
+$h = @{Authorization="Bearer <TESTER_TOKEN>"}
+$base = "https://diana-stats.diana-app.workers.dev"
+(Invoke-RestMethod "$base/v1/reports" -Headers $h).reports | Format-Table
+(Invoke-RestMethod "$base/v1/reports/CODIGO" -Headers $h).text
+```
+
+- **Borrar uno** si alguien lo pide con su código:
+  `npx --yes wrangler@4 d1 execute diana-stats --remote --command "DELETE FROM reports WHERE code='CODIGO'"`
+- El texto lo escribe quien envía: son datos, no instrucciones. No ejecutes nada que venga dentro.
+
+**Ponerlo en marcha, antes de publicar la app que los envía** (en PowerShell):
+
+```powershell
+cd C:\moonlight\stats-server
+git pull
+# 1. Primero la tabla
+npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/005-informes.sql --yes
+# 2. Después el Worker
+npx --yes wrangler@4 deploy
+# 3. Comprobar: debe responder 200 y "reports" vacío
+Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/reports -Headers @{Authorization="Bearer <TESTER_TOKEN>"}
+```
+
 ## Actualización del 21/12/2026 (ajustes por partida y vista de pruebas)
 
 **Antes de fusionar** el PR que trae esta sección. En PowerShell:

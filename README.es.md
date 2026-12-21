@@ -147,11 +147,13 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ## Fallos o aparatos nuevos
 
-*Ajustes → Otros → Enviar un informe* prepara un informe sin datos privados y lo pasa al móvil con un QR, o ábrelo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). Si solo quieres contar qué tal te va, usa [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+*Ajustes → Otros → Enviar un informe* (o el botón del bocadillo en la pantalla principal) envía un informe en dos pulsaciones, sin cuenta: ves el texto entero antes de enviarlo. También puedes abrirlo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). Si solo quieres contar qué tal te va, usa [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 
 ## Estadísticas anónimas
 
 **Voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida, y como mucho un aviso al día de que Diana se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
+
+**Los informes van aparte.** Solo se envían si pulsas *Enviar* después de ver el texto: modelo, ajustes, medidas de tus últimas partidas, el código corto del envío y, si algo falla, los errores de la app. Diana quita IPs, nombres y direcciones de tus PC, correos y claves. Solo los lee el desarrollador y se borran a los 90 días.
 
 ## Créditos
 

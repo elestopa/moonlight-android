@@ -137,12 +137,7 @@
     <string name="perf_overlay_dectime">Average decoding time: %1$.2f ms</string>
 
     <!-- Performance Report Sharing -->
-    <string name="email_prefix_message">Diana performance log</string>
 
-    <string name="email_subject">Diana - Performance Log</string>
-    <string name="email_chooser_title">Share performance log…</string>
-    <string name="toast_no_email_clients">No app available to share the log.</string>
-    <string name="toast_no_logs">There is no performance data stored yet.</string>
 
     <!-- AppList activity -->
     <string name="applist_connect_msg">Connecting to PC…</string>
@@ -453,8 +448,8 @@
     <string name="summary_auto_orientation">The streaming screen will be displayed according to the device\'s orientation when the stream begins.</string>
     <string name="title_import_special_button">Import Custom Keys</string>
     <string name="summary_import_special_button">Available in Back Menu and special keys.\nNote: Importing will overwrite current configuration, please backup accordingly.</string>
-    <string name="summary_share_performance_logs">Share your performance with friends or the community</string>
-    <string name="title_share_performance_logs_button">Share Performance Logs</string>
+    <string name="summary_share_performance_logs">Opens the report with your performance log inside. You see it before sending.</string>
+    <string name="title_share_performance_logs_button">Send performance log</string>
     <string name="title_software_update">Software Update</string>
     <string name="summary_software_update">Diana, by elestopa - open GitHub Releases to get the latest version</string>
     <string name="title_follow_update">Follow Update</string>

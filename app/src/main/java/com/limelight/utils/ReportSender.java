@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.Button;
@@ -20,6 +21,7 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.preferences.AnonymousStats;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -28,32 +30,57 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import okhttp3.FormBody;
+import org.json.JSONObject;
+
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okhttp3.RequestBody;
 import okhttp3.Response;
 
 /**
- * Gets a report off a TV without typing or signing in anywhere:
+ * Sends a report from any device, a TV included, without typing or signing in anywhere:
  * <ul>
- * <li>Upload: the text goes to dpaste.com (no account, no key in the app), which deletes it after
- *     {@link #EXPIRY_DAYS} days. The TV shows a QR of the link and a short code, so the phone opens
- *     it with the camera, or the code can be typed or said to whoever reads the report.</li>
+ * <li>Send: the text goes to Diana's own receiver (stats-server/, the one of the anonymous stats),
+ *     which only the developer can read and which deletes it after 90 days. The app shows a short
+ *     code to mention it later.</li>
  * <li>QR without internet: the report text itself goes into one or more QR codes. Nothing leaves
  *     the TV: the phone camera reads the text and it can be pasted anywhere.</li>
  * </ul>
- * The report holds no personal data (see {@link DeviceReport} and {@link CrashLog#sanitize}).
+ * Only runs when the person presses the button, after seeing the whole text. The report holds no
+ * personal data (see {@link DeviceReport} and {@link CrashLog#sanitize}).
  */
 public final class ReportSender {
     private ReportSender() {}
 
-    private static final String PASTE_API = "https://dpaste.com/api/v2/";
-    public static final int EXPIRY_DAYS = 7;
+    private static final int SCHEMA = 1;
+    /** The receiver refuses longer texts. */
+    static final int MAX_CHARS = 20000;
     // Byte mode at error correction L holds 2953 bytes in the largest QR, but such a QR is too
     // dense for a phone across the room. About 1100 bytes per code still reads well from a sofa.
     private static final int QR_CHUNK_BYTES = 1100;
 
-    public static void upload(final Activity activity, final String title, final String report) {
+    /** False in builds without a receiver (DIANA_STATS_URL): only the QR and sharing work there. */
+    public static boolean canUpload() {
+        return AnonymousStats.isAvailable();
+    }
+
+    /** STATS_URL ends in /v1/session; reports go next to it. */
+    static String reportUrl(String statsUrl) {
+        int i = statsUrl.lastIndexOf("/v1/session");
+        return (i >= 0 ? statsUrl.substring(0, i) : statsUrl.replaceAll("/+$", "")) + "/v1/report";
+    }
+
+    static String fit(String report) {
+        String cut = "\n[cut]";
+        return report.length() <= MAX_CHARS ? report : report.substring(0, MAX_CHARS - cut.length()) + cut;
+    }
+
+    /**
+     * @param issueUrl makes the GitHub link for a report code, for people who want to add something
+     */
+    static void upload(final Activity activity, final String topic, final String report,
+                       final IssueLink issueUrl) {
         final AlertDialog waiting = new AlertDialog.Builder(activity)
                 .setMessage(R.string.report_uploading)
                 .setCancelable(true)
@@ -62,27 +89,29 @@ public final class ReportSender {
         TvFocus.style(waiting);
 
         new Thread(() -> {
-            String url = null;
+            String code = null;
             try {
+                String model = Build.MODEL == null || Build.MODEL.trim().isEmpty() ? "unknown" : Build.MODEL.trim();
+                JSONObject body = new JSONObject()
+                        .put("schema", SCHEMA)
+                        .put("app_build", BuildConfig.DIANA_BUILD)
+                        .put("topic", topic)
+                        .put("model", model.length() > 64 ? model.substring(0, 64) : model)
+                        .put("device_type", AnonymousStats.deviceType(activity))
+                        .put("tester", AnonymousStats.isTester(activity))
+                        .put("text", fit(report));
                 OkHttpClient client = new OkHttpClient.Builder()
                         .connectTimeout(10, TimeUnit.SECONDS)
                         .readTimeout(15, TimeUnit.SECONDS)
                         .build();
                 Request request = new Request.Builder()
-                        .url(PASTE_API)
-                        .header("User-Agent", "Diana/" + BuildConfig.VERSION_NAME + " (Android)")
-                        .post(new FormBody.Builder()
-                                .add("content", report)
-                                .add("title", title)
-                                .add("syntax", "text")
-                                .add("expiry_days", String.valueOf(EXPIRY_DAYS))
-                                .build())
+                        .url(reportUrl(BuildConfig.STATS_URL))
+                        .post(RequestBody.create(MediaType.parse("application/json"),
+                                body.toString().getBytes(StandardCharsets.UTF_8)))
                         .build();
                 try (Response response = client.newCall(request).execute()) {
-                    String body = response.body() != null ? response.body().string().trim() : "";
-                    String location = response.header("Location");
-                    if (response.isSuccessful()) {
-                        url = body.startsWith("https://") ? body : location;
+                    if (response.isSuccessful() && response.body() != null) {
+                        code = new JSONObject(response.body().string()).getString("code");
                     } else {
                         LimeLog.warning("ReportSender: upload answered HTTP " + response.code());
                     }
@@ -90,18 +119,18 @@ public final class ReportSender {
             } catch (Exception e) {
                 LimeLog.warning("ReportSender: upload failed: " + e);
             }
-            final String result = url;
+            final String result = code;
             activity.runOnUiThread(() -> {
-                if (activity.isFinishing()) {
+                if (activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
                 try {
                     waiting.dismiss();
                 } catch (Exception ignored) {}
                 if (result != null) {
-                    showLink(activity, result.trim());
+                    showSent(activity, result, issueUrl.forCode(result));
                 } else {
-                    // No internet or the service is down: the QR without internet always works
+                    // No internet or the receiver is down: the QR without internet always works
                     TvFocus.style(new AlertDialog.Builder(activity)
                             .setMessage(R.string.report_upload_failed)
                             .setPositiveButton(R.string.report_qr_offline, (d, w) -> showTextQr(activity, report))
@@ -112,21 +141,22 @@ public final class ReportSender {
         }, "ReportUpload").start();
     }
 
-    /** "https://dpaste.com/ABCD23456" -> "dpaste.com/ABCD23456", the short form to type or say. */
-    static String shortForm(String url) {
-        String s = url.replaceFirst("^https?://", "");
-        return s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
+    interface IssueLink {
+        String forCode(String code);
     }
 
-    private static void showLink(Activity activity, String url) {
-        String code = shortForm(url);
-        LinearLayout layout = qrLayout(activity, url,
-                activity.getString(R.string.report_uploaded_intro, EXPIRY_DAYS), code);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(R.string.report_uploaded_title)
-                .setView(layout)
-                .setPositiveButton(android.R.string.ok, null)
-                .create();
+    /** Nothing else is needed. The GitHub form is there for whoever wants to explain more. */
+    private static void showSent(Activity activity, String code, String url) {
+        AlertDialog.Builder b = new AlertDialog.Builder(activity)
+                .setTitle(R.string.report_sent_title)
+                .setPositiveButton(android.R.string.ok, null);
+        if (DeviceClass.isTv(activity) || DeviceClass.isFireTv(activity)) {
+            b.setView(qrLayout(activity, url, activity.getString(R.string.report_sent_tv), code));
+        } else {
+            b.setMessage(activity.getString(R.string.report_sent_phone, code));
+            b.setNeutralButton(R.string.report_open_github, (d, w) -> HelpLauncher.launchUrl(activity, url));
+        }
+        AlertDialog dialog = b.create();
         dialog.show();
         TvFocus.style(dialog);
     }

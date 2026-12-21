@@ -82,7 +82,7 @@ public final class AnonymousStats {
         PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(TESTER_UNLOCKED_PREF, true).apply();
     }
 
-    static boolean isTester(Context context) {
+    public static boolean isTester(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(TESTER_PREF_STRING, false);
     }
 
@@ -141,7 +141,7 @@ public final class AnonymousStats {
         return (i >= 0 ? url.substring(0, i) : url.replaceAll("/+$", "")) + "/v1/ping";
     }
 
-    private static String deviceType(Context context) {
+    public static String deviceType(Context context) {
         return DeviceClass.isFireTv(context) ? "firetv" : DeviceClass.isTv(context) ? "tv" :
                 context.getResources().getConfiguration().smallestScreenWidthDp >= 600 ? "tablet" : "phone";
     }

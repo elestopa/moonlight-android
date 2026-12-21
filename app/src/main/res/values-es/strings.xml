@@ -340,11 +340,6 @@
     <string name="pair_passphrase_hint">Frase de acceso</string>
     <string name="pair_pin_length_msg">El PIN debe tener 4 dígitos</string>
     <string name="pair_passphrase_length_msg">La frase de acceso debe tener al menos 4 caracteres</string>
-    <string name="email_prefix_message">Registro de rendimiento de Diana</string>
-    <string name="email_subject">Diana - Registro de rendimiento</string>
-    <string name="email_chooser_title">Compartir registro de rendimiento…</string>
-    <string name="toast_no_email_clients">No hay ninguna app para compartir el registro.</string>
-    <string name="toast_no_logs">Todavía no hay datos de rendimiento guardados.</string>
     <string name="applist_menu_start_vdisplay">Iniciar en pantalla virtual</string>
     <string name="applist_menu_start_primarydisplay">Iniciar en pantalla principal</string>
     <string name="applist_menu_quit_and_start_vdisplay">Cerrar el juego actual e iniciar en pantalla virtual</string>
@@ -443,8 +438,8 @@
     <string name="summary_auto_orientation">La imagen sigue la orientación del dispositivo al empezar la transmisión.</string>
     <string name="title_import_special_button">Importar teclas personalizadas</string>
     <string name="summary_import_special_button">Disponibles en el menú Atrás y en las teclas especiales.\nImportar sustituye la configuración actual: haz copia antes.</string>
-    <string name="summary_share_performance_logs">Comparte tu registro de rendimiento</string>
-    <string name="title_share_performance_logs_button">Compartir registro de rendimiento</string>
+    <string name="summary_share_performance_logs">Abre el informe con tu registro de rendimiento dentro. Lo ves antes de enviarlo.</string>
+    <string name="title_share_performance_logs_button">Enviar registro de rendimiento</string>
     <string name="title_software_update">Actualizaciones</string>
     <string name="summary_software_update">Diana, de elestopa. Abre Releases en GitHub para ver la última versión</string>
     <string name="title_follow_update">Seguir actualizaciones</string>

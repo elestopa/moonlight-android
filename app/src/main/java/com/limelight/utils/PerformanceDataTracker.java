@@ -134,6 +134,32 @@ public class PerformanceDataTracker {
         }
     }
 
+    /** The saved log as plain text for the report: the last entries, one block each. */
+    static String lines(String log, int max) {
+        StringBuilder sb = new StringBuilder();
+        if (log == null || log.trim().isEmpty()) {
+            return "";
+        }
+        try {
+            JSONArray entries = new JSONArray(log);
+            for (int i = entries.length() - 1; i >= Math.max(0, entries.length() - max); i--) {
+                JSONObject e = entries.getJSONObject(i);
+                sb.append("- ").append(e.optString(FIELD_RESOLUTION))
+                        .append(" @ ").append(e.optString(FIELD_FRAME_RATE))
+                        .append(", ").append(e.optString(FIELD_BITRATE)).append(" Mbps")
+                        .append(e.optString(FIELD_CODEC))
+                        .append(", ").append(e.optString(FIELD_FRAME_PACING))
+                        .append(", Diana ").append(e.optString(FIELD_APP_VERSION)).append('\n');
+                for (String line : e.optString(FIELD_STATS_LOG).split("\n")) {
+                    sb.append("    ").append(line).append('\n');
+                }
+            }
+        } catch (Exception e) {
+            return "";
+        }
+        return sb.toString();
+    }
+
     public String getLog(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         return prefs.getString(PREF_KEY_LOG, "");

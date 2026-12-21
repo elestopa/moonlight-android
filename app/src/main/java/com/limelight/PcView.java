@@ -185,6 +185,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 HelpLauncher.launchSetupGuide(PcView.this);
             }
         });
+        findViewById(R.id.reportButton).setOnClickListener(v ->
+                com.limelight.utils.DeviceReport.show(PcView.this));
         profilesButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {

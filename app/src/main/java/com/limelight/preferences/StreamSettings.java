@@ -60,9 +60,6 @@ import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.UiHelper;
 import org.json.JSONObject;
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Map;
@@ -852,50 +849,10 @@ public class StreamSettings extends AppCompatActivity {
 
             _pref = findPreference("share_performance_logs");
             if (_pref != null) {
-                _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                    @Override
-                    public boolean onPreferenceClick(Preference preference) {
-                        Context context = preference.getContext();
-                        PerformanceDataTracker tracker = new PerformanceDataTracker();
-                        String logs = tracker.getLog(context);
-
-                        if (logs == null || logs.trim().isEmpty()) {
-                            Toast.makeText(context, context.getString(R.string.toast_no_logs), Toast.LENGTH_SHORT).show();
-                            return false;
-                        }
-
-                        String prefixMessage = context.getString(R.string.email_prefix_message);
-                        String emailSubject = context.getString(R.string.email_subject);
-                        String chooserTitle = context.getString(R.string.email_chooser_title);
-                        String noEmailClientsMsg = context.getString(R.string.toast_no_email_clients);
-
-                        try {
-                            File cacheDir = context.getCacheDir();
-                            File logFile = new File(cacheDir, "diana_performance_log.txt");
-                            try (FileOutputStream fos = new FileOutputStream(logFile)) {
-                                fos.write(logs.getBytes(StandardCharsets.UTF_8));
-                            }
-
-                            Uri logFileUri = FileProvider.getUriForFile(context,
-                                    context.getPackageName() + ".fileprovider",
-                                    logFile);
-
-                            Intent emailIntent = new Intent(Intent.ACTION_SEND);
-                            emailIntent.setType("text/plain");
-                            emailIntent.putExtra(Intent.EXTRA_SUBJECT, emailSubject);
-                            emailIntent.putExtra(Intent.EXTRA_TEXT, prefixMessage);
-                            emailIntent.putExtra(Intent.EXTRA_STREAM, logFileUri);
-
-                            emailIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-                            context.startActivity(Intent.createChooser(emailIntent, chooserTitle));
-                        } catch (IOException e) {
-                            Log.d("PerformanceDataTracker", "Error creating log file");
-                        } catch (android.content.ActivityNotFoundException ex) {
-                            Toast.makeText(context, noEmailClientsMsg, Toast.LENGTH_SHORT).show();
-                        }
-                        return false;
-                    }
+                // The log goes inside the report, so there is a single way to send things
+                _pref.setOnPreferenceClickListener(preference -> {
+                    com.limelight.utils.DeviceReport.show(requireActivity());
+                    return true;
                 });
             }
 

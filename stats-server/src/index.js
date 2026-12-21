@@ -5,6 +5,9 @@
 // GET  /v1/summary  -> medias por modelo y ajuste, solo grupos con 3 o más partidas, y los
 //                      totales de instalaciones activas (público: nunca devuelve filas sueltas;
 //                      lo lee cada semana .github/workflows/stats-summary.yml)
+// POST /v1/report   -> un informe que el usuario ha visto y ha decidido enviar; devuelve su código
+// GET  /v1/reports  -> los últimos informes, sin el texto (con TESTER_TOKEN)
+// GET  /v1/reports/CODIGO -> un informe entero (con TESTER_TOKEN)
 //
 // Los envíos de aparatos marcados "de pruebas" (los del desarrollador) se guardan pero no cuentan
 // en el resumen: solo aparecen como un total aparte.
@@ -12,6 +15,12 @@
 // No lee ni guarda la IP (CF-Connecting-IP) ni ninguna otra cabecera, y no pone cookies.
 
 const MAX_BODY = 2048;
+const MAX_REPORT_BODY = 80 * 1024;
+const MAX_REPORTS_PER_DAY = 200; // con 90 días y 20.000 caracteres cabe en el plan gratuito de D1
+const REPORT_DAYS = 90;
+// Sin 0/O, 1/I/L ni U: el código se lee en una tele y se escribe a mano
+const CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
+const CODE_LENGTH = 6;
 
 const TEXT = { maxLen: 64 };
 const FIELDS = {
@@ -66,6 +75,17 @@ const PING_FIELDS = {
 };
 const PING_COLUMNS = Object.keys(PING_FIELDS);
 
+const REPORT_FIELDS = {
+  schema:      { type: "int", min: 1, max: 1 },
+  app_build:   { type: "int", min: 0, max: 1e7 },
+  topic:       { type: "enum", values: ["good", "stutter", "latency", "crash", "av", "other"] },
+  model:       { type: "text", ...TEXT },
+  device_type: { type: "enum", values: ["phone", "tablet", "tv", "firetv"] },
+  tester:      { type: "bool", optional: true, missing: 0 },
+  text:        { type: "text", maxLen: 20000 },
+};
+const REPORT_COLUMNS = Object.keys(REPORT_FIELDS);
+
 // Devuelve la fila limpia, o { bad: "campo" } con el primer campo que no vale
 function clean(body, fields = FIELDS) {
   const row = {};
@@ -112,11 +132,11 @@ function json(data, status = 200) {
   });
 }
 
-async function readBody(request) {
+async function readBody(request, max = MAX_BODY) {
   const len = Number(request.headers.get("content-length") || "0");
-  if (len > MAX_BODY) return json({ error: "too big" }, 413);
+  if (len > max) return json({ error: "too big" }, 413);
   const text = await request.text();
-  if (text.length > MAX_BODY) return json({ error: "too big" }, 413);
+  if (text.length > max) return json({ error: "too big" }, 413);
   try {
     const body = JSON.parse(text);
     return body && typeof body === "object" ? body : null;
@@ -129,9 +149,7 @@ async function readBody(request) {
 // Protegido con el secreto TESTER_TOKEN (wrangler secret put TESTER_TOKEN) en la cabecera
 // "Authorization: Bearer <token>". Sin secreto configurado, responde 404 como si no existiera.
 async function listTesterSessions(request, env) {
-  const token = env.TESTER_TOKEN;
-  const auth = request.headers.get("authorization") || "";
-  if (!token || !(await sameText(auth, `Bearer ${token}`))) return json({ error: "not found" }, 404);
+  if (!(await hasToken(request, env))) return json({ error: "not found" }, 404);
   const { results } = await env.DB.prepare(
     `SELECT day, app_build, model, soc, device_type, android_sdk, resolution, fps, codec, bitrate_kbps,
             frame_pacing, network, remote, perf_overlay, latency_ms, decode_ms, shown_fps, rx_fps,
@@ -143,6 +161,12 @@ async function listTesterSessions(request, env) {
       LIMIT 500`
   ).all();
   return json({ days: 30, sessions: results });
+}
+
+async function hasToken(request, env) {
+  const token = env.TESTER_TOKEN;
+  const auth = request.headers.get("authorization") || "";
+  return Boolean(token) && (await sameText(auth, `Bearer ${token}`));
 }
 
 // Comparación en tiempo constante (el token no se puede adivinar letra a letra)
@@ -186,6 +210,52 @@ async function savePing(request, env) {
     `INSERT INTO pings (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`
   ).bind(day, ...PING_COLUMNS.map((c) => row[c])).run();
   return json({ ok: true });
+}
+
+function newCode() {
+  let code = "";
+  while (code.length < CODE_LENGTH) {
+    const [b] = crypto.getRandomValues(new Uint8Array(1));
+    // Descarta el resto para que todas las letras salgan igual de a menudo
+    if (b < 256 - (256 % CODE_CHARS.length)) code += CODE_CHARS[b % CODE_CHARS.length];
+  }
+  return code;
+}
+
+async function saveReport(request, env) {
+  if (env.REPORT_LIMIT && !(await env.REPORT_LIMIT.limit({ key: "reports" })).success) {
+    return json({ error: "too many" }, 429);
+  }
+  const body = await readBody(request, MAX_REPORT_BODY);
+  if (body instanceof Response) return body;
+  const row = body ? clean(body, REPORT_FIELDS) : null;
+  if (!row) return json({ error: "bad fields" }, 400);
+  if (row.bad) return json({ error: "bad field", field: row.bad }, 400);
+
+  const day = new Date().toISOString().slice(0, 10);
+  const today = await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE day = ?").bind(day).first();
+  if (today.n >= MAX_REPORTS_PER_DAY) return json({ error: "too many" }, 429);
+
+  const code = newCode();
+  const cols = ["code", "day", ...REPORT_COLUMNS];
+  await env.DB.prepare(
+    `INSERT INTO reports (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`
+  ).bind(code, day, ...REPORT_COLUMNS.map((c) => row[c])).run();
+  return json({ ok: true, code, days: REPORT_DAYS });
+}
+
+// Los informes solo los lee el desarrollador: mismo token y mismo 404 que /v1/tester
+async function readReports(request, env, code) {
+  if (!(await hasToken(request, env))) return json({ error: "not found" }, 404);
+  if (code) {
+    const report = await env.DB.prepare("SELECT * FROM reports WHERE code = ?").bind(code.toUpperCase()).first();
+    return report ? json(report) : json({ error: "not found" }, 404);
+  }
+  const { results } = await env.DB.prepare(
+    `SELECT code, day, app_build, topic, model, device_type, tester, LENGTH(text) AS chars
+       FROM reports ORDER BY rowid DESC LIMIT 200`
+  ).all();
+  return json({ days: REPORT_DAYS, reports: results });
 }
 
 // Instalaciones activas (sin aparatos de pruebas). Solo totales: nunca filas sueltas.
@@ -301,9 +371,17 @@ export default {
       if (pathname === "/v1/ping" && request.method === "POST") return await savePing(request, env);
       if (pathname === "/v1/summary" && request.method === "GET") return await summary(env);
       if (pathname === "/v1/tester" && request.method === "GET") return await listTesterSessions(request, env);
+      if (pathname === "/v1/report" && request.method === "POST") return await saveReport(request, env);
+      const reports = pathname.match(/^\/v1\/reports(?:\/([A-Za-z0-9]{1,16}))?$/);
+      if (reports && request.method === "GET") return await readReports(request, env, reports[1]);
       return json({ error: "not found" }, 404);
     } catch (e) {
       return json({ error: "server" }, 500);
     }
+  },
+
+  // Cada noche ([triggers] en wrangler.toml)
+  async scheduled(event, env) {
+    await env.DB.prepare(`DELETE FROM reports WHERE day < date('now', '-${REPORT_DAYS} days')`).run();
   },
 };
