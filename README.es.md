@@ -2,7 +2,7 @@
 
 **Español** · [English](README.md)
 
-Diana es una versión de Moonlight para Android centrada en dos cosas: **la menor latencia posible** y **venir ya ajustada para tu aparato**. Está probada en móviles MediaTek Dimensity, Android TV, Google TV y Fire TV, con **Vibepollo** (o Apollo) en el PC.
+Diana es una versión de Moonlight para Android centrada en dos cosas: **la menor latencia posible** y **venir ya ajustada para tu aparato**. Está probada en móviles MediaTek Dimensity, Android TV, Google TV y Fire TV, con **Apollo** en el PC.
 
 Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Diana**. Se instala aparte (paquete `com.limelight.noirdebug`), así que convive con Moonlight o Artemis.
 
@@ -12,7 +12,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 
 1. [Instalar](#instalar)
 2. [Ajustes clave](#ajustes-clave)
-3. [En el PC: Vibepollo, Apollo o Sunshine](#en-el-pc-vibepollo-apollo-o-sunshine)
+3. [En el PC: Apollo, Vibepollo o Sunshine](#en-el-pc-apollo-vibepollo-o-sunshine)
 4. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
 5. [Jugar fuera de casa](#jugar-fuera-de-casa)
 6. [Atajos](#atajos)
@@ -38,7 +38,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 
 ## Ajustes clave
 
-- **Usa la pantalla virtual del host** (Vibepollo o Apollo). El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
+- **Usa la pantalla virtual del host** (Apollo o Vibepollo). El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Ajustes recomendados.** La primera vez, Diana detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* solo en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
@@ -50,10 +50,10 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 
 ---
 
-## En el PC: Vibepollo, Apollo o Sunshine
+## En el PC: Apollo, Vibepollo o Sunshine
 
-- **Recomendado: [Vibepollo](https://github.com/Nonary/Vibepollo)**, un fork de Apollo de Nonary que sigue activo. Se instala encima de Apollo, mantiene su pantalla virtual y es con el que uso y pruebo Diana ahora. En mi PC da la misma latencia que Apollo y va algo más estable.
-- **[Apollo](https://github.com/ClassicOldSong/Apollo)** sigue funcionando igual; solo que apenas recibe actualizaciones.
+- **Recomendado: [Apollo](https://github.com/ClassicOldSong/Apollo).** Es con el que uso y pruebo Diana. Hace tiempo que no saca versión, pero funciona bien y gasta poca GPU.
+- **[Vibepollo](https://github.com/Nonary/Vibepollo)** (Nonary) es una alternativa compatible: un fork de Apollo que sigue activo, se instala encima y mantiene su pantalla virtual. En mi PC dio la misma latencia, pero gastaba bastante más GPU (en una medida, un 23 % frente al 10 %), y eso se nota con juegos que ya llevan la GPU al límite. Por eso volví a Apollo.
 - **[Sunshine](https://github.com/LizardByte/Sunshine)** también funciona, sin pantalla virtual.
 
 Cosas a saber con Vibepollo, para que nada te pille por sorpresa:
@@ -180,7 +180,7 @@ Diana existe gracias al trabajo de mucha gente. Su código viene, en este orden,
 | [Artemis](https://github.com/ClassicOldSong/moonlight-android) (rama `noir`) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), con aportaciones de [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) y otros | Pantalla virtual, emparejamiento OTP, teclado y trackpad, perfiles, integración con Apollo |
 | [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | Ajustes para MediaTek y AV1 (claves del fabricante, RFI), LFR y afinidad de CPU. **Diana es un fork directo de este repo** |
 
-En el PC, Diana funciona con [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary), [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong) y [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
+En el PC, Diana funciona con [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong), [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary) y [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
 
 **Licencia:** [GNU GPL v3](LICENSE.txt), heredada de Moonlight. Se conservan los avisos de copyright de cada autor; los cambios de Diana se publican con la misma licencia. Los créditos también están en la app, en *Ajustes → Acerca de → Créditos y licencia*.
 

@@ -6,11 +6,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
-### Vibepollo como host recomendado
+### Compatibilidad con Vibepollo
 - Con Vibepollo, al salir de una sesión con monitor remoto la lista de apps se vuelve a pedir a los pocos segundos, así desaparecen solas las entradas *Resume* y *Disconnect Monitor* que ya no sirven.
 - Si pulsas *Disconnect Monitor* y el monitor ya estaba liberado, Diana te dice «El monitor remoto ya estaba desconectado» y vuelve a la lista, sin mensaje de error. Lo mismo con un *Resume* de una sesión que ya terminó. Si el PC no puede liberar el monitor (error 503), sigue avisando.
 - No cambia nada con Apollo ni con Sunshine.
-- README: Vibepollo como host recomendado, Apollo y Sunshine como alternativas, y lo que conviene saber (layout *exclusive*, apps que añade Vibepollo, PyroWave no compatible).
+- README: nueva sección del host. Apollo sigue siendo el recomendado; Vibepollo y Sunshine, alternativas compatibles, con lo que conviene saber de Vibepollo (más consumo de GPU, layout *exclusive*, apps que añade, PyroWave no compatible).
 
 ### Actualizador: la pantalla de instalación siempre aparece
 - Tras descargar una versión nueva, la pantalla de Android «¿Instalar esta actualización?» a veces no salía (sobre todo en Xiaomi/HyperOS) y había que descargarla otra vez. Ahora se abre desde la propia Diana y, si aun así no aparece, pulsar *Actualizar* la vuelve a mostrar sin descargar nada.
