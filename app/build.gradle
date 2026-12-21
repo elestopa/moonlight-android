@@ -1,9 +1,9 @@
 apply plugin: 'com.android.application'
 
 android {
-    ndkVersion "27.0.12077973"
+    ndkVersion "30.0.16248370"
 
-    compileSdk 36
+    compileSdk 37
 
     namespace 'com.limelight'
 
@@ -13,6 +13,14 @@ android {
 
         versionName "20.2.6"
         versionCode = 57
+
+        // One APK for every device (phones, Android TV, Google TV, Fire TV): diana.apk carries
+        // 32-bit and 64-bit ARM code. It installs on TVs with a 32-bit system (Fire OS on the
+        // Fire TV 4K Max) and runs 64-bit where the system allows it. No ABI splits, so there is
+        // a single versionCode and no per-ABI APK that could block an update.
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
+        }
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         // Only used for Play Store bundles; Diana ships APKs, so keep the build lighter
@@ -53,6 +61,8 @@ android {
 
     buildFeatures {
         buildConfig = true
+        // AGP 9 turns resValue off by default; the flavors and build types below use it
+        resValues = true
     }
 
     productFlavors {
@@ -138,7 +148,7 @@ android {
             resValue "string", "app_label_game", "Diana (Game)"
 
             minifyEnabled false // Disabled in debug to avoid R8 stripping JNI classes
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         // Diana publishes this build type (optimized with R8, not debuggable). It keeps the
         // package name and signing key of the earlier debug releases (com.limelight.noirdebug,
@@ -156,25 +166,13 @@ android {
             resValue "string", "app_label_game", "Diana (Game)"
 
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
     externalNativeBuild {
         ndkBuild {
             path "src/main/jni/Android.mk"
-        }
-    }
-
-    splits {
-        abi {
-            enable true
-            reset()
-            // Only the two ABIs we publish. diana-movil.apk is the arm64-v8a split; diana-tv.apk is
-            // the universal APK with both (installs on TVs with a 32-bit system such as Fire OS on
-            // the Fire TV 4K Max, and runs 64-bit where the system allows it).
-            include "armeabi-v7a", "arm64-v8a"
-            universalApk true
         }
     }
 

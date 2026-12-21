@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Guardar descargas y visitas de GitHub
         env:
@@ -55,7 +55,7 @@ jobs:
 
       - name: Checkout
         if: steps.url.outputs.skip != 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Descargar el resumen
         if: steps.url.outputs.skip != 'true'

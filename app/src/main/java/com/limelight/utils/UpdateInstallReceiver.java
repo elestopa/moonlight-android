@@ -15,6 +15,7 @@ import com.limelight.R;
  */
 public class UpdateInstallReceiver extends BroadcastReceiver {
     static final String EXTRA_TARGET = "diana_install_target";
+    static final String EXTRA_SESSION = "diana_install_session";
 
 
     @Override
@@ -23,22 +24,21 @@ public class UpdateInstallReceiver extends BroadcastReceiver {
             return;
         }
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        int sessionId = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID,
+                intent.getIntExtra(EXTRA_SESSION, -1));
         LimeLog.info("SelfUpdater: install status " + status + " " +
                 intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
+        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            SelfUpdater.onSessionFinished(sessionId);
+        }
         switch (status) {
             case PackageInstaller.STATUS_PENDING_USER_ACTION: {
                 Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (confirm != null) {
-                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    try {
-                        context.startActivity(confirm);
-                    } catch (Exception e) {
-                        LimeLog.warning("UpdateInstallReceiver: can't show install prompt: " + e);
-                        Toast.makeText(context, context.getString(R.string.updater_error_install,
-                                String.valueOf(e.getMessage())), Toast.LENGTH_LONG).show();
-                    }
+                    // Shown from our activity in front (a start from here is often blocked)
+                    SelfUpdater.onConfirmNeeded(context, sessionId, confirm);
                 }
-                break;
+                return;
             }
             case PackageInstaller.STATUS_SUCCESS: {
                 // Usually not reached: Android stops the old app as it replaces it. It is reached
