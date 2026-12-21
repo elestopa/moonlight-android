@@ -762,4 +762,8 @@
     <string name="migration_uninstall_old">Desinstalar la antigua</string>
     <string name="migration_uninstall_this">Desinstalar esta</string>
     <string name="migration_open_new">Abrir Diana</string>
+    <string name="stats_last_status">Última partida: %1$s, %2$s. Pendientes de enviar: %3$d.</string>
+    <string name="stats_last_ok">enviada</string>
+    <string name="stats_last_skipped">no cuenta (menos de 1 minuto o sin retardo medido)</string>
+    <string name="stats_last_failed">no enviada (%1$s)</string>
 </resources>

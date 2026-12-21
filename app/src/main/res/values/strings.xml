@@ -814,5 +814,9 @@
     <string name="migration_uninstall_old">Uninstall the old one</string>
     <string name="migration_uninstall_this">Uninstall this one</string>
     <string name="migration_open_new">Open Diana</string>
+    <string name="stats_last_status">Last session: %1$s, %2$s. Waiting to be sent: %3$d.</string>
+    <string name="stats_last_ok">sent</string>
+    <string name="stats_last_skipped">not counted (shorter than 1 minute or no latency measured)</string>
+    <string name="stats_last_failed">not sent (%1$s)</string>
 </resources>
 

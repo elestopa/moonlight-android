@@ -1984,6 +1984,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
                 s.lostPercent = decoderRenderer.getFramesLostPercent();
                 s.durationSec = streamDurationSec;
+                s.ull = prefConfig.enableUltraLowLatency;
+                s.mtkGame = prefConfig.mtkCodec2GameMode;
+                s.tight = prefConfig.forceTightThresholds;
+                s.lfr = PreferenceConfiguration.getPreferLowerDelays(this);
+                s.asyncDecoder = prefConfig.enableAsyncDecoder;
+                s.vsyncPresent = prefConfig.vsyncPresentMode;
+                String decoderName = decoderRenderer.getActiveDecoderName();
+                s.decoder = decoderName != null ? decoderName : "";
                 s.when = System.currentTimeMillis();
                 com.limelight.preferences.SessionStats.record(this, s);
             }

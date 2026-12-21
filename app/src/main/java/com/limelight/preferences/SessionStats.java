@@ -80,6 +80,11 @@ public final class SessionStats {
         public float lostPercent;
         public long durationSec;
         public long when;
+        /** Decoder settings in use, so the stats can tell which ones help on each model. */
+        public boolean ull, mtkGame, tight, lfr, asyncDecoder;
+        public String vsyncPresent = "";
+        /** MediaCodec decoder name (e.g. c2.mtk.hevc.decoder); "" if unknown. */
+        public String decoder = "";
 
         /** Same video settings and the same kind of connection, so latencies can be compared. */
         boolean sameContext(Session o) {
@@ -93,7 +98,9 @@ public final class SessionStats {
                     .put("kbps", bitrateKbps).put("remote", remote).put("net", network).put("overlay", overlay)
                     .put("lat", latencyMs).put("dec", decodeMs).put("shown", shownFps)
                     .put("rx", rxFps).put("prx", peakRxFps).put("pshown", peakShownFps).put("hz", displayHz)
-                    .put("lost", lostPercent).put("dur", durationSec).put("when", when);
+                    .put("lost", lostPercent).put("dur", durationSec).put("when", when)
+                    .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
+                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder);
         }
 
         static Session fromJson(JSONObject j) {
@@ -116,6 +123,13 @@ public final class SessionStats {
             s.lostPercent = (float) j.optDouble("lost", 0);
             s.durationSec = j.optLong("dur");
             s.when = j.optLong("when");
+            s.ull = j.optBoolean("ull");
+            s.mtkGame = j.optBoolean("mtk");
+            s.tight = j.optBoolean("tight");
+            s.lfr = j.optBoolean("lfr");
+            s.asyncDecoder = j.optBoolean("async");
+            s.vsyncPresent = j.optString("vsync");
+            s.decoder = j.optString("decoder");
             return s;
         }
     }
@@ -141,6 +155,10 @@ public final class SessionStats {
     /** Stores the session and sends it if the user opted in. Safe to call from the UI thread. */
     public static void record(final Context context, final Session s) {
         if (s == null || s.durationSec < MIN_SESSION_SEC || s.latencyMs <= 0) {
+            // Say why: otherwise "stats are on but nothing arrives" can't be told apart from a send failure
+            LimeLog.info("SessionStats: not recorded" + (s == null ? "" :
+                    " (" + s.durationSec + " s, latency " + s.latencyMs + " ms; needs " + MIN_SESSION_SEC + " s and a latency)"));
+            AnonymousStats.setLastStatus(context, "skipped");
             return;
         }
         final Context app = context.getApplicationContext();

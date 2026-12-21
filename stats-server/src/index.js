@@ -43,6 +43,14 @@ const FIELDS = {
   peak_rx_fps:    { type: "num", min: -1, max: 480, optional: true, missing: null },
   peak_shown_fps: { type: "num", min: -1, max: 480, optional: true, missing: null },
   display_hz:     { type: "num", min: -1, max: 480, optional: true, missing: null }, // Hz reales de la pantalla
+  // Ajustes del decodificador en esa partida (migración 004). NULL = versión que no los manda
+  ull:           { type: "bool", optional: true, missing: null }, // latencia ultra baja
+  mtk_game:      { type: "bool", optional: true, missing: null }, // modo juego MediaTek (TV)
+  tight:         { type: "bool", optional: true, missing: null }, // umbrales ajustados
+  lfr:           { type: "bool", optional: true, missing: null }, // LFR
+  async_dec:     { type: "bool", optional: true, missing: null }, // decodificador asíncrono
+  vsync_present: { type: "enum", values: ["auto", "fast", "on", "off"], optional: true, missing: null },
+  decoder:       { type: "text", maxLen: 64, pattern: /^[A-Za-z0-9._-]+$/, optional: true, missing: null },
 };
 const COLUMNS = Object.keys(FIELDS);
 
@@ -58,38 +66,43 @@ const PING_FIELDS = {
 };
 const PING_COLUMNS = Object.keys(PING_FIELDS);
 
+// Devuelve la fila limpia, o { bad: "campo" } con el primer campo que no vale
 function clean(body, fields = FIELDS) {
   const row = {};
   for (const [name, f] of Object.entries(fields)) {
-    const v = body[name];
-    if (v === undefined && f.optional) {
-      row[name] = f.missing;
-      continue;
-    }
-    switch (f.type) {
-      case "int":
-        if (!Number.isInteger(v) || v < f.min || v > f.max) return null;
-        row[name] = v;
-        break;
-      case "num":
-        if (typeof v !== "number" || !Number.isFinite(v) || v < f.min || v > f.max) return null;
-        row[name] = v;
-        break;
-      case "bool":
-        if (typeof v !== "boolean") return null;
-        row[name] = v ? 1 : 0;
-        break;
-      case "enum":
-        if (!f.values.includes(v)) return null;
-        row[name] = v;
-        break;
-      default: // text
-        if (typeof v !== "string" || v.length === 0 || v.length > f.maxLen) return null;
-        if (f.pattern && !f.pattern.test(v)) return null;
-        row[name] = v;
-    }
+    if (!cleanField(row, name, f, body[name])) return { bad: name };
   }
   return row;
+}
+
+function cleanField(row, name, f, v) {
+  if (v === undefined && f.optional) {
+    row[name] = f.missing;
+    return true;
+  }
+  switch (f.type) {
+    case "int":
+      if (!Number.isInteger(v) || v < f.min || v > f.max) return false;
+      row[name] = v;
+      return true;
+    case "num":
+      if (typeof v !== "number" || !Number.isFinite(v) || v < f.min || v > f.max) return false;
+      row[name] = v;
+      return true;
+    case "bool":
+      if (typeof v !== "boolean") return false;
+      row[name] = v ? 1 : 0;
+      return true;
+    case "enum":
+      if (!f.values.includes(v)) return false;
+      row[name] = v;
+      return true;
+    default: // text
+      if (typeof v !== "string" || v.length === 0 || v.length > f.maxLen) return false;
+      if (f.pattern && !f.pattern.test(v)) return false;
+      row[name] = v;
+      return true;
+  }
 }
 
 function json(data, status = 200) {
@@ -112,11 +125,45 @@ async function readBody(request) {
   }
 }
 
+// GET /v1/tester: las partidas de los aparatos de pruebas (los del desarrollador), fila a fila.
+// Protegido con el secreto TESTER_TOKEN (wrangler secret put TESTER_TOKEN) en la cabecera
+// "Authorization: Bearer <token>". Sin secreto configurado, responde 404 como si no existiera.
+async function listTesterSessions(request, env) {
+  const token = env.TESTER_TOKEN;
+  const auth = request.headers.get("authorization") || "";
+  if (!token || !(await sameText(auth, `Bearer ${token}`))) return json({ error: "not found" }, 404);
+  const { results } = await env.DB.prepare(
+    `SELECT day, app_build, model, soc, device_type, android_sdk, resolution, fps, codec, bitrate_kbps,
+            frame_pacing, network, remote, perf_overlay, latency_ms, decode_ms, shown_fps, rx_fps,
+            peak_rx_fps, peak_shown_fps, display_hz, lost_pct, duration_min,
+            ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder
+       FROM sessions
+      WHERE tester = 1 AND day >= date('now', '-30 days')
+      ORDER BY rowid DESC
+      LIMIT 500`
+  ).all();
+  return json({ days: 30, sessions: results });
+}
+
+// Comparación en tiempo constante (el token no se puede adivinar letra a letra)
+async function sameText(a, b) {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const x = new Uint8Array(ha), y = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
 async function saveSession(request, env) {
   const body = await readBody(request);
   if (body instanceof Response) return body;
   const row = body ? clean(body) : null;
   if (!row) return json({ error: "bad fields" }, 400);
+  if (row.bad) return json({ error: "bad field", field: row.bad }, 400);
 
   const day = new Date().toISOString().slice(0, 10);
   const cols = ["day", ...COLUMNS];
@@ -131,6 +178,7 @@ async function savePing(request, env) {
   if (body instanceof Response) return body;
   const row = body ? clean(body, PING_FIELDS) : null;
   if (!row) return json({ error: "bad fields" }, 400);
+  if (row.bad) return json({ error: "bad field", field: row.bad }, 400);
 
   const day = new Date().toISOString().slice(0, 10);
   const cols = ["day", ...PING_COLUMNS];
@@ -206,6 +254,27 @@ async function summary(env) {
   const testerSessions = await env.DB.prepare(
     `SELECT COUNT(*) AS sessions FROM sessions WHERE day >= date('now', '-90 days') AND tester = 1`
   ).first();
+  // Qué ajustes del decodificador van mejor en cada modelo (mismas reglas: 3 o más partidas)
+  let bySettings = [];
+  try {
+    ({ results: bySettings } = await env.DB.prepare(
+      `SELECT model, soc, device_type, codec, fps, ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder,
+              COUNT(*) AS sessions,
+              ROUND(AVG(latency_ms), 1) AS latency_ms,
+              ROUND(AVG(decode_ms), 1) AS decode_ms,
+              ROUND(AVG(CASE WHEN shown_fps > 0 THEN shown_fps END), 1) AS shown_fps,
+              ROUND(AVG(CASE WHEN rx_fps > 0 THEN rx_fps END), 1) AS rx_fps,
+              ROUND(AVG(CASE WHEN rx_fps > 0 AND shown_fps > 0 THEN MIN(1.0, shown_fps / rx_fps) END), 3) AS shown_rx_ratio,
+              ROUND(AVG(lost_pct), 2) AS lost_pct
+         FROM sessions
+        WHERE day >= date('now', '-90 days') AND perf_overlay = 0 AND tester = 0 AND ull IS NOT NULL
+        GROUP BY model, soc, device_type, codec, fps, ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder
+       HAVING COUNT(*) >= 3
+        ORDER BY model, codec, fps, latency_ms`
+    ).all());
+  } catch {
+    // Base de datos sin la migración 004
+  }
   let active = null;
   try {
     active = await activeInstalls(env);
@@ -219,6 +288,7 @@ async function summary(env) {
     total_models: total ? total.models : 0,
     tester_sessions: testerSessions ? testerSessions.sessions : 0,
     groups: results,
+    by_settings: bySettings,
     active,
   });
 }
@@ -230,6 +300,7 @@ export default {
       if (pathname === "/v1/session" && request.method === "POST") return await saveSession(request, env);
       if (pathname === "/v1/ping" && request.method === "POST") return await savePing(request, env);
       if (pathname === "/v1/summary" && request.method === "GET") return await summary(env);
+      if (pathname === "/v1/tester" && request.method === "GET") return await listTesterSessions(request, env);
       return json({ error: "not found" }, 404);
     } catch (e) {
       return json({ error: "server" }, 500);
