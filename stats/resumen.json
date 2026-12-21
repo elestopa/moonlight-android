@@ -1,0 +1,106 @@
+{
+ "days": 90,
+ "generated": "2026-12-21",
+ "total_sessions": 40,
+ "total_models": 5,
+ "tester_sessions": 2,
+ "groups": [
+  {
+   "model": "24095PCADG",
+   "soc": "Mediatek MT6878",
+   "device_type": "phone",
+   "resolution": "2712x1220",
+   "fps": 60,
+   "codec": "HEVC",
+   "network": "mobile",
+   "frame_pacing": "latency",
+   "sessions": 4,
+   "latency_ms": 10.9,
+   "shown_fps": 49.9,
+   "rx_fps": null,
+   "decode_ms": 9,
+   "peak_rx_fps": null,
+   "peak_shown_fps": null,
+   "display_hz_min": null,
+   "shown_rx_ratio": null,
+   "low_ratio_sessions": 0,
+   "lost_pct": 1.46
+  },
+  {
+   "model": "24095PCADG",
+   "soc": "Mediatek MT6878",
+   "device_type": "phone",
+   "resolution": "2712x1220",
+   "fps": 120,
+   "codec": "HEVC",
+   "network": "mobile",
+   "frame_pacing": "latency",
+   "sessions": 3,
+   "latency_ms": 11,
+   "shown_fps": 44.6,
+   "rx_fps": null,
+   "decode_ms": 7.7,
+   "peak_rx_fps": null,
+   "peak_shown_fps": null,
+   "display_hz_min": null,
+   "shown_rx_ratio": null,
+   "low_ratio_sessions": 0,
+   "lost_pct": 0.99
+  },
+  {
+   "model": "24095PCADG",
+   "soc": "Mediatek MT6878",
+   "device_type": "phone",
+   "resolution": "2712x1220",
+   "fps": 120,
+   "codec": "HEVC",
+   "network": "wifi",
+   "frame_pacing": "latency",
+   "sessions": 4,
+   "latency_ms": 10.6,
+   "shown_fps": 48.1,
+   "rx_fps": null,
+   "decode_ms": 8.5,
+   "peak_rx_fps": null,
+   "peak_shown_fps": null,
+   "display_hz_min": null,
+   "shown_rx_ratio": null,
+   "low_ratio_sessions": 0,
+   "lost_pct": 0.65
+  }
+ ],
+ "by_settings": [],
+ "active": {
+  "weeks": [
+   {
+    "week_start": "2026-12-14",
+    "installs": 4,
+    "daily_pings": 6
+   },
+   {
+    "week_start": "2026-12-21",
+    "installs": 1,
+    "daily_pings": 1
+   }
+  ],
+  "months": [
+   {
+    "month": "2026-12",
+    "installs": 5
+   }
+  ],
+  "last_week": [
+   {
+    "app_build": 163,
+    "device_type": "tablet",
+    "installs": 2
+   },
+   {
+    "app_build": 163,
+    "device_type": "tv",
+    "installs": 2
+   }
+  ],
+  "tester_pings_90_days": 9
+ }
+}
