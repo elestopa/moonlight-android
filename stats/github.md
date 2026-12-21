@@ -6,12 +6,12 @@ Actualizado el 2026-12-21.
 
 ## Descargas
 
-**Total: 118** (67 de móvil, 51 de TV).
+**Total: 120** (67 de móvil, 51 de TV, 2 otras).
 
 | Versión | Publicada | Móvil | TV | Total |
 |---|---|---|---|---|
-| diana-176 | 2026-12-21 | 0 | 0 | 0 |
-| diana-175 | 2026-12-21 | 0 | 0 | 0 |
+| diana-176 | 2026-12-21 | 0 | 0 | 1 |
+| diana-175 | 2026-12-21 | 0 | 0 | 1 |
 | diana-169 | 2026-12-18 | 3 | 2 | 5 |
 | diana-167 | 2026-12-18 | 3 | 1 | 4 |
 | diana-163 | 2026-12-18 | 31 | 26 | 57 |
@@ -26,4 +26,20 @@ Actualizado el 2026-12-21.
 | diana-90 | 2026-12-14 | 18 | 10 | 28 |
 | diana-86 | 2026-12-14 | 1 | 1 | 2 |
 
-Sin datos de visitas: falta el secreto `DIANA_TRAFFIC_TOKEN` (ver `stats-server/README.md`).
+## Visitas al repositorio por semana
+
+Los «únicos» son la suma de los únicos de cada día (una persona que vuelve otro día cuenta dos veces). Los clones son sobre todo la CI: no miden uso.
+
+| Semana (lunes) | Visitas | Únicos | Clones |
+|---|---|---|---|
+| 2026-12-14 | 109 | 52 | 1829 |
+| 2026-12-07 | 45 | 35 | 557 |
+
+## De dónde llega la gente (14 días hasta la semana del 2026-12-21)
+
+| Origen | Visitas | Únicos |
+|---|---|---|
+| github.com | 30 | 20 |
+| reddit.com | 11 | 9 |
+| com.reddit.frontpage | 8 | 6 |
+| xdaforums.com | 5 | 4 |

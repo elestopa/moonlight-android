@@ -1,0 +1,207 @@
+{
+ "clones": {
+  "2026-12-07": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-08": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-09": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-10": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-11": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-12": {
+   "count": 20,
+   "uniques": 9
+  },
+  "2026-12-13": {
+   "count": 537,
+   "uniques": 117
+  },
+  "2026-12-14": {
+   "count": 449,
+   "uniques": 104
+  },
+  "2026-12-15": {
+   "count": 390,
+   "uniques": 92
+  },
+  "2026-12-16": {
+   "count": 165,
+   "uniques": 43
+  },
+  "2026-12-17": {
+   "count": 258,
+   "uniques": 34
+  },
+  "2026-12-18": {
+   "count": 375,
+   "uniques": 75
+  },
+  "2026-12-19": {
+   "count": 168,
+   "uniques": 55
+  },
+  "2026-12-20": {
+   "count": 24,
+   "uniques": 15
+  }
+ },
+ "paths": {
+  "2026-12-21": [
+   {
+    "count": 75,
+    "path": "/elestopa/moonlight-android",
+    "title": "Overview",
+    "uniques": 56
+   },
+   {
+    "count": 14,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-90",
+    "title": "/releases/tag/diana-90",
+    "uniques": 9
+   },
+   {
+    "count": 13,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-163",
+    "title": "/releases/tag/diana-163",
+    "uniques": 11
+   },
+   {
+    "count": 10,
+    "path": "/elestopa/moonlight-android/blob/moonlight-noir/README.es.md",
+    "title": "/blob/moonlight-noir/README.es.md",
+    "uniques": 10
+   },
+   {
+    "count": 7,
+    "path": "/elestopa/moonlight-android/releases",
+    "title": "/releases",
+    "uniques": 6
+   },
+   {
+    "count": 6,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-56",
+    "title": "/releases/tag/diana-56",
+    "uniques": 4
+   },
+   {
+    "count": 4,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-74",
+    "title": "/releases/tag/diana-74",
+    "uniques": 3
+   },
+   {
+    "count": 4,
+    "path": "/elestopa/moonlight-android/commits/moonlight-noir",
+    "title": "/commits/moonlight-noir",
+    "uniques": 2
+   },
+   {
+    "count": 2,
+    "path": "/elestopa/moonlight-android/discussions",
+    "title": "/discussions",
+    "uniques": 2
+   },
+   {
+    "count": 2,
+    "path": "/elestopa/moonlight-android/pulls",
+    "title": "/pulls",
+    "uniques": 2
+   }
+  ]
+ },
+ "referrers": {
+  "2026-12-21": [
+   {
+    "count": 30,
+    "referrer": "github.com",
+    "uniques": 20
+   },
+   {
+    "count": 11,
+    "referrer": "reddit.com",
+    "uniques": 9
+   },
+   {
+    "count": 8,
+    "referrer": "com.reddit.frontpage",
+    "uniques": 6
+   },
+   {
+    "count": 5,
+    "referrer": "xdaforums.com",
+    "uniques": 4
+   }
+  ]
+ },
+ "updated": "2026-12-21",
+ "views": {
+  "2026-12-07": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-08": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-09": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-10": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-11": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-12": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-13": {
+   "count": 45,
+   "uniques": 35
+  },
+  "2026-12-14": {
+   "count": 15,
+   "uniques": 7
+  },
+  "2026-12-15": {
+   "count": 16,
+   "uniques": 7
+  },
+  "2026-12-16": {
+   "count": 17,
+   "uniques": 9
+  },
+  "2026-12-17": {
+   "count": 13,
+   "uniques": 7
+  },
+  "2026-12-18": {
+   "count": 9,
+   "uniques": 3
+  },
+  "2026-12-19": {
+   "count": 25,
+   "uniques": 12
+  },
+  "2026-12-20": {
+   "count": 14,
+   "uniques": 7
+  }
+ }
+}
