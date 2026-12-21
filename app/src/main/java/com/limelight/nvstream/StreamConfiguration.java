@@ -18,7 +18,6 @@ public class StreamConfiguration {
     private int resolutionScaleFactor;
     private int clientRefreshRateX100;
     private int bitrate;
-    private int remoteBitrate;
     private boolean sops;
     private boolean enableAdaptiveResolution;
     private boolean playLocalAudio;
@@ -41,12 +40,6 @@ public class StreamConfiguration {
             return this;
         }
         
-        // Bitrate cap (Kbps) applied when the connection is detected as remote
-        // (Internet, VPN or cellular). 0 means no cap.
-        public StreamConfiguration.Builder setRemoteBitrate(int remoteBitrate) {
-            config.remoteBitrate = remoteBitrate;
-            return this;
-        }
 
         public StreamConfiguration.Builder setRemoteConfiguration(int remote) {
             config.remote = remote;
@@ -207,9 +200,6 @@ public class StreamConfiguration {
 
     public int getResolutionScaleFactor() { return resolutionScaleFactor; }
     
-    public int getRemoteBitrate() {
-        return remoteBitrate;
-    }
 
     public int getBitrate() {
         return bitrate;

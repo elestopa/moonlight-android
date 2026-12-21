@@ -782,6 +782,16 @@ public class StreamSettings extends AppCompatActivity {
                 _pref.setSummary(R.string.summary_ull_no_effect);
             }
 
+            // MediaTek game mode: a fix for MediaTek TVs that show half the frame rate. Only shown
+            // where a decoder can take its keys, or if it was already turned on
+            _pref = findPreference("checkbox_mtk_codec2_game_mode");
+            if (_pref != null && !getPrefs().getBoolean("checkbox_mtk_codec2_game_mode", false) &&
+                    !com.limelight.binding.video.MediaCodecHelper.mtkCodec2GameModeAvailable(
+                            com.limelight.utils.DeviceClass.isTv(requireContext()) &&
+                                    com.limelight.utils.DeviceClass.isMediaTek())) {
+                _pref.setVisible(false);
+            }
+
             _pref = findPreference("pref_export_settings");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {

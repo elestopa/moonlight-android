@@ -299,7 +299,7 @@
     <string name="summary_checkbox_remember_zoom_pan">Guarda la posición de zoom y desplazamiento entre sesiones.</string>
     <string name="title_edit_profile">Editar perfil</string>
     <string name="title_checkbox_mtk_codec2_game_mode">Modo juego del decodificador MediaTek (TV)</string>
-    <string name="summary_checkbox_mtk_codec2_game_mode">Para TVs MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps. Usa el modo juego del propio decodificador; puede añadir alrededor de un frame de latencia. Solo se aplica si el decodificador lo admite.</string>
+    <string name="summary_checkbox_mtk_codec2_game_mode">Solo para teles MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps (30 en vez de 60). No es otra opción de baja latencia: quita la clave estándar de baja latencia de Android y usa el modo juego del propio decodificador, que puede añadir alrededor de un frame de latencia. Déjalo apagado salvo que veas la mitad de fps. Solo aparece si el decodificador lo admite.</string>
     <string name="title_seekbar_remote_bitrate">Bitrate de vídeo fuera de casa</string>
     <string name="summary_seekbar_remote_bitrate">Bitrate máximo al jugar por Internet o con datos móviles. Nunca pasa del bitrate de arriba, que es el que se usa en casa.\nAutomático (0): sin límite propio, el mismo bitrate que en casa (con datos móviles manda el ajuste de redes limitadas, abajo). Pon un valor solo si quieres limitarlo.</string>
     <string name="remote_bitrate_recommended">Recomendado según tu última partida fuera de casa: %1$.0f Mbps</string>
@@ -536,7 +536,7 @@
     <string name="title_checkbox_enforce_display_mode">Forzar modo de pantalla</string>
     <string name="summary_checkbox_enforce_display_mode">Obliga a usar el modo de pantalla óptimo.\nAlgunos sistemas (como ColorOS) lo necesitan para fijar bien frecuencia y resolución.\nNo lo actives en Chromecast 4K: puede dar fallos.</string>
     <string name="title_checkbox_ultra_low_latency">Latencia ultrabaja del decodificador</string>
-    <string name="summary_checkbox_ultra_low_latency">Añade las claves de baja latencia del fabricante (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) aunque el decodificador ya tenga el modo estándar de Android 11. Solo tiene efecto en Android 11 o superior. En un Dimensity 8300 bajó la decodificación de ~12 a ~7 ms. Viene activada solo en móviles Dimensity; desactívala si ves artefactos o tirones.</string>
+    <string name="summary_checkbox_ultra_low_latency">Añade las claves de baja latencia del fabricante (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) aunque el decodificador ya tenga el modo estándar de Android 11. Solo tiene efecto en Android 11 o superior. En un Dimensity 8300 bajó la decodificación de ~12 a ~7 ms, y en una tele MediaTek y una tablet Honor fue claramente más fluido. Viene activada en todos los aparatos donde cambia algo; desactívala si ves artefactos o tirones.</string>
     <string name="title_checkbox_forceTightThresholds">VSync ajustado (experimental)</string>
     <string name="summary_checkbox_forceTightThresholds">Márgenes de VSync más estrictos para menos latencia; puede perder más fotogramas.</string>
     <string name="title_checkbox_use_virtual_display">Usar pantalla virtual</string>
