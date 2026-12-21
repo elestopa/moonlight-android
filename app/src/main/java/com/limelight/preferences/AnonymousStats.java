@@ -167,6 +167,7 @@ public final class AnonymousStats {
 
         JSONArray left = new JSONArray();
         boolean ok = true;
+        lastPostStatus = "";
         for (int i = 0; i < queue.length(); i++) {
             JSONObject item = queue.optJSONObject(i);
             if (item == null) {
@@ -179,6 +180,7 @@ public final class AnonymousStats {
             ok = false;
             left.put(item);
         }
+        setLastStatus(context, lastPostStatus.isEmpty() ? "ok" : lastPostStatus);
         // Keep only the newest ones
         JSONArray trimmed = new JSONArray();
         for (int i = Math.max(0, left.length() - MAX_QUEUE); i < left.length(); i++) {
@@ -203,26 +205,74 @@ public final class AnonymousStats {
                 .put("soc", cut(DeviceReport.getSoc(), 64))
                 .put("device_type", type)
                 .put("android_sdk", Build.VERSION.SDK_INT)
-                .put("resolution", s.resolution)
-                .put("fps", s.fps)
+                .put("resolution", s.resolution != null && s.resolution.matches("\\d{3,5}x\\d{3,5}") ? s.resolution : "0000x0000")
+                .put("fps", clamp(s.fps, 1, 480))
                 .put("codec", cut(s.codec, 16))
-                .put("bitrate_kbps", s.bitrateKbps)
-                .put("frame_pacing", s.pacing)
+                .put("bitrate_kbps", clamp(s.bitrateKbps, 0, 10_000_000))
+                .put("frame_pacing", pacing(s.pacing))
                 .put("network", s.network)
                 .put("remote", s.remote)
                 .put("perf_overlay", s.overlay)
-                .put("latency_ms", Math.round(s.latencyMs * 10) / 10.0)
-                .put("decode_ms", s.decodeMs)
-                .put("shown_fps", Math.round(s.shownFps * 10) / 10.0)
+                .put("latency_ms", num(s.latencyMs, 0, 5000, 10))
+                .put("decode_ms", clamp(s.decodeMs, 0, 5000))
+                .put("shown_fps", num(s.shownFps, -1, 480, 10))
                 // Ignored by Workers that don't store it yet (they only read the fields they know)
-                .put("rx_fps", Math.round(s.rxFps * 10) / 10.0)
-                .put("peak_rx_fps", Math.round(s.peakRxFps * 10) / 10.0)
-                .put("peak_shown_fps", Math.round(s.peakShownFps * 10) / 10.0)
-                .put("display_hz", Math.round(s.displayHz * 10) / 10.0)
-                .put("lost_pct", Math.round(s.lostPercent * 100) / 100.0)
-                .put("duration_min", Math.max(1, Math.round(s.durationSec / 60f)))
+                .put("rx_fps", num(s.rxFps, -1, 480, 10))
+                .put("peak_rx_fps", num(s.peakRxFps, -1, 480, 10))
+                .put("peak_shown_fps", num(s.peakShownFps, -1, 480, 10))
+                .put("display_hz", num(s.displayHz, -1, 480, 10))
+                .put("lost_pct", num(s.lostPercent, 0, 100, 100))
+                .put("duration_min", clamp(Math.round(s.durationSec / 60f), 1, 24 * 60))
+                // Decoder settings of the session (optional for the receiver, like tester)
+                .put("ull", s.ull)
+                .put("mtk_game", s.mtkGame)
+                .put("tight", s.tight)
+                .put("lfr", s.lfr)
+                .put("async_dec", s.asyncDecoder)
+                .put("vsync_present", s.vsyncPresent == null || s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent)
+                .put("decoder", cut(s.decoder == null ? "" : s.decoder.replaceAll("[^A-Za-z0-9._-]", "_"), 64))
                 // Optional for the receiver: no schema bump needed (missing means false)
                 .put("tester", isTester(context));
+    }
+
+    // The receiver refuses a whole session for one value out of range, and a refused session is
+    // dropped (4xx is never retried), so keep every value inside its limits here.
+    private static int clamp(long v, int min, int max) {
+        return (int) Math.max(min, Math.min(max, v));
+    }
+
+    private static double num(float v, double min, double max, int scale) {
+        if (Float.isNaN(v) || Float.isInfinite(v)) {
+            return min;
+        }
+        return Math.max(min, Math.min(max, Math.round(v * scale) / (double) scale));
+    }
+
+    private static String pacing(String v) {
+        v = v == null ? "" : v.trim().toLowerCase(java.util.Locale.ROOT);
+        return v.matches("[a-z0-9-]{1,16}") ? v : "unknown";
+    }
+
+    /** Last result of a session send, shown under the stats option: "ok", "skipped", "http 400 ...", ... */
+    static final String LAST_STATUS_PREF = "diana_stats_last_status";
+
+    static void setLastStatus(Context context, String status) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putString(LAST_STATUS_PREF, System.currentTimeMillis() + "|" + status).apply();
+    }
+
+    /** "" if nothing was tried yet, else "<millis>|<status>". */
+    static String getLastStatus(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context).getString(LAST_STATUS_PREF, "");
+    }
+
+    static int queuedCount(Context context) {
+        try {
+            return new JSONArray(PreferenceManager.getDefaultSharedPreferences(context)
+                    .getString(QUEUE_PREF, "[]")).length();
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     /** The receiver refuses empty or longer texts, so keep within its limits. */
@@ -233,6 +283,8 @@ public final class AnonymousStats {
         }
         return v.length() > max ? v.substring(0, max) : v;
     }
+
+    private static volatile String lastPostStatus = "";
 
     private static boolean post(JSONObject item, String url) {
         HttpURLConnection conn = null;
@@ -251,11 +303,24 @@ public final class AnonymousStats {
             int code = conn.getResponseCode();
             // 4xx: the server will never take this one (bad data, old schema), so don't retry it
             boolean done = code < 500;
+            String status = "ok";
             if (code / 100 != 2) {
-                LimeLog.warning("AnonymousStats: server answered " + code);
+                String reason = "";
+                try (java.io.InputStream es = conn.getErrorStream()) {
+                    if (es != null) {
+                        byte[] buf = new byte[200];
+                        int n = es.read(buf);
+                        reason = n > 0 ? new String(buf, 0, n, StandardCharsets.UTF_8).replaceAll("\\s+", " ").trim() : "";
+                    }
+                } catch (Exception ignored) {
+                }
+                status = "http " + code + (reason.isEmpty() ? "" : " " + reason);
+                LimeLog.warning("AnonymousStats: server answered " + status);
             }
+            lastPostStatus = status;
             return done;
         } catch (Exception e) {
+            lastPostStatus = "no conn " + e.getClass().getSimpleName();
             LimeLog.info("AnonymousStats: not sent now: " + e.getClass().getSimpleName());
             return false;
         } finally {

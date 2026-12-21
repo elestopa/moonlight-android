@@ -28,6 +28,30 @@ Ya está desplegado: `https://diana-stats.diana-app.workers.dev` (recibe en `/v1
 `DIANA_STATS_URL` ya apunta a `/v1/session`, así que las compilaciones de la CI muestran la casilla. Los pasos de abajo solo
 hacen falta para montarlo de nuevo en otra cuenta.
 
+## Actualización del 21/12/2026 (ajustes por partida y vista de pruebas)
+
+**Antes de fusionar** el PR que trae esta sección. En PowerShell:
+
+```powershell
+cd C:\moonlight\stats-server
+git pull
+# 1. Primero la base de datos: columnas de ajustes (ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder)
+npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/004-ajustes-por-partida.sql --yes
+# 2. Secreto para leer las partidas de los aparatos de pruebas (pega un texto largo al azar; no lo compartas)
+npx --yes wrangler@4 secret put TESTER_TOKEN
+# 3. Después el Worker nuevo
+npx --yes wrangler@4 deploy
+# 4. Comprobar: debe salir "by_settings"
+Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/summary | ConvertTo-Json -Depth 5
+# 5. Partidas de pruebas (últimos 30 días, fila a fila)
+Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/tester -Headers @{Authorization="Bearer <TESTER_TOKEN>"} | ConvertTo-Json -Depth 5
+```
+
+El orden importa: el Worker nuevo guarda las columnas nuevas y fallaría (500) en una base sin
+migrar. Las versiones de Diana anteriores siguen funcionando (los campos nuevos son opcionales).
+Si una partida no vale, el Worker ahora dice qué campo (`{"error":"bad field","field":"..."}`).
+`/v1/tester` sin el secreto configurado o con otro token responde 404.
+
 ## Actualización del 17/12/2026 (instalaciones activas y aparatos de pruebas)
 
 Hay que hacerlo **una vez, antes de fusionar** el PR que trae esta sección (si no, la casilla de

@@ -6,6 +6,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Estadísticas: se ve si se envían y qué ajustes llevabas
+- Debajo de *Enviar estadísticas anónimas* aparece cómo fue la última partida: enviada, no cuenta (menos de 1 minuto) o no enviada y por qué.
+- Cada partida enviada incluye también los ajustes del decodificador (latencia ultra baja, modo juego MediaTek, umbrales ajustados, LFR, decodificador asíncrono, sincronizar fotogramas) y el nombre del decodificador, para ver qué va mejor en cada modelo.
+- Ningún valor fuera de rango hace que se pierda la partida entera.
+
 ### Donaciones voluntarias
 - Enlace de PayPal en el README y en *Ajustes → Acerca de → Créditos y licencia* para quien quiera apoyar el proyecto. Es opcional: Diana sigue siendo gratis y GPL v3, sin anuncios ni funciones de pago.
 

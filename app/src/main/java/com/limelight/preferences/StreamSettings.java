@@ -951,6 +951,19 @@ public class StreamSettings extends AppCompatActivity {
                         AnonymousStats.setEnabled(preference.getContext(), Boolean.TRUE.equals(newValue));
                         return true;
                     });
+                    // Last send result under the option, so "it's on but nothing arrives" shows on the device
+                    String last = AnonymousStats.getLastStatus(requireContext());
+                    if (last.matches("\\d+\\|.*")) {
+                        long when = Long.parseLong(last.substring(0, last.indexOf('|')));
+                        String status = last.substring(last.indexOf('|') + 1);
+                        String whenText = android.text.format.DateUtils.getRelativeTimeSpanString(when).toString();
+                        String result = "ok".equals(status) ? getString(R.string.stats_last_ok) :
+                                "skipped".equals(status) ? getString(R.string.stats_last_skipped) :
+                                getString(R.string.stats_last_failed, status);
+                        _pref.setSummary(getString(R.string.summary_anonymous_stats) + "\n\n" +
+                                getString(R.string.stats_last_status, whenText, result,
+                                        AnonymousStats.queuedCount(requireContext())));
+                    }
                     // "This is a test device" is for Diana's developer only: a normal user who ticked it
                     // would drop their sessions from the public summary. Hidden until the version entry
                     // is pressed 7 times; still shown if it was ticked before this change
