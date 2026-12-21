@@ -26,8 +26,9 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 
 ## Instalar
 
-- **TV, Google TV o Fire TV:** instala **Downloader**, permítele instalar apps y escribe el código **8141310**. Siempre baja la última versión para TV (`diana-tv.apk`, vale también para sistemas de 32 bits como el Fire TV 4K Max).
-- **Móvil:** descarga `diana-movil.apk` desde [Releases](https://github.com/elestopa/moonlight-android/releases/latest).
+- **Una sola APK para todo:** `diana.apk` vale para móvil, tablet, Android TV, Google TV y Fire TV (32 y 64 bits, también sistemas de 32 bits como el Fire TV 4K Max).
+- **TV, Google TV o Fire TV:** instala **Downloader**, permítele instalar apps y escribe el código **8141310**. Siempre baja la última versión.
+- **Móvil o tablet:** descarga [`diana.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/diana.apk) (o desde [Releases](https://github.com/elestopa/moonlight-android/releases/latest)).
 - **Actualizar:** Diana avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Si vienes de una Diana antigua firmada con otra clave, desinstálala una vez y vuelve a emparejar.
 
 Después, echa un vistazo a los [ajustes clave](#ajustes-clave).

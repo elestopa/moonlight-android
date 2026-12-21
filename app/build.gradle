@@ -14,6 +14,14 @@ android {
         versionName "20.2.6"
         versionCode = 57
 
+        // One APK for every device (phones, Android TV, Google TV, Fire TV): diana.apk carries
+        // 32-bit and 64-bit ARM code. It installs on TVs with a 32-bit system (Fire OS on the
+        // Fire TV 4K Max) and runs 64-bit where the system allows it. No ABI splits, so there is
+        // a single versionCode and no per-ABI APK that could block an update.
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
+        }
+
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         // Only used for Play Store bundles; Diana ships APKs, so keep the build lighter
         ndk.debugSymbolLevel = 'NONE'
@@ -165,18 +173,6 @@ android {
     externalNativeBuild {
         ndkBuild {
             path "src/main/jni/Android.mk"
-        }
-    }
-
-    splits {
-        abi {
-            enable true
-            reset()
-            // Only the two ABIs we publish. diana-movil.apk is the arm64-v8a split; diana-tv.apk is
-            // the universal APK with both (installs on TVs with a 32-bit system such as Fire OS on
-            // the Fire TV 4K Max, and runs 64-bit where the system allows it).
-            include "armeabi-v7a", "arm64-v8a"
-            universalApk true
         }
     }
 
