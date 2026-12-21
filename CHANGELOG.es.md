@@ -18,12 +18,16 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Cada partida enviada incluye también los ajustes del decodificador (latencia ultra baja, modo juego MediaTek, umbrales ajustados, LFR, decodificador asíncrono, sincronizar fotogramas) y el nombre del decodificador, para ver qué va mejor en cada modelo.
 - Ningún valor fuera de rango hace que se pierda la partida entera.
 
+### Latencia ultra baja donde sirve
+- *Latencia ultra baja del decodificador* viene activada en todos los aparatos donde cambia algo (decodificador con el modo de baja latencia de Android 11), no solo en móviles Dimensity. En una tele MediaTek y una tablet Honor se nota mucho. Se activa una vez al actualizar; puedes quitarla si ves artefactos.
+- *Modo juego del decodificador MediaTek (TV)* solo aparece si tu decodificador lo admite, y el texto explica que es solo para teles que muestran la mitad de fps.
+
 ### Donaciones voluntarias
 - Enlace de PayPal en el README y en *Ajustes → Acerca de → Créditos y licencia* para quien quiera apoyar el proyecto. Es opcional: Diana sigue siendo gratis y GPL v3, sin anuncios ni funciones de pago.
 
-### Bitrate fuera de casa sin límite
-- En *Automático*, fuera de casa se usa tu bitrate normal desde el primer momento. Ya no empieza más bajo ni se queda en 20 Mbps. Si quieres un tope, pon un valor en *Bitrate de vídeo fuera de casa*.
-- Vuelve *Bitrate en redes de datos limitados*: con datos móviles o compartiendo datos usa una cuarta parte del bitrate normal (o el valor que pongas). Si además hay tope fuera de casa, se usa el más bajo.
+### Un solo bitrate en casa y fuera
+- Se quita *Bitrate de vídeo fuera de casa*: el PC es el mismo lo añadas por IP local o por DDNS, así que se usa tu bitrate normal en los dos casos.
+- Vuelve *Bitrate en redes de datos limitados*: con datos móviles o compartiendo datos usa una cuarta parte del bitrate normal (o el valor que pongas).
 
 ### Encender el PC desde fuera de casa
 - Nueva opción *Encender por Internet: URL de ayuda*: Diana pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que encienda el PC. Funciona aunque el router no deje pasar el paquete de encendido, y con Tailscale sin abrir puertos. Al pulsar *Encender PC* te dice si el aparato de casa respondió.

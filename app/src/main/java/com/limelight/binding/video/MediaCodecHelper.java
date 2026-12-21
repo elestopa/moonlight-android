@@ -888,6 +888,43 @@ public class MediaCodecHelper {
      *
      * @return true if the options were applied
      */
+    /**
+     * True if some hardware MediaTek video decoder here can take the game mode keys, so the option
+     * is worth showing. Android 12+ asks the decoders; older Android can't be asked, so MediaTek
+     * TVs (where the half-frame-rate problem was seen) get it and nobody else.
+     */
+    public static boolean mtkCodec2GameModeAvailable(boolean mediaTekTv) {
+        try {
+            String[] mimes = {"video/avc", "video/hevc", "video/av01"};
+            for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+                if (info.isEncoder() || !isDecoderInList(mtkDecoderPrefixes, info.getName())) {
+                    continue;
+                }
+                boolean video = false;
+                for (String type : info.getSupportedTypes()) {
+                    for (String mime : mimes) {
+                        video |= mime.equalsIgnoreCase(type);
+                    }
+                }
+                if (!video) {
+                    continue;
+                }
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                    return mediaTekTv;
+                }
+                for (String p : getDeclaredVendorParameters(info.getName())) {
+                    if (p.equalsIgnoreCase(MTK_C2_GAME_MODE) || p.equalsIgnoreCase(MTK_C2_LOW_LATENCY_MODE)) {
+                        return true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // Unknown: show it only where it was meant for
+            return mediaTekTv;
+        }
+        return false;
+    }
+
     public static boolean applyMtkCodec2GameMode(MediaFormat videoFormat, MediaCodecInfo decoderInfo, int streamFps) {
         String name = decoderInfo.getName();
         if (!isDecoderInList(mtkDecoderPrefixes, name)) {

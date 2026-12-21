@@ -309,7 +309,6 @@ public final class DeviceReport {
             sb.append("- Resolution: ").append(prefs.width).append('x').append(prefs.height)
                     .append(String.format(Locale.US, " @ %.0f fps", prefs.fps)).append('\n');
             sb.append("- Bitrate: ").append(bitrateMbps(prefs.bitrate)).append(" Mbps")
-                    .append(", Internet: ").append(prefs.remoteBitrateAuto ? "auto" : bitrateMbps(prefs.remoteBitrate) + " Mbps")
                     .append('\n');
             sb.append("- Codec: ").append(videoFormatName(prefs.videoFormat))
                     .append(", HDR: ").append(prefs.enableHdr)

@@ -47,7 +47,6 @@ public class PreferenceConfiguration {
     static final String FPS_PREF_STRING = "list_fps";
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
-    private static final String REMOTE_BITRATE_PREF_STRING = "seekbar_remote_bitrate_kbps";
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
@@ -264,12 +263,8 @@ public class PreferenceConfiguration {
     public boolean mtkCodec2GameMode;
     public String customResolution;
     public String customRefreshRate;
-    // Kbps cap applied only when the stream is detected as remote (Internet, VPN, cellular)
-    public int remoteBitrate;
     // Kbps on metered networks (mobile data, hotspots), or 0 for a quarter of the stream's bitrate
     public int meteredBitrate;
-    // True when the Internet bitrate is left at 0: the cap is then learned per PC
-    public boolean remoteBitrateAuto;
     public FormatOption videoFormat;
     public int framePacingWarpFactor = 0;
     public int deadzonePercentage;
@@ -756,15 +751,37 @@ public class PreferenceConfiguration {
      * Resolution, frame rate and codec come from {@link #pickDeviceVideoDefaults}. The bitrate is
      * never stored here: while the user hasn't moved it, it follows the resolution and frame rate.
      */
+    /**
+     * Ultra Low Latency on by default wherever it changes something: Dimensity phones, and any
+     * device whose hardware decoder has Android 11's low-latency mode (without the option only
+     * that standard key is sent, with it the vendor keys go too). Measured: Dimensity 8300
+     * 11.9 -> 7.0 ms decode; a MediaTek TV and a Honor tablet clearly smoother. If the vendor
+     * keys make configure() fail, the decoder retries without them.
+     */
+    private static final String ULL_AUTO_MIGRATED_PREF_STRING = "diana_ull_auto_migrated";
+
+    public static boolean recommendUltraLowLatency(Context context) {
+        return com.limelight.utils.DeviceClass.isDimensity(context) ||
+                com.limelight.binding.video.MediaCodecHelper.ultraLowLatencyHasEffect();
+    }
+
     public static void applyDeviceSpecificDefaults(Context context) {
         try {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
             SharedPreferences.Editor ed = prefs.edit();
             boolean changed = false;
 
-            if (!prefs.contains(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING) &&
-                    com.limelight.utils.DeviceClass.isDimensity(context)) {
+            if (!prefs.contains(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING) && recommendUltraLowLatency(context)) {
                 ed.putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
+                changed = true;
+            }
+            // Once, for installs from before it was automatic outside Dimensity: setDefaultValues()
+            // had already stored "off" without the user choosing it. Anyone can turn it off again.
+            if (!prefs.getBoolean(ULL_AUTO_MIGRATED_PREF_STRING, false)) {
+                ed.putBoolean(ULL_AUTO_MIGRATED_PREF_STRING, true);
+                if (!prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, false) && recommendUltraLowLatency(context)) {
+                    ed.putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
+                }
                 changed = true;
             }
 
@@ -1188,11 +1205,8 @@ private static int getFramePacingValue(Context context) {
             config.bitrate = getDefaultBitrate(context);
         }
 
-        // 0 (the default) means "automatic": no cap away from home (see Game)
-        config.remoteBitrate = prefs.getInt(REMOTE_BITRATE_PREF_STRING, 0);
         // 0 (the default): a quarter of the bitrate, worked out in Game once per-game settings apply
         config.meteredBitrate = prefs.getInt(METERED_BITRATE_PREF_STRING, 0);
-        config.remoteBitrateAuto = config.remoteBitrate == 0;
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
         config.audioConfigAuto = audioConfig.equals("auto");
