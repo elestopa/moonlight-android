@@ -40,6 +40,7 @@ import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.nvstream.av.audio.AudioRenderer;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.http.ComputerDetails;
+import com.limelight.nvstream.http.HostControls;
 import com.limelight.nvstream.http.HostHttpResponseException;
 import com.limelight.nvstream.http.LimelightCryptoProvider;
 import com.limelight.nvstream.http.NvApp;
@@ -631,7 +632,12 @@ public class NvConnection {
                         context.connListener.stageComplete(appName);
                     } catch (HostHttpResponseException e) {
                         e.printStackTrace();
-                        context.connListener.displayMessage(e.getMessage());
+                        // Host control tiles (Vibepollo's Disconnect Monitor...) answer with a code even when
+                        // all went well: the listener explains those itself, without the raw host text
+                        if (HostControls.classify(context.streamConfig.getApp().getAppUUID(), e.getErrorCode())
+                                == HostControls.Outcome.ERROR) {
+                            context.connListener.displayMessage(e.getMessage());
+                        }
                         retry = context.connListener.stageFailed(appName, 0, e.getErrorCode());
                         if (!retry) {
                             return;

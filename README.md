@@ -2,7 +2,7 @@
 
 [Español](README.es.md) · **English**
 
-Diana is a Moonlight build for Android focused on two things: **the lowest possible latency** and **coming already tuned for your device**. It is tested on MediaTek Dimensity phones, Android TV, Google TV and Fire TV, with **Apollo** on the PC.
+Diana is a Moonlight build for Android focused on two things: **the lowest possible latency** and **coming already tuned for your device**. It is tested on MediaTek Dimensity phones, Android TV, Google TV and Fire TV, with **Vibepollo** (or Apollo) on the PC.
 
 Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Diana**. It installs separately (package `com.limelight.noirdebug`), so it can live alongside Moonlight or Artemis.
 
@@ -12,15 +12,16 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 
 1. [Install](#install)
 2. [Key settings](#key-settings)
-3. [Network and router: if it stutters](#network-and-router-if-it-stutters)
-4. [Playing away from home](#playing-away-from-home)
-5. [Shortcuts](#shortcuts)
-6. [Measured](#measured)
-7. [What's new](#whats-new)
-8. [Bugs or new devices](#bugs-or-new-devices)
-9. [Anonymous stats](#anonymous-stats)
-10. [Credits](#credits)
-11. [Support Diana](#support-diana)
+3. [On the PC: Vibepollo, Apollo or Sunshine](#on-the-pc-vibepollo-apollo-or-sunshine)
+4. [Network and router: if it stutters](#network-and-router-if-it-stutters)
+5. [Playing away from home](#playing-away-from-home)
+6. [Shortcuts](#shortcuts)
+7. [Measured](#measured)
+8. [What's new](#whats-new)
+9. [Bugs or new devices](#bugs-or-new-devices)
+10. [Anonymous stats](#anonymous-stats)
+11. [Credits](#credits)
+12. [Support Diana](#support-diana)
 
 ---
 
@@ -37,13 +38,29 @@ Then have a look at the [key settings](#key-settings).
 
 ## Key settings
 
-- **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
+- **Use the host's virtual display** (Vibepollo or Apollo). The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
 - **Recommended settings.** On first launch Diana detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
 - **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* only on Realtek TVs like TCL, where it works better with display sync.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Diana warns you and takes you to *Force stop*.
 
 Still stuttering? It's almost always the Wi‑Fi: see [Network and router](#network-and-router-if-it-stutters).
+
+[↑ Contents](#contents)
+
+---
+
+## On the PC: Vibepollo, Apollo or Sunshine
+
+- **Recommended: [Vibepollo](https://github.com/Nonary/Vibepollo)**, an actively maintained fork of Apollo by Nonary. It installs over Apollo, keeps its virtual display and is what I use and test Diana with now. On my PC it has the same latency as Apollo and is a bit more stable.
+- **[Apollo](https://github.com/ClassicOldSong/Apollo)** still works the same, it just doesn't get updates often.
+- **[Sunshine](https://github.com/LizardByte/Sunshine)** works too, without the virtual display.
+
+Things to know with Vibepollo, so nothing catches you off guard:
+
+- With the *Desktop* app and the virtual display layout set to **exclusive**, the PC's own monitors turn off while you stream. That's a host setting, not Diana.
+- Vibepollo adds its own entries to the app list (*Remote Input*, *Remote Desktop*/*Remote Monitor*, and *Resume* / *Disconnect Monitor* while a remote monitor is connected). Diana knows them: if you press *Disconnect Monitor* and the monitor was already released, it just says so and refreshes the list instead of showing an error.
+- **PyroWave** (Vibepollo's experimental codec) doesn't work with Diana: use HEVC, AV1 or H.264.
 
 [↑ Contents](#contents)
 
@@ -163,7 +180,7 @@ Diana exists thanks to the work of many people. Its code comes, in this order, f
 | [Artemis](https://github.com/ClassicOldSong/moonlight-android) (`noir` branch) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), with contributions from [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) and others | Virtual display, OTP pairing, keyboard and trackpad, profiles, Apollo integration |
 | [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR and CPU affinity. **Diana is a direct fork of this repo** |
 
-On the PC, Diana works with [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
+On the PC, Diana works with [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary), [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
 
 **License:** [GNU GPL v3](LICENSE.txt), inherited from Moonlight. Every author's copyright notices are kept; Diana's changes are released under the same license. The credits are also in the app, under *Settings → About → Credits and license*.
 

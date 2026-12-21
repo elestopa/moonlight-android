@@ -38,6 +38,8 @@ import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.IBinder;
 import android.view.ContextMenu;
 import android.view.Menu;
@@ -69,6 +71,15 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private int lastRunningAppId;
     private boolean suspendGridUpdates;
     private boolean inForeground;
+    // Vibepollo tears a Remote Monitor down after the stream ends, so the list fetched on return
+    // can still show "Resume" and "Disconnect Monitor": fetch it again a bit later
+    private static final long[] RETURN_REFRESH_DELAYS_MS = {1500, 5000};
+    private final Handler refreshHandler = new Handler(Looper.getMainLooper());
+    private final Runnable refreshAppList = () -> {
+        if (inForeground && poller != null) {
+            poller.pollNow();
+        }
+    };
     private boolean showHiddenApps;
     private HashSet<Integer> hiddenAppIds = new HashSet<>();
 
@@ -402,6 +413,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         inForeground = true;
         startComputerUpdates();
+        for (long delay : RETURN_REFRESH_DELAYS_MS) {
+            refreshHandler.postDelayed(refreshAppList, delay);
+        }
 
         ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
         // User report Samsung and Xiaomi devices have this problem
@@ -424,6 +438,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         com.limelight.preferences.SessionStats.onScreenPaused(this);
 
         inForeground = false;
+        refreshHandler.removeCallbacks(refreshAppList);
         stopComputerUpdates();
     }
 

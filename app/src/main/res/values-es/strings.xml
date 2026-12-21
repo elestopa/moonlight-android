@@ -56,6 +56,9 @@
     <string name="yes">Si</string>
     <string name="no">No</string>
     <string name="lost_connection">Conexión perdida</string>
+    <string name="host_control_done">Hecho en el PC</string>
+    <string name="host_control_already_disconnected">El monitor remoto ya estaba desconectado</string>
+    <string name="host_control_session_ended">Esa sesión ya había terminado</string>
     <!-- AppList activity -->
     <string name="applist_menu_resume">Reanudar sesión</string>
     <string name="applist_menu_quit">Cerrar sesión</string>

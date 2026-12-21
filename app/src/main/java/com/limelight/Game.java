@@ -34,6 +34,7 @@ import com.limelight.nvstream.NvConnection;
 import com.limelight.nvstream.NvConnectionListener;
 import com.limelight.nvstream.StreamConfiguration;
 import com.limelight.nvstream.http.ComputerDetails;
+import com.limelight.nvstream.http.HostControls;
 import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.input.KeyboardPacket;
@@ -3670,6 +3671,27 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public boolean stageFailed(final String stage, final int portFlags, final int errorCode) {
+        // Vibepollo's control tiles (Disconnect Monitor, Resume...) are not streams: a 410 means done,
+        // a 409/404 means the monitor or session was already gone. Say so and go back to the app list,
+        // which refreshes itself and drops the stale tiles. Real errors (503...) fall through.
+        final HostControls.Outcome controlOutcome = HostControls.classify(appUUID, errorCode);
+        if (controlOutcome != HostControls.Outcome.ERROR) {
+            LimeLog.info("Host control " + appUUID + " answered " + errorCode + ": " + controlOutcome);
+            runOnUiThread(() -> {
+                if (spinner != null) {
+                    spinner.dismiss();
+                    spinner = null;
+                }
+                int msg = controlOutcome == HostControls.Outcome.DONE ? R.string.host_control_done :
+                        controlOutcome == HostControls.Outcome.ALREADY_DISCONNECTED ?
+                                R.string.host_control_already_disconnected : R.string.host_control_session_ended;
+                Toast.makeText(Game.this, msg, Toast.LENGTH_SHORT).show();
+                displayedFailureDialog = true;
+                finish();
+            });
+            return false;
+        }
+
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
         // While reconnecting the ports are known to work, and the test is slow without a network.
