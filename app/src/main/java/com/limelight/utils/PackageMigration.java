@@ -6,16 +6,22 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.XmlResourceParser;
 import android.net.Uri;
 import android.os.Build;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.preferences.PreferenceConfiguration;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -30,7 +36,8 @@ import java.util.zip.ZipInputStream;
  *     with X = {@link #NEW_PACKAGE}, and installs it as a new app (see SelfUpdater).
  *  3. The new app, on its first start and before anything reads its settings, copies the old
  *     app's files, databases and preferences (client certificate included, so the PCs stay
- *     paired) and then offers to uninstall the old app.
+ *     paired) and then offers to uninstall the old app. Android names the main settings file
+ *     after the package, so its contents are moved to the new name (restoreLegacySettings).
  */
 public final class PackageMigration {
     private PackageMigration() {}
@@ -95,11 +102,14 @@ public final class PackageMigration {
         }
         File done = new File(noBackupDir(context), DONE_FILE);
         if (done.exists()) {
+            // Lunimbo 219 (testing channel) copied the file but never read it: it is still there
+            restoreLegacySettings(context);
             return;
         }
         String state = null;
         if (isInstalled(context, LEGACY_PACKAGE)) {
             state = importBundle(context) ? STATE_IMPORTED : STATE_NOT_IMPORTED;
+            restoreLegacySettings(context);
         }
         try {
             //noinspection ResultOfMethodCallIgnored
@@ -111,6 +121,120 @@ public final class PackageMigration {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putString(KEY_STATE, state).commit();
         }
+    }
+
+    /** Name Android gives to the file behind PreferenceManager.getDefaultSharedPreferences(). */
+    static String defaultPrefsName(String pkg) {
+        return pkg + "_preferences";
+    }
+
+    /**
+     * File a settings group must be written to in this app: the main settings file is named after
+     * the package, so one that comes from Diana (or from a debug build) goes to our own.
+     */
+    static String ownPrefsName(Context context, String name) {
+        return name.startsWith("com.limelight") && name.endsWith("_preferences") ?
+                defaultPrefsName(context.getPackageName()) : name;
+    }
+
+    /**
+     * Moves the settings in the old app's main file, copied by importBundle, to ours. Must run
+     * before anything opens the default settings. The old file is deleted only once they are saved.
+     */
+    private static void restoreLegacySettings(Context context) {
+        try {
+            File file = new File(new File(context.getApplicationInfo().dataDir, "shared_prefs"),
+                    defaultPrefsName(LEGACY_PACKAGE) + ".xml");
+            if (!file.exists()) {
+                return;
+            }
+            SharedPreferences ours = context.getSharedPreferences(
+                    defaultPrefsName(context.getPackageName()), Context.MODE_PRIVATE);
+            // Only needed when this app has already been used without the old settings
+            Map<String, Set<String>> automatic = ours.getAll().isEmpty() ?
+                    new HashMap<>() : automaticValues(context);
+            if (moveSettings(context.getSharedPreferences(defaultPrefsName(LEGACY_PACKAGE),
+                    Context.MODE_PRIVATE), ours, automatic)) {
+                //noinspection ResultOfMethodCallIgnored
+                file.delete();
+            }
+        } catch (Exception e) {
+            LimeLog.warning("PackageMigration: settings not restored: " + e);
+        }
+    }
+
+    static boolean moveSettings(SharedPreferences old, SharedPreferences ours,
+                                Map<String, Set<String>> automatic) {
+        Map<String, Object> restore = settingsToRestore(old.getAll(), ours.getAll(), automatic);
+        SharedPreferences.Editor ed = ours.edit();
+        for (Map.Entry<String, Object> e : restore.entrySet()) {
+            put(ed, e.getKey(), e.getValue());
+        }
+        boolean saved = ed.commit();
+        LimeLog.info("PackageMigration: " + restore.size() + " settings restored, saved=" + saved);
+        return saved;
+    }
+
+    /**
+     * Old settings to bring back: those missing here, and those whose value here is only the one
+     * the app sets by itself. A value the user changed by hand in this app stays.
+     */
+    static Map<String, Object> settingsToRestore(Map<String, ?> old, Map<String, ?> ours,
+                                                 Map<String, Set<String>> automatic) {
+        Map<String, Object> restore = new HashMap<>();
+        for (Map.Entry<String, ?> e : old.entrySet()) {
+            Object now = ours.get(e.getKey());
+            Set<String> auto = automatic.get(e.getKey());
+            if (now == null || (!now.equals(e.getValue()) && auto != null && auto.contains(now.toString()))) {
+                restore.put(e.getKey(), e.getValue());
+            }
+        }
+        return restore;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void put(SharedPreferences.Editor ed, String key, Object value) {
+        if (value instanceof Boolean) ed.putBoolean(key, (Boolean) value);
+        else if (value instanceof Integer) ed.putInt(key, (Integer) value);
+        else if (value instanceof Long) ed.putLong(key, (Long) value);
+        else if (value instanceof Float) ed.putFloat(key, (Float) value);
+        else if (value instanceof String) ed.putString(key, (String) value);
+        else if (value instanceof Set) ed.putStringSet(key, new HashSet<>((Set<String>) value));
+    }
+
+    /**
+     * Values the app stores without the user choosing them: the ones picked for this device, and
+     * the defaults in preferences.xml, which opening Settings writes for every entry.
+     */
+    private static Map<String, Set<String>> automaticValues(Context context) throws Exception {
+        Map<String, Set<String>> values = new HashMap<>();
+        for (Map.Entry<String, String> e : PreferenceConfiguration.deviceDefaults(context).entrySet()) {
+            addValue(values, e.getKey(), e.getValue());
+        }
+        String ns = "http://schemas.android.com/apk/res/android";
+        try (XmlResourceParser xml = context.getResources().getXml(R.xml.preferences)) {
+            int event;
+            while ((event = xml.next()) != XmlResourceParser.END_DOCUMENT) {
+                if (event != XmlResourceParser.START_TAG) {
+                    continue;
+                }
+                String key = xml.getAttributeValue(ns, "key");
+                String value = xml.getAttributeValue(ns, "defaultValue");
+                if (key != null && value != null) {
+                    addValue(values, key, value);
+                }
+            }
+        }
+        return values;
+    }
+
+    private static void addValue(Map<String, Set<String>> values, String key, String value) {
+        Set<String> set = values.get(key);
+        if (set == null) {
+            set = new HashSet<>();
+            values.put(key, set);
+        }
+        set.add(value);
     }
 
     private static boolean importBundle(Context context) {

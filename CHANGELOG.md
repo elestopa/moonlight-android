@@ -9,6 +9,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Diana is now called Lunimbo
 - Same project and same app, new name: "Diana" was already the name of Artemis's debug builds, which was confusing.
 - Android installs it as a separate app (package `com.limelight.lunimbo`). When you open it, it brings over your paired PCs and settings and offers to uninstall Diana.
+- If you tried Lunimbo 219, where the bitrate and other settings went back to automatic, this version recovers the ones from Diana when you open it and keeps what you changed afterwards.
 - You need to allow installing unknown apps again and pin your game shortcuts again, because they belonged to the old app.
 - Downloader code 8141310 stays the same.
 

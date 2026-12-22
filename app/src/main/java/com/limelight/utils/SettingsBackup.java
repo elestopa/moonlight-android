@@ -87,7 +87,9 @@ public class SettingsBackup {
                 continue;
             }
             JSONObject entries = files.getJSONObject(name);
-            SharedPreferences.Editor ed = context.getSharedPreferences(name, Context.MODE_PRIVATE).edit();
+            // A backup made in Diana has its main settings under the old package's name
+            SharedPreferences.Editor ed = context.getSharedPreferences(
+                    PackageMigration.ownPrefsName(context, name), Context.MODE_PRIVATE).edit();
             ed.clear();
             Iterator<String> keys = entries.keys();
             while (keys.hasNext()) {

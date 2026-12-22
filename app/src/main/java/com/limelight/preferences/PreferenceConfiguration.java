@@ -820,6 +820,26 @@ public class PreferenceConfiguration {
         }
     }
 
+    /** What applyDeviceSpecificDefaults() and the automatic bitrate give on this device, as text. */
+    public static java.util.Map<String, String> deviceDefaults(Context context) {
+        java.util.Map<String, String> values = new java.util.HashMap<>();
+        values.put(FRAME_PACING_PREF_STRING, recommendedFramePacing(context));
+        if (recommendUltraLowLatency(context)) {
+            values.put(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, "true");
+        }
+        String[] d = pickDeviceVideoDefaults(context);
+        if (d != null) {
+            values.put(RESOLUTION_PREF_STRING, d[0]);
+            values.put(FPS_PREF_STRING, d[1]);
+            if (d[2] != null) {
+                values.put(VIDEO_FORMAT_PREF_STRING, d[2]);
+            }
+            values.put(BITRATE_PREF_STRING,
+                    Integer.toString(capDefaultBitrateForDevice(context, getDefaultBitrate(d[0], d[1]))));
+        }
+        return values;
+    }
+
     private static boolean videoSettingsUntouched(SharedPreferences prefs) {
         return !prefs.contains(LEGACY_RES_FPS_PREF_STRING) &&
                 !prefs.contains(BITRATE_PREF_STRING) &&
