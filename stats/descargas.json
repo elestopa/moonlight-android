@@ -62,7 +62,7 @@
     "diana-tv.apk": 3
    },
    "published_at": "2026-12-17T23:31:17Z",
-   "seen": "2026-12-21"
+   "seen": "2026-12-22"
   },
   "diana-163": {
    "assets": {
@@ -70,7 +70,7 @@
     "diana-tv.apk": 26
    },
    "published_at": "2026-12-18T08:09:46Z",
-   "seen": "2026-12-21"
+   "seen": "2026-12-22"
   },
   "diana-167": {
    "assets": {
@@ -90,21 +90,30 @@
   },
   "diana-175": {
    "assets": {
-    "diana-movil.apk": 0,
-    "diana-tv.apk": 0,
+    "diana-movil.apk": 1,
+    "diana-tv.apk": 5,
     "diana.apk": 1
    },
    "published_at": "2026-12-21T14:17:31Z",
-   "seen": "2026-12-21"
+   "seen": "2026-12-22"
   },
   "diana-176": {
    "assets": {
     "diana-movil.apk": 0,
     "diana-tv.apk": 0,
-    "diana.apk": 1
+    "diana.apk": 2
    },
    "published_at": "2026-12-21T14:17:26Z",
-   "seen": "2026-12-21"
+   "seen": "2026-12-22"
+  },
+  "diana-181": {
+   "assets": {
+    "diana-movil.apk": 0,
+    "diana-tv.apk": 0,
+    "diana.apk": 0
+   },
+   "published_at": "2026-12-22T00:16:42Z",
+   "seen": "2026-12-22"
   },
   "diana-86": {
    "assets": {
@@ -123,5 +132,5 @@
    "seen": "2026-12-17"
   }
  },
- "updated": "2026-12-21"
+ "updated": "2026-12-22"
 }
