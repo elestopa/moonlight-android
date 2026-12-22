@@ -956,7 +956,7 @@
     <PreferenceCategory
         android:key="category_advanced_settings"
         android:title="@string/category_advanced_settings"
-        app:initialExpandedChildrenCount="1"
+        app:initialExpandedChildrenCount="2"
         app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="auto"
