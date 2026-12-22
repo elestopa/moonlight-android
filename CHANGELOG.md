@@ -21,6 +21,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Picture-in-picture:** Diana could crash with very wide video, such as 32:9.
 - Fixed other rare crashes when a gamepad disconnects or when leaving a screen, and small memory leaks in long sessions.
 
+### True 4K on the NVIDIA Shield and other TV boxes
+- When streaming at 4K, Diana could output 4096x2160 (cinema 4K) over HDMI instead of 3840x2160 if the TV supports it. It happened on the NVIDIA Shield and other boxes, and on some of them the stream failed to start. It now stays at 3840x2160.
+
 ### Better on other phones, tablets and TVs (MediaTek and more)
 - **Screen refresh rate (Android 11 or later):** Diana asked for the right refresh rate and then replaced it with a weaker request, which Android only honours if the change can't be noticed. Now only the right one is made: on phones and tablets a 60 fps stream uses 120 Hz if the screen has it (less latency, a bit more battery), and a TV at 50 Hz can move to 60 if its settings allow matching the frame rate.
 - **Less latency or more battery?** Your choice. By default Diana goes for the lowest latency: with 60 fps video it asks for 120 Hz, although you won't see more frames. To save battery, set *Video frame pacing* to *Balanced* and turn on *Allow refresh rate reduction*: the screen stays at 60 Hz. That checkbox only applies to *Balanced*; *Balanced with FPS limit* and *Prefer smoothest video* always lower the refresh rate. The setting now explains this.
