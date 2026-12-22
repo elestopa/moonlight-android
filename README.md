@@ -175,18 +175,15 @@ Thank you all!
 
 ## Support Diana
 
-Hi, I'm elestopa, the person behind Diana. I started it because I wanted to play from my PC on my phone and my TVs with the lowest latency possible, and little by little it grew into this. Thank you so much for using it 💙
+Hi, I'm elestopa. I started Diana because I wanted to play from my PC on my phone and my TVs with the lowest latency possible. Thank you so much for using it 💙
 
-Diana is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If it's made your game nights better and you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and honestly, just using it and telling me how it runs already helps a lot.
+Diana is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and using it and telling me how it runs already helps a lot.
 
-I want to be fully transparent with you:
-- **The money comes to me, elestopa, personally.** It doesn't go to Moonlight, Artemis, Artemide, Apollo or Sunshine.
-- **I use it for** the hours I put into Diana and for test devices (phones, TVs, streaming sticks), so it works well on more of them.
-- **Donating gives you nothing extra**: no features, no priority, no advantage. Diana is exactly the same for everyone, whether you donate or not.
-- **Donations and the [anonymous stats](#anonymous-stats) have nothing to do with each other**: the stats are optional, carry no personal data and are never linked to a donation.
+To be fully transparent:
+- **How Diana is made:** I'm not an Android developer. I build it with AI help (Claude) and test it on my own devices. If you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/issues/new/choose) and I'll fix it.
+- **The money comes to me, elestopa, personally.** It helps me spend more time on Diana and buy test devices. It doesn't go to the original projects.
+- **Donating gives you nothing extra:** no features, no priority, no advantage. It's never linked to the [anonymous stats](#anonymous-stats) either.
 
-Diana is an unofficial fork and isn't affiliated with Moonlight, Artemis or Apollo, but it wouldn't exist without them. If you want to support them too: Moonlight and Apollo don't take donations, so a star on GitHub, a good bug report or some code is the best way to thank them. Sunshine does accept them, through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
-
-Thanks for being here, really ❤️
+**The credit for the foundation belongs to others.** Diana is an unofficial fork and wouldn't exist without [Moonlight](https://github.com/moonlight-stream/moonlight-android), [Artemis](https://github.com/ClassicOldSong/moonlight-android), [Artemide](https://github.com/derflacco/moonlight-android), [Apollo](https://github.com/ClassicOldSong/Apollo) and [Sunshine](https://github.com/LizardByte/Sunshine). Support them too: a star, a good bug report or some code. Of their repos, the only one I've seen asking for donations is Sunshine, through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
 
 [↑ Contents](#contents)
