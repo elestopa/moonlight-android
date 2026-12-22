@@ -243,7 +243,7 @@ En el PC, Lunimbo funciona con [Apollo](https://github.com/ClassicOldSong/Apollo
 
 ¡Hola! Soy elestopa. Empecé Lunimbo porque quería jugar desde mi PC en el móvil y en las teles con el menor retardo posible. Muchísimas gracias por usarla 💙
 
-Lunimbo es gratis y **lo seguirá siendo siempre, con el código abierto (GPL v3)**: sin anuncios, sin funciones de pago, sin nada bloqueado. Si te apetece invitarme a un café, puedes hacerlo por [PayPal](https://paypal.me/elestopa). Es totalmente voluntario, y usarla y contarme qué tal te va ya ayuda un montón.
+Lunimbo es gratis y **lo seguirá siendo siempre, con el código abierto (GPL v3)**: sin anuncios, sin funciones de pago, sin nada bloqueado. Si te apetece invitarme a un café, puedes hacerlo por [PayPal](https://paypal.me/elestopa). Es totalmente voluntario, y usarla y contarme qué tal te va ya ayuda un montón. Si las donaciones llegan a cubrir la cuenta de desarrollador de Google, subiré Lunimbo a Play Store.
 
 Con total transparencia:
 - **Cómo se hace Lunimbo:** no soy desarrollador de Android. La hago con ayuda de IA (Claude) y la pruebo en mis propios aparatos. Si ves algo mal en el código, [dímelo](https://github.com/elestopa/moonlight-android/issues/new/choose) y lo corrijo.

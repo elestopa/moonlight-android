@@ -243,7 +243,7 @@ Thank you all!
 
 Hi, I'm elestopa. I started Lunimbo because I wanted to play from my PC on my phone and my TVs with the lowest latency possible. Thank you so much for using it 💙
 
-Lunimbo is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and using it and telling me how it runs already helps a lot.
+Lunimbo is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and using it and telling me how it runs already helps a lot. If donations come to cover the Google developer account, I will publish Lunimbo on the Play Store.
 
 To be fully transparent:
 - **How Lunimbo is made:** I'm not an Android developer. I build it with AI help (Claude) and test it on my own devices. If you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/issues/new/choose) and I'll fix it.
