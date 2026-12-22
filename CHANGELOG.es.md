@@ -7,7 +7,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Mejoras para otros móviles, tablets y teles (MediaTek y más)
-- **Hz de la pantalla (Android 11 o posterior):** Diana pedía los Hz adecuados y justo después los cambiaba por una petición más débil, que Android solo atiende si el cambio no se nota. Ahora solo hace la buena: en móviles y tablets, un vídeo a 60 fps usa los 120 Hz si la pantalla los tiene (menos retardo, algo más de batería), y una tele a 50 Hz puede pasar a 60 si en sus ajustes permite igualar la frecuencia. Si prefieres menos Hz, usa *Equilibrado* con la opción de reducir la frecuencia.
+- **Hz de la pantalla (Android 11 o posterior):** Diana pedía los Hz adecuados y justo después los cambiaba por una petición más débil, que Android solo atiende si el cambio no se nota. Ahora solo hace la buena: en móviles y tablets, un vídeo a 60 fps usa los 120 Hz si la pantalla los tiene (menos retardo, algo más de batería), y una tele a 50 Hz puede pasar a 60 si en sus ajustes permite igualar la frecuencia.
+- **¿Menos retardo o más batería?** Tú eliges. De serie, Diana busca el menor retardo: con vídeo a 60 fps pide 120 Hz, aunque no verás más fotogramas. Para ahorrar batería, pon *Ritmo de fotogramas* en *Equilibrado* y activa *Permitir reducción de la tasa de refresco*: la pantalla se queda en 60 Hz. Esa casilla solo cuenta con *Equilibrado*; *Equilibrado con limitador de FPS* y *Preferir mayor fluidez* ya reducen los Hz siempre. El ajuste ahora lo explica.
 - **Aparatos MediaTek con gráfica PowerVR GE8xxx** (Helio P22, P35, G25, G35 y similares): en HEVC, el decodificador podía quedarse colgado al perder paquetes. Ahora se recupera con una imagen completa. Los Fire TV no cambian.
 - Si un decodificador MediaTek, Qualcomm o NVIDIA rechaza todos los ajustes de baja latencia, Diana prueba sin ellos o muestra el error, en vez de quedarse reintentando sin fin.
 
