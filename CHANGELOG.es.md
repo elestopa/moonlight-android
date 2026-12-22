@@ -6,6 +6,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### El aviso de bajar a 60 fps ya no sale en teles de 60 Hz que van bien
+- Con 120 fps en una tele de 60 Hz, como un Fire TV 4K Max, Diana proponía bajar a 60 aunque se mostraban todos los fotogramas, y así subía el retardo. Ahora solo lo propone si el aparato descarta parte de lo que llega del PC.
+
 ### Tu ayuda cuenta mucho, y siempre es opcional
 - Las estadísticas anónimas (*Ajustes → Otros*, apagadas de serie) y los informes (botón del bocadillo) son muy importantes para que Diana vaya mejor en más aparatos, también si a ti te va bien.
 - Nunca llevan tu IP, el nombre del PC ni los juegos, y el informe lo ves entero antes de enviarlo.

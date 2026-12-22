@@ -6,6 +6,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### The suggestion to drop to 60 fps no longer shows on 60 Hz TVs that keep up
+- With 120 fps on a 60 Hz TV, such as a Fire TV 4K Max, Diana suggested dropping to 60 even though every frame was shown, which raised latency. Now it only does so when the device drops part of what arrives from the PC.
+
 ### Your help matters a lot, and it's always optional
 - Anonymous stats (*Settings → Other*, off by default) and reports (speech-bubble button) are very important to make Diana run better on more devices, even if it already runs well for you.
 - They never hold your IP, PC name or games, and you see the whole report before it is sent.
