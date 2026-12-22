@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_codec_test">Probar los códecs en este aparato</string>
+    <string name="summary_codec_test">Reproduce un vídeo de prueba en HEVC, AV1 y H.264, mide cada uno y dice cuál va mejor aquí. Tarda 1 minuto y no necesita el PC.</string>
+    <string name="codec_test_intro">Verás el mismo vídeo tres veces, unos 16 segundos cada una. No toques nada hasta que salga el resultado.\n\nNo se cambia nada si no lo eliges al final.</string>
+    <string name="codec_test_start">Empezar</string>
+    <string name="codec_test_running">%1$d de %2$d: %3$s</string>
+    <string name="codec_test_best">Aquí va mejor: %1$s</string>
+    <string name="codec_test_row">%1$s: %2$s ms en decodificar (el 5 %% más lento: más de %3$s ms) · %4$s fps mostrados · %5$s %% perdidos</string>
+    <string name="codec_test_row_none">%1$s: este aparato no tiene decodificador por hardware</string>
+    <string name="codec_test_row_failed">%1$s: el decodificador ha fallado</string>
+    <string name="codec_test_explain">Medido a 1080p y %1$d fps, con tus ajustes de baja latencia. Si varios quedan a menos de 3 ms, va primero HEVC. Mide velocidad, no calidad de imagen: si al jugar ves colores raros, prueba otro códec.</string>
+    <string name="codec_test_none_keeps_up">Ningún códec aguanta 1080p a %1$d fps en este aparato; este es el que menos fotogramas pierde. Prueba con menos fps.</string>
+    <string name="codec_test_av1_pc">AV1 también necesita que la gráfica del PC lo codifique (GeForce RTX 40, Radeon RX 7000, Intel Arc o posteriores).</string>
+    <string name="codec_test_resolution">Juegas a más de 1080p: ahí los tiempos serán más altos.</string>
+    <string name="codec_test_none_title">No se ha podido hacer la prueba</string>
+    <string name="codec_test_none">Ningún códec ha funcionado en este aparato. No se ha cambiado nada.</string>
+    <string name="codec_test_use">Usar %1$s</string>
+    <string name="codec_test_keep">Dejarlo como está</string>
+    <string name="codec_test_applied">Códec de vídeo: %1$s</string>
+</resources>

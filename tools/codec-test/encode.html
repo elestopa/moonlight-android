@@ -1,0 +1,25 @@
+<!-- Opened by encode.js. 1080p, 28 Mbps at 120 fps, 15 frames after a warm-up, first one a key frame. -->
+<!doctype html><title>enc</title><canvas id=c width=1920 height=1080></canvas><script>
+const SA=1,SH=1,S1=1,WARM=120,W=1920,H=1080,N=15,FPS=120,BR=28e6;const g=c.getContext('2d',{willReadFrequently:false});
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const T=512,tx=document.createElement('canvas');tx.width=tx.height=T;const q=tx.getContext('2d');
+for(let i=0;i<700;i++){q.fillStyle=`hsl(${rnd()*360},${50+rnd()*50}%,${15+rnd()*60}%)`;q.fillRect(rnd()*T,rnd()*T,8+rnd()*90,8+rnd()*90)}
+const P=Array.from({length:160},()=>({x:rnd(),y:rnd(),r:4+rnd()*22,v:.05+rnd()*.4,h:rnd()*360}));
+function draw(s){const ox=(s*600)%T,oy=(s*240)%T;for(let y=-oy;y<H;y+=T)for(let x=-ox;x<W;x+=T)g.drawImage(tx,x,y);
+for(const p of P){g.fillStyle=`hsl(${p.h},90%,60%)`;g.beginPath();g.arc(((p.x+s*p.v)%1)*W,(p.y+.05*Math.sin(s*3+p.h))*H,p.r,0,7);g.fill()}}
+const log=t=>fetch('/log',{method:'POST',body:String(t)});
+(async()=>{for(const [name,cfg] of [
+ ['avc',{codec:'avc1.640033',avc:{format:'annexb'}}],['hevc',{codec:'hvc1.1.6.L150.B0',hevc:{format:'annexb'}}],['av1',{codec:'av01.0.12M.08'}]]){
+ let done=false;
+ for(const hw of ['prefer-hardware','no-preference']){ if(done)break; try{
+  const conf={...cfg,width:W,height:H,bitrate:BR*({avc:SA,hevc:SH,av1:S1}[name]),framerate:FPS,latencyMode:'realtime',bitrateMode:'constant',hardwareAcceleration:hw};
+  const s=await VideoEncoder.isConfigSupported(conf);await log(name+' '+hw+' supported='+s.supported);if(!s.supported)continue;
+  const out=[];let err=null;const e=new VideoEncoder({output:(k,m)=>{const b=new Uint8Array(k.byteLength);k.copyTo(b);out.push({key:k.type=='key',b})},error:x=>{err=x}});
+  e.configure(conf);const t0=performance.now();
+  for(let i=0;i<WARM+N;i++){draw(i/FPS);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS)});e.encode(f,{keyFrame:i==0||i==WARM});f.close();while(e.encodeQueueSize>2)await new Promise(r=>setTimeout(r,2))}
+  await e.flush();if(err)throw err;out.splice(0,WARM);
+  const tot=out.reduce((a,o)=>a+4+o.b.length,0),buf=new Uint8Array(tot),dv=new DataView(buf.buffer);let p=0;for(const o of out){dv.setUint32(p,o.b.length);p+=4;buf.set(o.b,p);p+=o.b.length}
+  await log(`${name} frames=${out.length} keys=${out.filter(o=>o.key).length} bytes=${tot} first=${out[0].b.length} max=${Math.max(...out.slice(1).map(o=>o.b.length))} ms=${Math.round(performance.now()-t0)} head=${[...out[0].b.slice(0,48)].map(x=>x.toString(16).padStart(2,'0')).join('')} p1=${[...out[1].b.slice(0,12)].map(x=>x.toString(16).padStart(2,'0')).join('')}`);
+  await fetch('/save?'+name,{method:'POST',body:buf});done=true;}catch(x){await log(name+' '+hw+' ERR '+x)}}
+} await log('END')})();
+</script>

@@ -1018,6 +1018,14 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_codec_test");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    startActivityForResult(new Intent(requireActivity(), CodecTestActivity.class), CODEC_TEST_CODE);
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_full_range_test");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
@@ -1245,6 +1253,7 @@ public class StreamSettings extends AppCompatActivity {
         int EXPORT_SETTINGS_CODE = 1003;
         int IMPORT_SETTINGS_CODE = 1004;
         int FULL_RANGE_TEST_CODE = 1005;
+        int CODEC_TEST_CODE = 1006;
 
         private void onSettingsImported() {
             Toast.makeText(getActivity(), getString(R.string.settings_imported), Toast.LENGTH_LONG).show();
@@ -1258,6 +1267,18 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            if (requestCode == CODEC_TEST_CODE) {
+                String codec = resultCode == Activity.RESULT_OK && data != null ?
+                        data.getStringExtra(CodecTestActivity.EXTRA_CODEC) : null;
+                ListPreference codecPref = findPreference(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING);
+                if (codec != null && codecPref != null) {
+                    // Through the preference so the list updates and the active profile is written
+                    codecPref.setValue(codec);
+                    Toast.makeText(getActivity(), getString(R.string.codec_test_applied, codecPref.getEntry()),
+                            Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
             if (requestCode == FULL_RANGE_TEST_CODE) {
                 if (resultCode == Activity.RESULT_OK && data != null) {
                     boolean fullRange = data.getBooleanExtra(FullRangeTestActivity.EXTRA_FULL_RANGE, false);
