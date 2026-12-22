@@ -131,18 +131,18 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 - **L1 + R1 + Select + Start:** desconectar (el juego sigue abierto en el PC).
 - **Select + Start:** botón Guía (Xbox/PS) si tu mando no lo tiene.
 - **Mantener Start 1 s:** mando como ratón, si activas *Usar el mando como ratón*.
-- *Próxima versión:* **L1 + Select + Start** abre un menú de accesos directos (estadísticas, teclado, ratón, menú completo, ayuda, desconectar, cerrar el juego) y **R1 + Select + Start** muestra u oculta las estadísticas. El PC no recibe estas combinaciones. Se desactivan en Ajustes del mando.
+- **L1 + Select + Start** abre un menú de accesos directos (estadísticas, teclado, ratón, menú completo, ayuda, desconectar, cerrar el juego) y **R1 + Select + Start** muestra u oculta las estadísticas. El PC no recibe estas combinaciones. Se desactivan en Ajustes del mando.
 
 **Teclado**
 - **Ctrl + Alt + Mayús + Q:** desconectar.
 - **Ctrl + Alt + Mayús + Z:** soltar o volver a capturar el ratón.
 - **Ctrl + Alt + Mayús + C:** mostrar u ocultar el cursor.
-- *Próxima versión:* **Ctrl + Alt + Mayús + S:** estadísticas, como en Moonlight para PC.
+- **Ctrl + Alt + Mayús + S:** estadísticas, como en Moonlight para PC.
 
 **Pantalla táctil**
 - 2 dedos: clic derecho. 3 dedos: teclado del sistema. 4 dedos: teclado completo en pantalla.
 
-En la próxima versión, *Ajustes → Ayuda: atajos y ajustes* los reúne todos, con una línea por cada ajuste importante.
+*Ajustes → Ayuda: atajos y ajustes* los reúne todos, con una línea por cada ajuste importante.
 
 [↑ Índice](#índice)
 
@@ -164,21 +164,30 @@ Los ajustes que dan estos números están en [Ajustes clave](#ajustes-clave).
 
 ## Novedades
 
-**Ya disponibles** ([descargar](https://github.com/elestopa/moonlight-android/releases/latest))
-- Ajustes automáticos por aparato con ventana de ajustes recomendados.
-- Diana aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
-- Bitrate fuera de casa sin límite: el mismo que en casa (ver [Jugar fuera de casa](#jugar-fuera-de-casa)).
-- Actualización desde la propia app, pensada para el mando de la TV.
-- Menos tirones en TVs Realtek y prueba visual de rango completo.
+Todo esto está en la [última versión estable](https://github.com/elestopa/moonlight-android/releases/latest).
 
-**En la próxima versión** (en pruebas)
-- Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
+**Lo último**
+- Informes en dos pulsaciones desde la pantalla principal, sin cuenta y viendo el texto antes de enviarlo.
+- Latencia ultra baja activada en todos los aparatos cuyo decodificador la aprovecha, no solo en Dimensity.
+- Un solo bitrate en casa y fuera (ver [Jugar fuera de casa](#jugar-fuera-de-casa)).
+- Una sola APK para móvil, tablet, Android TV, Google TV y Fire TV.
+
+**Para jugar**
+- Ajustes por juego: mantén pulsado un juego para cambiar su resolución, fps, bitrate, códec y ritmo de fotogramas.
+- Configuraciones optimizadas para tu aparato: ves lo que cambia antes de aplicarlo.
+- Diana aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
 - Reconexión automática tras un corte breve de red, sin volver al menú.
-- El acceso directo del inicio de la TV espera al PC ("Esperando al PC…") en vez de quedarse en blanco.
+- Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
 - Estadísticas en una sola línea y más ligeras.
 - Sonido 5.1 automático si la tele o la barra lo admiten; si no, estéreo.
-- Canal de actualizaciones *Estable* o *Pruebas*, con las novedades en el aviso.
-- En TV, el elemento seleccionado se marca con un aura violeta, más fácil de ver.
+
+**En la tele**
+- Tus últimos 5 juegos en la pantalla de inicio, para abrirlos con un clic.
+- Menos tirones en TVs Realtek y prueba visual de rango completo.
+- El elemento seleccionado se marca en violeta, más fácil de ver.
+
+**Actualizaciones**
+- Desde la propia app, también con el mando de la TV, con canal *Estable* o *Pruebas*.
 
 Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
