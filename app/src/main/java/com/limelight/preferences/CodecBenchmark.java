@@ -19,8 +19,10 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.LockSupport;
 
@@ -31,7 +33,8 @@ import java.util.concurrent.locks.LockSupport;
  *
  * The clips (res/raw/codec_test_*.bin) are 1080p, about 30 KB per frame (28 Mbps at 120 fps),
  * encoded by an NVIDIA GPU without reordering. Format: [4-byte big-endian size][frame]..., the
- * first frame is a key frame. tools/codec-test/ has the page that makes them.
+ * first frame is a key frame. They are only 15 frames long to keep the APK small, so key frames come
+ * far more often than in a stream: their decoding times are left out. tools/codec-test/ has the page that makes them.
  */
 final class CodecBenchmark {
     static final int WIDTH = 1920, HEIGHT = 1080;
@@ -262,6 +265,8 @@ final class CodecBenchmark {
         /** Presentation time (us) -> when the frame was due (ns), for the frames that count */
         private final ConcurrentHashMap<Long, Long> pending = new ConcurrentHashMap<>();
         private final ConcurrentHashMap<Long, Long> onTheWay = new ConcurrentHashMap<>();
+        /** The key frames among the pending ones */
+        private final Set<Long> keyFrames = Collections.newSetFromMap(new ConcurrentHashMap<>());
         private volatile boolean feeding = true;
         private volatile boolean broken;
         private volatile long lastOutputNs;
@@ -288,7 +293,7 @@ final class CodecBenchmark {
             feeder.start();
 
             long[] times = new long[(int) (MEASURE_NS / periodNs) + 16];
-            int count = 0;
+            int count = 0, decoded = 0;
             long sum = 0;
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             try {
@@ -314,6 +319,9 @@ final class CodecBenchmark {
                     lastOutputNs = now;
                     Long due = pending.remove(info.presentationTimeUs);
                     if (due != null) {
+                        decoded++;
+                    }
+                    if (due != null && !keyFrames.remove(info.presentationTimeUs)) {
                         long took = now - due;
                         sum += took;
                         if (count < times.length) {
@@ -333,7 +341,7 @@ final class CodecBenchmark {
             result.failed = broken || (count == 0 && !stop.requested());
             result.sent = sent;
             result.lost = lost;
-            result.decoded = count;
+            result.decoded = decoded;
             if (count > 0) {
                 Arrays.sort(times, 0, count);
                 result.avgMs = sum / 1e6f / count;
@@ -402,6 +410,9 @@ final class CodecBenchmark {
                     buffer.put(frame);
                     long ptsUs = due / 1000;
                     if (due >= measureFrom) {
+                        if (n % frames.length == 0) {
+                            keyFrames.add(ptsUs);
+                        }
                         pending.put(ptsUs, due);
                         onTheWay.put(ptsUs, due);
                         sent++;
