@@ -6,6 +6,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Diana no longer crashes when the gamepad LED changes color
+- On Android 12 or later, with gamepads that have a color LED (such as PlayStation ones), Diana could crash if the game changed the color just as the gamepad disconnected or the session ended. Fixed.
+
 ### Better on other phones, tablets and TVs (MediaTek and more)
 - **Screen refresh rate (Android 11 or later):** Diana asked for the right refresh rate and then replaced it with a weaker request, which Android only honours if the change can't be noticed. Now only the right one is made: on phones and tablets a 60 fps stream uses 120 Hz if the screen has it (less latency, a bit more battery), and a TV at 50 Hz can move to 60 if its settings allow matching the frame rate.
 - **Less latency or more battery?** Your choice. By default Diana goes for the lowest latency: with 60 fps video it asks for 120 Hz, although you won't see more frames. To save battery, set *Video frame pacing* to *Balanced* and turn on *Allow refresh rate reduction*: the screen stays at 60 Hz. That checkbox only applies to *Balanced*; *Balanced with FPS limit* and *Prefer smoothest video* always lower the refresh rate. The setting now explains this.
