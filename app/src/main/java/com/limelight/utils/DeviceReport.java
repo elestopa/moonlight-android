@@ -47,6 +47,11 @@ import java.util.Locale;
 public final class DeviceReport {
     private DeviceReport() {}
 
+    /** Build number of the release (diana-N) plus the version name, which rarely changes. */
+    private static String appVersion() {
+        return BuildConfig.DIANA_BUILD + " · " + BuildConfig.VERSION_NAME;
+    }
+
     private static final String ISSUES_URL = "https://github.com/elestopa/moonlight-android/issues/new";
     public static final String TEMPLATE_DEVICE = "device_report.yml";
     public static final String TEMPLATE_BUG = "bug_report.yml";
@@ -93,7 +98,7 @@ public final class DeviceReport {
             o.put("rttMaxMs", rttMaxMs);
             o.put("rxFps", rxFps);
             o.put("shownFps", shownFps);
-            o.put("appVersion", BuildConfig.VERSION_NAME);
+            o.put("appVersion", appVersion());
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putString(LAST_SESSION_KEY, o.toString()).apply();
         } catch (Exception e) {
@@ -300,7 +305,7 @@ public final class DeviceReport {
      * With withErrors, adds the last crash, how the app closed lately and the recent warnings. */
     public static String build(Context context, boolean withErrors) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Diana ").append(BuildConfig.VERSION_NAME)
+        sb.append("Diana ").append(appVersion())
                 .append(" (").append(BuildConfig.BUILD_TYPE).append(", ")
                 .append(BuildConfig.FLAVOR).append(")\n");
         sb.append("Device: ").append(getDeviceName()).append(" - ").append(deviceType(context)).append('\n');
@@ -371,7 +376,7 @@ public final class DeviceReport {
                     .append(", duration: ").append(duration(last.optLong("durationSec")))
                     .append(", frame pacing: ").append(last.optString("framePacing")).append('\n');
             String version = last.optString("appVersion");
-            if (!version.isEmpty() && !version.equals(BuildConfig.VERSION_NAME)) {
+            if (!version.isEmpty() && !version.equals(appVersion())) {
                 sb.append("- (recorded with Diana ").append(version).append(")\n");
             }
         }
@@ -402,7 +407,7 @@ public final class DeviceReport {
                 .appendQueryParameter("template", template)
                 .appendQueryParameter("device", getDeviceName())
                 .appendQueryParameter("android", getAndroidVersion())
-                .appendQueryParameter("app-version", BuildConfig.VERSION_NAME);
+                .appendQueryParameter("app-version", appVersion());
         if (TEMPLATE_DEVICE.equals(template)) {
             b.appendQueryParameter("title", "[Device]: " + getDeviceName());
             b.appendQueryParameter("soc", getSoc());

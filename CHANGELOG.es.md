@@ -7,7 +7,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Se ve qué versión tienes
-- *Ajustes → Otros → Versión* enseña el número de Diana, el mismo que sale en Releases (por ejemplo, «Diana 207 · 20.2.6 (57)»). Antes ponía lo mismo en todas las versiones.
+- *Ajustes → Otros → Versión* enseña el número de Diana, el mismo que sale en Releases (por ejemplo, «Diana 207 · 20.2.6 (57)»). Antes ponía lo mismo en todas las versiones. El informe también lo lleva.
 
 ### Tu ayuda cuenta mucho, y siempre es opcional
 - Las estadísticas anónimas (*Ajustes → Otros*, apagadas de serie) y los informes (botón del bocadillo) son muy importantes para que Diana vaya mejor en más aparatos, también si a ti te va bien.
