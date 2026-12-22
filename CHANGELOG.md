@@ -6,6 +6,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Better on other phones, tablets and TVs (MediaTek and more)
+- **Screen refresh rate (Android 11 or later):** Diana asked for the right refresh rate and then replaced it with a weaker request, which Android only honours if the change can't be noticed. Now only the right one is made: on phones and tablets a 60 fps stream uses 120 Hz if the screen has it (less latency, a bit more battery), and a TV at 50 Hz can move to 60 if its settings allow matching the frame rate. For a lower refresh rate, use *Balanced* with the option to reduce it.
+- **MediaTek devices with PowerVR GE8xxx graphics** (Helio P22, P35, G25, G35 and similar): with HEVC the decoder could hang after packet loss. It now recovers with a full frame. Fire TVs are unchanged.
+- If a MediaTek, Qualcomm or NVIDIA decoder rejects every low-latency setting, Diana tries without them or shows the error instead of retrying forever.
+
 ### Send a report in two presses
 - New speech-bubble button on the main screen (also in *Settings → Other → Send a report*): pick how it runs (well, stutter, latency, disconnects…), read the whole text and press *Send*. No account, no QR and no typing.
 - Reports no longer go to dpaste.com, where anyone with the link could read them and they expired after 7 days. They go to Diana's own server and they are not public: the developer reads them, with help from Claude (an AI), only to improve Diana, and they are deleted after 90 days. You get a short code in case you want to explain more on GitHub.
