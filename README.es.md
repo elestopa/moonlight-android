@@ -20,11 +20,12 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 8. [Medido](#medido)
 9. [Novedades](#novedades)
 10. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
-11. [Estadísticas anónimas](#estadísticas-anónimas)
-12. [Créditos](#créditos)
-13. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
+11. [Ayuda con los datos de tu aparato](#ayuda-con-los-datos-de-tu-aparato)
+12. [Estadísticas anónimas](#estadísticas-anónimas)
+13. [Créditos](#créditos)
+14. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
 
-> **Tu ayuda cuenta mucho.** Cada móvil y cada tele se comporta distinto, y no podemos probarlos todos. Si quieres, marca *Ajustes → Otros → Enviar estadísticas anónimas* y envía un informe con el botón del bocadillo, también si te va bien. Es siempre opcional: Lunimbo funciona igual si no envías nada. [Qué se envía y qué no](#estadísticas-anónimas).
+> **Tu ayuda cuenta mucho.** Cada móvil y cada tele se comporta distinto, y no podemos probarlos todos. Si quieres, marca *Ajustes → Otros → Enviar estadísticas anónimas* y envía un informe con el botón del bocadillo, también si te va bien. Es siempre opcional: Lunimbo funciona igual si no envías nada. [Cómo ayudar, qué se envía y qué no](#ayuda-con-los-datos-de-tu-aparato).
 
 ---
 
@@ -67,10 +68,10 @@ Para PCs potentes. La tele sigue a 60 Hz, así que **no se ve más fluido: baja 
 
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
-- **El decodificador de la tele también tiene que poder.** Una TCL con chip Realtek (4K a 60 Hz) no aguanta 1440p a 120: el retardo sube a más de 200 ms y la imagen falla. Ahí va bien 1440p a 60 en *Equilibrado*.
+- **El decodificador de la tele también tiene que poder.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz), a 1440p120 el decodificador no llega: el retardo sube a 230-300 ms. Ahí va bien 1440p a 60 en *Equilibrado*.
 - **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Lunimbo mantiene los fps con los que empezó.
 
-Medido en un Fire TV 4K Max con *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
+Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max con HEVC y *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
 
 | Lunimbo | Juego | Llegada → pantalla | GPU |
 |---|---|---|---|
@@ -78,7 +79,7 @@ Medido en un Fire TV 4K Max con *Avatar: Frontiers of Pandora* a 1080p en Ultra 
 | 60 fps | límite 120 | ~62 ms | 99 % |
 | **120 fps** | **límite 120 + FG 2x** | **~34 ms** | 97 % |
 
-Es un solo equipo y un solo juego, y no incluye el retardo que añade FG. Pruébalo con el mando y quédate con lo que notes más directo.
+En ese mismo Fire TV, con AV1 el retardo fue de 71 ms: usa HEVC. Es un solo equipo y un solo juego, y no incluye el retardo que añade FG. Pruébalo con el mando y quédate con lo que notes más directo.
 
 [↑ Índice](#índice)
 
@@ -201,6 +202,18 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 ## Fallos o aparatos nuevos
 
 *Ajustes → Otros → Enviar un informe* (o el botón del bocadillo en la pantalla principal) envía un informe en dos pulsaciones, sin cuenta: ves el texto entero antes de enviarlo. También puedes abrirlo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). Si solo quieres contar qué tal te va, usa [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+
+## Ayuda con los datos de tu aparato
+
+Con datos reales de cada modelo se pueden mejorar los ajustes recomendados. Es **siempre opcional** y no necesitas cuenta de GitHub ni de nada.
+
+1. **Activa las estadísticas:** *Ajustes → Otros → Enviar estadísticas anónimas para mejorar Lunimbo*.
+2. **Juega como siempre**, a ser posible 10 minutos o más.
+3. **Si algo va mal, envía un informe:** *Ajustes → Otros → Enviar un informe*, o el botón del bocadillo en la pantalla principal. Verás el texto entero antes de enviarlo y al final te da un código, por si quieres citarlo.
+
+Debajo tienes [qué se envía y qué no](#estadísticas-anónimas) en cada caso.
+
+[↑ Índice](#índice)
 
 ## Estadísticas anónimas
 

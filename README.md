@@ -20,11 +20,12 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 8. [Measured](#measured)
 9. [What's new](#whats-new)
 10. [Bugs or new devices](#bugs-or-new-devices)
-11. [Anonymous stats](#anonymous-stats)
-12. [Credits](#credits)
-13. [Support Lunimbo](#support-lunimbo)
+11. [Help with data from your device](#help-with-data-from-your-device)
+12. [Anonymous stats](#anonymous-stats)
+13. [Credits](#credits)
+14. [Support Lunimbo](#support-lunimbo)
 
-> **Your help matters a lot.** Every phone and every TV behaves differently, and we can't test them all. If you like, tick *Settings → Other → Send anonymous stats* and send a report with the speech-bubble button, even if it runs well. It's always optional: Lunimbo works the same if you send nothing. [What is sent and what isn't](#anonymous-stats).
+> **Your help matters a lot.** Every phone and every TV behaves differently, and we can't test them all. If you like, tick *Settings → Other → Send anonymous stats* and send a report with the speech-bubble button, even if it runs well. It's always optional: Lunimbo works the same if you send nothing. [How to help, what is sent and what isn't](#help-with-data-from-your-device).
 
 ---
 
@@ -67,10 +68,10 @@ For powerful PCs. The TV stays at 60 Hz, so **it doesn't look smoother: it lower
 
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
 - **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
-- **The TV's decoder has to keep up too.** A TCL with a Realtek chip (4K at 60 Hz) can't handle 1440p at 120: latency goes above 200 ms and the picture glitches. 1440p at 60 in *Balanced* works well there.
+- **The TV's decoder has to keep up too.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) the decoder can't keep up at 1440p120: latency goes up to 230-300 ms. 1440p at 60 in *Balanced* works well there.
 - **Change the fps with the game and the session closed.** With a game open, Lunimbo keeps the fps it started with.
 
-Measured on a Fire TV 4K Max with *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):
+Measured at the developer's home, on a single device of each kind: a Fire TV 4K Max with HEVC and *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):
 
 | Lunimbo | Game | Arrival → display | GPU |
 |---|---|---|---|
@@ -78,7 +79,7 @@ Measured on a Fire TV 4K Max with *Avatar: Frontiers of Pandora* at 1080p Ultra 
 | 60 fps | 120 cap | ~62 ms | 99 % |
 | **120 fps** | **120 cap + 2x FG** | **~34 ms** | 97 % |
 
-This is one PC and one game, and it doesn't include the latency FG adds. Try it with your gamepad and keep whatever feels more direct.
+On that same Fire TV, AV1 gave 71 ms: use HEVC. This is one PC and one game, and it doesn't include the latency FG adds. Try it with your gamepad and keep whatever feels more direct.
 
 [↑ Contents](#contents)
 
@@ -201,6 +202,18 @@ Full details in the [changelog](CHANGELOG.md).
 ## Bugs or new devices
 
 *Settings → Other → Send a report* (or the speech-bubble button on the main screen) sends a report in two presses, with no account: you see the whole text before it is sent. You can also open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+
+## Help with data from your device
+
+Real data from each model helps improve the recommended settings. It is **always optional**, and you don't need a GitHub account or any other.
+
+1. **Turn on the stats:** *Settings → Other → Send anonymous stats to improve Lunimbo*.
+2. **Play as usual**, ideally for 10 minutes or more.
+3. **If something goes wrong, send a report:** *Settings → Other → Send a report*, or the speech-bubble button on the main screen. You see the whole text before sending it, and you get a code in case you want to mention it.
+
+Below is [what is sent and what isn't](#anonymous-stats) in each case.
+
+[↑ Contents](#contents)
 
 ## Anonymous stats
 
