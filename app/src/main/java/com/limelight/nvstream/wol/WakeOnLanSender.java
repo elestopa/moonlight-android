@@ -39,6 +39,8 @@ public class WakeOnLanSender {
     // settings before each send; see sendWolPacket(Context, ComputerDetails).
     private static int extraPort = 0;
 
+    // The port and address are no longer in the settings (adding the PC by its DDNS name or
+    // public IP does the same), but values saved by older versions are still used.
     public static final String PREF_WOL_PORT = "edit_wol_port";
     public static final String PREF_WOL_HOST = "edit_wol_host";
     public static final String PREF_WOL_URL = "edit_wol_url";

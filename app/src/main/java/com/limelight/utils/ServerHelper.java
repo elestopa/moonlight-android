@@ -1,6 +1,5 @@
 package com.limelight.utils;
 
-import com.limelight.profiles.AutoProfileSwitcher;
 import com.limelight.profiles.GameProfiles;
 
 import android.app.Activity;
@@ -154,9 +153,6 @@ public class ServerHelper {
             Toast.makeText(parent, parent.getString(R.string.pair_pc_offline), Toast.LENGTH_SHORT).show();
             return;
         }
-
-        // Pick the profile the user tied to this PC and network (local or Internet), if any
-        AutoProfileSwitcher.apply(parent, computer);
 
         boolean resuming = computer.runningGameId != 0 && computer.runningGameId == app.getAppId();
         StreamModeGuard.Mode now = StreamModeGuard.current(parent, computer.uuid, app.getAppId());

@@ -1045,35 +1045,6 @@
             android:title="@string/title_import_settings"
             app:iconSpaceReserved="false" />
 
-        <EditTextPreference
-            android:key="edit_wol_host"
-            android:defaultValue=""
-            android:dialogMessage="@string/summary_wol_host"
-            android:singleLine="true"
-            android:summary="@string/summary_wol_host"
-            android:title="@string/title_wol_host"
-            app:iconSpaceReserved="false" />
-
-        <EditTextPreference
-            android:key="edit_wol_port"
-            android:defaultValue=""
-            android:dialogMessage="@string/summary_wol_port"
-            android:inputType="number"
-            android:singleLine="true"
-            android:summary="@string/summary_wol_port"
-            android:title="@string/title_wol_port"
-            app:iconSpaceReserved="false" />
-
-        <EditTextPreference
-            android:key="edit_wol_url"
-            android:defaultValue=""
-            android:dialogMessage="@string/summary_wol_url"
-            android:inputType="textUri"
-            android:singleLine="true"
-            android:summary="@string/summary_wol_url"
-            android:title="@string/title_wol_url"
-            app:iconSpaceReserved="false" />
-
         <Preference
             android:key="pref_device_setup"
             android:summary="@string/summary_device_setup"
@@ -1163,6 +1134,16 @@
             android:title="@string/title_app_version"
             app:iconSpaceReserved="false" />
 
+
+        <EditTextPreference
+            android:key="edit_wol_url"
+            android:defaultValue=""
+            android:dialogMessage="@string/summary_wol_url"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:summary="@string/summary_wol_url"
+            android:title="@string/title_wol_url"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

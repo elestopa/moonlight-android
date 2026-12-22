@@ -119,7 +119,7 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 - **La latencia de Internet se suma** a la de casa: no esperes los mismos números que en el [salón](#medido).
 - **El Wi‑Fi de donde estés** puede tener el mismo problema de TWT que se explica en [Red y router](#red-y-router-si-hay-tirones), y no siempre podrás cambiarlo.
 - **VPN:** WireGuard añade 1-2 ms. Si hay cortes raros, revisa el MTU (prueba con 1280).
-- **Encender el PC desde fuera:** lo fiable es *Ajustes → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `diana-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. Reenviar un puerto UDP en el router también puede valer, pero muchos routers olvidan el PC apagado a los pocos minutos.
+- **Encender el PC desde fuera:** lo fiable es *Ajustes → Otros → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `diana-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. También puede valer añadir el PC por DDNS o IP pública y reenviarle el puerto UDP 9 en el router, pero muchos routers olvidan el PC apagado a los pocos minutos.
 
 [↑ Índice](#índice)
 
