@@ -3,7 +3,7 @@
     <string name="title_session_advice">Sugerir ajustes después de jugar</string>
     <string name="summary_session_advice">Lunimbo guarda en este aparato la latencia y los fps de cada partida y te avisa si otra opción iría claramente más rápida. No se envía nada.</string>
     <string name="title_anonymous_stats">Enviar estadísticas anónimas para mejorar Lunimbo</string>
-    <string name="summary_anonymous_stats">Al acabar cada partida: modelo y chip del aparato, versión de Android y de Lunimbo, ajustes de vídeo, latencia, fps, fotogramas perdidos y si va por wifi o por cable. Y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato), para contar cuántas instalaciones hay en uso. Nunca tu IP, el nombre del PC, los juegos ni ningún identificador.</string>
+    <string name="summary_anonymous_stats">Es opcional, y ayuda mucho: así vemos qué va bien y qué falla en cada modelo. Se envía al acabar cada partida: modelo y chip del aparato, versiones de Android y de Lunimbo, ajustes de vídeo y del decodificador, latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa. Y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato), para contar cuántas instalaciones hay en uso. Nunca tu IP, el nombre del PC, los juegos ni ningún identificador.</string>
     <string name="title_stats_tester">Este aparato es de pruebas</string>
     <string name="summary_stats_tester">Para el desarrollo de Lunimbo: sus envíos no cuentan en el resumen público.</string>
     <string name="title_clear_session_stats">Borrar las medidas guardadas</string>

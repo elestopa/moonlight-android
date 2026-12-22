@@ -197,6 +197,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private boolean displayedFailureDialog = false;
     private boolean connecting = false;
     public boolean connected = false;
+    // Kept after the stream ends: "connected" is already false by onStop() when the user disconnects
+    private boolean remoteStream = false;
     private boolean autoEnterPip = false;
     private boolean surfaceCreated = false;
     private boolean attemptedConnection = false;
@@ -1878,7 +1880,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (conn != null) {
             int videoFormat = decoderRenderer.getActiveVideoFormat();
             // Read before stopConnection() resets them
-            boolean wasRemoteStream = connected && conn.isRemoteConnection();
+            boolean wasRemoteStream = remoteStream;
             long streamDurationSec = streamStartedAtMs > 0 ?
                     (SystemClock.elapsedRealtime() - streamStartedAtMs) / 1000 : 0;
             int streamBitrate = conn.getNegotiatedBitrate() > 0 ? conn.getNegotiatedBitrate() : prefConfig.bitrate;
@@ -1943,7 +1945,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
                         streamBitrate, wasRemoteStream, averageDecoderLat, averageEndToEndLat,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
-                        framePacingName());
+                        framePacingName(), com.limelight.preferences.SessionStats.networkType(this),
+                        decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
+                        decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps());
             }
 
             // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
@@ -1957,6 +1961,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.bitrateKbps = streamBitrate;
                 s.remote = wasRemoteStream;
                 s.network = com.limelight.preferences.SessionStats.networkType(this);
+                s.rttMs = decoderRenderer.getSessionRttMs();
+                s.rttMaxMs = decoderRenderer.getSessionMaxRttMs();
                 s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
                 float shownLat = decoderRenderer.getSessionArrivalToDisplayMs();
                 s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
@@ -3998,6 +4004,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
 
                 connected = true;
+                remoteStream = conn.isRemoteConnection();
                 connecting = false;
                 updatePipAutoEnter();
                 streamStartedAtMs = SystemClock.elapsedRealtime();

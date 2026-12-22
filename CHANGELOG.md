@@ -12,6 +12,15 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - You need to allow installing unknown apps again and pin your game shortcuts again, because they belonged to the old app.
 - Downloader code 8141310 stays the same.
 
+### Your help matters a lot, and it's always optional
+- Anonymous stats (*Settings → Other*, off by default) and reports (speech-bubble button) are very important to make Diana run better on more devices, even if it already runs well for you.
+- They never hold your IP, PC name or games, and you see the whole report before it is sent.
+
+### More useful reports
+- The report includes the network round trip to the PC, plus the received and shown fps of the last session, even if it was shorter than a minute. That tells apart network latency from device latency.
+- It no longer says "local network" when you play over the Internet or mobile data and leave with *Disconnect*. The anonymous stats are fixed too.
+- Sessions saved by older versions no longer say the decoder settings were off: they say they are unknown.
+
 ### Ready for the new name, Lunimbo
 - Diana will be renamed **Lunimbo** in a later version. This one already knows how to install it from *Update* and hand over your paired PCs and settings. Nothing else changes for now.
 
