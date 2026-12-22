@@ -6,6 +6,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Ready for the new name, Lunimbo
+- Diana will be renamed **Lunimbo** in a later version. This one already knows how to install it from *Update* and hand over your paired PCs and settings. Nothing else changes for now.
+
 ### Fewer options for playing away from home
 - *Wake over the Internet: address* and *UDP port* are gone: when you wake the PC, the signal already goes to the address you added it with (DDNS or public IP) and to the usual ports. If you had set them, they keep working.
 - *Wake over the Internet: relay URL* is still in *Settings → Other*, at the end of the list.

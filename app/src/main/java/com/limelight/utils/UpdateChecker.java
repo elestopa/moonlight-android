@@ -438,7 +438,7 @@ public class UpdateChecker {
         // The notice is on screen now: the phone notification for it is no longer needed
         UpdateCheckJob.cancelNotification(activity);
 
-        // Diana now lives under its new package name and it is already installed: point there
+        // The app now lives under its new package name (Lunimbo) and it is already installed: point there
         if (!activity.getPackageName().equals(PackageMigration.installTarget(activity, release.packageName)) &&
                 PackageMigration.isInstalled(activity, PackageMigration.NEW_PACKAGE)) {
             PackageMigration.showMovedDialog(activity);
