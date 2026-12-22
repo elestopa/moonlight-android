@@ -3330,7 +3330,13 @@ if (inputSender != null) {
         public InputDevice inputDevice;
 
         public boolean hasRgbLed;
-        public LightsManager.LightsSession lightsSession;
+        // The LED runnable uses the session on the background thread, while destroy() and
+        // migrateContext() close it or hand it over from other threads. removeCallbacks()
+        // doesn't stop a runnable that is already executing, so both fields below must
+        // only be accessed while holding lightsLock.
+        private final Object lightsLock = new Object();
+        private LightsManager.LightsSession lightsSession;
+        private boolean lightsReleased;
         public int ledArgbValue;
 
         // These are BatteryState values, not Moonlight values
@@ -3431,13 +3437,21 @@ if (inputSender != null) {
                 }
 
                 if (hasRgbLight) {
-                    // Create a new light session if one doesn't already exist
-                    if (lightsSession == null) {
-                        lightsSession = inputDevice.getLightsManager().openSession();
-                    }
+                    synchronized (lightsLock) {
+                        // The context was destroyed or migrated while we were running
+                        if (lightsReleased) {
+                            return;
+                        }
 
-                    // Apply the LED changes
-                    lightsSession.requestLights(lightsRequestBuilder.build());
+                        // Create a new light session if one doesn't already exist
+                        if (lightsSession == null) {
+                            lightsSession = inputDevice.getLightsManager().openSession();
+                        }
+
+                        // Apply the LED changes. Android throws IllegalArgumentException
+                        // if the session is already closed.
+                        lightsSession.requestLights(lightsRequestBuilder.build());
+                    }
                 }
             }
         };
@@ -3465,11 +3479,15 @@ if (inputSender != null) {
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                if (lightsSession != null) {
-                    try {
-                        lightsSession.close();
-                    } catch (RuntimeException e) {
-                        LimeLog.warning("Error closing LightsSession: " + e.getMessage());
+                synchronized (lightsLock) {
+                    lightsReleased = true;
+                    if (lightsSession != null) {
+                        try {
+                            lightsSession.close();
+                        } catch (RuntimeException e) {
+                            LimeLog.warning("Error closing LightsSession: " + e.getMessage());
+                        }
+                        lightsSession = null;
                     }
                 }
             }
@@ -3607,8 +3625,15 @@ if (inputSender != null) {
         public void migrateContext(InputDeviceContext oldContext) {
             // Take ownership of the sensor and light sessions
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                this.lightsSession = oldContext.lightsSession;
-                oldContext.lightsSession = null;
+                LightsManager.LightsSession oldSession;
+                synchronized (oldContext.lightsLock) {
+                    oldSession = oldContext.lightsSession;
+                    oldContext.lightsSession = null;
+                    oldContext.lightsReleased = true;
+                }
+                synchronized (this.lightsLock) {
+                    this.lightsSession = oldSession;
+                }
             }
             this.ledArgbValue = oldContext.ledArgbValue;
             this.gyroReportRateHz = oldContext.gyroReportRateHz;
@@ -3637,7 +3662,8 @@ if (inputSender != null) {
 
             // Refresh the LED state if it's set. We don't know if there was a pending LED state
             // callback when the context was migrated, so we'll reset it just to be safe.
-            if (this.lightsSession != null) {
+            // A color that was set always has a non-zero alpha.
+            if (this.ledArgbValue != 0) {
                 backgroundThreadHandler.post(setLedStateRunnable);
             }
 
