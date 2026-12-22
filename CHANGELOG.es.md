@@ -7,7 +7,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Prueba de códecs en 1 minuto
-- *Ajustes → Probar los códecs en este aparato*, debajo de *Códec de vídeo*: reproduce un vídeo de prueba en HEVC, AV1 y H.264, mide el tiempo de decodificación, los fps mostrados y los fotogramas perdidos, y dice cuál va mejor. No necesita el PC y solo cambia el ajuste si tú quieres. El resultado también sale en el informe.
+- *Ajustes → Probar los códecs en este aparato*, debajo de *Códec de vídeo*: reproduce un vídeo de prueba en HEVC, AV1 y H.264, mide el tiempo de decodificación, los fps mostrados y los fotogramas perdidos, y dice si tu códec ya va bien o cuál va mejor y por qué. No necesita el PC y solo cambia el ajuste si tú quieres. El resultado también sale en el informe.
 
 ### Mejoras para otros móviles, tablets y teles (MediaTek y más)
 - **Hz de la pantalla (Android 11 o posterior):** Diana pedía los Hz adecuados y justo después los cambiaba por una petición más débil, que Android solo atiende si el cambio no se nota. Ahora solo hace la buena: en móviles y tablets, un vídeo a 60 fps usa los 120 Hz si la pantalla los tiene (menos retardo, algo más de batería), y una tele a 50 Hz puede pasar a 60 si en sus ajustes permite igualar la frecuencia.

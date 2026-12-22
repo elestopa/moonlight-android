@@ -7,7 +7,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### One-minute codec test
-- *Settings → Test the codecs on this device*, below *Video codec*: plays a test video in HEVC, AV1 and H.264, measures decoding time, frames shown and frames lost, and says which works best. It doesn't need the PC and only changes the setting if you want. The result also goes in the report.
+- *Settings → Test the codecs on this device*, below *Video codec*: plays a test video in HEVC, AV1 and H.264, measures decoding time, frames shown and frames lost, and says if your codec is already fine, or which one works better and why. It doesn't need the PC and only changes the setting if you want. The result also goes in the report.
 
 ### Better on other phones, tablets and TVs (MediaTek and more)
 - **Screen refresh rate (Android 11 or later):** Diana asked for the right refresh rate and then replaced it with a weaker request, which Android only honours if the change can't be noticed. Now only the right one is made: on phones and tablets a 60 fps stream uses 120 Hz if the screen has it (less latency, a bit more battery), and a TV at 50 Hz can move to 60 if its settings allow matching the frame rate.

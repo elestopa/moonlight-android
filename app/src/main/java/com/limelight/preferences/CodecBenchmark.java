@@ -33,8 +33,9 @@ import java.util.concurrent.locks.LockSupport;
  *
  * The clips (res/raw/codec_test_*.bin) are 1080p, about 30 KB per frame (28 Mbps at 120 fps),
  * encoded by an NVIDIA GPU without reordering. Format: [4-byte big-endian size][frame]..., the
- * first frame is a key frame. They are only 15 frames long to keep the APK small, so key frames come
- * far more often than in a stream: their decoding times are left out. tools/codec-test/ has the page that makes them.
+ * first frame is a key frame. They are only 15 frames long to keep the APK small: the scene ends where
+ * it starts, so the loop can't be seen, and the decoding times of the key frames, far more frequent
+ * than in a stream, are left out. tools/codec-test/ has the page that makes them.
  */
 final class CodecBenchmark {
     static final int WIDTH = 1920, HEIGHT = 1080;
@@ -117,18 +118,58 @@ final class CodecBenchmark {
     /** Differences this small are not noticeable and change from run to run. */
     static final float SAME_MS = 3f;
 
-    /** The codec that works best here, or null if none worked. */
-    static Result best(List<Result> results) {
-        float bestShown = -1;
+    private static float bestShown(List<Result> results) {
+        float best = -1;
         for (Result r : results) {
             if (r.supported && !r.failed) {
-                bestShown = Math.max(bestShown, r.shownFps);
+                best = Math.max(best, r.shownFps);
             }
         }
+        return best;
+    }
+
+    /** It loses no frames and shows as many as the best one. */
+    private static boolean keepsUp(Result r, float bestShown) {
+        return r.supported && !r.failed && r.lostPercent() <= MAX_LOST_PERCENT &&
+                (r.shownFps < 0 || r.shownFps >= bestShown * MIN_SHOWN_RATIO);
+    }
+
+    enum Advice {
+        /** The codec in use is as good as any other here */
+        KEEP,
+        // Reasons to change to the best one
+        NOT_WORKING, LOSES_FRAMES, FEWER_FPS, SLOWER
+    }
+
+    /** Whether it is worth changing from the codec in use to {@link #best}, and why. */
+    static Advice advice(List<Result> results, Codec inUse) {
+        Result best = best(results), current = null;
+        for (Result r : results) {
+            if (r.codec == inUse) {
+                current = r;
+            }
+        }
+        if (best == null || best == current) {
+            return Advice.KEEP;
+        }
+        if (current == null || !current.supported || current.failed) {
+            return Advice.NOT_WORKING;
+        }
+        if (current.lostPercent() > MAX_LOST_PERCENT) {
+            return Advice.LOSES_FRAMES;
+        }
+        if (!keepsUp(current, bestShown(results))) {
+            return Advice.FEWER_FPS;
+        }
+        return current.avgMs <= best.avgMs + SAME_MS ? Advice.KEEP : Advice.SLOWER;
+    }
+
+    /** The codec that works best here, or null if none worked. */
+    static Result best(List<Result> results) {
+        float bestShown = bestShown(results);
         List<Result> ok = new ArrayList<>();
         for (Result r : results) {
-            if (r.supported && !r.failed && r.lostPercent() <= MAX_LOST_PERCENT &&
-                    (r.shownFps < 0 || r.shownFps >= bestShown * MIN_SHOWN_RATIO)) {
+            if (keepsUp(r, bestShown)) {
                 ok.add(r);
             }
         }
