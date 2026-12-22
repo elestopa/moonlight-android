@@ -12,6 +12,18 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - You need to allow installing unknown apps again and pin your game shortcuts again, because they belonged to the old app.
 - Downloader code 8141310 stays the same.
 
+### Better on other phones, tablets and TVs (MediaTek and more)
+- **Screen refresh rate (Android 11 or later):** Diana asked for the right refresh rate and then replaced it with a weaker request, which Android only honours if the change can't be noticed. Now only the right one is made: on phones and tablets a 60 fps stream uses 120 Hz if the screen has it (less latency, a bit more battery), and a TV at 50 Hz can move to 60 if its settings allow matching the frame rate.
+- **Less latency or more battery?** Your choice. By default Diana goes for the lowest latency: with 60 fps video it asks for 120 Hz, although you won't see more frames. To save battery, set *Video frame pacing* to *Balanced* and turn on *Allow refresh rate reduction*: the screen stays at 60 Hz. That checkbox only applies to *Balanced*; *Balanced with FPS limit* and *Prefer smoothest video* always lower the refresh rate. The setting now explains this.
+- **MediaTek devices with PowerVR GE8xxx graphics** (Helio P22, P35, G25, G35 and similar): with HEVC the decoder could hang after packet loss. It now recovers with a full frame. Fire TVs are unchanged.
+- If a MediaTek, Qualcomm or NVIDIA decoder rejects every low-latency setting, Diana tries without them or shows the error instead of retrying forever.
+
+### The suggestion to drop to 60 fps no longer shows on 60 Hz TVs that keep up
+- With 120 fps on a 60 Hz TV, such as a Fire TV 4K Max, Diana suggested dropping to 60 even though every frame was shown, which raised latency. Now it only does so when the device drops part of what arrives from the PC.
+
+### See which version you have
+- *Settings → Other → Version* shows the Diana number, the same one as in Releases (for example, "Diana 207 · 20.2.6 (57)"). It used to say the same in every version. The report has it too.
+
 ### Your help matters a lot, and it's always optional
 - Anonymous stats (*Settings → Other*, off by default) and reports (speech-bubble button) are very important to make Diana run better on more devices, even if it already runs well for you.
 - They never hold your IP, PC name or games, and you see the whole report before it is sent.

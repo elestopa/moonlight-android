@@ -262,7 +262,7 @@
 \n
 \nIntenta deshabilitar el modo HDR, cambiar la resolución de la transmisión, o cambiar la resolución de pantalla del PC anfitrión.</string>
     <string name="resolution_prefix_native_landscape">(Panorama)</string>
-    <string name="summary_checkbox_reduce_refresh_rate">Una frecuencia de pantalla menor ahorra batería a cambio de algo más de latencia.</string>
+    <string name="summary_checkbox_reduce_refresh_rate">Ahorra batería: con vídeo a 60 fps, una pantalla de 120 Hz se queda en 60 Hz, con algo más de retardo. Solo cuenta si «Ritmo de fotogramas» está en «Equilibrado». «Equilibrado con limitador de FPS» y «Preferir mayor fluidez» ya reducen los Hz siempre; los demás modos, nunca.</string>
     <string name="title_checkbox_reduce_refresh_rate">Permitir reducción de la tasa de refresco</string>
     <string name="title_full_range">Forzar vídeo de rango completo (experimental)</string>
     <string name="summary_full_range">Si tu pantalla no muestra bien el rango completo, perderás detalle en zonas muy claras y muy oscuras.</string>

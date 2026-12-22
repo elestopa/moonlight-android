@@ -392,9 +392,11 @@ public final class SessionStats {
      * shown 45-48 fps, with the same ~11 ms latency as at 60. Those numbers alone can't tell a PC
      * that renders ~50 fps from a phone that drops frames, so this compares the frames received
      * with the frames shown: only when most of the requested frames arrive (the PC keeps up) and
-     * clearly fewer reach the screen does it suggest 60 fps. A screen that reported less than the
-     * stream's rate (a phone at 60 Hz) also gets the suggestion, with its own message. The bitrate
-     * follows the frame rate on its own while the user hasn't set one. Pure logic, unit tested.
+     * clearly fewer reach the screen does it suggest 60 fps. If the screen also reported less than
+     * the stream's rate (a phone at 60 Hz), the suggestion has its own message. A 60 Hz screen on
+     * its own is no reason to drop to 60: a Fire TV Stick 4K Max takes all 120 fps, and there they
+     * lower the latency (measured in a game: ~34 ms at 120, ~61 ms at 60). The bitrate follows the
+     * frame rate on its own while the user hasn't set one. Pure logic, unit tested.
      */
     static FpsAdvice decideFps(List<Session> history) {
         if (history.isEmpty()) {
@@ -432,6 +434,10 @@ public final class SessionStats {
         if (!pcKeepsUp) {
             return null;
         }
+        if (median(ratio) > DEVICE_DROPS_RATIO) {
+            // What arrives gets shown, also on a 60 Hz screen: more fps still means less latency
+            return null;
+        }
         // Most sessions with a known refresh rate say the screen ran below the stream
         if (hz.size() * 2 > rx.size()) {
             float hzMed = median(hz);
@@ -440,9 +446,8 @@ public final class SessionStats {
                         FpsAdvice.CAUSE_SCREEN, Math.round(hzMed));
             }
         }
-        boolean deviceDrops = median(ratio) <= DEVICE_DROPS_RATIO;
         // At 60 it must still be a real gain: what is shown now is below 60
-        if (deviceDrops && shownMed < 60) {
+        if (shownMed < 60) {
             return new FpsAdvice(last.fps, 60, Math.round(rxMed), Math.round(shownMed),
                     FpsAdvice.CAUSE_DEVICE, -1);
         }

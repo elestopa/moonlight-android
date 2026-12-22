@@ -287,7 +287,7 @@
     <string name="title_unlock_fps">Unlock all possible frame rates</string>
     <string name="summary_unlock_fps">Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can\'t support it</string>
     <string name="title_checkbox_reduce_refresh_rate">Allow refresh rate reduction</string>
-    <string name="summary_checkbox_reduce_refresh_rate">Lower display refresh rates can save power at the expense of some additional video latency</string>
+    <string name="summary_checkbox_reduce_refresh_rate">Saves battery: with 60 fps video, a 120 Hz screen stays at 60 Hz, with slightly more latency. Only applies when \"Video frame pacing\" is \"Balanced\". \"Balanced with FPS limit\" and \"Prefer smoothest video\" always lower the refresh rate; the other modes never do.</string>
     <string name="title_checkbox_disable_warnings">Disable warning messages</string>
     <string name="summary_checkbox_disable_warnings">Disable on-screen connection warning messages while streaming</string>
     <string name="title_disable_frame_drop">Never drop frames</string>

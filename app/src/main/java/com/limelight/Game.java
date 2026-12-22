@@ -1511,8 +1511,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private boolean isRefreshRateGoodMatch(float refreshRate) {
-        return refreshRate >= prefConfig.fps &&
-                Math.round(refreshRate) % prefConfig.fps <= 3;
+        return com.limelight.utils.SurfaceFrameRate.isGoodMatch(refreshRate, prefConfig.fps);
     }
 
     private boolean shouldIgnoreInsetsForResolution(int width, int height) {
@@ -4157,22 +4156,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         surfaceCreated = true;
 
-        // Android will pick the lowest matching refresh rate for a given frame rate value, so we want
-        // to report the true FPS value if refresh rate reduction is enabled. We also report the true
-        // FPS value if there's no suitable matching refresh rate. In that case, Android could try to
-        // select a lower refresh rate that avoids uneven pull-down (ex: 30 Hz for a 60 FPS stream on
-        // a display that maxes out at 50 Hz).
-        if (mayReduceRefreshRate() || desiredRefreshRate < prefConfig.fps) {
-            desiredFrameRate = prefConfig.fps;
-        }
-        else {
-            // Otherwise, we will pretend that our frame rate matches the refresh rate we picked in
-            // prepareDisplayForRendering(). This will usually be the highest refresh rate that our
-            // frame rate evenly divides into, which ensures the lowest possible display latency.
-            desiredFrameRate = desiredRefreshRate;
-        }
+        desiredFrameRate = com.limelight.utils.SurfaceFrameRate.choose(prefConfig.fps, desiredRefreshRate,
+                getWindowManager().getDefaultDisplay().getRefreshRate(), mayReduceRefreshRate(),
+                com.limelight.utils.DeviceClass.isTv(this));
 
-        // Tell the OS about our frame rate to allow it to adapt the display refresh rate appropriately
+        // Tell the OS about our frame rate to allow it to adapt the display refresh rate appropriately.
+        // This must be the only setFrameRate() call on this surface: a later one replaces it.
+        LimeLog.info("Surface frame rate: " + desiredFrameRate);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // We want to change frame rate even if it's not seamless, since prepareDisplayForRendering()
             // will not set the display mode on S+ if it only differs by the refresh rate. It depends
