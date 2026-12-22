@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_codec_test">Test the codecs on this device</string>
+    <string name="summary_codec_test">Plays a test video in HEVC, AV1 and H.264, measures each one and says if changing codec is worth it. Takes 1 minute and doesn\'t need the PC.</string>
+    <string name="codec_test_intro">You will see the same video three times, about 16 seconds each. Don\'t touch anything until the result shows.\n\nNothing changes unless you choose it at the end.</string>
+    <string name="codec_test_start">Start</string>
+    <string name="codec_test_running">%1$d of %2$d: %3$s</string>
+    <string name="codec_test_best">Best here: %1$s</string>
+    <string name="codec_test_keep_title">Your codec already works well (%1$s): leave it as it is</string>
+    <string name="codec_test_why_not_working">You use %1$s now, which doesn\'t work on this device.</string>
+    <string name="codec_test_why_loses">You use %1$s now, which loses %2$s%% of the frames here.</string>
+    <string name="codec_test_why_fps">You use %1$s now, which shows %2$s fps here; %3$s shows %4$s.</string>
+    <string name="codec_test_why_slower">You use %1$s now, which takes %2$s ms longer than %3$s here.</string>
+    <string name="codec_test_row">%1$s: %2$s ms to decode (slowest 5%%: over %3$s ms) · %4$s fps shown · %5$s%% lost</string>
+    <string name="codec_test_row_none">%1$s: this device has no hardware decoder for it</string>
+    <string name="codec_test_row_failed">%1$s: the decoder failed</string>
+    <string name="codec_test_explain">Measured at 1080p and %1$d fps, with your low latency settings. Less than 3 ms is not worth a change. This measures speed, not picture quality: if you see wrong colours while playing, try another codec.</string>
+    <string name="codec_test_none_keeps_up">No codec keeps up at 1080p and %1$d fps on this device; this one loses the fewest frames. Try a lower frame rate.</string>
+    <string name="codec_test_av1_pc">AV1 also needs a PC graphics card that encodes it (GeForce RTX 40, Radeon RX 7000, Intel Arc or newer).</string>
+    <string name="codec_test_resolution">You play above 1080p, so times will be higher there.</string>
+    <string name="codec_test_none_title">The test couldn\'t be done</string>
+    <string name="codec_test_none">No codec worked on this device. Nothing was changed.</string>
+    <string name="codec_test_use">Use %1$s</string>
+    <string name="codec_test_keep">Leave it as it is</string>
+    <string name="codec_test_applied">Video codec: %1$s</string>
+</resources>

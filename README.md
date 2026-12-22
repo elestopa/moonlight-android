@@ -1,10 +1,10 @@
-# Diana
+# Lunimbo
 
 [Español](README.es.md) · **English**
 
-Diana is a Moonlight build for Android focused on two things: **the lowest possible latency** and **coming already tuned for your device**. It is tested on MediaTek Dimensity phones, Android TV, Google TV and Fire TV, with **Apollo** on the PC.
+Lunimbo is a Moonlight build for Android focused on two things: **the lowest possible latency** and **coming already tuned for your device**. It is tested on MediaTek Dimensity phones, Android TV, Google TV and Fire TV, with **Apollo** on the PC.
 
-Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Diana**. It installs separately (package `com.limelight.noirdebug`), so it can live alongside Moonlight or Artemis.
+Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. It installs separately (package `com.limelight.lunimbo`), so it can live alongside Moonlight or Artemis.
 
 **[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/elestopa/moonlight-android/issues/new/choose)
 
@@ -20,20 +20,22 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 8. [Measured](#measured)
 9. [What's new](#whats-new)
 10. [Bugs or new devices](#bugs-or-new-devices)
-11. [Anonymous stats](#anonymous-stats)
-12. [Credits](#credits)
-13. [Support Diana](#support-diana)
+11. [Help with data from your device](#help-with-data-from-your-device)
+12. [Anonymous stats](#anonymous-stats)
+13. [Credits](#credits)
+14. [Support Lunimbo](#support-lunimbo)
 
-> **Your help matters a lot.** Every phone and every TV behaves differently, and we can't test them all. If you like, tick *Settings → Other → Send anonymous stats* and send a report with the speech-bubble button, even if it runs well. It's always optional: Diana works the same if you send nothing. [What is sent and what isn't](#anonymous-stats).
+> **Your help matters a lot.** Every phone and every TV behaves differently, and we can't test them all. If you like, tick *Settings → Other → Send anonymous stats* and send a report with the speech-bubble button, even if it runs well. It's always optional: Lunimbo works the same if you send nothing. [How to help, what is sent and what isn't](#help-with-data-from-your-device).
 
 ---
 
 ## Install
 
-- **One APK for everything:** `diana.apk` works on phones, tablets, Android TV, Google TV and Fire TV (32 and 64 bits, including 32-bit systems like the Fire TV 4K Max).
+- **One APK for everything:** `lunimbo.apk` works on phones, tablets, Android TV, Google TV and Fire TV (32 and 64 bits, including 32-bit systems like the Fire TV 4K Max).
 - **TV, Google TV or Fire TV:** install **Downloader**, allow it to install apps and enter code **8141310**. It always gets the latest version.
-- **Phone or tablet:** download [`diana.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/diana.apk) (or get it from [Releases](https://github.com/elestopa/moonlight-android/releases/latest)).
-- **Updating:** Diana tells you when there's a new version and updates from inside the app (**Update** button), keeping settings and pairing. If you come from an old Diana signed with another key, uninstall it once and pair again.
+- **Phone or tablet:** download [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) (or get it from [Releases](https://github.com/elestopa/moonlight-android/releases/latest)).
+- **Updating:** Lunimbo tells you when there's a new version and updates from inside the app (**Update** button), keeping settings and pairing. If you come from Diana, see the note below.
+- **Coming from Diana?** Lunimbo is its new name. It installs as a separate app (package `com.limelight.lunimbo`) and, when you open it, brings over your paired PCs and settings; then you can uninstall Diana. If your Diana was too old to hand them over, pair again.
 
 Then have a look at the [key settings](#key-settings).
 
@@ -42,10 +44,10 @@ Then have a look at the [key settings](#key-settings).
 ## Key settings
 
 - **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
-- **Recommended settings.** On first launch Diana detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
+- **Recommended settings.** On first launch Lunimbo detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
 - **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* only on Realtek TVs like TCL, where it works better with display sync.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
-- **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Diana warns you and takes you to *Force stop*.
+- **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Lunimbo warns you and takes you to *Force stop*.
 
 Still stuttering? It's almost always the Wi‑Fi: see [Network and router](#network-and-router-if-it-stutters).
 
@@ -59,25 +61,25 @@ For powerful PCs. The TV stays at 60 Hz, so **it doesn't look smoother: it lower
 
 | Where | Setting |
 |---|---|
-| Diana | *Unlock all possible frame rates* → **120 fps**, *Prefer lowest latency* |
+| Lunimbo | *Unlock all possible frame rates* → **120 fps**, *Prefer lowest latency* |
 | Apollo | *Virtual Desktop* (virtual display) |
 | Game | 120 fps cap, Reflex on and the GPU below 95 % |
 | If it can't reach 120 | Lower the graphics or DLSS, or try 2x frame generation (FG) |
 
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
-- **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Diana at 60, loads the GPU and doesn't lower the latency.
-- **The TV's decoder has to keep up too.** A TCL with a Realtek chip (4K at 60 Hz) can't handle 1440p at 120: latency goes above 200 ms and the picture glitches. 1440p at 60 in *Balanced* works well there.
-- **Change the fps with the game and the session closed.** With a game open, Diana keeps the fps it started with.
+- **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
+- **The TV's decoder has to keep up too.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) the decoder can't keep up at 1440p120: latency goes up to 230-300 ms. 1440p at 60 in *Balanced* works well there.
+- **Change the fps with the game and the session closed.** With a game open, Lunimbo keeps the fps it started with.
 
-Measured on a Fire TV 4K Max with *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):
+Measured at the developer's home, on a single device of each kind: a Fire TV 4K Max with HEVC and *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):
 
-| Diana | Game | Arrival → display | GPU |
+| Lunimbo | Game | Arrival → display | GPU |
 |---|---|---|---|
 | 60 fps | 60 cap | ~60 ms | 82 % |
 | 60 fps | 120 cap | ~62 ms | 99 % |
 | **120 fps** | **120 cap + 2x FG** | **~34 ms** | 97 % |
 
-This is one PC and one game, and it doesn't include the latency FG adds. Try it with your gamepad and keep whatever feels more direct.
+On that same Fire TV, AV1 gave 71 ms: use HEVC. This is one PC and one game, and it doesn't include the latency FG adds. Try it with your gamepad and keep whatever feels more direct.
 
 [↑ Contents](#contents)
 
@@ -85,7 +87,7 @@ This is one PC and one game, and it doesn't include the latency FG adds. Try it 
 
 ## On the PC: which host to use
 
-- **Recommended: [Apollo](https://github.com/ClassicOldSong/Apollo).** It's what I use and test Diana with: it has a virtual display and is light on the GPU.
+- **Recommended: [Apollo](https://github.com/ClassicOldSong/Apollo).** It's what I use and test Lunimbo with: it has a virtual display and is light on the GPU.
 - **Compatible:** [Sunshine](https://github.com/LizardByte/Sunshine), without a virtual display, and [Vibepollo](https://github.com/Nonary/Vibepollo), a fork of Apollo that had the same latency on my PC but used more GPU.
 
 [↑ Contents](#contents)
@@ -152,7 +154,7 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 
 ## Measured
 
-| Device | Before | With Diana |
+| Device | Before | With Lunimbo |
 |---|---|---|
 | Fire TV 4K Max | ~105 ms | ~60 ms (lowest latency); [~34 ms at 120 fps](#120-fps-on-60-hz-tvs) |
 | TCL TV (Realtek) | ~77 ms | ~54 ms (Balanced + display sync) |
@@ -177,7 +179,7 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 **For playing**
 - Per-game settings: long-press a game to change its resolution, fps, bitrate, codec and frame pacing.
 - Optimized configurations for your device: you see what changes before applying it.
-- Diana learns from your sessions and suggests the fastest frame pacing.
+- Lunimbo learns from your sessions and suggests the fastest frame pacing.
 - Automatic reconnect after a short network drop, without going back to the menu.
 - Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
 - Lighter one-line stats.
@@ -201,41 +203,53 @@ Full details in the [changelog](CHANGELOG.md).
 
 *Settings → Other → Send a report* (or the speech-bubble button on the main screen) sends a report in two presses, with no account: you see the whole text before it is sent. You can also open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 
+## Help with data from your device
+
+Real data from each model helps improve the recommended settings. It is **always optional**, and you don't need a GitHub account or any other.
+
+1. **Turn on the stats:** *Settings → Other → Send anonymous stats to improve Lunimbo*.
+2. **Play as usual**, ideally for 10 minutes or more.
+3. **If something goes wrong, send a report:** *Settings → Other → Send a report*, or the speech-bubble button on the main screen. You see the whole text before sending it, and you get a code in case you want to mention it.
+
+Below is [what is sent and what isn't](#anonymous-stats) in each case.
+
+[↑ Contents](#contents)
+
 ## Anonymous stats
 
-**Optional, unticked by default, and very important to improve Diana:** they show what works and what fails on each model. If you tick the box, each session sends model, chip, versions, settings and measurements (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
+**Optional, unticked by default, and very important to improve Lunimbo:** they show what works and what fails on each model. If you tick the box, each session sends model, chip, versions, settings and measurements (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
-**Reports are separate.** They are only sent if you press *Send* after seeing the text: model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Diana takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Diana, and they are deleted after 90 days.
+**Reports are separate.** They are only sent if you press *Send* after seeing the text: model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
 
 ## Credits
 
-Diana exists thanks to the work of many people. Its code comes, in this order, from:
+Lunimbo exists thanks to the work of many people. Its code comes, in this order, from:
 
 | Project | Authors | What it brings |
 |---|---|---|
 | [Moonlight for Android](https://github.com/moonlight-stream/moonlight-android) (originally *Limelight*) | Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy and the [Moonlight contributors](https://github.com/moonlight-stream/moonlight-android/graphs/contributors) | The foundation: streaming protocol, decoding, controllers, pairing |
 | [Artemis](https://github.com/ClassicOldSong/moonlight-android) (`noir` branch) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), with contributions from [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) and others | Virtual display, OTP pairing, keyboard and trackpad, profiles, Apollo integration |
-| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR and CPU affinity. **Diana is a direct fork of this repo** |
+| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR and CPU affinity. **Lunimbo is a direct fork of this repo** |
 
-On the PC, Diana works with [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong), [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
+On the PC, Lunimbo works with [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong), [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
 
-**License:** [GNU GPL v3](LICENSE.txt), inherited from Moonlight. Every author's copyright notices are kept; Diana's changes are released under the same license. The credits are also in the app, under *Settings → About → Credits and license*.
+**License:** [GNU GPL v3](LICENSE.txt), inherited from Moonlight. Every author's copyright notices are kept; Lunimbo's changes are released under the same license. The credits are also in the app, under *Settings → About → Credits and license*.
 
 Thank you all!
 
 [↑ Contents](#contents)
 
-## Support Diana
+## Support Lunimbo
 
-Hi, I'm elestopa. I started Diana because I wanted to play from my PC on my phone and my TVs with the lowest latency possible. Thank you so much for using it 💙
+Hi, I'm elestopa. I started Lunimbo because I wanted to play from my PC on my phone and my TVs with the lowest latency possible. Thank you so much for using it 💙
 
-Diana is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and using it and telling me how it runs already helps a lot.
+Lunimbo is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and using it and telling me how it runs already helps a lot. If donations come to cover the Google developer account, I will publish Lunimbo on the Play Store.
 
 To be fully transparent:
-- **How Diana is made:** I'm not an Android developer. I build it with AI help (Claude) and test it on my own devices. If you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/issues/new/choose) and I'll fix it.
-- **The money comes to me, elestopa, personally.** It helps me spend more time on Diana and buy test devices. It doesn't go to the original projects.
+- **How Lunimbo is made:** I'm not an Android developer. I build it with AI help (Claude) and test it on my own devices. If you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/issues/new/choose) and I'll fix it.
+- **The money comes to me, elestopa, personally.** It helps me spend more time on Lunimbo and buy test devices. It doesn't go to the original projects.
 - **Donating gives you nothing extra:** no features, no priority, no advantage. It's never linked to the [anonymous stats](#anonymous-stats) either.
 
-**The credit for the foundation belongs to others.** Diana is an unofficial fork and wouldn't exist without [Moonlight](https://github.com/moonlight-stream/moonlight-android), [Artemis](https://github.com/ClassicOldSong/moonlight-android), [Artemide](https://github.com/derflacco/moonlight-android), [Apollo](https://github.com/ClassicOldSong/Apollo) and [Sunshine](https://github.com/LizardByte/Sunshine). Support them too: a star, a good bug report or some code. Of their repos, the only one I've seen asking for donations is Sunshine, through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
+**The credit for the foundation belongs to others.** Lunimbo is an unofficial fork and wouldn't exist without [Moonlight](https://github.com/moonlight-stream/moonlight-android), [Artemis](https://github.com/ClassicOldSong/moonlight-android), [Artemide](https://github.com/derflacco/moonlight-android), [Apollo](https://github.com/ClassicOldSong/Apollo) and [Sunshine](https://github.com/LizardByte/Sunshine). Support them too: a star, a good bug report or some code. Of their repos, the only one I've seen asking for donations is Sunshine, through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
 
 [↑ Contents](#contents)

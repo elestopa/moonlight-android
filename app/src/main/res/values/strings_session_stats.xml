@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_session_advice">Suggest settings after playing</string>
-    <string name="summary_session_advice">Diana keeps the latency and frame rate of each session on this device and tells you when another option would be clearly faster. Nothing is sent.</string>
-    <string name="title_anonymous_stats">Send anonymous stats to improve Diana</string>
-    <string name="summary_anonymous_stats">Optional, and a great help: it shows us what works and what fails on each model. Sent after each session: device model and chip, Android and Diana versions, video and decoder settings, latency, frame rate, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home. And at most one note a day that Diana was used (version and device type), to count installs in use. Never your IP, PC name, games or any ID.</string>
+    <string name="summary_session_advice">Lunimbo keeps the latency and frame rate of each session on this device and tells you when another option would be clearly faster. Nothing is sent.</string>
+    <string name="title_anonymous_stats">Send anonymous stats to improve Lunimbo</string>
+    <string name="summary_anonymous_stats">Optional, and a great help: it shows us what works and what fails on each model. Sent after each session: device model and chip, Android and Lunimbo versions, video and decoder settings, latency, frame rate, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home. And at most one note a day that Lunimbo was used (version and device type), to count installs in use. Never your IP, PC name, games or any ID.</string>
     <string name="title_stats_tester">This is a test device</string>
-    <string name="summary_stats_tester">For Diana\'s development: its sends don\'t count in the public summary.</string>
+    <string name="summary_stats_tester">For Lunimbo\'s development: its sends don\'t count in the public summary.</string>
     <string name="title_clear_session_stats">Forget saved measurements</string>
     <string name="summary_clear_session_stats">Deletes the session history kept on this device.</string>
     <string name="session_stats_cleared">Measurements deleted</string>
     <string name="session_advice_title">There is a faster option</string>
     <string name="session_advice_measured">With \"%1$s\" your sessions here had about %2$d ms of latency. With \"%3$s\" they had about %4$d ms, %5$d ms less, just as smooth.\n\nSwitch to \"%3$s\"?</string>
-    <string name="session_advice_try">With \"%1$s\" your sessions here have about %2$d ms of latency. On this device Diana recommends \"%3$s\", which usually lowers it a lot.\n\nTry \"%3$s\"? You can change it back in Settings.</string>
+    <string name="session_advice_try">With \"%1$s\" your sessions here have about %2$d ms of latency. On this device Lunimbo recommends \"%3$s\", which usually lowers it a lot.\n\nTry \"%3$s\"? You can change it back in Settings.</string>
     <string name="session_advice_fps_title">This device can\'t keep up with %1$d fps</string>
     <string name="session_advice_fps">In your last sessions at %1$d fps about %2$d fps arrived from the PC, but the screen showed only %3$d: this device dropped the rest. At %4$d fps it can show them all, and the automatic bitrate adjusts on its own.\n\nSwitch to %4$d fps? You can change it back in Settings.</string>
     <string name="session_advice_fps_screen">In your last sessions at %1$d fps the screen was running at %2$d Hz: about %3$d fps arrived from the PC but only %4$d were shown. If your phone has a 120 Hz option in its display settings, turn it on. Otherwise, at %5$d fps nothing is lost, latency drops a little and the automatic bitrate adjusts on its own.\n\nSwitch to %5$d fps? You can change it back in Settings.</string>

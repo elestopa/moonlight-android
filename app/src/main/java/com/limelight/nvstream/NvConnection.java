@@ -94,19 +94,47 @@ public class NvConnection {
         return new SecureRandom().nextInt();
     }
 
+    // stop() can arrive at any point of start(): before the connection is allowed to begin, while
+    // it is being established, after it failed or once it is running.
+    private final Object stateLock = new Object();
+    private boolean stopRequested;
+    private boolean holdsConnection; // We own the connectionAllowed permit
+
     public void stop() {
+        synchronized (stateLock) {
+            stopRequested = true;
+            if (!holdsConnection) {
+                // It didn't get to start (start() will notice and give up) or it already ended
+                return;
+            }
+        }
+
         // Interrupt any pending connection. This is thread-safe.
         MoonBridge.interruptConnection();
 
         // Moonlight-core is not thread-safe with respect to connection start and stop, so
         // we must not invoke that functionality in parallel.
         synchronized (MoonBridge.class) {
+            synchronized (stateLock) {
+                if (!holdsConnection) {
+                    // The attempt failed while we waited, so there's nothing left to stop
+                    return;
+                }
+                holdsConnection = false;
+            }
+
             MoonBridge.stopConnection();
             MoonBridge.cleanupBridge();
         }
 
         // Now a pending connection can be processed
         connectionAllowed.release();
+    }
+
+    private boolean isStopRequested() {
+        synchronized (stateLock) {
+            return stopRequested;
+        }
     }
 
     // Cached result of resolveServerAddress() so connection type detection doesn't
@@ -602,6 +630,10 @@ public class NvConnection {
                 int tryCount = 0;
 
                 do {
+                    if (isStopRequested()) {
+                        return;
+                    }
+
                     boolean retry = false;
                     try {
                         if (!startApp()) {
@@ -655,9 +687,25 @@ public class NvConnection {
                     return;
                 }
 
+                synchronized (stateLock) {
+                    if (stopRequested) {
+                        // The user left while we were talking to the PC
+                        connectionAllowed.release();
+                        return;
+                    }
+                    holdsConnection = true;
+                }
+
                 // Moonlight-core is not thread-safe with respect to connection start and stop, so
                 // we must not invoke that functionality in parallel.
                 synchronized (MoonBridge.class) {
+                    synchronized (stateLock) {
+                        if (!holdsConnection) {
+                            // stop() got here first and already released the semaphore
+                            return;
+                        }
+                    }
+
                     MoonBridge.setupBridge(videoDecoderRenderer, audioRenderer, connectionListener);
                     int ret = MoonBridge.startConnection(context.serverAddress.address,
                             context.serverAppVersion, context.serverGfeVersion, context.rtspSessionUrl,
@@ -676,6 +724,9 @@ public class NvConnection {
                         // LiStartConnection() failed, so the caller is not expected
                         // to stop the connection themselves. We need to release their
                         // semaphore count for them.
+                        synchronized (stateLock) {
+                            holdsConnection = false;
+                        }
                         connectionAllowed.release();
                         return;
                     }

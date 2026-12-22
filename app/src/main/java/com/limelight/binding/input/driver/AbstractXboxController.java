@@ -19,7 +19,7 @@ public abstract class AbstractXboxController extends AbstractController {
     protected final UsbDeviceConnection connection;
 
     private Thread inputThread;
-    private boolean stopped;
+    private volatile boolean stopped;
 
     protected UsbEndpoint inEndpt, outEndpt;
 
@@ -146,11 +146,13 @@ public abstract class AbstractXboxController extends AbstractController {
     }
 
     public void stop() {
-        if (stopped) {
-            return;
+        // The input thread and the main thread can both get here when it is unplugged
+        synchronized (this) {
+            if (stopped) {
+                return;
+            }
+            stopped = true;
         }
-
-        stopped = true;
 
         // Cancel any rumble effects
         rumble((short)0, (short)0);

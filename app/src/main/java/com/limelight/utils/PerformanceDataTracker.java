@@ -149,7 +149,7 @@ public class PerformanceDataTracker {
                         .append(", ").append(e.optString(FIELD_BITRATE)).append(" Mbps")
                         .append(e.optString(FIELD_CODEC))
                         .append(", ").append(e.optString(FIELD_FRAME_PACING))
-                        .append(", Diana ").append(e.optString(FIELD_APP_VERSION)).append('\n');
+                        .append(", Lunimbo ").append(e.optString(FIELD_APP_VERSION)).append('\n');
                 for (String line : e.optString(FIELD_STATS_LOG).split("\n")) {
                     sb.append("    ").append(line).append('\n');
                 }

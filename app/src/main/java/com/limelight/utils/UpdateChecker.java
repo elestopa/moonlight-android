@@ -299,6 +299,12 @@ public class UpdateChecker {
         release.pageUrl = json.optString("html_url", null);
         release.notes = extractNotes(json.optString("body", ""));
         release.packageName = PackageMigration.packageFromNotes(json.optString("body", null));
+        // Built from a branch older than the rename: its APK is the old package, not an update for us
+        if (context.getPackageName().equals(PackageMigration.NEW_PACKAGE) &&
+                !PackageMigration.NEW_PACKAGE.equals(release.packageName)) {
+            LimeLog.info("UpdateChecker: build " + build + " still has the old package, ignored");
+            return null;
+        }
         pickApkForThisDevice(context, json.optJSONArray("assets"), release);
         return release;
     }
@@ -390,6 +396,8 @@ public class UpdateChecker {
 
     // One APK for every device since diana-N > 169. Older releases only have the two old names:
     // diana-tv.apk was universal (armeabi-v7a + arm64-v8a), so it is the safe fallback anywhere.
+    // Releases since the rename also carry it as lunimbo.apk; diana.apk stays for the older apps.
+    static final String APK_NAMED = "lunimbo.apk";
     static final String APK_UNIVERSAL = "diana.apk";
     static final String APK_TV = "diana-tv.apk";
     static final String APK_MOBILE = "diana-movil.apk";
@@ -406,8 +414,8 @@ public class UpdateChecker {
                 }
             }
         }
-        return has64BitArm ? new String[] {APK_UNIVERSAL, APK_TV, APK_MOBILE}
-                : new String[] {APK_UNIVERSAL, APK_TV};
+        return has64BitArm ? new String[] {APK_NAMED, APK_UNIVERSAL, APK_TV, APK_MOBILE}
+                : new String[] {APK_NAMED, APK_UNIVERSAL, APK_TV};
     }
 
     private static void pickApkForThisDevice(Context context, JSONArray assets, Release release) {

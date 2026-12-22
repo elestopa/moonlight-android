@@ -6,6 +6,28 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Diana is now called Lunimbo
+- Same project and same app, new name: "Diana" was already the name of Artemis's debug builds, which was confusing.
+- Android installs it as a separate app (package `com.limelight.lunimbo`). When you open it, it brings over your paired PCs and settings and offers to uninstall Diana.
+- If you tried Lunimbo 219, where the bitrate and other settings went back to automatic, this version recovers the ones from Diana when you open it and keeps what you changed afterwards.
+- You need to allow installing unknown apps again and pin your game shortcuts again, because they belonged to the old app.
+- Downloader code 8141310 stays the same.
+
+### Crashes and bugs fixed
+- **Gamepad LED:** on Android 12 or later, with gamepads that have a color LED (such as PlayStation ones), Diana could crash if the game changed the color just as the gamepad disconnected or the session ended.
+- **Leaving while it connects:** if you went back before seeing the picture, the connection could stay alive in the background and leave the next session waiting. It is now cancelled.
+- **Mouse with the gamepad:** the B button (right click) can be held down. With *Snappy Input* on it stayed pressed, and clicks stopped working if a gamepad disconnected.
+- **Trackpad:** after a double tap, the first two-finger gesture moved the cursor instead of scrolling.
+- **Two gamepads as the same player:** sticks and triggers were mixed wrongly if both were moved at once.
+- **Picture-in-picture:** Diana could crash with very wide video, such as 32:9.
+- Fixed other rare crashes when a gamepad disconnects or when leaving a screen, and small memory leaks in long sessions.
+
+### True 4K on the NVIDIA Shield and other TV boxes
+- When streaming at 4K, Diana could output 4096x2160 (cinema 4K) over HDMI instead of 3840x2160 if the TV supports it. It happened on the NVIDIA Shield and other boxes, and on some of them the stream failed to start. It now stays at 3840x2160.
+
+### One-minute codec test
+- *Settings → Test the codecs on this device*, below *Video codec*: plays a test video in HEVC, AV1 and H.264, measures decoding time, frames shown and frames lost, and says if your codec is already fine, or which one works better and why. It doesn't need the PC and only changes the setting if you want. The result also goes in the report.
+
 ### Better on other phones, tablets and TVs (MediaTek and more)
 - **Screen refresh rate (Android 11 or later):** Diana asked for the right refresh rate and then replaced it with a weaker request, which Android only honours if the change can't be noticed. Now only the right one is made: on phones and tablets a 60 fps stream uses 120 Hz if the screen has it (less latency, a bit more battery), and a TV at 50 Hz can move to 60 if its settings allow matching the frame rate.
 - **Less latency or more battery?** Your choice. By default Diana goes for the lowest latency: with 60 fps video it asks for 120 Hz, although you won't see more frames. To save battery, set *Video frame pacing* to *Balanced* and turn on *Allow refresh rate reduction*: the screen stays at 60 Hz. That checkbox only applies to *Balanced*; *Balanced with FPS limit* and *Prefer smoothest video* always lower the refresh rate. The setting now explains this.

@@ -257,6 +257,8 @@ public class TrackpadContext implements TouchContext {
             conn.sendMouseButtonDown(buttonIndex);
             conn.sendMouseButtonUp(buttonIndex);
             isClickPending = false;
+            // Otherwise the next gesture would be taken as part of this double click
+            isDblClickPending = false;
             confirmedDrag = false;
         }
         else if (confirmedDrag) {

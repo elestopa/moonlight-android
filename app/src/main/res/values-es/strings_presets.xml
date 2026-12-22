@@ -23,7 +23,7 @@
     <string name="presets_note_tcl_sound">En tu TCL, pon el sonido en «Estándar». El modo «Inteligente» puede causar tirones.</string>
     <string name="presets_note_firetv_smoother">En el Fire TV, «Equilibrado» se midió con unos 45 ms más de retardo que «Menor latencia».</string>
     <string name="presets_note_firetv_game_mode">Pon la tele en modo Juego a mano: este Fire TV no puede pedírselo solo.</string>
-    <string name="presets_note_firetv_tv">En la tele, quita el suavizado de movimiento y el sonido «Inteligente» si los tiene. Si el sonido va retrasado, pon el sonido de Diana en estéreo.</string>
+    <string name="presets_note_firetv_tv">En la tele, quita el suavizado de movimiento y el sonido «Inteligente» si los tiene. Si el sonido va retrasado, pon el sonido de Lunimbo en estéreo.</string>
     <string name="presets_pacing_latency">Menor latencia</string>
     <string name="presets_pacing_balanced">Equilibrado</string>
 </resources>

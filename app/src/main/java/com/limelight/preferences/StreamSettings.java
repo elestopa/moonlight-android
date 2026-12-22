@@ -944,7 +944,7 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_app_version");
             if (_pref != null) {
                 // The build number is the one in the release name (diana-N); the other two rarely change
-                _pref.setSummary("Diana " + BuildConfig.DIANA_BUILD + " · " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
+                _pref.setSummary("Lunimbo " + BuildConfig.DIANA_BUILD + " · " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
                 // Plain clickable Preference: reachable and pressable with a TV remote's D-pad and OK
                 final int[] presses = {0};
                 final Toast[] lastToast = {null};
@@ -1014,6 +1014,14 @@ public class StreamSettings extends AppCompatActivity {
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
                     OptimizedPresetsDialog.show(requireActivity(), this::reloadSettings);
+                    return true;
+                });
+            }
+
+            _pref = findPreference("pref_codec_test");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    startActivityForResult(new Intent(requireActivity(), CodecTestActivity.class), CODEC_TEST_CODE);
                     return true;
                 });
             }
@@ -1088,7 +1096,7 @@ public class StreamSettings extends AppCompatActivity {
                     android.widget.ScrollView scroll = new android.widget.ScrollView(requireActivity());
                     scroll.addView(text);
                     new android.app.AlertDialog.Builder(requireActivity())
-                            .setTitle(getString(R.string.title_credits) + " · Diana " + BuildConfig.DIANA_BUILD)
+                            .setTitle(getString(R.string.title_credits) + " · Lunimbo " + BuildConfig.DIANA_BUILD)
                             .setView(scroll)
                             .setPositiveButton(android.R.string.ok, null)
                             .show();
@@ -1245,6 +1253,7 @@ public class StreamSettings extends AppCompatActivity {
         int EXPORT_SETTINGS_CODE = 1003;
         int IMPORT_SETTINGS_CODE = 1004;
         int FULL_RANGE_TEST_CODE = 1005;
+        int CODEC_TEST_CODE = 1006;
 
         private void onSettingsImported() {
             Toast.makeText(getActivity(), getString(R.string.settings_imported), Toast.LENGTH_LONG).show();
@@ -1258,6 +1267,18 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            if (requestCode == CODEC_TEST_CODE) {
+                String codec = resultCode == Activity.RESULT_OK && data != null ?
+                        data.getStringExtra(CodecTestActivity.EXTRA_CODEC) : null;
+                ListPreference codecPref = findPreference(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING);
+                if (codec != null && codecPref != null) {
+                    // Through the preference so the list updates and the active profile is written
+                    codecPref.setValue(codec);
+                    Toast.makeText(getActivity(), getString(R.string.codec_test_applied, codecPref.getEntry()),
+                            Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
             if (requestCode == FULL_RANGE_TEST_CODE) {
                 if (resultCode == Activity.RESULT_OK && data != null) {
                     boolean fullRange = data.getBooleanExtra(FullRangeTestActivity.EXTRA_FULL_RANGE, false);

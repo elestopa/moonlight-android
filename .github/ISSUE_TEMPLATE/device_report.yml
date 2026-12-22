@@ -1,15 +1,15 @@
 name: "Device report / Informe de dispositivo"
-description: "Tell us how Diana runs on your device / Cuéntanos qué tal va Diana en tu dispositivo"
+description: "Tell us how Lunimbo runs on your device / Cuéntanos qué tal va Lunimbo en tu dispositivo"
 title: "[Device]: "
 labels: ["device-report"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks! These reports help us tune Diana's defaults for each device (phones, Android TV, Google TV, Fire TV).
+        Thanks! These reports help us tune Lunimbo's defaults for each device (phones, Android TV, Google TV, Fire TV).
         **Tip:** in the app, go to *Settings → Misc → Report for GitHub*. It fills most of this form for you, and you can read it before sending.
 
-        ¡Gracias! Estos informes nos ayudan a ajustar Diana para cada dispositivo (móviles, Android TV, Google TV, Fire TV).
+        ¡Gracias! Estos informes nos ayudan a ajustar Lunimbo para cada dispositivo (móviles, Android TV, Google TV, Fire TV).
         **Consejo:** en la app, ve a *Ajustes → Otros → Informe para GitHub*. Rellena casi todo el formulario y puedes leerlo antes de enviarlo.
 
         ⚠️ Do not paste IP addresses, host names, DDNS addresses, pairing certificates or logs with keys. / No pegues IPs, nombres de equipo, direcciones DDNS, certificados ni logs con claves.
@@ -37,7 +37,7 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: "Diana version / Versión de Diana"
+      label: "Lunimbo version / Versión de Lunimbo"
       placeholder: "e.g. 20.2.6"
     validations:
       required: true

@@ -142,17 +142,18 @@ android {
             buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
             buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
             buildConfigField "String", "STATS_URL", "\"${dianaStatsUrl}\""
-            applicationIdSuffix ".noirdebug"
-            resValue "string", "app_label", "Diana"
-            resValue "string", "app_label_root", "Diana (Root)"
-            resValue "string", "app_label_game", "Diana (Game)"
+            applicationIdSuffix ".lunimbo.debug"
+            resValue "string", "app_label", "Lunimbo"
+            resValue "string", "app_label_root", "Lunimbo (Root)"
+            resValue "string", "app_label_game", "Lunimbo (Game)"
 
             minifyEnabled false // Disabled in debug to avoid R8 stripping JNI classes
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        // Diana publishes this build type (optimized with R8, not debuggable). It keeps the
-        // package name and signing key of the earlier debug releases (com.limelight.noirdebug,
-        // Diana key) so it installs over them and keeps settings and pairing.
+        // Lunimbo publishes this build type (optimized with R8, not debuggable) as
+        // com.limelight.lunimbo, signed with the same "Diana" key as always. Before the rename it was
+        // Diana, com.limelight.noirdebug (from Artemis "noir"); utils.PackageMigration moves those
+        // installs over with their paired PCs and settings. Debug builds are a separate app.
         release {
             // Without the Diana key (forks, local PCs) sign with the local debug key so the APK
             // still installs; it just won't update over published Diana builds.
@@ -160,10 +161,10 @@ android {
             buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
             buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
             buildConfigField "String", "STATS_URL", "\"${dianaStatsUrl}\""
-            applicationIdSuffix ".noirdebug"
-            resValue "string", "app_label", "Diana"
-            resValue "string", "app_label_root", "Diana (Root)"
-            resValue "string", "app_label_game", "Diana (Game)"
+            applicationIdSuffix ".lunimbo"
+            resValue "string", "app_label", "Lunimbo"
+            resValue "string", "app_label_root", "Lunimbo (Root)"
+            resValue "string", "app_label_game", "Lunimbo (Game)"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

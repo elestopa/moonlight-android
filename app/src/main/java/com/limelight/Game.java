@@ -59,6 +59,7 @@ import com.limelight.utils.IdleDisconnect;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.ReconnectPolicy;
 import com.limelight.utils.SpinnerDialog;
+import com.limelight.utils.Uhd4kMode;
 import com.limelight.utils.UiHelper;
 
 import android.annotation.SuppressLint;
@@ -1009,9 +1010,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
+    private DisplayManager.DisplayListener externalDisplayListener;
+
     private void listenForExternalDisplayRemoval() {
         DisplayManager displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
-        displayManager.registerDisplayListener(new DisplayManager.DisplayListener() {
+        externalDisplayListener = new DisplayManager.DisplayListener() {
             @Override
             public void onDisplayAdded(int displayId) {
             }
@@ -1027,7 +1030,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             @Override
             public void onDisplayChanged(int displayId) {
             }
-        }, null);
+        };
+        displayManager.registerDisplayListener(externalDisplayListener, null);
     }
 
     private void handleDisplayRemoved() {
@@ -1303,13 +1307,26 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         int top = viewLocation[1];
         int width = view.getWidth();
         int height = view.getHeight();
-        Rational aspectRatio = new Rational(width, height);
-        hint = new Rect(left, top, left + width, top + height);
+        PictureInPictureParams.Builder builder = new PictureInPictureParams.Builder();
 
-        PictureInPictureParams.Builder builder =
-                new PictureInPictureParams.Builder()
-                        .setAspectRatio(aspectRatio)
-                        .setSourceRectHint(hint);
+        // The view has no size until the first layout
+        if (width > 0 && height > 0) {
+            // Android throws IllegalArgumentException outside 1:2.39 - 2.39:1 (e.g. 32:9 streams)
+            Rational aspectRatio;
+            if (width > height * 2.38f) {
+                aspectRatio = new Rational(238, 100);
+            }
+            else if (height > width * 2.38f) {
+                aspectRatio = new Rational(100, 238);
+            }
+            else {
+                aspectRatio = new Rational(width, height);
+            }
+            hint = new Rect(left, top, left + width, top + height);
+
+            builder.setAspectRatio(aspectRatio)
+                    .setSourceRectHint(hint);
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setAutoEnterEnabled(autoEnter);
@@ -1364,8 +1381,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             else {
                 LimeLog.warning("SemWindowManager.getInstance() returned null");
             }
-        } catch (ClassNotFoundException | NoSuchMethodException | InvocationTargetException |
-                 IllegalAccessException e) {
+        } catch (ClassNotFoundException e) {
+            // Not a Samsung device
+        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
             e.printStackTrace();
         }
     }
@@ -1558,6 +1576,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             LimeLog.info("Current display mode: "+bestMode.getPhysicalWidth()+"x"+
                     bestMode.getPhysicalHeight()+"x"+bestMode.getRefreshRate());
 
+            float bestUhdHz = 0;
+            for (Display.Mode mode : currentDisplay.getSupportedModes()) {
+                if (mode.getPhysicalWidth() == Uhd4kMode.WIDTH && mode.getPhysicalHeight() == Uhd4kMode.HEIGHT) {
+                    bestUhdHz = Math.max(bestUhdHz, mode.getRefreshRate());
+                }
+            }
+
             for (Display.Mode candidate : currentDisplay.getSupportedModes()) {
                 boolean refreshRateReduced = candidate.getRefreshRate() < bestMode.getRefreshRate();
                 boolean resolutionReduced = candidate.getPhysicalWidth() < bestMode.getPhysicalWidth() ||
@@ -1570,6 +1595,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 if (candidate.getPhysicalWidth() > 4096 && prefConfig.width <= 4096) {
                     // Avoid resolutions options above 4K to be safe
+                    continue;
+                }
+
+                if (Uhd4kMode.isNeedlesslyWide(candidate.getPhysicalWidth(), candidate.getRefreshRate(),
+                        prefConfig.width, prefConfig.height, bestUhdHz)) {
+                    // A 4K stream is 3840x2160, not 4096x2160
                     continue;
                 }
 
@@ -1807,6 +1838,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             idleDisconnect.stop();
         }
 
+        if (externalDisplayListener != null) {
+            ((DisplayManager) getSystemService(Context.DISPLAY_SERVICE)).unregisterDisplayListener(externalDisplayListener);
+            externalDisplayListener = null;
+        }
         if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
 
         if (controllerHandler != null) {
@@ -3669,12 +3704,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // This does network I/O, so don't do it on the main thread.
         // While reconnecting the ports are known to work, and the test is slow without a network.
         final boolean reconnecting = ReconnectPolicy.insideWindow(firstDropAt(), SystemClock.elapsedRealtime());
-        final int portTestResult = reconnecting ? MoonBridge.ML_TEST_RESULT_INCONCLUSIVE :
+        // It's pointless too if the user already left, and it would hold up the next connection.
+        final int portTestResult = reconnecting || isFinishing() ? MoonBridge.ML_TEST_RESULT_INCONCLUSIVE :
                 MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
 
         if (errorCode == 0 && portFlags != 0 && (portTestResult == MoonBridge.ML_TEST_RESULT_INCONCLUSIVE || portTestResult == 0)) {
             if (!reconnecting) {
-                spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
+                runOnUiThread(() -> {
+                    if (spinner != null) {
+                        spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
+                    }
+                });
             }
             // Cancelled with Back: don't keep trying behind the user's back
             return !isFinishing();
@@ -4002,6 +4042,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     spinner = null;
                 }
 
+                if (!connecting) {
+                    // The user left just as it connected: stopConnection() is already ending it
+                    return;
+                }
+
                 connected = true;
                 remoteStream = conn.isRemoteConnection();
                 connecting = false;
@@ -4137,6 +4182,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             UiHelper.notifyStreamConnecting(Game.this);
 
             decoderRenderer.setRenderTarget(holder.getSurface());
+            // From here on, leaving must cancel the attempt (see stopConnection())
+            connecting = true;
             conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx),
                     decoderRenderer, Game.this);
         }

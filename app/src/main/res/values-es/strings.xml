@@ -140,7 +140,7 @@
     <string name="nettest_text_success">Tu red parece no estar bloqueando Moonlight. Si aun tienes problemas de conexión, comprueba la configuración del firewall de tu PC.
 \n
 \nSi estas intentado transmitir mediante Internet, instala en tu pc la Moonlight Internet Hosting Tool y ejecuta el Internet Streaming Tester incluido para comprobar la conexión de tu PC a internet.</string>
-    <string name="nettest_text_blocked">La red a la que está conectado este aparato bloquea a Diana. Jugar por Internet puede no funcionar mientras sigas en esta red. Puertos bloqueados:</string>
+    <string name="nettest_text_blocked">La red a la que está conectado este aparato bloquea a Lunimbo. Jugar por Internet puede no funcionar mientras sigas en esta red. Puertos bloqueados:</string>
     <string name="pair_already_in_progress">Emparejamiento ya en progreso</string>
     <string name="resolution_prefix_native_fullscreen">Pantalla Completa Nativa</string>
     <string name="title_audio_config_list">Sonido envolvente</string>
@@ -207,7 +207,7 @@
     <string name="summary_audio_config_list">Automático usa 5.1 si la tele o la barra de sonido lo aceptan por HDMI; si no, estéreo. También puedes forzar estéreo, 5.1 o 7.1.</string>
     <string name="title_checkbox_vibrate_fallback">Vibrar el dispositivo si el mando no puede</string>
     <string name="summary_checkbox_enable_audiofx">Deja que los efectos de sonido del sistema funcionen durante la transmisión. Puede añadir algo de latencia al audio.</string>
-    <string name="summary_checkbox_usb_bind_all">Usa el driver USB de Diana para todos los mandos compatibles, aunque el sistema ya los reconozca.</string>
+    <string name="summary_checkbox_usb_bind_all">Usa el driver USB de Lunimbo para todos los mandos compatibles, aunque el sistema ya los reconozca.</string>
     <string name="summary_checkbox_mouse_emulation">Mantén pulsado Start (Menú) para pasar el mando a modo ratón.</string>
     <string name="title_checkbox_mouse_nav_buttons">Activar los botones atrás y adelante del ratón</string>
     <string name="title_unlock_fps">Mostrar todas las opciones de fps</string>
@@ -309,12 +309,12 @@
     <string name="miracast_notice_open_settings">Abrir</string>
     <string name="miracast_notice_dont_show">No avisar más</string>
     <!-- New version notice (UpdateChecker) -->
-    <string name="update_available_title">Nueva versión de Diana</string>
+    <string name="update_available_title">Nueva versión de Lunimbo</string>
     <string name="update_available_message">Está disponible %1$s (tienes la %2$d). ¿La descargas ahora? Android te pedirá instalarla encima de esta, conservando tus ajustes.</string>
     <string name="update_available_download">Descargar</string>
     <string name="update_available_later">Más tarde</string>
     <string name="update_available_skip">Omitir esta versión</string>
-    <!-- Diana: textos que faltaban -->
+    <!-- Lunimbo: textos que faltaban -->
     <string name="menu_button">Menú</string>
     <string name="quick_menu_title">Menú rápido</string>
     <string name="configuration_mode_move_buttons">Modo mover botones</string>
@@ -365,12 +365,12 @@
     <string name="summary_prevent_packet_loss">Prueba a activarlo si tu dispositivo pierde paquetes sin motivo aparente.</string>
     <string name="title_special_key_help">Ayuda de teclas personalizadas</string>
     <string name="summary_special_key_help">Cómo configurar teclas especiales personalizadas</string>
-    <string name="summary_performance_link">Rendimiento de otros dispositivos.\nDatos gestionados por la comunidad, no por Diana.</string>
+    <string name="summary_performance_link">Rendimiento de otros dispositivos.\nDatos gestionados por la comunidad, no por Lunimbo.</string>
     <string name="title_performance_link">Panel de rendimiento</string>
     <string name="pacing_warp">Warp Drive (experimental)</string>
     <string name="pacing_warp2">Warp 2 (experimental)</string>
-    <string name="keyboard_service_label">Teclado físico de Diana</string>
-    <string name="accessibility_description_text">Solo se usa cuando el sistema intercepta atajos del teclado físico. Algunos sistemas reservan atajos y no llegan al PC. Diana no lee lo que escribes ni recoge contraseñas, números de tarjeta ni otros datos privados.</string>
+    <string name="keyboard_service_label">Teclado físico de Lunimbo</string>
+    <string name="accessibility_description_text">Solo se usa cuando el sistema intercepta atajos del teclado físico. Algunos sistemas reservan atajos y no llegan al PC. Lunimbo no lee lo que escribes ni recoge contraseñas, números de tarjeta ni otros datos privados.</string>
     <string name="game_menu_toggle_keyboard">Mostrar teclado</string>
     <string name="game_menu_toggle_hud">Mostrar/ocultar estadísticas</string>
     <string name="game_menu_toggle_floating_button">Mostrar/ocultar botón flotante</string>
@@ -435,9 +435,9 @@
     <string name="summary_share_performance_logs">Abre el informe con tu registro de rendimiento dentro. Lo ves antes de enviarlo.</string>
     <string name="title_share_performance_logs_button">Enviar registro de rendimiento</string>
     <string name="title_software_update">Actualizaciones</string>
-    <string name="summary_software_update">Diana, de elestopa. Abre Releases en GitHub para ver la última versión</string>
+    <string name="summary_software_update">Lunimbo, de elestopa. Abre Releases en GitHub para ver la última versión</string>
     <string name="title_follow_update">Seguir actualizaciones</string>
-    <string name="summary_follow_update">Sigue las actualizaciones de Diana con Obtainium</string>
+    <string name="summary_follow_update">Sigue las actualizaciones de Lunimbo con Obtainium</string>
     <string name="title_special_key_layout">Distribución de teclas especiales</string>
     <string name="title_show_virtual_key">Mostrar teclas virtuales</string>
     <string name="summary_show_virtual_key">Muestra una capa de teclas especiales en la pantalla táctil.\nUsan la misma opacidad que el mando en pantalla.</string>
@@ -486,7 +486,7 @@
     <string name="title_touchpad_sensitivity_y">Sensibilidad del panel táctil (eje Y)</string>
     <string name="summary_touchpad_sensitivity_y">Para el modo panel táctil y el control con teclas especiales.\nAmbos comparten el valor, pero pueden responder distinto.</string>
     <string name="title_device_rumble">Vibrar en el dispositivo</string>
-    <string name="summary_device_rumble">Actívalo si no te convence la vibración del mando conectado.\nNo funciona si fuerzas el driver USB de Diana</string>
+    <string name="summary_device_rumble">Actívalo si no te convence la vibración del mando conectado.\nNo funciona si fuerzas el driver USB de Lunimbo</string>
     <string name="title_clear_default_special_button">Quitar teclas especiales por defecto</string>
     <string name="summary_clear_default_special_button">Quita los comandos integrados del menú Atrás y usa solo los que importes.</string>
     <string name="title_trackpad_sensitivity_x">Sensibilidad del trackpad X</string>
@@ -683,14 +683,14 @@
     <string name="title_export_settings">Exportar ajustes</string>
     <string name="summary_export_settings">Guarda en un archivo todos los ajustes, perfiles, controles en pantalla y teclas. Los PCs emparejados no se incluyen.</string>
     <string name="title_import_settings">Importar ajustes</string>
-    <string name="summary_import_settings">Carga un archivo exportado con Diana. Sustituye los ajustes actuales.</string>
+    <string name="summary_import_settings">Carga un archivo exportado con Lunimbo. Sustituye los ajustes actuales.</string>
     <string name="settings_exported">Ajustes exportados</string>
     <string name="settings_exported_to">Este dispositivo no tiene selector de archivos. Ajustes guardados en %1$s</string>
     <string name="settings_imported">Ajustes importados</string>
     <string name="settings_import_no_picker">Este dispositivo no tiene selector de archivos. Copia el archivo a %1$s y vuelve a intentarlo.</string>
     <string name="title_wol_url">Encender por Internet: URL de ayuda (opcional)</string>
-    <string name="summary_wol_url">La forma más fiable de encender el PC desde fuera. Dirección de un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi…) que enciende el PC por Diana, por ejemplo http://100.64.0.5:8123/api/webhook/diana-encender. Diana le manda la MAC del PC. Déjalo vacío si no lo usas.</string>
-    <string name="summary_ull_no_effect">No cambia nada en este dispositivo: su decodificador no tiene el modo de baja latencia de Android 11, así que Diana ya le envía siempre las claves del fabricante.</string>
+    <string name="summary_wol_url">La forma más fiable de encender el PC desde fuera. Dirección de un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi…) que enciende el PC por Lunimbo, por ejemplo http://100.64.0.5:8123/api/webhook/diana-encender. Lunimbo le manda la MAC del PC. Déjalo vacío si no lo usas.</string>
+    <string name="summary_ull_no_effect">No cambia nada en este dispositivo: su decodificador no tiene el modo de baja latencia de Android 11, así que Lunimbo ya le envía siempre las claves del fabricante.</string>
     <string name="toast_hdr_display_unsupported">Esta pantalla no admite HDR10</string>
     <string name="toast_hdr_needs_android7">HDR necesita Android 7.0 o superior</string>
     <string name="toast_hdr_decoder_unsupported">El decodificador no admite el perfil HDR10</string>
@@ -725,8 +725,8 @@
     <!-- Ajustes > Acerca de: créditos a los proyectos de origen -->
     <string name="category_about">Acerca de</string>
     <string name="title_credits">Créditos y licencia</string>
-    <string name="summary_credits">Los proyectos y las personas que han hecho posible Diana</string>
-    <string name="credits_text">Diana existe gracias al trabajo de mucha gente. Es un fork de:\n\n• Moonlight para Android (antes Limelight), de Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy y los colaboradores de Moonlight.\ngithub.com/moonlight-stream/moonlight-android\n\n• Artemis (la rama \"noir\"), de ClassicOldSong (Yukino Song), con aportaciones de Janyger, tobitege y otros.\ngithub.com/ClassicOldSong/moonlight-android\n\n• Artemide, de DerFlacco (IlFlacco): ajustes para MediaTek y AV1, LFR y afinidad de CPU. Diana parte de este fork.\ngithub.com/derflacco/moonlight-android\n\nEn el PC funciona con Apollo (de ClassicOldSong) y Sunshine (de LizardByte).\ngithub.com/ClassicOldSong/Apollo\ngithub.com/LizardByte/Sunshine\n\nLicencia: GNU GPL v3, heredada de Moonlight. Se mantiene el copyright de cada autor. Código fuente: github.com/elestopa/moonlight-android\n\nApoyo: Diana es gratis y lo seguirá siendo. ¡Muchísimas gracias por usarla! Si te ha alegrado las partidas y te apetece invitarme a un café, puedes hacerlo aquí (totalmente voluntario): https://paypal.me/elestopa\nPara ser transparente: el dinero me llega a mí, elestopa, como persona, no a Moonlight, Artemis, Apollo ni Sunshine. Lo uso para las horas que le dedico a Diana y para aparatos de prueba. Donar no desbloquea nada ni da ventajas, y no tiene nada que ver con las estadísticas anónimas.\nDiana es un fork no oficial, sin relación con Moonlight, Artemis ni Apollo, pero sin ellos no existiría. ¡Gracias por estar aquí!</string>
+    <string name="summary_credits">Los proyectos y las personas que han hecho posible Lunimbo</string>
+    <string name="credits_text">Lunimbo existe gracias al trabajo de mucha gente. Es un fork de:\n\n• Moonlight para Android (antes Limelight), de Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy y los colaboradores de Moonlight.\ngithub.com/moonlight-stream/moonlight-android\n\n• Artemis (la rama \"noir\"), de ClassicOldSong (Yukino Song), con aportaciones de Janyger, tobitege y otros.\ngithub.com/ClassicOldSong/moonlight-android\n\n• Artemide, de DerFlacco (IlFlacco): ajustes para MediaTek y AV1, LFR y afinidad de CPU. Lunimbo parte de este fork.\ngithub.com/derflacco/moonlight-android\n\nEn el PC funciona con Apollo (de ClassicOldSong) y Sunshine (de LizardByte).\ngithub.com/ClassicOldSong/Apollo\ngithub.com/LizardByte/Sunshine\n\nLicencia: GNU GPL v3, heredada de Moonlight. Se mantiene el copyright de cada autor. Código fuente: github.com/elestopa/moonlight-android\n\nApoyo: Lunimbo es gratis y lo seguirá siendo. ¡Muchísimas gracias por usarla! Si te ha alegrado las partidas y te apetece invitarme a un café, puedes hacerlo aquí (totalmente voluntario): https://paypal.me/elestopa\nPara ser transparente: el dinero me llega a mí, elestopa, como persona, no a Moonlight, Artemis, Apollo ni Sunshine. Lo uso para las horas que le dedico a Lunimbo y para aparatos de prueba. Donar no desbloquea nada ni da ventajas, y no tiene nada que ver con las estadísticas anónimas.\nDiana es un fork no oficial, sin relación con Moonlight, Artemis ni Apollo, pero sin ellos no existiría. ¡Gracias por estar aquí!</string>
     <!-- Cambio de paquete com.limelight.noirdebug -> com.limelight.lunimbo (utils.PackageMigration) -->
     <string name="migration_title">Diana ahora se llama Lunimbo</string>
     <string name="migration_imported">Diana ahora se llama Lunimbo y se ha instalado como app nueva. Se han traído tus PCs emparejados y tus ajustes de la antigua.\n\nYa puedes desinstalar la Diana antigua: no recibirá más actualizaciones.</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="updater_available_message">Build %1$s is available (installed: %2$d). Diana downloads it and Android asks you to confirm the install. Your settings and paired PCs are kept, and the downloaded file is deleted afterwards.</string>
+    <string name="updater_available_message">Build %1$s is available (installed: %2$d). Lunimbo downloads it and Android asks you to confirm the install. Your settings and paired PCs are kept, and the downloaded file is deleted afterwards.</string>
     <string name="updater_whats_new">What\'s new:</string>
-    <string name="updater_testing_title">New Diana test build</string>
+    <string name="updater_testing_title">New Lunimbo test build</string>
     <string name="updater_testing_warning">This is a test build: it may have bugs. To get only finished versions, set Settings > Update channel > Stable.</string>
     <string name="title_update_channel">Update channel</string>
     <string-array name="update_channel_names">
@@ -17,17 +17,17 @@
     <string name="updater_downloading">Downloading update…</string>
     <string name="updater_installing">Download done. Confirm the install on the next screen.</string>
     <string name="updater_checking">Checking for updates…</string>
-    <string name="updater_up_to_date">You have the latest Diana version.</string>
+    <string name="updater_up_to_date">You have the latest Lunimbo version.</string>
     <string name="updater_check_failed">Couldn\'t check for updates. Check the internet connection and try again.</string>
-    <string name="updater_pref_summary">Check now and install the latest Diana version from the app</string>
+    <string name="updater_pref_summary">Check now and install the latest Lunimbo version from the app</string>
 
-    <string name="updater_permission_title">Allow Diana to install updates</string>
-    <string name="updater_permission_message">Android needs your OK, only once, so Diana can install its own updates. Press \"Open settings\", turn Diana on and press Back to return here: the update continues on its own.</string>
-    <string name="updater_permission_steps_firetv">If the list doesn\'t open: Settings > My Fire TV > Developer options > Install unknown apps > Diana: On.</string>
-    <string name="updater_permission_steps_tv">If the list doesn\'t open: Settings > Apps > Security &amp; restrictions > Unknown sources > Diana: On (on older TVs: Settings > Security &amp; restrictions > Unknown sources).</string>
+    <string name="updater_permission_title">Allow Lunimbo to install updates</string>
+    <string name="updater_permission_message">Android needs your OK, only once, so Lunimbo can install its own updates. Press \"Open settings\", turn Lunimbo on and press Back to return here: the update continues on its own.</string>
+    <string name="updater_permission_steps_firetv">If the list doesn\'t open: Settings > My Fire TV > Developer options > Install unknown apps > Lunimbo: On.</string>
+    <string name="updater_permission_steps_tv">If the list doesn\'t open: Settings > Apps > Security &amp; restrictions > Unknown sources > Lunimbo: On (on older TVs: Settings > Security &amp; restrictions > Unknown sources).</string>
     <string name="updater_permission_steps_phone">On the screen that opens, turn on \"Allow from this source\".</string>
     <string name="updater_permission_open">Open settings</string>
-    <string name="updater_permission_manual">Open Settings and allow Diana to install unknown apps.</string>
+    <string name="updater_permission_manual">Open Settings and allow Lunimbo to install unknown apps.</string>
 
     <string name="updater_error_title">Couldn\'t update</string>
     <string name="updater_no_space">Not enough free space for the update. Free about %1$d MB (for example, uninstall an app you don\'t use) and try again.</string>
@@ -35,18 +35,18 @@
     <string name="updater_error_corrupt">The download arrived damaged and was deleted. Try again.</string>
     <string name="updater_error_install">Android didn\'t install the update: %1$s</string>
     <string name="updater_error_storage">Not enough space to install the update. Free some space and try again.</string>
-    <string name="updater_error_signature">This Diana is signed with a different key from the official builds, so Android won\'t update it. Uninstall it and install the latest version once (Downloader code 8141310 on TV).</string>
-    <string name="updater_reinstall_title">Reinstall Diana once</string>
-    <string name="updater_reinstall_message">%1$s is available, but this Diana was installed from an older build signed with a different key, and Android won\'t install the update on top of it. You need to uninstall it and install the new one once. Paired PCs and settings are lost, so you\'ll pair again with the PIN. From then on Diana updates itself.</string>
+    <string name="updater_error_signature">This copy of Lunimbo is signed with a different key from the official builds, so Android won\'t update it. Uninstall it and install the latest version once (Downloader code 8141310 on TV).</string>
+    <string name="updater_reinstall_title">Reinstall Lunimbo once</string>
+    <string name="updater_reinstall_message">%1$s is available, but this copy of Lunimbo was installed from an older build signed with a different key, and Android won\'t install the update on top of it. You need to uninstall it and install the new one once. Paired PCs and settings are lost, so you\'ll pair again with the PIN. From then on Lunimbo updates itself.</string>
     <string name="updater_reinstall_how_tv">After uninstalling, open Downloader and enter the code 8141310.</string>
     <string name="updater_reinstall_how_phone">After uninstalling, download diana.apk from github.com/elestopa/moonlight-android/releases.</string>
     <string name="updater_reinstall_uninstall">Uninstall</string>
     <!-- Phones: daily check with a notification, and the button on the PC list -->
     <string name="updater_button">Update to %1$s</string>
-    <string name="updater_notification_channel">New Diana versions</string>
+    <string name="updater_notification_channel">New Lunimbo versions</string>
     <string name="updater_notification_text">%1$s is available (you have %2$d). Tap to update.</string>
     <string name="title_update_notifications">Notify new versions</string>
-    <string name="summary_update_notifications">Once a day, Diana checks for a new version and shows a notification, even if you don\'t open it. One small request a day: it barely uses battery.</string>
+    <string name="summary_update_notifications">Once a day, Lunimbo checks for a new version and shows a notification, even if you don\'t open it. One small request a day: it barely uses battery.</string>
     <string name="updater_confirm_title">Update ready</string>
     <string name="updater_confirm_message">The download is done. Press Install to open Android\'s install screen.</string>
     <string name="updater_confirm_install">Install</string>

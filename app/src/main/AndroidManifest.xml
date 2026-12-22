@@ -284,6 +284,14 @@
             android:resizeableActivity="true"
             android:theme="@style/AppTheme" />
 
+        <!-- configChanges: turning the phone must not restart the test -->
+        <activity
+            android:name=".preferences.CodecTestActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/AppTheme" />
+
         <!-- 无障碍 实体键盘 屏蔽某些快捷键 -->
         <service
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
