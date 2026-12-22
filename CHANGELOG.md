@@ -6,6 +6,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### See which version you have
+- *Settings → Other → Version* shows the Diana number, the same one as in Releases (for example, "Diana 207 · 20.2.6 (57)"). It used to say the same in every version.
+
 ### Your help matters a lot, and it's always optional
 - Anonymous stats (*Settings → Other*, off by default) and reports (speech-bubble button) are very important to make Diana run better on more devices, even if it already runs well for you.
 - They never hold your IP, PC name or games, and you see the whole report before it is sent.
