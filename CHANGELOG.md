@@ -6,6 +6,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### More useful reports
+- The report includes the network round trip to the PC, plus the received and shown fps of the last session, even if it was shorter than a minute. That tells apart network latency from device latency.
+- It no longer says "local network" when you play over the Internet or mobile data and leave with *Disconnect*. The anonymous stats are fixed too.
+- Sessions saved by older versions no longer say the decoder settings were off: they say they are unknown.
+
 ### Ready for the new name, Lunimbo
 - Diana will be renamed **Lunimbo** in a later version. This one already knows how to install it from *Update* and hand over your paired PCs and settings. Nothing else changes for now.
 

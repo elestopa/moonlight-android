@@ -491,6 +491,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // this device (they arrive but are dropped or not shown). Only the decode-unit thread writes.
     private volatile int sessRxFrames;
     private volatile long sessRxFirstNs, sessRxLastNs;
+    // Network round trip, sampled about once a second on the video thread
+    private volatile long sessRttSumMs;
+    private volatile int sessRttSamples, sessRttMaxMs;
     // Per-second histograms (1 fps bins) of the frames received and shown, whole stream. The
     // session averages above include menus and still scenes, where the PC sends little; the 90th
     // percentile of the one-second windows says what the PC and the screen really reach while the
@@ -2743,6 +2746,13 @@ if (preferLowerDelays) {
 
         // Flip stats windows roughly every second
         if (SystemClock.uptimeMillis() >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
+            long rttInfo = MoonBridge.getEstimatedRttInfo();
+            if (rttInfo != -1) {
+                int rttMs = (int) (rttInfo >> 32);
+                sessRttSumMs += rttMs;
+                sessRttMaxMs = Math.max(sessRttMaxMs, rttMs);
+                sessRttSamples++;
+            }
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
                 // Only copy the numbers here: this is the video thread. Text formatting, the
                 // traffic counters and the overlay update run on a low-priority thread.
@@ -3139,6 +3149,17 @@ if (preferLowerDelays) {
         int n = sessRxFrames;
         long ns = sessRxLastNs - sessRxFirstNs;
         return n >= 60 && ns > 0 ? (n - 1) * 1e9f / ns : -1f;
+    }
+
+    /** Average network round trip to the PC, whole stream; -1 if unknown. */
+    public int getSessionRttMs() {
+        int n = sessRttSamples;
+        return n > 0 ? Math.round((float) sessRttSumMs / n) : -1;
+    }
+
+    /** Highest of the once-a-second round trip samples; -1 if unknown. */
+    public int getSessionMaxRttMs() {
+        return sessRttSamples > 0 ? sessRttMaxMs : -1;
     }
 
     /** 90th percentile of the per-second received fps while video flows; -1 if too few windows. */
