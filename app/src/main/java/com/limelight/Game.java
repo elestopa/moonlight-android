@@ -59,6 +59,7 @@ import com.limelight.utils.IdleDisconnect;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.ReconnectPolicy;
 import com.limelight.utils.SpinnerDialog;
+import com.limelight.utils.Uhd4kMode;
 import com.limelight.utils.UiHelper;
 
 import android.annotation.SuppressLint;
@@ -1558,6 +1559,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             LimeLog.info("Current display mode: "+bestMode.getPhysicalWidth()+"x"+
                     bestMode.getPhysicalHeight()+"x"+bestMode.getRefreshRate());
 
+            float bestUhdHz = 0;
+            for (Display.Mode mode : currentDisplay.getSupportedModes()) {
+                if (mode.getPhysicalWidth() == Uhd4kMode.WIDTH && mode.getPhysicalHeight() == Uhd4kMode.HEIGHT) {
+                    bestUhdHz = Math.max(bestUhdHz, mode.getRefreshRate());
+                }
+            }
+
             for (Display.Mode candidate : currentDisplay.getSupportedModes()) {
                 boolean refreshRateReduced = candidate.getRefreshRate() < bestMode.getRefreshRate();
                 boolean resolutionReduced = candidate.getPhysicalWidth() < bestMode.getPhysicalWidth() ||
@@ -1570,6 +1578,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 if (candidate.getPhysicalWidth() > 4096 && prefConfig.width <= 4096) {
                     // Avoid resolutions options above 4K to be safe
+                    continue;
+                }
+
+                if (Uhd4kMode.isNeedlesslyWide(candidate.getPhysicalWidth(), candidate.getRefreshRate(),
+                        prefConfig.width, prefConfig.height, bestUhdHz)) {
+                    // A 4K stream is 3840x2160, not 4096x2160
                     continue;
                 }
 
