@@ -3,6 +3,7 @@ package com.limelight.preferences;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.MediaCodecInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Surface;
@@ -27,7 +28,8 @@ import java.util.Locale;
 
 /**
  * One-minute test of H.264, HEVC and AV1 on this device ({@link CodecBenchmark}). Shows the
- * measurements and offers to use the codec that worked best. Changes nothing by itself.
+ * measurements and, only if it is worth it, offers to change to the codec that worked best. Changes
+ * nothing by itself.
  */
 public class CodecTestActivity extends AppCompatActivity implements SurfaceHolder.Callback {
     public static final String EXTRA_CODEC = "codec"; // video_format_values
@@ -105,6 +107,25 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         return Math.max(30, Math.min(CodecBenchmark.MAX_FPS, Math.round(config.fps)));
     }
 
+    /**
+     * The codec a stream would use with the current setting. In automatic, the usual choice of
+     * MediaCodecDecoderRenderer: HEVC if its decoder is known to work well or for HDR, else H.264.
+     */
+    private static CodecBenchmark.Codec codecInUse(PreferenceConfiguration config) {
+        switch (config.videoFormat) {
+            case FORCE_AV1:
+                return CodecBenchmark.Codec.AV1;
+            case FORCE_HEVC:
+                return CodecBenchmark.Codec.HEVC;
+            case FORCE_H264:
+                return CodecBenchmark.Codec.H264;
+            default:
+                MediaCodecInfo hevc = MediaCodecHelper.findProbableSafeDecoder(CodecBenchmark.Codec.HEVC.mime, -1);
+                return hevc != null && (config.enableHdr || MediaCodecHelper.decoderIsWhitelistedForHevc(hevc))
+                        ? CodecBenchmark.Codec.HEVC : CodecBenchmark.Codec.H264;
+        }
+    }
+
     private void start() {
         final Surface target = surface;
         if (target == null || worker != null) {
@@ -145,7 +166,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                 LimeLog.warning("CodecTest: " + t);
             }
             if (!stop) {
-                save(getApplicationContext(), fps, results);
+                save(getApplicationContext(), fps, results, config);
                 runOnUiThread(() -> show(results, config, fps));
             }
         }, "CodecTest");
@@ -157,6 +178,9 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             return;
         }
         CodecBenchmark.Result best = CodecBenchmark.best(results);
+        CodecBenchmark.Codec inUse = codecInUse(config);
+        CodecBenchmark.Advice advice = CodecBenchmark.advice(results, inUse);
+        boolean keep = advice == CodecBenchmark.Advice.KEEP;
         StringBuilder sb = new StringBuilder();
         for (CodecBenchmark.Result r : results) {
             if (sb.length() > 0) {
@@ -179,10 +203,17 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             title.setText(R.string.codec_test_none_title);
             text.append(getString(R.string.codec_test_none));
         } else {
-            title.setText(getString(R.string.codec_test_best, best.codec.label));
+            if (keep && best.lostPercent() <= CodecBenchmark.MAX_LOST_PERCENT) {
+                title.setText(getString(R.string.codec_test_keep_title, inUse.label));
+            } else {
+                title.setText(getString(R.string.codec_test_best, best.codec.label));
+            }
+            if (!keep) {
+                text.append(reason(advice, find(results, inUse), best, inUse)).append("\n\n");
+            }
             text.append(getString(best.lostPercent() > CodecBenchmark.MAX_LOST_PERCENT
                     ? R.string.codec_test_none_keeps_up : R.string.codec_test_explain, fps));
-            if (best.codec == CodecBenchmark.Codec.AV1) {
+            if (!keep && best.codec == CodecBenchmark.Codec.AV1) {
                 text.append(' ').append(getString(R.string.codec_test_av1_pc));
             }
             if (config.height > CodecBenchmark.HEIGHT || config.width > CodecBenchmark.WIDTH) {
@@ -192,7 +223,11 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         message.setText(text);
         message.setVisibility(View.VISIBLE);
 
-        if (best != null) {
+        if (best != null && keep) {
+            action.setText(R.string.codec_test_keep);
+            action.setOnClickListener(v -> finish());
+            action.setVisibility(View.VISIBLE);
+        } else if (best != null) {
             action.setText(getString(R.string.codec_test_use, best.codec.label));
             action.setOnClickListener(v -> {
                 setResult(RESULT_OK, new Intent().putExtra(EXTRA_CODEC, best.codec.prefValue));
@@ -201,9 +236,35 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             action.setVisibility(View.VISIBLE);
         }
         close.setText(R.string.codec_test_keep);
-        close.setVisibility(View.VISIBLE);
+        close.setVisibility(best != null && keep ? View.GONE : View.VISIBLE);
         panel.setVisibility(View.VISIBLE);
         (best != null ? action : close).requestFocus();
+    }
+
+    private static CodecBenchmark.Result find(List<CodecBenchmark.Result> results, CodecBenchmark.Codec codec) {
+        for (CodecBenchmark.Result r : results) {
+            if (r.codec == codec) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    /** Why changing is worth it, compared with the codec in use. */
+    private String reason(CodecBenchmark.Advice advice, CodecBenchmark.Result current,
+                          CodecBenchmark.Result best, CodecBenchmark.Codec inUse) {
+        switch (advice) {
+            case LOSES_FRAMES:
+                return getString(R.string.codec_test_why_loses, inUse.label, number(current.lostPercent()));
+            case FEWER_FPS:
+                return getString(R.string.codec_test_why_fps, inUse.label, number(current.shownFps),
+                        best.codec.label, number(best.shownFps));
+            case SLOWER:
+                return getString(R.string.codec_test_why_slower, inUse.label, number(current.avgMs - best.avgMs),
+                        best.codec.label);
+            default:
+                return getString(R.string.codec_test_why_not_working, inUse.label);
+        }
     }
 
     private static String number(float v) {
@@ -212,13 +273,18 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
 
     // ---- For "Send a report" ----
 
-    private static void save(Context context, int fps, List<CodecBenchmark.Result> results) {
+    private static void save(Context context, int fps, List<CodecBenchmark.Result> results,
+                             PreferenceConfiguration config) {
         StringBuilder sb = new StringBuilder("- ")
                 .append(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()))
                 .append(", 1080p at ").append(fps).append(" fps\n");
         for (CodecBenchmark.Result r : results) {
             sb.append("- ").append(r.toLine()).append('\n');
         }
+        CodecBenchmark.Codec inUse = codecInUse(config);
+        sb.append("- In use: ").append(inUse.label)
+                .append(config.videoFormat == PreferenceConfiguration.FormatOption.AUTO ? " (automatic)" : "")
+                .append(", advice: ").append(CodecBenchmark.advice(results, inUse)).append('\n');
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit().putString(LAST_KEY, sb.toString()).apply();
     }

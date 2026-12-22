@@ -53,6 +53,35 @@ public class CodecBenchmarkTest {
                 result(CodecBenchmark.Codec.AV1, 50, 60, 800)));
     }
 
+    private static CodecBenchmark.Advice advice(CodecBenchmark.Codec inUse, CodecBenchmark.Result... results) {
+        return CodecBenchmark.advice(Arrays.asList(results), inUse);
+    }
+
+    @Test
+    public void adviceKeepsACodecThatIsAlreadyFine() {
+        // Measured on a Dimensity 8300 phone that uses AV1
+        CodecBenchmark.Result[] phone = {
+                result(CodecBenchmark.Codec.HEVC, 5.9f, 120, 1000),
+                result(CodecBenchmark.Codec.AV1, 6.9f, 120, 1000),
+                result(CodecBenchmark.Codec.H264, 5.7f, 120, 1000)};
+        for (CodecBenchmark.Codec codec : CodecBenchmark.Codec.values()) {
+            assertEquals(CodecBenchmark.Advice.KEEP, advice(codec, phone));
+        }
+    }
+
+    @Test
+    public void adviceSaysWhyToChange() {
+        CodecBenchmark.Result hevc = result(CodecBenchmark.Codec.HEVC, 6, 120, 1000);
+        assertEquals(CodecBenchmark.Advice.SLOWER, advice(CodecBenchmark.Codec.AV1,
+                hevc, result(CodecBenchmark.Codec.AV1, 21, 120, 1000)));
+        assertEquals(CodecBenchmark.Advice.LOSES_FRAMES, advice(CodecBenchmark.Codec.AV1,
+                hevc, result(CodecBenchmark.Codec.AV1, 6, 120, 950)));
+        assertEquals(CodecBenchmark.Advice.FEWER_FPS, advice(CodecBenchmark.Codec.AV1,
+                hevc, result(CodecBenchmark.Codec.AV1, 6, 60, 1000)));
+        assertEquals(CodecBenchmark.Advice.NOT_WORKING, advice(CodecBenchmark.Codec.AV1,
+                hevc, new CodecBenchmark.Result(CodecBenchmark.Codec.AV1)));
+    }
+
     @Test
     public void noDecoder() {
         assertNull(best(new CodecBenchmark.Result(CodecBenchmark.Codec.AV1)));
