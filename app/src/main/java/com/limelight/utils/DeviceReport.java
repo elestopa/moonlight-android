@@ -323,6 +323,11 @@ public final class DeviceReport {
         sb.append("\nHardware decoders:\n");
         appendDecoders(sb);
 
+        String codecTest = com.limelight.preferences.CodecTestActivity.lastResult(context);
+        if (!codecTest.isEmpty()) {
+            sb.append("\nCodec test:\n").append(codecTest);
+        }
+
         sb.append("\nSettings:\n");
         try {
             PreferenceConfiguration prefs = PreferenceConfiguration.readPreferences(context);

@@ -966,6 +966,11 @@
             android:summary="@string/summary_video_format"
             android:title="@string/title_video_format"
             app:iconSpaceReserved="false" />
+        <Preference
+            android:key="pref_codec_test"
+            android:summary="@string/summary_codec_test"
+            android:title="@string/title_codec_test"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_unlock_fps"
