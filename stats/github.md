@@ -6,12 +6,13 @@ Actualizado el 2026-12-22.
 
 ## Descargas
 
-**Total: 148** (73 de móvil, 59 de TV, 16 otras).
+**Total: 149** (73 de móvil, 60 de TV, 16 otras).
 
 | Versión | Publicada | Móvil | TV | Total |
 |---|---|---|---|---|
+| diana-206 | 2026-12-22 | 0 | 0 | 0 |
 | diana-201 | 2026-12-22 | 0 | 0 | 0 |
-| diana-198 | 2026-12-22 | 0 | 0 | 0 |
+| diana-198 | 2026-12-22 | 0 | 1 | 1 |
 | diana-195 | 2026-12-22 | 0 | 0 | 1 |
 | diana-193 | 2026-12-22 | 4 | 2 | 15 |
 | diana-186 | 2026-12-22 | 0 | 0 | 1 |
