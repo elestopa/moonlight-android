@@ -134,6 +134,7 @@ jobs:
           APK_DIR=app/build/outputs/apk/nonRoot_game/release
           # One APK for every device: diana.apk (armeabi-v7a + arm64-v8a), with a stable name so
           #   .../releases/latest/download/diana.apk always serves the newest stable build.
+          #   lunimbo.apk: same file under the current name, the one the README links to.
           # Old names, as byte-identical copies of diana.apk (same file, same sha256):
           #   diana-tv.apk:    the Downloader code 8141310 points to it, and Dianas up to diana-169
           #                    look for it on TVs. Keep it while Downloader points there.
@@ -142,6 +143,7 @@ jobs:
           N=$(ls "$APK_DIR"/*.apk | wc -l)
           if [ "$N" -ne 1 ]; then echo "Se esperaba 1 APK y hay $N"; ls "$APK_DIR"; exit 1; fi
           cp "$APK_DIR"/*.apk release/diana.apk
+          cp release/diana.apk release/lunimbo.apk
           cp release/diana.apk release/diana-tv.apk
           cp release/diana.apk release/diana-movil.apk
 
@@ -160,11 +162,11 @@ jobs:
           python3 -I .github/scripts/notas_version.py CHANGELOG.es.md release/changelog-anterior.md release/commits.txt > release/novedades.md
 
           if [ "$CANAL" = "pruebas" ]; then
-            TITLE="Diana ${BUILD} (pruebas)"
+            TITLE="Lunimbo ${BUILD} (pruebas)"
             AVISO="Versión de **pruebas**: solo la reciben los aparatos con *Ajustes → Canal de actualizaciones → Pruebas*."
             FLAGS="--prerelease --latest=false"
           else
-            TITLE="Diana ${BUILD}"
+            TITLE="Lunimbo ${BUILD}"
             AVISO="Versión estable."
             FLAGS="--latest"
           fi
@@ -175,17 +177,23 @@ jobs:
             echo
             echo "## Descargar"
             echo
-            echo "Diana ${BUILD} · ${AVISO} Rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
+            echo "Lunimbo ${BUILD} · ${AVISO} Rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
             echo
-            echo '- **Una sola APK para todo:** `diana.apk` (móvil, tablet, Android TV, Google TV y Fire TV; 32 y 64 bits: usa 64 bits si el sistema lo permite).'
+            echo '- **Una sola APK para todo:** `lunimbo.apk` (móvil, tablet, Android TV, Google TV y Fire TV; 32 y 64 bits: usa 64 bits si el sistema lo permite).'
             if [ "$CANAL" = "estable" ]; then
               echo '- **TV y Fire TV:** en la app *Downloader* escribe el código **8141310** (o abre `aftv.news/8141310` en un navegador).'
             fi
-            echo '- `diana-tv.apk` y `diana-movil.apk` son copias idénticas de `diana.apk`, para que las versiones antiguas se sigan actualizando solas.'
+            echo '- `diana.apk`, `diana-tv.apk` y `diana-movil.apk` son copias idénticas de `lunimbo.apk`, para que las versiones antiguas se sigan actualizando solas.'
+            echo
+            echo 'Lunimbo es el nombre nuevo de **Diana** (paquete `com.limelight.lunimbo`, antes `com.limelight.noirdebug`). Se instala como app aparte y se trae tus PCs y ajustes; luego puedes desinstalar Diana.'
+            echo
+            # The updater of the old com.limelight.noirdebug builds reads this marker
+            # (utils.PackageMigration) and installs the release as the new app instead of failing.
+            echo '<!-- diana-package: com.limelight.lunimbo -->'
           } > release/notes.md
           cat release/notes.md
           # shellcheck disable=SC2086
-          gh release create "diana-${BUILD}" release/diana.apk release/diana-tv.apk release/diana-movil.apk \
+          gh release create "diana-${BUILD}" release/lunimbo.apk release/diana.apk release/diana-tv.apk release/diana-movil.apk \
             --target "${GITHUB_SHA}" \
             --title "$TITLE" \
             --notes-file release/notes.md \

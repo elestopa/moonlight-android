@@ -144,7 +144,7 @@ public final class CrashLog {
             sb.append("- none saved\n");
         } else {
             sb.append("- ").append(time(p.getLong(KEY_TIME, 0)))
-                    .append(", Diana ").append(p.getString(KEY_VERSION, "?")).append('\n');
+                    .append(", Lunimbo ").append(p.getString(KEY_VERSION, "?")).append('\n');
             sb.append(sanitize(trace));
         }
 

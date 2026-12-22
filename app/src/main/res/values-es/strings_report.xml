@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_device_report">Enviar un informe</string>
-    <string name="summary_device_report">Cuéntanos qué tal va Diana en este aparato. Sin cuenta ni escribir nada, y ves todo antes de enviarlo.</string>
-    <string name="report_preview_intro">Esto es todo lo que lleva el informe: aparato, ajustes, tus últimas partidas (solo números) y, si algo va mal, los errores de la app. No incluye IPs, nombres del PC ni de juegos, correos, claves ni identificadores del dispositivo. Si pulsas Enviar, no se hace público: lo lee el desarrollador de Diana, con ayuda de Claude (una IA), solo para mejorar la app, y se borra a los 90 días.</string>
+    <string name="summary_device_report">Cuéntanos qué tal va Lunimbo en este aparato. Sin cuenta ni escribir nada, y ves todo antes de enviarlo.</string>
+    <string name="report_preview_intro">Esto es todo lo que lleva el informe: aparato, ajustes, tus últimas partidas (solo números) y, si algo va mal, los errores de la app. No incluye IPs, nombres del PC ni de juegos, correos, claves ni identificadores del dispositivo. Si pulsas Enviar, no se hace público: lo lee el desarrollador de Lunimbo, con ayuda de Claude (una IA), solo para mejorar la app, y se borra a los 90 días.</string>
     <string name="report_open_github">Abrir en GitHub</string>
     <string name="report_copy">Copiar</string>
     <string name="report_share">Compartir</string>
@@ -19,7 +19,7 @@
     <string name="report_sent_title">Informe enviado. ¡Gracias!</string>
     <string name="report_sent_tv">Ya lo tenemos: no hace falta que hagas nada más. Si quieres explicar algo, escanea esto y se abre GitHub con el código puesto.</string>
     <string name="report_sent_phone">Ya lo tenemos: no hace falta que hagas nada más.\n\nCódigo: %1$s\n\nSi quieres explicar algo, abre GitHub: el código ya va puesto.</string>
-    <string name="report_topic_title">¿Qué tal va Diana?</string>
+    <string name="report_topic_title">¿Qué tal va Lunimbo?</string>
     <!-- Same order as DeviceReport.TOPICS -->
     <string-array name="report_topics">
         <item>Va bien</item>
@@ -30,6 +30,6 @@
         <item>Otra cosa</item>
     </string-array>
     <string name="report_ask_title">¿Qué tal ha ido?</string>
-    <string name="report_ask_message">Si envías un informe, ayudas a mejorar Diana en aparatos como el tuyo. Son dos pulsaciones y lo ves todo antes de enviarlo.</string>
+    <string name="report_ask_message">Si envías un informe, ayudas a mejorar Lunimbo en aparatos como el tuyo. Son dos pulsaciones y lo ves todo antes de enviarlo.</string>
     <string name="report_ask_yes">Ver el informe</string>
 </resources>

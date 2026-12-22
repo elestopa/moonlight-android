@@ -294,7 +294,7 @@ public final class DeviceReport {
      * With withErrors, adds the last crash, how the app closed lately and the recent warnings. */
     public static String build(Context context, boolean withErrors) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Diana ").append(BuildConfig.VERSION_NAME)
+        sb.append("Lunimbo ").append(BuildConfig.VERSION_NAME)
                 .append(" (").append(BuildConfig.BUILD_TYPE).append(", ")
                 .append(BuildConfig.FLAVOR).append(")\n");
         sb.append("Device: ").append(getDeviceName()).append(" - ").append(deviceType(context)).append('\n');
@@ -353,7 +353,7 @@ public final class DeviceReport {
                     .append(", frame pacing: ").append(last.optString("framePacing")).append('\n');
             String version = last.optString("appVersion");
             if (!version.isEmpty() && !version.equals(BuildConfig.VERSION_NAME)) {
-                sb.append("- (recorded with Diana ").append(version).append(")\n");
+                sb.append("- (recorded with Lunimbo ").append(version).append(")\n");
             }
         }
         try {
@@ -405,7 +405,7 @@ public final class DeviceReport {
     private static void copy(Context context, String report) {
         ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
-            cm.setPrimaryClip(ClipData.newPlainText("Diana report", report));
+            cm.setPrimaryClip(ClipData.newPlainText("Lunimbo report", report));
         }
     }
 
@@ -423,7 +423,7 @@ public final class DeviceReport {
     private static void share(Activity activity, String report) {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_SUBJECT, "Diana report - " + getDeviceName());
+        intent.putExtra(Intent.EXTRA_SUBJECT, "Lunimbo report - " + getDeviceName());
         intent.putExtra(Intent.EXTRA_TEXT, report);
         try {
             activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.report_share)));

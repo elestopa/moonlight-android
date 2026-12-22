@@ -39,12 +39,12 @@
 
     <!-- Network test strings -->
     <string name="nettest_title_waiting">Testing Network Connection</string>
-    <string name="nettest_text_waiting">Diana is testing your network connection to determine if any required ports are blocked.\n\nThis may take a few seconds…</string>
+    <string name="nettest_text_waiting">Lunimbo is testing your network connection to determine if any required ports are blocked.\n\nThis may take a few seconds…</string>
     <string name="nettest_title_done">Network Test Complete</string>
-    <string name="nettest_text_success">Your network does not appear to be blocking Diana. If you still have trouble connecting, check your PC\'s firewall settings.\n\nIf you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your PC and run the included Internet Streaming Tester to check your PC\'s Internet connection.</string>
-    <string name="nettest_text_inconclusive">The network test could not be performed because none of Diana\'s connection testing servers were reachable. Check your Internet connection or try again later.</string>
-    <string name="nettest_text_failure">Your device\'s current network connection seems to be blocking Diana. Streaming over the Internet may not work while connected to this network.\n\nThe following network ports were blocked:\n</string>
-    <string name="nettest_text_blocked">Your device\'s current network connection is blocking Diana. Streaming over the Internet may not work while connected to this network. Blocked ports:</string>
+    <string name="nettest_text_success">Your network does not appear to be blocking Lunimbo. If you still have trouble connecting, check your PC\'s firewall settings.\n\nIf you are trying to stream over the Internet, install the Moonlight Internet Hosting Tool on your PC and run the included Internet Streaming Tester to check your PC\'s Internet connection.</string>
+    <string name="nettest_text_inconclusive">The network test could not be performed because none of Lunimbo\'s connection testing servers were reachable. Check your Internet connection or try again later.</string>
+    <string name="nettest_text_failure">Your device\'s current network connection seems to be blocking Lunimbo. Streaming over the Internet may not work while connected to this network.\n\nThe following network ports were blocked:\n</string>
+    <string name="nettest_text_blocked">Your device\'s current network connection is blocking Lunimbo. Streaming over the Internet may not work while connected to this network. Blocked ports:</string>
 
     <!-- Pair messages -->
     <string name="pairing">Pairing…</string>
@@ -89,7 +89,7 @@
 	    Using remote desktop software can also cause this error. Try rebooting your machine or reinstalling GFE.
     </string>
     <string name="title_decoding_error">Video Decoder Crashed</string>
-    <string name="message_decoding_error">Diana has crashed due to an incompatibility with this device\'s video decoder. Try adjusting the streaming settings if the crashes continue.</string>
+    <string name="message_decoding_error">Lunimbo has crashed due to an incompatibility with this device\'s video decoder. Try adjusting the streaming settings if the crashes continue.</string>
     <string name="title_decoding_reset">Video Settings Reset</string>
     <string name="message_decoding_reset">Your device\'s video decoder continues to crash at your selected streaming settings. Your streaming settings have been reset to default.</string>
     <string name="error_usb_prohibited">USB access is prohibited by your device administrator. Check your Knox or MDM settings.</string>
@@ -223,7 +223,7 @@
     <string name="title_checkbox_xb1_driver">Xbox 360/One/NintendoPro USB gamepad driver</string>
     <string name="summary_checkbox_xb1_driver">Enables a built-in USB driver for devices without native Xbox/Nintendo Pro controller support</string>
     <string name="title_checkbox_usb_bind_all">Override native Xbox gamepad support</string>
-    <string name="summary_checkbox_usb_bind_all">Use Diana\'s USB driver for all supported gamepads, even if native Xbox/Nintendo Pro controller support is present</string>
+    <string name="summary_checkbox_usb_bind_all">Use Lunimbo\'s USB driver for all supported gamepads, even if native Xbox/Nintendo Pro controller support is present</string>
     <string name="title_checkbox_mouse_emulation">Mouse emulation via gamepad</string>
     <string name="summary_checkbox_mouse_emulation">Long-press the Start button to toggle between gamepad and mouse mode</string>
     <string name="title_checkbox_remember_mouse_mode">Remember mouse mode</string>
@@ -273,7 +273,7 @@
     <string name="title_checkbox_enable_pip">Enable Picture-in-Picture observer mode</string>
     <string name="summary_checkbox_enable_pip">Allows the stream to be viewed (but not controlled) while multitasking</string>
     <string name="title_language_list">Language</string>
-    <string name="summary_language_list">Language to use for Diana</string>
+    <string name="summary_language_list">Language to use for Lunimbo</string>
     <string name="title_checkbox_small_icon_mode">Use small box art</string>
     <string name="summary_checkbox_small_icon_mode">Smaller box art in the app grid allows more apps to be visible on screen</string>
 
@@ -311,10 +311,10 @@
     <string name="title_troubleshooting">Troubleshooting guide</string>
     <string name="summary_troubleshooting">View tips for diagnosing and fixing common streaming issues</string>
     <string name="title_privacy_policy">Privacy policy</string>
-    <string name="summary_privacy_policy">View Diana\'s privacy policy</string>
+    <string name="summary_privacy_policy">View Lunimbo\'s privacy policy</string>
     <string name="title_special_key_help">Custom Keys help</string>
     <string name="summary_special_key_help">Instructions about how to setup custom special keys</string>
-    <string name="summary_performance_link">See performance of other devices.\nPlease note, these data are managed by the community, it is not managed by Diana.</string>
+    <string name="summary_performance_link">See performance of other devices.\nPlease note, these data are managed by the community, it is not managed by Lunimbo.</string>
     <string name="title_performance_link">Performance Dashboard</string>
 
     <!-- Toasts -->
@@ -353,8 +353,8 @@
     <string name="pacing_smoothness">Prefer smoothest video (may significantly increase latency)</string>
 
 
-    <string name="keyboard_service_label">Diana Physical keyboard</string>
-    <string name="accessibility_description_text">Only used when physical keyboard shortcut were intercepted by system. In some systems, several keyboard shortcut are defind and used by the Android system, causing them not being able to be passed through to the host PC. Diana will not look through your input, nor collecting your password, credit card number or any other private information.</string>
+    <string name="keyboard_service_label">Lunimbo Physical keyboard</string>
+    <string name="accessibility_description_text">Only used when physical keyboard shortcut were intercepted by system. In some systems, several keyboard shortcut are defind and used by the Android system, causing them not being able to be passed through to the host PC. Lunimbo will not look through your input, nor collecting your password, credit card number or any other private information.</string>
 
 
     <!-- In Game menu -->
@@ -451,9 +451,9 @@
     <string name="summary_share_performance_logs">Opens the report with your performance log inside. You see it before sending.</string>
     <string name="title_share_performance_logs_button">Send performance log</string>
     <string name="title_software_update">Software Update</string>
-    <string name="summary_software_update">Diana, by elestopa - open GitHub Releases to get the latest version</string>
+    <string name="summary_software_update">Lunimbo, by elestopa - open GitHub Releases to get the latest version</string>
     <string name="title_follow_update">Follow Update</string>
-    <string name="summary_follow_update">Follow updates of Diana with Obtainium</string>
+    <string name="summary_follow_update">Follow updates of Lunimbo with Obtainium</string>
     <string name="title_special_key_layout">Special Key Layout</string>
     <string name="title_show_virtual_key">Display virtual keys on screen</string>
     <string name="summary_show_virtual_key">Display a layer of virtual special keys on the touchscreen.\nKey opacity is shared with the virtual gamepad above.</string>
@@ -502,7 +502,7 @@
     <string name="title_touchpad_sensitivity_y">Touchpad Sensitivity Y Axis</string>
     <string name="summary_touchpad_sensitivity_y">For mouse touchpad mode and virtual special button touchpad control;\nBoth share a sensitivity value, but the sensitivity performance may be different.\nDoes anyone use both together?</string>
     <string name="title_device_rumble">Force vibration on device</string>
-    <string name="summary_device_rumble">If you are not satisfied with the vibration of the connected gamepad, you can enable this option.\nInvalid for forced use of Diana\'s built-in USB driver</string>
+    <string name="summary_device_rumble">If you are not satisfied with the vibration of the connected gamepad, you can enable this option.\nInvalid for forced use of Lunimbo\'s built-in USB driver</string>
     <string name="title_clear_default_special_button">Disable default Special Keys</string>
     <string name="summary_clear_default_special_button">If you feel the built-in commands in the Back Menu are useless, you can disable them and use your imported ones.</string>
     <string name="title_trackpad_sensitivity_x">Trackpad Sensitivity X</string>
@@ -724,7 +724,7 @@
     <string name="miracast_notice_open_settings">Open</string>
     <string name="miracast_notice_dont_show">Don\'t warn again</string>
     <!-- New version notice (UpdateChecker) -->
-    <string name="update_available_title">New Diana version</string>
+    <string name="update_available_title">New Lunimbo version</string>
     <string name="update_available_message">Build %1$s is available (installed: %2$d). Download it now? Android will ask to install it over this one, keeping your settings.</string>
     <string name="update_available_download">Download</string>
     <string name="update_available_later">Later</string>
@@ -736,14 +736,14 @@
     <string name="title_export_settings">Export settings</string>
     <string name="summary_export_settings">Saves every setting, profile, on-screen control and key map to a file. Paired PCs are not included.</string>
     <string name="title_import_settings">Import settings</string>
-    <string name="summary_import_settings">Loads a file exported by Diana. Replaces the current settings.</string>
+    <string name="summary_import_settings">Loads a file exported by Lunimbo. Replaces the current settings.</string>
     <string name="settings_exported">Settings exported</string>
     <string name="settings_exported_to">This device has no file picker. Settings saved to %1$s</string>
     <string name="settings_imported">Settings imported</string>
     <string name="settings_import_no_picker">This device has no file picker. Copy the file to %1$s and try again.</string>
     <string name="title_wol_url">Wake over the Internet: relay URL (optional)</string>
-    <string name="summary_wol_url">The most reliable way to wake the PC from outside home. Address of a device that is always on at home (Home Assistant, router, Raspberry Pi…) that sends the wake-up for Diana, e.g. http://100.64.0.5:8123/api/webhook/diana-wake. Diana sends it a POST with the PC\'s MAC. Leave empty if you don\'t use it.</string>
-    <string name="summary_ull_no_effect">Has no effect on this device: its decoder lacks Android 11\'s low-latency mode, so Diana always sends the vendor keys anyway.</string>
+    <string name="summary_wol_url">The most reliable way to wake the PC from outside home. Address of a device that is always on at home (Home Assistant, router, Raspberry Pi…) that sends the wake-up for Lunimbo, e.g. http://100.64.0.5:8123/api/webhook/diana-wake. Lunimbo sends it a POST with the PC\'s MAC. Leave empty if you don\'t use it.</string>
+    <string name="summary_ull_no_effect">Has no effect on this device: its decoder lacks Android 11\'s low-latency mode, so Lunimbo always sends the vendor keys anyway.</string>
     <string name="toast_hdr_display_unsupported">This display doesn\'t support HDR10</string>
     <string name="toast_hdr_needs_android7">HDR requires Android 7.0 or later</string>
     <string name="toast_hdr_decoder_unsupported">The decoder doesn\'t support the HDR10 profile</string>
@@ -774,11 +774,11 @@
     <string name="conn_port_use_video">video</string>
     <string name="conn_port_use_control">controller and control</string>
     <string name="conn_port_use_audio">audio</string>
-    <!-- Settings > About: credits to the projects Diana comes from -->
+    <!-- Settings > About: credits to the projects Lunimbo comes from -->
     <string name="category_about">About</string>
     <string name="title_credits">Credits and license</string>
-    <string name="summary_credits">The projects and people that made Diana possible</string>
-    <string name="credits_text">Diana exists thanks to the work of many people. It is a fork of:\n\n• Moonlight for Android (originally Limelight), by Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy and the Moonlight contributors.\ngithub.com/moonlight-stream/moonlight-android\n\n• Artemis (the \"noir\" branch), by ClassicOldSong (Yukino Song), with contributions from Janyger, tobitege and others.\ngithub.com/ClassicOldSong/moonlight-android\n\n• Artemide, by DerFlacco (IlFlacco): MediaTek and AV1 tuning, LFR and CPU affinity. Diana starts from this fork.\ngithub.com/derflacco/moonlight-android\n\nOn the PC it works with Apollo (by ClassicOldSong) and Sunshine (by LizardByte).\ngithub.com/ClassicOldSong/Apollo\ngithub.com/LizardByte/Sunshine\n\nLicense: GNU GPL v3, inherited from Moonlight. Copyright of each author is kept. Source code: github.com/elestopa/moonlight-android\n\nSupport: Diana is free and always will be. Thank you so much for using it! If it has made your game nights better and you feel like buying me a coffee, you can do it here (completely voluntary): https://paypal.me/elestopa\nTo be transparent: the money comes to me, elestopa, personally, not to Moonlight, Artemis, Apollo or Sunshine. I use it for the hours I put into Diana and for test devices. Donating unlocks nothing and gives no advantage, and it has nothing to do with the anonymous stats.\nDiana is an unofficial fork, not affiliated with Moonlight, Artemis or Apollo, but it wouldn\'t exist without them. Thanks for being here!</string>
+    <string name="summary_credits">The projects and people that made Lunimbo possible</string>
+    <string name="credits_text">Lunimbo exists thanks to the work of many people. It is a fork of:\n\n• Moonlight for Android (originally Limelight), by Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy and the Moonlight contributors.\ngithub.com/moonlight-stream/moonlight-android\n\n• Artemis (the \"noir\" branch), by ClassicOldSong (Yukino Song), with contributions from Janyger, tobitege and others.\ngithub.com/ClassicOldSong/moonlight-android\n\n• Artemide, by DerFlacco (IlFlacco): MediaTek and AV1 tuning, LFR and CPU affinity. Lunimbo starts from this fork.\ngithub.com/derflacco/moonlight-android\n\nOn the PC it works with Apollo (by ClassicOldSong) and Sunshine (by LizardByte).\ngithub.com/ClassicOldSong/Apollo\ngithub.com/LizardByte/Sunshine\n\nLicense: GNU GPL v3, inherited from Moonlight. Copyright of each author is kept. Source code: github.com/elestopa/moonlight-android\n\nSupport: Lunimbo is free and always will be. Thank you so much for using it! If it has made your game nights better and you feel like buying me a coffee, you can do it here (completely voluntary): https://paypal.me/elestopa\nTo be transparent: the money comes to me, elestopa, personally, not to Moonlight, Artemis, Apollo or Sunshine. I use it for the hours I put into Lunimbo and for test devices. Donating unlocks nothing and gives no advantage, and it has nothing to do with the anonymous stats.\nDiana is an unofficial fork, not affiliated with Moonlight, Artemis or Apollo, but it wouldn\'t exist without them. Thanks for being here!</string>
     <!-- Package rename com.limelight.noirdebug -> com.limelight.lunimbo (utils.PackageMigration) -->
     <string name="migration_title">Diana is now called Lunimbo</string>
     <string name="migration_imported">Diana is now called Lunimbo and is installed as a new app. Your paired PCs and settings were brought over from the old one.\n\nYou can uninstall the old Diana now: it won\'t get any more updates.</string>

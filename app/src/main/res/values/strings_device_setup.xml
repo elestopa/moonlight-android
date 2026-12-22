@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_device_setup">Recommended settings for this device</string>
-    <string name="summary_device_setup">Shows what Diana detected and the settings it uses here. You can switch back to them if you changed something.</string>
-    <string name="device_setup_title_applied">Diana is set up for this device</string>
+    <string name="summary_device_setup">Shows what Lunimbo detected and the settings it uses here. You can switch back to them if you changed something.</string>
+    <string name="device_setup_title_applied">Lunimbo is set up for this device</string>
     <string name="device_setup_title_recommended">Recommended settings for this device</string>
     <string name="device_setup_detected">Detected:</string>
     <string name="device_setup_applied">Settings in use:</string>

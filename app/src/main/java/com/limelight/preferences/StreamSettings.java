@@ -943,7 +943,7 @@ public class StreamSettings extends AppCompatActivity {
 
             _pref = findPreference("pref_app_version");
             if (_pref != null) {
-                _pref.setSummary("Diana " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
+                _pref.setSummary("Lunimbo " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")");
                 // Plain clickable Preference: reachable and pressable with a TV remote's D-pad and OK
                 final int[] presses = {0};
                 final Toast[] lastToast = {null};
@@ -1087,7 +1087,7 @@ public class StreamSettings extends AppCompatActivity {
                     android.widget.ScrollView scroll = new android.widget.ScrollView(requireActivity());
                     scroll.addView(text);
                     new android.app.AlertDialog.Builder(requireActivity())
-                            .setTitle(getString(R.string.title_credits) + " · Diana " + BuildConfig.VERSION_NAME)
+                            .setTitle(getString(R.string.title_credits) + " · Lunimbo " + BuildConfig.VERSION_NAME)
                             .setView(scroll)
                             .setPositiveButton(android.R.string.ok, null)
                             .show();

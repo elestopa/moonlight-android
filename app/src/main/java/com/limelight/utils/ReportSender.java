@@ -195,7 +195,7 @@ public final class ReportSender {
         if (parts.size() > 1) {
             // Each part says where it goes, so pasting them in any order still makes sense
             for (int i = 0; i < parts.size(); i++) {
-                parts.set(i, "[Diana report " + (i + 1) + "/" + parts.size() + "]\n" + parts.get(i));
+                parts.set(i, "[Lunimbo report " + (i + 1) + "/" + parts.size() + "]\n" + parts.get(i));
             }
         }
         showTextQrPart(activity, parts, 0);

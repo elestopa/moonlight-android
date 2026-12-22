@@ -56,7 +56,7 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: "Diana version / Versión de Diana"
+      label: "Lunimbo version / Versión de Lunimbo"
     validations:
       required: true
   - type: input
