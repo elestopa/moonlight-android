@@ -308,7 +308,7 @@
     <string name="seekbar_automatic">Automático</string>
     <string name="seekbar_metered_quarter">¼ del bitrate</string>
     <string name="title_seekbar_metered_bitrate">Bitrate en redes de datos limitados</string>
-    <string name="summary_seekbar_metered_bitrate">Se usa en lugar del bitrate normal con datos móviles o compartiendo datos, en casa o fuera. 0: una cuarta parte del bitrate normal. Si además pones un bitrate fuera de casa, se usa el más bajo de los dos.</string>
+    <string name="summary_seekbar_metered_bitrate">Se usa en lugar del bitrate normal con datos móviles o compartiendo datos, en casa o fuera. 0: una cuarta parte del bitrate normal.</string>
     <string name="conn_remote_bitrate_capped">Conexión remota: bitrate limitado a %1$.1f Mbps</string>
     <string name="miracast_notice_title">La duplicación de pantalla puede causar tirones</string>
     <string name="miracast_notice_message">La duplicación de pantalla (Miracast) de esta tele está activa y puede causar tirones. Pulsa Abrir y elige Forzar detención. Para volver a usarla, ábrela en la tele como siempre.</string>

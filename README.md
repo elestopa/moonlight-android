@@ -74,7 +74,7 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 
 ## Playing away from home
 
-- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Video bitrate on metered networks*). If the connection is weak, lower it by hand in *Video bitrate away from home*.
+- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Video bitrate on metered networks*). If the connection is weak, lower *Video bitrate* by hand and raise it again at home.
 - **Internet latency adds on top** of the home latency: don't expect the same numbers as on the [couch](#measured).
 - **The Wi‑Fi where you are** may have the same TWT issue described in [Network and router](#network-and-router-if-it-stutters), and you can't always change it.
 - **VPN:** WireGuard adds 1-2 ms. If you get odd drops, check the MTU (try 1280).
@@ -126,7 +126,7 @@ The settings behind these numbers are in [Key settings](#key-settings).
 **Available now** ([download](https://github.com/elestopa/moonlight-android/releases/latest))
 - Automatic per-device settings with a recommended settings window.
 - Diana learns from your sessions and suggests the fastest frame pacing.
-- Away-from-home bitrate with no limit: the same as at home unless you set one (see [Playing away from home](#playing-away-from-home)).
+- Away-from-home bitrate with no limit: the same as at home (see [Playing away from home](#playing-away-from-home)).
 - Updates from inside the app, designed for the TV remote.
 - Less stutter on Realtek TVs and a visual full-range test.
 

@@ -723,7 +723,7 @@
     <string name="seekbar_automatic">Automatic</string>
     <string name="seekbar_metered_quarter">¼ of the bitrate</string>
     <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
-    <string name="summary_seekbar_metered_bitrate">Used instead of the normal bitrate on mobile data and hotspots, at home or away. 0: a quarter of the normal bitrate. If you also set a bitrate away from home, the lower of the two is used.</string>
+    <string name="summary_seekbar_metered_bitrate">Used instead of the normal bitrate on mobile data and hotspots, at home or away. 0: a quarter of the normal bitrate.</string>
     <string name="conn_remote_bitrate_capped">Remote connection: bitrate limited to %1$.1f Mbps</string>
     <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
     <string name="miracast_notice_message">This TV\'s screen mirroring (Miracast) is running and can cause stutter. Press Open and choose Force stop. To use it again, open it on the TV as usual.</string>

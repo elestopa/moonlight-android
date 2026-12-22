@@ -74,7 +74,7 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 
 ## Jugar fuera de casa
 
-- **Bitrate:** fuera de casa, con Wi‑Fi, se usa tu bitrate normal, sin límite. Con datos móviles o compartiendo datos se usa ¼ del bitrate (*Bitrate en redes de datos limitados*). Si la conexión es floja, bájalo a mano en *Bitrate de vídeo fuera de casa*.
+- **Bitrate:** fuera de casa, con Wi‑Fi, se usa tu bitrate normal, sin límite. Con datos móviles o compartiendo datos se usa ¼ del bitrate (*Bitrate en redes de datos limitados*). Si la conexión es floja, baja a mano el *Bitrate de vídeo* y vuelve a subirlo en casa.
 - **La latencia de Internet se suma** a la de casa: no esperes los mismos números que en el [salón](#medido).
 - **El Wi‑Fi de donde estés** puede tener el mismo problema de TWT que se explica en [Red y router](#red-y-router-si-hay-tirones), y no siempre podrás cambiarlo.
 - **VPN:** WireGuard añade 1-2 ms. Si hay cortes raros, revisa el MTU (prueba con 1280).
@@ -126,7 +126,7 @@ Los ajustes que dan estos números están en [Ajustes clave](#ajustes-clave).
 **Ya disponibles** ([descargar](https://github.com/elestopa/moonlight-android/releases/latest))
 - Ajustes automáticos por aparato con ventana de ajustes recomendados.
 - Diana aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
-- Bitrate fuera de casa sin límite: el mismo que en casa, salvo que pongas uno (ver [Jugar fuera de casa](#jugar-fuera-de-casa)).
+- Bitrate fuera de casa sin límite: el mismo que en casa (ver [Jugar fuera de casa](#jugar-fuera-de-casa)).
 - Actualización desde la propia app, pensada para el mando de la TV.
 - Menos tirones en TVs Realtek y prueba visual de rango completo.
 
