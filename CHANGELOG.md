@@ -7,10 +7,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Your help matters a lot, and it's always optional
-- Every phone and every TV behaves differently. Anonymous stats and reports are very important to make Diana run better on more devices, even if it already runs well for you.
-- Anonymous stats: *Settings → Other → Send anonymous stats*. They are off by default. They hold the model, versions, settings and measurements of each session, never your IP, PC name or games.
-- Report: the speech-bubble button on the main screen. You see the whole text before it is sent.
-- If you send nothing, Diana works the same.
+- Anonymous stats (*Settings → Other*, off by default) and reports (speech-bubble button) are very important to make Diana run better on more devices, even if it already runs well for you.
+- They never hold your IP, PC name or games, and you see the whole report before it is sent.
 
 ### More useful reports
 - The report includes the network round trip to the PC, plus the received and shown fps of the last session, even if it was shorter than a minute. That tells apart network latency from device latency.

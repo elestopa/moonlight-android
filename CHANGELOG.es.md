@@ -7,10 +7,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Tu ayuda cuenta mucho, y siempre es opcional
-- Cada móvil y cada tele se comporta distinto. Las estadísticas anónimas y los informes son muy importantes para que Diana vaya mejor en más aparatos, también si a ti te va bien.
-- Estadísticas anónimas: *Ajustes → Otros → Enviar estadísticas anónimas*. Vienen apagadas. Llevan modelo, versiones, ajustes y medidas de cada partida, nunca tu IP, el nombre del PC ni los juegos.
-- Informe: botón del bocadillo en la pantalla principal. Ves todo el texto antes de enviarlo.
-- Si no envías nada, Diana funciona igual.
+- Las estadísticas anónimas (*Ajustes → Otros*, apagadas de serie) y los informes (botón del bocadillo) son muy importantes para que Diana vaya mejor en más aparatos, también si a ti te va bien.
+- Nunca llevan tu IP, el nombre del PC ni los juegos, y el informe lo ves entero antes de enviarlo.
 
 ### Informes más útiles
 - El informe incluye el retardo de red con el PC (ida y vuelta) y los fps recibidos y mostrados de la última partida, también si duró menos de un minuto. Así se distingue si el retardo viene de la red o del aparato.
