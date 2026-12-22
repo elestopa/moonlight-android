@@ -368,6 +368,16 @@ public class MediaCodecHelper {
         return glRenderer.toLowerCase().contains("powervr");
     }
 
+    /**
+     * MediaTek chips with a PowerVR GE8xxx GPU (GE8100, GE8300, GE8320: Helio P22/P35/G25/G35 and
+     * similar tablets and TV boxes). Moonlight found that HEVC reference frame invalidation hangs
+     * their decoder, so packet loss is recovered with a full IDR frame there. Amazon devices are
+     * added to the RFI list separately, because they were tested and work.
+     */
+    static boolean mediaTekHevcRfiHangs(String glRenderer) {
+        return glRenderer != null && glRenderer.toLowerCase(Locale.US).matches(".*powervr.*\\bge8\\d{3}\\b.*");
+    }
+
     private static String getAdrenoVersionString(String glRenderer) {
         glRenderer = glRenderer.toLowerCase().trim();
 
@@ -489,9 +499,14 @@ public class MediaCodecHelper {
                 refFrameInvalidationHevcPrefixes.add("c2.qti");
 
                 refFrameInvalidationAvcPrefixes.add("c2.mtk"); //derflacco
-                refFrameInvalidationHevcPrefixes.add("c2.mtk"); //derflacco
                 refFrameInvalidationAvcPrefixes.add("omx.mtk"); //derflacco
-                refFrameInvalidationHevcPrefixes.add("omx.mtk"); //derflacco
+                if (!mediaTekHevcRfiHangs(glRenderer)) {
+                    refFrameInvalidationHevcPrefixes.add("c2.mtk"); //derflacco
+                    refFrameInvalidationHevcPrefixes.add("omx.mtk"); //derflacco
+                }
+                else {
+                    LimeLog.info("Not using HEVC reference frame invalidation on MediaTek with " + glRenderer);
+                }
                 refFrameInvalidationHevcPrefixes.add("c2.qcom"); //derflacco
             }
 
@@ -646,6 +661,10 @@ public class MediaCodecHelper {
                 ) && !isAdreno620;
     }
 
+    // From this try on no vendor option is set, so a decoder that rejects them all still gets a
+    // plain format, and the caller stops retrying (it goes on for as long as we return true).
+    private static final int LAST_VENDOR_OPTIONS_TRY = 5;
+
     public static boolean setDecoderLowLatencyOptions(MediaFormat videoFormat, MediaCodecInfo decoderInfo, boolean ultraLowLatency, int tryNumber) {
         // Options here should be tried in the order of most to least risky. The decoder will use
         // the first MediaFormat that doesn't fail in configure().
@@ -654,7 +673,7 @@ public class MediaCodecHelper {
 
 //derflacco
         // NVIDIA Tegra extra low-latency toggles
-        if (isNvidiaDecoder(decoderInfo.getName())) {
+        if (tryNumber < LAST_VENDOR_OPTIONS_TRY && isNvidiaDecoder(decoderInfo.getName())) {
             safeSet(videoFormat, "media.low-latency.enable", 1);
             safeSet(videoFormat, "vendor.low-latency.enable", 1);
             safeSet(videoFormat, "disable-output-reorder", 1);
@@ -796,8 +815,8 @@ public class MediaCodecHelper {
                     // Standard Android hints
                     safeSet(videoFormat, MediaFormat.KEY_OPERATING_RATE, (int) Short.MAX_VALUE);
                     safeSet(videoFormat, MediaFormat.KEY_PRIORITY, 0);
+                    setNewOption = true;
                 }
-                setNewOption = true;
             }
 
             else if (isDecoderInList(kirinDecoderPrefixes, decoderInfo.getName())) {
@@ -830,7 +849,7 @@ public class MediaCodecHelper {
         // derflacco — final best-effort vendor extras (QTI/OMX.qcom/NVIDIA), like MTK block above
         try {
             final String __decName = (decoderInfo != null) ? decoderInfo.getName() : null;
-            if (__decName != null) {
+            if (__decName != null && tryNumber < LAST_VENDOR_OPTIONS_TRY) {
                 final String __dn = __decName.toLowerCase(java.util.Locale.US);
                 if (isNvidiaDecoder(__decName) || isQualcommDecoder(__decName) || __dn.startsWith("omx.qcom")) {
                     applyExtraVendorOptions(videoFormat, __decName);
