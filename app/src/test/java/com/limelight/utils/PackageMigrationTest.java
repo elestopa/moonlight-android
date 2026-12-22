@@ -1,13 +1,25 @@
 package com.limelight.utils;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 /** The updater must install the renamed app (Lunimbo) from the old package, and nothing else. */
 public class PackageMigrationTest {
@@ -39,5 +51,93 @@ public class PackageMigrationTest {
     public void newAppUpdatesItself() {
         assertEquals(LUNIMBO, PackageMigration.installTarget(app(LUNIMBO), LUNIMBO));
         assertEquals(LUNIMBO, PackageMigration.installTarget(app(LUNIMBO), null));
+    }
+
+    // Settings of a TCL TV in Diana: bitrate raised by hand, test box unlocked and ticked
+    private static Map<String, Object> dianaSettings() {
+        Map<String, Object> old = new HashMap<>();
+        old.put("list_resolution", "2560x1440");
+        old.put("seekbar_bitrate_kbps", 51000);
+        old.put("frame_pacing", "latency");
+        old.put("checkbox_stats_tester", true);
+        old.put("stats_tester_unlocked", true);
+        return old;
+    }
+
+    private static Map<String, Set<String>> automatic() {
+        Map<String, Set<String>> auto = new HashMap<>();
+        auto.put("list_resolution", new HashSet<>(Arrays.asList("1280x720", "2560x1440")));
+        auto.put("seekbar_bitrate_kbps", Collections.singleton("30000"));
+        auto.put("frame_pacing", Collections.singleton("balanced"));
+        auto.put("checkbox_stats_tester", Collections.singleton("false"));
+        return auto;
+    }
+
+    @Test
+    public void mainSettingsFileFollowsThePackage() {
+        assertEquals("com.limelight.lunimbo_preferences",
+                PackageMigration.ownPrefsName(app(LUNIMBO), "com.limelight.noirdebug_preferences"));
+        assertEquals("com.limelight.lunimbo_preferences",
+                PackageMigration.ownPrefsName(app(LUNIMBO), "com.limelight.lunimbo_preferences"));
+        assertEquals("diana_game_profiles",
+                PackageMigration.ownPrefsName(app(LUNIMBO), "diana_game_profiles"));
+    }
+
+    @Test
+    public void firstStartBringsEverySetting() {
+        assertEquals(dianaSettings(), PackageMigration.settingsToRestore(dianaSettings(),
+                new HashMap<>(), new HashMap<>()));
+    }
+
+    @Test
+    public void afterBuild219AutomaticValuesGiveWayToTheOldOnes() {
+        Map<String, Object> now = new HashMap<>();
+        now.put("list_resolution", "2560x1440");
+        now.put("frame_pacing", "balanced");
+        now.put("checkbox_stats_tester", false);
+        now.put("seekbar_bitrate_kbps", 30000);
+        Map<String, Object> restore = PackageMigration.settingsToRestore(dianaSettings(), now, automatic());
+        assertEquals(51000, restore.get("seekbar_bitrate_kbps"));
+        assertEquals("latency", restore.get("frame_pacing"));
+        assertEquals(true, restore.get("checkbox_stats_tester"));
+        assertEquals(true, restore.get("stats_tester_unlocked"));
+        assertFalse(restore.containsKey("list_resolution"));
+    }
+
+    @Test
+    public void afterBuild219ValuesChangedByHandStay() {
+        Map<String, Object> now = new HashMap<>();
+        now.put("list_resolution", "1920x1080");
+        now.put("seekbar_bitrate_kbps", 40000);
+        Map<String, Object> restore = PackageMigration.settingsToRestore(dianaSettings(), now, automatic());
+        assertFalse(restore.containsKey("list_resolution"));
+        assertFalse(restore.containsKey("seekbar_bitrate_kbps"));
+        assertTrue(restore.containsKey("frame_pacing"));
+    }
+
+    @Test
+    public void savingKeepsTheTypeOfEachSetting() {
+        Map<String, Object> old = new HashMap<>();
+        old.put("b", true);
+        old.put("i", 51000);
+        old.put("l", 5L);
+        old.put("f", 1.5f);
+        old.put("s", "x");
+        old.put("set", Collections.singleton("y"));
+        SharedPreferences from = mock(SharedPreferences.class);
+        doReturn(old).when(from).getAll();
+        SharedPreferences to = mock(SharedPreferences.class);
+        SharedPreferences.Editor ed = mock(SharedPreferences.Editor.class);
+        when(to.edit()).thenReturn(ed);
+        when(ed.commit()).thenReturn(true);
+
+        assertTrue(PackageMigration.moveSettings(from, to, new HashMap<>()));
+        verify(ed).putBoolean("b", true);
+        verify(ed).putInt("i", 51000);
+        verify(ed).putLong("l", 5L);
+        verify(ed).putFloat("f", 1.5f);
+        verify(ed).putString("s", "x");
+        verify(ed).putStringSet("set", Collections.singleton("y"));
+        verify(ed).commit();
     }
 }
