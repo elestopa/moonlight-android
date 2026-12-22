@@ -107,6 +107,11 @@ public class LegacyDatabaseReader3 {
     }
 
     public static List<ComputerDetails> migrateAllComputers(Context c) {
+        // Usual case: there is no old database. Opening it anyway fills the log with an error.
+        if (!c.getDatabasePath(COMPUTER_DB_NAME).exists()) {
+            return new LinkedList<>();
+        }
+
         try (final SQLiteDatabase computerDb = SQLiteDatabase.openDatabase(
                 c.getDatabasePath(COMPUTER_DB_NAME).getPath(),
                 null, SQLiteDatabase.OPEN_READONLY)

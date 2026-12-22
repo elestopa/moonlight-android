@@ -60,7 +60,10 @@ public class SpinnerDialog implements Runnable,OnCancelListener {
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                progress.setMessage(message);
+                // There's no dialog if the activity was already closing when it was requested
+                if (progress != null) {
+                    progress.setMessage(message);
+                }
             }
         });
     }

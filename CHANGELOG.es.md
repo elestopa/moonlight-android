@@ -12,6 +12,15 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Hay que volver a dar el permiso de instalar apps desconocidas y volver a poner los accesos directos de juegos, porque eran de la app antigua.
 - El código 8141310 de Downloader sigue siendo el mismo.
 
+### Cierres y fallos corregidos
+- **LED del mando:** en Android 12 o posterior, con mandos de LED de color (como los de PlayStation), Diana podía cerrarse si el juego cambiaba el color justo al desconectar el mando o salir de la partida.
+- **Salir mientras conecta:** si volvías atrás antes de ver la imagen, la conexión podía seguir viva por detrás y la siguiente partida quedarse esperando. Ahora se cancela.
+- **Ratón con el mando:** el botón B (clic derecho) se puede mantener pulsado. Con *Entrada ágil* encendida se quedaba pulsado, y los clics dejaban de funcionar si se desconectaba un mando.
+- **Panel táctil:** tras un doble toque, el primer gesto con dos dedos movía el cursor en vez de desplazar la página.
+- **Dos mandos como un mismo jugador:** los sticks y gatillos se mezclaban mal si se movían los dos a la vez.
+- **Imagen en imagen:** Diana podía cerrarse con un vídeo muy alargado, como 32:9.
+- Corregidos otros cierres poco frecuentes al desconectar un mando o salir de una pantalla, y pequeñas fugas de memoria en partidas largas.
+
 ### Mejoras para otros móviles, tablets y teles (MediaTek y más)
 - **Hz de la pantalla (Android 11 o posterior):** Diana pedía los Hz adecuados y justo después los cambiaba por una petición más débil, que Android solo atiende si el cambio no se nota. Ahora solo hace la buena: en móviles y tablets, un vídeo a 60 fps usa los 120 Hz si la pantalla los tiene (menos retardo, algo más de batería), y una tele a 50 Hz puede pasar a 60 si en sus ajustes permite igualar la frecuencia.
 - **¿Menos retardo o más batería?** Tú eliges. De serie, Diana busca el menor retardo: con vídeo a 60 fps pide 120 Hz, aunque no verás más fotogramas. Para ahorrar batería, pon *Ritmo de fotogramas* en *Equilibrado* y activa *Permitir reducción de la tasa de refresco*: la pantalla se queda en 60 Hz. Esa casilla solo cuenta con *Equilibrado*; *Equilibrado con limitador de FPS* y *Preferir mayor fluidez* ya reducen los Hz siempre. El ajuste ahora lo explica.

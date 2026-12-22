@@ -59,7 +59,8 @@ public class ComputerManagerService extends Service {
 
     private IdentityManager idManager;
     private final LinkedList<PollingTuple> pollingTuples = new LinkedList<>();
-    private ComputerManagerListener listener = null;
+    // Set to null on the main thread while the polling threads may be using it: read it only once
+    private volatile ComputerManagerListener listener = null;
     private final AtomicInteger activePolls = new AtomicInteger(0);
     private boolean pollingActive = false;
     private final Lock defaultNetworkLock = new ReentrantLock();
@@ -85,6 +86,13 @@ public class ComputerManagerService extends Service {
             discoveryBinder = null;
         }
     };
+
+    private void notifyListener(ComputerDetails details) {
+        final ComputerManagerListener currentListener = listener;
+        if (currentListener != null) {
+            currentListener.notifyComputerUpdated(details);
+        }
+    }
 
     // Returns true if the details object was modified
     private boolean runPoll(ComputerDetails details, boolean newPc, int offlineCount) throws InterruptedException {
@@ -153,8 +161,8 @@ public class ComputerManagerService extends Service {
         }
 
         // Don't call the listener if this is a failed lookup of a new PC
-        if ((!newPc || details.state == ComputerDetails.State.ONLINE) && listener != null) {
-            listener.notifyComputerUpdated(details);
+        if (!newPc || details.state == ComputerDetails.State.ONLINE) {
+            notifyListener(details);
         }
 
         releaseLocalDatabaseReference();
@@ -752,9 +760,7 @@ public class ComputerManagerService extends Service {
                     synchronized (pollingTuples) {
                         for (PollingTuple tuple : pollingTuples) {
                             tuple.computer.state = ComputerDetails.State.UNKNOWN;
-                            if (listener != null) {
-                                listener.notifyComputerUpdated(tuple.computer);
-                            }
+                            notifyListener(tuple.computer);
                         }
                     }
                 }
@@ -765,9 +771,7 @@ public class ComputerManagerService extends Service {
                     synchronized (pollingTuples) {
                         for (PollingTuple tuple : pollingTuples) {
                             tuple.computer.state = ComputerDetails.State.OFFLINE;
-                            if (listener != null) {
-                                listener.notifyComputerUpdated(tuple.computer);
-                            }
+                            notifyListener(tuple.computer);
                         }
                     }
                 }
@@ -858,9 +862,7 @@ public class ComputerManagerService extends Service {
                         // Can't poll if it's not online or paired
                         if (computer.state != ComputerDetails.State.ONLINE ||
                                 computer.pairState != PairingManager.PairState.PAIRED) {
-                            if (listener != null) {
-                                listener.notifyComputerUpdated(computer);
-                            }
+                            notifyListener(computer);
                             continue;
                         }
 
@@ -919,8 +921,8 @@ public class ComputerManagerService extends Service {
 
                                 // Notify that the app list has been updated
                                 // and ensure that the thread is still active
-                                if (listener != null && thread != null) {
-                                    listener.notifyComputerUpdated(computer);
+                                if (thread != null) {
+                                    notifyListener(computer);
                                 }
                             }
                             else if (appList.isEmpty()) {
