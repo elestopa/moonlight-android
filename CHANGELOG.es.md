@@ -11,6 +11,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Aparatos MediaTek con gráfica PowerVR GE8xxx** (Helio P22, P35, G25, G35 y similares): en HEVC, el decodificador podía quedarse colgado al perder paquetes. Ahora se recupera con una imagen completa. Los Fire TV no cambian.
 - Si un decodificador MediaTek, Qualcomm o NVIDIA rechaza todos los ajustes de baja latencia, Diana prueba sin ellos o muestra el error, en vez de quedarse reintentando sin fin.
 
+### El aviso de bajar a 60 fps ya no sale en teles de 60 Hz que van bien
+- Con 120 fps en una tele de 60 Hz, como un Fire TV 4K Max, Diana proponía bajar a 60 aunque se mostraban todos los fotogramas, y así subía el retardo. Ahora solo lo propone si el aparato descarta parte de lo que llega del PC.
+
 ### Tu ayuda cuenta mucho, y siempre es opcional
 - Las estadísticas anónimas (*Ajustes → Otros*, apagadas de serie) y los informes (botón del bocadillo) son muy importantes para que Diana vaya mejor en más aparatos, también si a ti te va bien.
 - Nunca llevan tu IP, el nombre del PC ni los juegos, y el informe lo ves entero antes de enviarlo.

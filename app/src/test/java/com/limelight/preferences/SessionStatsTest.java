@@ -233,6 +233,40 @@ public class SessionStatsTest {
     }
 
     @Test
+    public void noFpsAdviceWhenSixtyHzScreenTakesAllFrames() {
+        // Fire TV Stick 4K Max, 60 Hz screen: all of the 120 fps are taken, with less latency
+        // than at 60. The desktop and menus lower the averages, not the peak.
+        List<SessionStats.Session> h = new ArrayList<>();
+        float[][] rxShown = {{60.2f, 60.1f}, {64.8f, 64.9f}, {94.8f, 94.9f}};
+        for (float[] v : rxShown) {
+            SessionStats.Session x = hfr(v[0], v[1]);
+            x.resolution = "1920x1080";
+            x.peakRxFps = 120;
+            x.peakShownFps = 120;
+            x.displayHz = 60;
+            h.add(x);
+        }
+        assertNull(SessionStats.decideFps(h));
+    }
+
+    @Test
+    public void fpsAdviceWhenSixtyHzTvDecoderCantKeepUp() {
+        // TCL G10 (60 Hz) at 1440p120: the decoder only manages 75-87 fps
+        List<SessionStats.Session> h = new ArrayList<>();
+        for (float shown : new float[]{75, 81, 87}) {
+            SessionStats.Session x = hfr(118, shown);
+            x.resolution = "2560x1440";
+            x.peakRxFps = 120;
+            x.peakShownFps = 87;
+            x.displayHz = 60;
+            h.add(x);
+        }
+        SessionStats.FpsAdvice a = SessionStats.decideFps(h);
+        assertNotNull(a);
+        assertEquals(60, a.to);
+    }
+
+    @Test
     public void noScreenAdviceAtFullRefreshRate() {
         // Screen at 120 Hz and everything shown: nothing to say
         List<SessionStats.Session> h = new ArrayList<>();
