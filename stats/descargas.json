@@ -181,8 +181,8 @@
   "diana-217": {
    "assets": {
     "diana-movil.apk": 0,
-    "diana-tv.apk": 0,
-    "diana.apk": 0
+    "diana-tv.apk": 4,
+    "diana.apk": 6
    },
    "published_at": "2026-12-22T14:14:02Z",
    "seen": "2026-12-22"
@@ -190,11 +190,21 @@
   "diana-219": {
    "assets": {
     "diana-movil.apk": 0,
+    "diana-tv.apk": 1,
+    "diana.apk": 1,
+    "lunimbo.apk": 1
+   },
+   "published_at": "2026-12-22T14:21:58Z",
+   "seen": "2026-12-22"
+  },
+  "diana-231": {
+   "assets": {
+    "diana-movil.apk": 0,
     "diana-tv.apk": 0,
     "diana.apk": 0,
     "lunimbo.apk": 0
    },
-   "published_at": "2026-12-22T14:21:58Z",
+   "published_at": "2026-12-22T21:54:00Z",
    "seen": "2026-12-22"
   },
   "diana-86": {
