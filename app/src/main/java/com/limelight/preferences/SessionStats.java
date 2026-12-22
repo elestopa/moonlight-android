@@ -79,6 +79,8 @@ public final class SessionStats {
         public float peakRxFps = -1, peakShownFps = -1;
         /** Refresh rate the screen reported at the end of the stream; -1 if unknown. */
         public float displayHz = -1;
+        /** Network round trip to the PC, average and highest of the samples; -1 if unknown. */
+        public int rttMs = -1, rttMaxMs = -1;
         public float lostPercent;
         public long durationSec;
         public long when;
@@ -100,6 +102,7 @@ public final class SessionStats {
                     .put("kbps", bitrateKbps).put("remote", remote).put("net", network).put("overlay", overlay)
                     .put("lat", latencyMs).put("dec", decodeMs).put("shown", shownFps)
                     .put("rx", rxFps).put("prx", peakRxFps).put("pshown", peakShownFps).put("hz", displayHz)
+                    .put("rtt", rttMs).put("rttmax", rttMaxMs)
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when)
                     .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
                     .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder);
@@ -122,6 +125,8 @@ public final class SessionStats {
             s.peakRxFps = (float) j.optDouble("prx", -1);
             s.peakShownFps = (float) j.optDouble("pshown", -1);
             s.displayHz = (float) j.optDouble("hz", -1);
+            s.rttMs = j.optInt("rtt", -1);
+            s.rttMaxMs = j.optInt("rttmax", -1);
             s.lostPercent = (float) j.optDouble("lost", 0);
             s.durationSec = j.optLong("dur");
             s.when = j.optLong("when");
@@ -263,15 +268,23 @@ public final class SessionStats {
         return sb.toString();
     }
 
+    public static String rttText(int avgMs, int maxMs) {
+        return avgMs < 0 ? "unknown" : avgMs + " ms (highest " + maxMs + " ms)";
+    }
+
     static String line(Session s) {
+        // Older versions didn't keep the decoder settings: without a decoder name they are not "off"
+        String settings = s.decoder.isEmpty() ? "decoder settings unknown, older version" :
+                String.format(Locale.US, "ull=%b mtk=%b tight=%b lfr=%b async=%b vsync=%s",
+                        s.ull, s.mtkGame, s.tight, s.lfr, s.asyncDecoder,
+                        s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent);
         return String.format(Locale.US,
                 "- %tF %s@%d %s %s, %.0f Mbps, %s%s, pacing %s: %.0f ms (decode %d), %.1f fps shown / %.1f received, " +
-                        "%.2f%% lost, screen %.0f Hz, %d min [ull=%b mtk=%b tight=%b lfr=%b async=%b vsync=%s%s]",
+                        "%.2f%% lost, screen %.0f Hz, network round trip %s, %d min [%s%s]",
                 s.when, s.resolution, s.fps, s.codec, s.decoder, s.bitrateKbps / 1000f, s.network,
                 s.remote ? " (remote)" : "", s.pacing, s.latencyMs, s.decodeMs, s.shownFps, s.rxFps,
-                s.lostPercent, s.displayHz, Math.round(s.durationSec / 60f),
-                s.ull, s.mtkGame, s.tight, s.lfr, s.asyncDecoder,
-                s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent, s.overlay ? " overlay" : "");
+                s.lostPercent, s.displayHz, rttText(s.rttMs, s.rttMaxMs), Math.round(s.durationSec / 60f),
+                settings, s.overlay ? " overlay" : "");
     }
 
     static int count(Context context) {

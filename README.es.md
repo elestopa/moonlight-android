@@ -24,6 +24,8 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 12. [Créditos](#créditos)
 13. [Apoyar a Diana](#apoyar-a-diana)
 
+> **Tu ayuda cuenta mucho.** Cada móvil y cada tele se comporta distinto, y no podemos probarlos todos. Si quieres, marca *Ajustes → Otros → Enviar estadísticas anónimas* y envía un informe con el botón del bocadillo, también si te va bien. Es siempre opcional: Diana funciona igual si no envías nada. [Qué se envía y qué no](#estadísticas-anónimas).
+
 ---
 
 ## Instalar
@@ -201,7 +203,7 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ## Estadísticas anónimas
 
-**Voluntarias y desmarcadas por defecto.** Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida, y como mucho un aviso al día de que Diana se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
+**Voluntarias y desmarcadas por defecto, y muy importantes para mejorar Diana:** enseñan qué va bien y qué falla en cada modelo. Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Diana se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
 
 **Los informes van aparte.** Solo se envían si pulsas *Enviar* después de ver el texto: modelo, ajustes, medidas de tus últimas partidas, el código corto del envío y, si algo falla, los errores de la app. Diana quita IPs, nombres y direcciones de tus PC, correos y claves. No son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Diana, y se borran a los 90 días.
 

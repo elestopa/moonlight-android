@@ -11,6 +11,15 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Aparatos MediaTek con gráfica PowerVR GE8xxx** (Helio P22, P35, G25, G35 y similares): en HEVC, el decodificador podía quedarse colgado al perder paquetes. Ahora se recupera con una imagen completa. Los Fire TV no cambian.
 - Si un decodificador MediaTek, Qualcomm o NVIDIA rechaza todos los ajustes de baja latencia, Diana prueba sin ellos o muestra el error, en vez de quedarse reintentando sin fin.
 
+### Tu ayuda cuenta mucho, y siempre es opcional
+- Las estadísticas anónimas (*Ajustes → Otros*, apagadas de serie) y los informes (botón del bocadillo) son muy importantes para que Diana vaya mejor en más aparatos, también si a ti te va bien.
+- Nunca llevan tu IP, el nombre del PC ni los juegos, y el informe lo ves entero antes de enviarlo.
+
+### Informes más útiles
+- El informe incluye el retardo de red con el PC (ida y vuelta) y los fps recibidos y mostrados de la última partida, también si duró menos de un minuto. Así se distingue si el retardo viene de la red o del aparato.
+- Ya no pone «red local» cuando juegas por Internet o con datos móviles y sales con *Desconectar*. También se corrige en las estadísticas anónimas.
+- Las partidas guardadas por versiones antiguas ya no dicen que los ajustes del decodificador estaban apagados: dicen que no se conocen.
+
 ### Preparada para el cambio de nombre a Lunimbo
 - Diana pasará a llamarse **Lunimbo** en una versión posterior. Esta ya sabe instalarla desde *Actualizar* y pasarle tus PCs emparejados y tus ajustes. De momento no cambia nada más.
 
