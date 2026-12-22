@@ -11,6 +11,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Aparatos MediaTek con gráfica PowerVR GE8xxx** (Helio P22, P35, G25, G35 y similares): en HEVC, el decodificador podía quedarse colgado al perder paquetes. Ahora se recupera con una imagen completa. Los Fire TV no cambian.
 - Si un decodificador MediaTek, Qualcomm o NVIDIA rechaza todos los ajustes de baja latencia, Diana prueba sin ellos o muestra el error, en vez de quedarse reintentando sin fin.
 
+### Menos opciones para jugar fuera de casa
+- Se quitan *Encender por Internet: dirección* y *puerto UDP*: al encender el PC, la señal ya va a la dirección con la que lo añadiste (DDNS o IP pública) y a los puertos habituales. Si ya los tenías puestos, siguen funcionando.
+- *Encender por Internet: URL de ayuda* sigue en *Ajustes → Otros*, al final de la lista.
+- Se quita el *Perfil automático* en casa y fuera. Los perfiles normales siguen igual, y los cambias tú.
+- El menú de un PC apagado ya no enseña el enlace del fin de servicio de NVIDIA GameStream.
+
 ### Enviar un informe en dos pulsaciones
 - Nuevo botón con un bocadillo en la pantalla principal (y en *Ajustes → Otros → Enviar un informe*): eliges qué tal va (bien, tirones, retardo, se corta…), ves el texto completo y pulsas *Enviar*. Sin cuenta, sin QR y sin escribir nada.
 - Los informes ya no se suben a dpaste.com, donde eran públicos con el enlace y caducaban a los 7 días. Van al servidor de Diana y no son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Diana, y se borran a los 90 días. Al enviarlo sale un código corto por si quieres explicar algo más en GitHub.
