@@ -12,15 +12,17 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 
 1. [Instalar](#instalar)
 2. [Ajustes clave](#ajustes-clave)
-3. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
-4. [Jugar fuera de casa](#jugar-fuera-de-casa)
-5. [Atajos](#atajos)
-6. [Medido](#medido)
-7. [Novedades](#novedades)
-8. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
-9. [Estadísticas anónimas](#estadísticas-anónimas)
-10. [Créditos](#créditos)
-11. [Apoyar a Diana](#apoyar-a-diana)
+3. [120 fps en teles de 60 Hz](#120-fps-en-teles-de-60-hz)
+4. [En el PC: qué host usar](#en-el-pc-qué-host-usar)
+5. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
+6. [Jugar fuera de casa](#jugar-fuera-de-casa)
+7. [Atajos](#atajos)
+8. [Medido](#medido)
+9. [Novedades](#novedades)
+10. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
+11. [Estadísticas anónimas](#estadísticas-anónimas)
+12. [Créditos](#créditos)
+13. [Apoyar a Diana](#apoyar-a-diana)
 
 ---
 
@@ -44,6 +46,45 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Diana avisa y te lleva a *Forzar detención*.
 
 ¿Siguen los tirones? Casi siempre es el Wi‑Fi: mira [Red y router](#red-y-router-si-hay-tirones).
+
+[↑ Índice](#índice)
+
+---
+
+## 120 fps en teles de 60 Hz
+
+Para PCs potentes. La tele sigue a 60 Hz, así que **no se ve más fluido: baja el retardo**, porque la imagen llega más reciente.
+
+| Dónde | Ajuste |
+|---|---|
+| Diana | *Mostrar todas las opciones de fps* → **120 fps**, *Preferir la menor latencia posible* |
+| Apollo | *Virtual Desktop* (pantalla virtual) |
+| Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
+| Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
+
+- **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
+- **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Diana a 60, carga la GPU y no baja el retardo.
+- **El decodificador de la tele también tiene que poder.** Una TCL con chip Realtek (4K a 60 Hz) no aguanta 1440p a 120: el retardo sube a más de 200 ms y la imagen falla. Ahí va bien 1440p a 60 en *Equilibrado*.
+- **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Diana mantiene los fps con los que empezó.
+
+Medido en un Fire TV 4K Max con *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
+
+| Diana | Juego | Llegada → pantalla | GPU |
+|---|---|---|---|
+| 60 fps | límite 60 | ~60 ms | 82 % |
+| 60 fps | límite 120 | ~62 ms | 99 % |
+| **120 fps** | **límite 120 + FG 2x** | **~34 ms** | 97 % |
+
+Es un solo equipo y un solo juego, y no incluye el retardo que añade FG. Pruébalo con el mando y quédate con lo que notes más directo.
+
+[↑ Índice](#índice)
+
+---
+
+## En el PC: qué host usar
+
+- **Recomendado: [Apollo](https://github.com/ClassicOldSong/Apollo).** Es con el que uso y pruebo Diana: tiene pantalla virtual y gasta poca GPU.
+- **Compatibles:** [Sunshine](https://github.com/LizardByte/Sunshine), sin pantalla virtual, y [Vibepollo](https://github.com/Nonary/Vibepollo), un fork de Apollo que en mi PC dio la misma latencia pero gastó más GPU.
 
 [↑ Índice](#índice)
 
@@ -111,7 +152,7 @@ En la próxima versión, *Ajustes → Ayuda: atajos y ajustes* los reúne todos,
 
 | Aparato | Antes | Con Diana |
 |---|---|---|
-| Fire TV 4K Max | ~105 ms | ~60 ms (menor latencia) |
+| Fire TV 4K Max | ~105 ms | ~60 ms (menor latencia); [~34 ms a 120 fps](#120-fps-en-teles-de-60-hz) |
 | TV TCL (Realtek) | ~77 ms | ~54 ms (Equilibrado + sincronización) |
 | Móvil Dimensity | ~19 ms | ~8 ms |
 
@@ -165,7 +206,7 @@ Diana existe gracias al trabajo de mucha gente. Su código viene, en este orden,
 | [Artemis](https://github.com/ClassicOldSong/moonlight-android) (rama `noir`) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), con aportaciones de [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) y otros | Pantalla virtual, emparejamiento OTP, teclado y trackpad, perfiles, integración con Apollo |
 | [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | Ajustes para MediaTek y AV1 (claves del fabricante, RFI), LFR y afinidad de CPU. **Diana es un fork directo de este repo** |
 
-En el PC, Diana funciona con [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong) y [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
+En el PC, Diana funciona con [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong), [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary) y [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
 
 **Licencia:** [GNU GPL v3](LICENSE.txt), heredada de Moonlight. Se conservan los avisos de copyright de cada autor; los cambios de Diana se publican con la misma licencia. Los créditos también están en la app, en *Ajustes → Acerca de → Créditos y licencia*.
 
