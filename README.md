@@ -131,18 +131,18 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 - **L1 + R1 + Select + Start:** disconnect (the game stays open on the PC).
 - **Select + Start:** Guide button (Xbox/PS) if your gamepad has none.
 - **Hold Start 1 s:** gamepad as mouse, if *Mouse emulation via gamepad* is on.
-- *Next version:* **L1 + Select + Start** opens a shortcuts menu (stats, keyboard, mouse, full menu, help, disconnect, quit the game) and **R1 + Select + Start** shows or hides the stats. The PC doesn't receive these combos. They can be turned off in the gamepad settings.
+- **L1 + Select + Start** opens a shortcuts menu (stats, keyboard, mouse, full menu, help, disconnect, quit the game) and **R1 + Select + Start** shows or hides the stats. The PC doesn't receive these combos. They can be turned off in the gamepad settings.
 
 **Keyboard**
 - **Ctrl + Alt + Shift + Q:** disconnect.
 - **Ctrl + Alt + Shift + Z:** release or recapture the mouse.
 - **Ctrl + Alt + Shift + C:** show or hide the cursor.
-- *Next version:* **Ctrl + Alt + Shift + S:** stats, like Moonlight for PC.
+- **Ctrl + Alt + Shift + S:** stats, like Moonlight for PC.
 
 **Touchscreen**
 - 2 fingers: right click. 3 fingers: system keyboard. 4 fingers: full on-screen keyboard.
 
-In the next version, *Settings → Help: shortcuts and settings* lists them all, with one line for each important setting.
+*Settings → Help: shortcuts and settings* lists them all, with one line for each important setting.
 
 [↑ Contents](#contents)
 
@@ -164,21 +164,30 @@ The settings behind these numbers are in [Key settings](#key-settings).
 
 ## What's new
 
-**Available now** ([download](https://github.com/elestopa/moonlight-android/releases/latest))
-- Automatic per-device settings with a recommended settings window.
-- Diana learns from your sessions and suggests the fastest frame pacing.
-- Away-from-home bitrate with no limit: the same as at home (see [Playing away from home](#playing-away-from-home)).
-- Updates from inside the app, designed for the TV remote.
-- Less stutter on Realtek TVs and a visual full-range test.
+All of this is in the [latest stable version](https://github.com/elestopa/moonlight-android/releases/latest).
 
-**In the next version** (being tested)
-- Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
+**Latest**
+- Two-press reports from the main screen, with no account, and you see the text before sending.
+- Ultra low latency on by default on every device whose decoder benefits from it, not just Dimensity.
+- One bitrate at home and away (see [Playing away from home](#playing-away-from-home)).
+- One APK for phones, tablets, Android TV, Google TV and Fire TV.
+
+**For playing**
+- Per-game settings: long-press a game to change its resolution, fps, bitrate, codec and frame pacing.
+- Optimized configurations for your device: you see what changes before applying it.
+- Diana learns from your sessions and suggests the fastest frame pacing.
 - Automatic reconnect after a short network drop, without going back to the menu.
-- The TV home screen shortcut waits for the PC ("Waiting for the PC…") instead of showing a blank screen.
+- Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
 - Lighter one-line stats.
 - Automatic 5.1 sound when the TV or soundbar supports it; stereo otherwise.
-- *Stable* or *Testing* update channel, with release notes in the update prompt.
-- On TV, the selected item gets a violet glow that's easier to see.
+
+**On the TV**
+- Your last 5 games on the home screen, one click away.
+- Less stutter on Realtek TVs and a visual full-range test.
+- The selected item is outlined in violet, easier to see.
+
+**Updates**
+- From inside the app, also with the TV remote, on a *Stable* or *Testing* channel.
 
 Full details in the [changelog](CHANGELOG.md).
 
