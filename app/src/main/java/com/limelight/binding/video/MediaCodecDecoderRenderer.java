@@ -22,7 +22,6 @@ import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.TrafficStatsHelper;
 
 import android.annotation.SuppressLint;
-import android.util.LongSparseArray;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
@@ -55,7 +54,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // Async codec runtime flag from preferences
     private boolean useAsyncCodec = false;
     private android.os.HandlerThread codecCallbackThread;
-    private final java.util.concurrent.LinkedBlockingQueue<Integer> asyncInputQueue = new java.util.concurrent.LinkedBlockingQueue<>(16);
+    private final java.util.concurrent.LinkedBlockingQueue<Integer> asyncInputQueue = new java.util.concurrent.LinkedBlockingQueue<>(); // Never drop one: the decoder would lose that buffer
     private final java.util.concurrent.LinkedBlockingQueue<Integer> asyncOutputQueue = new java.util.concurrent.LinkedBlockingQueue<>(OUTPUT_BUFFER_QUEUE_LIMIT);
     private final BufferInfoLite[] outInfoByIndex = new BufferInfoLite[BUFFER_INFO_SLOTS];
     private static android.media.MediaCodec.BufferInfo cloneInfo(android.media.MediaCodec.BufferInfo s) { android.media.MediaCodec.BufferInfo d = new android.media.MediaCodec.BufferInfo(); try { d.set(s.offset, s.size, s.presentationTimeUs, s.flags); } catch (Throwable ignored) {} return d; }
@@ -81,7 +80,35 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     public void setForceTightThresholds(boolean v) { this.forceTightThresholds = v; }
     // Toggle at runtime if needed
     // Decode latency tracking: map PTS(us) -> enqueue time (ns)
-    private final LongSparseArray<Long> enqueueNsByPtsUs = new LongSparseArray<>();
+    // Written by the receive thread and read by the renderer thread. Frames that never come out of
+    // the decoder are simply overwritten later. An enqueue time of 0 means the slot is free.
+    private static final int ENQUEUE_TIMES = 256;
+    private final long[] enqueuePtsUs = new long[ENQUEUE_TIMES];
+    private final long[] enqueueNs = new long[ENQUEUE_TIMES];
+    private int enqueueNext;
+
+    private void rememberEnqueueTime(long ptsUs, long nowNs) {
+        synchronized (enqueueNs) {
+            enqueuePtsUs[enqueueNext] = ptsUs;
+            enqueueNs[enqueueNext] = nowNs;
+            enqueueNext = (enqueueNext + 1) % ENQUEUE_TIMES;
+        }
+    }
+
+    // Returns 0 if this frame's enqueue time is unknown
+    private long takeEnqueueTime(long ptsUs) {
+        synchronized (enqueueNs) {
+            for (int i = 1; i <= ENQUEUE_TIMES; i++) {
+                int slot = (enqueueNext - i + ENQUEUE_TIMES) % ENQUEUE_TIMES;
+                if (enqueueNs[slot] != 0 && enqueuePtsUs[slot] == ptsUs) {
+                    long ns = enqueueNs[slot];
+                    enqueueNs[slot] = 0;
+                    return ns;
+                }
+            }
+        }
+        return 0;
+    }
 
     // When preferLowerDelays=false we use this configurable timeout (µs) for output dequeue.
     // When preferLowerDelays=true we force 0µs (non-blocking, latest-frame rendering).
@@ -124,9 +151,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Update stats using real decode time: enqueue->dequeue, instead of uptime - PTS
     private void updateDecodeLatencyStats(long presentationTimeUs) {
-        Long enqNs = enqueueNsByPtsUs.get(presentationTimeUs);
-        if (enqNs != null) {
-            enqueueNsByPtsUs.delete(presentationTimeUs);
+        long enqNs = takeEnqueueTime(presentationTimeUs);
+        if (enqNs != 0) {
             long decNs = System.nanoTime() - enqNs;
             long decMs = decNs / 1_000_000L;
             reportHintWorkDuration(decNs);
@@ -330,6 +356,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private long lastRenderedFrameTimeNanos;
     private HandlerThread choreographerHandlerThread;
     private Handler choreographerHandler;
+    private Handler choreographerQuitHandler; // The one we already asked to quit
 
     private int numSpsIn;
     private int numPpsIn;
@@ -912,7 +939,7 @@ this.prefs = prefs;
         LimeLog.info("Requesting "+optimalSlicesPerFrame+" slices per frame");
 
         if (consecutiveCrashCount % 2 == 1) {
-            refFrameInvalidationAvc = refFrameInvalidationHevc = false;
+            refFrameInvalidationAvc = refFrameInvalidationHevc = refFrameInvalidationAv1 = false;
             LimeLog.warning("Disabling RFI due to previous crash");
         }
     }
@@ -1376,6 +1403,28 @@ this.initialWidth = invertResolution ? height : width;
         return initializeDecoder(false);
     }
 
+    // Asynchronous mode only: ends the callback thread and forgets the buffer indexes it delivered,
+    // which are no longer valid once the decoder is stopped, reset or released.
+    private void stopAsyncCallbacks() {
+        if (!useAsyncCodec) {
+            return;
+        }
+
+        if (codecCallbackThread != null) {
+            codecCallbackThread.quitSafely();
+            try {
+                codecCallbackThread.join(500);
+            } catch (InterruptedException e) {
+                // Leave the interrupt status as it was for our caller
+                Thread.currentThread().interrupt();
+            }
+            codecCallbackThread = null;
+        }
+        asyncInputQueue.clear();
+        asyncOutputQueue.clear();
+        Arrays.fill(outInfoByIndex, null);
+    }
+
     // All threads that interact with the MediaCodec instance must call this function regularly!
     private boolean doCodecRecoveryIfRequired(int quiescenceFlag) {
         // NB: We cannot check 'stopping' here because we could end up bailing in a partially
@@ -1428,14 +1477,7 @@ this.initialWidth = invertResolution ? height : width;
                     LimeLog.warning("Trying to restart decoder after CodecException");
                     try {
 
-                        if (useAsyncCodec) {
-                            try { videoDecoder.setCallback(null, null); } catch (Throwable ignored) {}
-                            try { if (codecCallbackThread != null) { codecCallbackThread.quitSafely(); codecCallbackThread = null; } } catch (Throwable ignored) {}
-                            try { asyncInputQueue.clear(); } catch (Throwable ignored) {}
-                            try { asyncOutputQueue.clear(); } catch (Throwable ignored) {}
-                            try { java.util.Arrays.fill(outInfoByIndex, null); } catch (Throwable ignored) {}
-                        }
-
+                        stopAsyncCallbacks();
                         videoDecoder.stop();
                         configureAndStartDecoder(configuredFormat);
                         codecRecoveryType.set(CR_RECOVERY_TYPE_NONE);
@@ -1459,6 +1501,7 @@ this.initialWidth = invertResolution ? height : width;
                 if (codecRecoveryType.get() == CR_RECOVERY_TYPE_RESET && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     LimeLog.warning("Trying to reset decoder after CodecException");
                     try {
+                        stopAsyncCallbacks();
                         videoDecoder.reset();
                         configureAndStartDecoder(configuredFormat);
                         codecRecoveryType.set(CR_RECOVERY_TYPE_NONE);
@@ -1480,6 +1523,7 @@ this.initialWidth = invertResolution ? height : width;
                 // throw away the old decoder and reinitialize a new one from scratch.
                 if (codecRecoveryType.get() == CR_RECOVERY_TYPE_RESET) {
                     LimeLog.warning("Trying to recreate decoder after CodecException");
+                    stopAsyncCallbacks();
                     videoDecoder.release();
 
                     try {
@@ -2391,13 +2435,18 @@ if (preferLowerDelays) {
         }
 
         // Stop any active codec recovery operations
+        final boolean quitChoreographer;
         synchronized (codecRecoveryMonitor) {
             codecRecoveryType.set(CR_RECOVERY_TYPE_NONE);
             codecRecoveryMonitor.notifyAll();
+
+            // This is called twice when the surface goes away before stop()
+            quitChoreographer = choreographerHandler != null && choreographerHandler != choreographerQuitHandler;
+            choreographerQuitHandler = choreographerHandler;
         }
 
         // Post a quit message to the Choreographer looper (if we have one)
-        if (choreographerHandler != null) {
+        if (quitChoreographer) {
             choreographerHandler.post(new Runnable() {
                 @Override
                 public void run() {
@@ -2449,6 +2498,7 @@ if (preferLowerDelays) {
 
     @Override
     public void cleanup() {
+        stopAsyncCallbacks();
         videoDecoder.release();
     }
 
@@ -2542,7 +2592,7 @@ if (preferLowerDelays) {
                     timestampUs, codecFlags);
 
             // Track enqueue time for this PTS
-            try { enqueueNsByPtsUs.put(timestampUs, System.nanoTime()); } catch (Throwable ignored) {}
+            rememberEnqueueTime(timestampUs, System.nanoTime());
 
             // We need a new buffer now
             nextInputBufferIndex = -1;

@@ -22,7 +22,7 @@ import com.limelight.R;
 import com.limelight.preferences.PreferenceConfiguration;
 
 import java.io.File;
-import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class UsbDriverService extends Service implements UsbDriverListener {
 
@@ -36,9 +36,10 @@ public class UsbDriverService extends Service implements UsbDriverListener {
     private final UsbEventReceiver receiver = new UsbEventReceiver();
     private final UsbDriverBinder binder = new UsbDriverBinder();
 
-    private final ArrayList<AbstractController> controllers = new ArrayList<>();
+    // The controllers' own threads remove them from here when they are unplugged
+    private final CopyOnWriteArrayList<AbstractController> controllers = new CopyOnWriteArrayList<>();
 
-    private UsbDriverListener listener;
+    private volatile UsbDriverListener listener;
     private UsbDriverStateListener stateListener;
     private int nextDeviceId;
 
@@ -46,16 +47,18 @@ public class UsbDriverService extends Service implements UsbDriverListener {
     public void reportControllerState(int controllerId, int buttonFlags, float leftStickX, float leftStickY,
                                       float rightStickX, float rightStickY, float leftTrigger, float rightTrigger) {
         // Call through to the client's listener
-        if (listener != null) {
-            listener.reportControllerState(controllerId, buttonFlags, leftStickX, leftStickY, rightStickX, rightStickY, leftTrigger, rightTrigger);
+        final UsbDriverListener currentListener = listener;
+        if (currentListener != null) {
+            currentListener.reportControllerState(controllerId, buttonFlags, leftStickX, leftStickY, rightStickX, rightStickY, leftTrigger, rightTrigger);
         }
     }
 
     @Override
     public void reportControllerMotion(int controllerId, byte motionType, float motionX, float motionY, float motionZ) {
         // Call through to the client's listener
-        if (listener != null) {
-            listener.reportControllerMotion(controllerId, motionType, motionX, motionY, motionZ);
+        final UsbDriverListener currentListener = listener;
+        if (currentListener != null) {
+            currentListener.reportControllerMotion(controllerId, motionType, motionX, motionY, motionZ);
         }
     }
 
@@ -65,16 +68,18 @@ public class UsbDriverService extends Service implements UsbDriverListener {
         controllers.remove(controller);
 
         // Call through to the client's listener
-        if (listener != null) {
-            listener.deviceRemoved(controller);
+        final UsbDriverListener currentListener = listener;
+        if (currentListener != null) {
+            currentListener.deviceRemoved(controller);
         }
     }
 
     @Override
     public void deviceAdded(AbstractController controller) {
         // Call through to the client's listener
-        if (listener != null) {
-            listener.deviceAdded(controller);
+        final UsbDriverListener currentListener = listener;
+        if (currentListener != null) {
+            currentListener.deviceAdded(controller);
         }
     }
 
@@ -333,10 +338,10 @@ public class UsbDriverService extends Service implements UsbDriverListener {
         unregisterReceiver(receiver);
 
         // Stop all controllers
-        while (controllers.size() > 0) {
-            // Stop and remove the controller
-            controllers.remove(0).stop();
+        for (AbstractController controller : controllers) {
+            controller.stop();
         }
+        controllers.clear();
     }
 
     @Override

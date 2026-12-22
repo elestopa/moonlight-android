@@ -6,8 +6,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
-### Diana no longer crashes when the gamepad LED changes color
-- On Android 12 or later, with gamepads that have a color LED (such as PlayStation ones), Diana could crash if the game changed the color just as the gamepad disconnected or the session ended. Fixed.
+### Crashes and bugs fixed
+- **Gamepad LED:** on Android 12 or later, with gamepads that have a color LED (such as PlayStation ones), Diana could crash if the game changed the color just as the gamepad disconnected or the session ended.
+- **Leaving while it connects:** if you went back before seeing the picture, the connection could stay alive in the background and leave the next session waiting. It is now cancelled.
+- **Mouse with the gamepad:** the B button (right click) can be held down. With *Snappy Input* on it stayed pressed, and clicks stopped working if a gamepad disconnected.
+- **Trackpad:** after a double tap, the first two-finger gesture moved the cursor instead of scrolling.
+- **Two gamepads as the same player:** sticks and triggers were mixed wrongly if both were moved at once.
+- **Picture-in-picture:** Diana could crash with very wide video, such as 32:9.
+- Fixed other rare crashes when a gamepad disconnects or when leaving a screen, and small memory leaks in long sessions.
 
 ### Better on other phones, tablets and TVs (MediaTek and more)
 - **Screen refresh rate (Android 11 or later):** Diana asked for the right refresh rate and then replaced it with a weaker request, which Android only honours if the change can't be noticed. Now only the right one is made: on phones and tablets a 60 fps stream uses 120 Hz if the screen has it (less latency, a bit more battery), and a TV at 50 Hz can move to 60 if its settings allow matching the frame rate.

@@ -6,8 +6,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
-### Diana ya no se cierra al cambiar el color del LED del mando
-- En Android 12 o posterior, con mandos de LED de color (como los de PlayStation), Diana podía cerrarse si el juego cambiaba el color justo al desconectar el mando o salir de la partida. Corregido.
+### Cierres y fallos corregidos
+- **LED del mando:** en Android 12 o posterior, con mandos de LED de color (como los de PlayStation), Diana podía cerrarse si el juego cambiaba el color justo al desconectar el mando o salir de la partida.
+- **Salir mientras conecta:** si volvías atrás antes de ver la imagen, la conexión podía seguir viva por detrás y la siguiente partida quedarse esperando. Ahora se cancela.
+- **Ratón con el mando:** el botón B (clic derecho) se puede mantener pulsado. Con *Entrada ágil* encendida se quedaba pulsado, y los clics dejaban de funcionar si se desconectaba un mando.
+- **Panel táctil:** tras un doble toque, el primer gesto con dos dedos movía el cursor en vez de desplazar la página.
+- **Dos mandos como un mismo jugador:** los sticks y gatillos se mezclaban mal si se movían los dos a la vez.
+- **Imagen en imagen:** Diana podía cerrarse con un vídeo muy alargado, como 32:9.
+- Corregidos otros cierres poco frecuentes al desconectar un mando o salir de una pantalla, y pequeñas fugas de memoria en partidas largas.
 
 ### Mejoras para otros móviles, tablets y teles (MediaTek y más)
 - **Hz de la pantalla (Android 11 o posterior):** Diana pedía los Hz adecuados y justo después los cambiaba por una petición más débil, que Android solo atiende si el cambio no se nota. Ahora solo hace la buena: en móviles y tablets, un vídeo a 60 fps usa los 120 Hz si la pantalla los tiene (menos retardo, algo más de batería), y una tele a 50 Hz puede pasar a 60 si en sus ajustes permite igualar la frecuencia.

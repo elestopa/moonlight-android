@@ -121,8 +121,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
     private final Vector2d inputVector = new Vector2d();
 
-    private final SparseArray<InputDeviceContext> inputDeviceContexts = new SparseArray<>();
-    private final SparseArray<UsbDeviceContext> usbDeviceContexts = new SparseArray<>();
+    // Rumble, motion and LED requests arrive on the connection thread and USB input on the USB
+    // driver threads, while the main thread adds and removes devices. A published array is never
+    // modified: each change replaces it. Loops must read the field once and use that copy.
+    private final Object contextsLock = new Object();
+    private volatile SparseArray<InputDeviceContext> inputDeviceContexts = new SparseArray<>();
+    private volatile SparseArray<UsbDeviceContext> usbDeviceContexts = new SparseArray<>();
 
     private final NvConnection conn;
     private final Activity activityContext;
@@ -139,22 +143,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final Handler backgroundThreadHandler;
     private final InputSender inputSender;
     private boolean hasGameController;
-    private boolean stopped = false;
+    private volatile boolean stopped = false;
 
     private final PreferenceConfiguration prefConfig;
-
-private static final int MAX_CONTROLLERS = 4;
-// Thresholds to avoid spamming tiny changes
-private static final int AXIS_DELTA_MIN = 64; // ~0.2% of full scale
-private static final int TRIGGER_DELTA_MIN = 2; // 0-255
-
-private final short[] lastSentLeftStickX = new short[MAX_CONTROLLERS];
-private final short[] lastSentLeftStickY = new short[MAX_CONTROLLERS];
-private final short[] lastSentRightStickX = new short[MAX_CONTROLLERS];
-private final short[] lastSentRightStickY = new short[MAX_CONTROLLERS];
-private final byte[] lastSentLeftTrigger = new byte[MAX_CONTROLLERS];
-private final byte[] lastSentRightTrigger = new byte[MAX_CONTROLLERS];
-private final int[] lastSentInputMap = new int[MAX_CONTROLLERS];
 
     private short currentControllers, initialControllers;
 
@@ -264,6 +255,31 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
         return hasGameController;
     }
 
+    private static <T> SparseArray<T> copyWith(SparseArray<T> contexts, int id, T context) {
+        SparseArray<T> copy = contexts.clone();
+        if (context != null) {
+            copy.put(id, context);
+        }
+        else {
+            copy.remove(id);
+        }
+        // SparseArray compacts itself lazily after a removal. Do it now, before other threads read it.
+        copy.size();
+        return copy;
+    }
+
+    private void putInputDeviceContext(int id, InputDeviceContext context) {
+        synchronized (contextsLock) {
+            inputDeviceContexts = copyWith(inputDeviceContexts, id, context);
+        }
+    }
+
+    private void putUsbDeviceContext(int id, UsbDeviceContext context) {
+        synchronized (contextsLock) {
+            usbDeviceContexts = copyWith(usbDeviceContexts, id, context);
+        }
+    }
+
     @Override
     public void onInputDeviceAdded(int deviceId) {
         // Nothing happening here yet
@@ -276,7 +292,7 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
             LimeLog.info("Removed controller: "+context.name+" ("+deviceId+")");
             releaseControllerNumber(context);
             context.destroy();
-            inputDeviceContexts.remove(deviceId);
+            putInputDeviceContext(deviceId, null);
         }
     }
 
@@ -300,7 +316,7 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
         // Migrate the existing context into this new one by moving any stateful elements
         InputDeviceContext newContext = createInputDeviceContextForDevice(device);
         newContext.migrateContext(existingContext);
-        inputDeviceContexts.put(deviceId, newContext);
+        putInputDeviceContext(deviceId, newContext);
     }
 
     public void stop() {
@@ -314,13 +330,15 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
         // Unregister our input device callbacks
         inputManager.unregisterInputDeviceListener(this);
 
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+        final SparseArray<InputDeviceContext> inputContexts = inputDeviceContexts;
+        for (int i = 0; i < inputContexts.size(); i++) {
+            InputDeviceContext deviceContext = inputContexts.valueAt(i);
             deviceContext.destroy();
         }
 
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            UsbDeviceContext deviceContext = usbDeviceContexts.valueAt(i);
+        final SparseArray<UsbDeviceContext> usbContexts = usbDeviceContexts;
+        for (int i = 0; i < usbContexts.size(); i++) {
+            UsbDeviceContext deviceContext = usbContexts.valueAt(i);
             deviceContext.destroy();
         }
 
@@ -338,8 +356,9 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
     }
 
     public void disableSensors() {
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+        final SparseArray<InputDeviceContext> inputContexts = inputDeviceContexts;
+        for (int i = 0; i < inputContexts.size(); i++) {
+            InputDeviceContext deviceContext = inputContexts.valueAt(i);
             deviceContext.disableSensors();
         }
     }
@@ -349,8 +368,9 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
             return;
         }
 
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+        final SparseArray<InputDeviceContext> inputContexts = inputDeviceContexts;
+        for (int i = 0; i < inputContexts.size(); i++) {
+            InputDeviceContext deviceContext = inputContexts.valueAt(i);
             deviceContext.enableSensors();
         }
     }
@@ -571,7 +591,7 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
                         // Create a new context for the associated device if one doesn't exist
                         if (associatedDeviceContext == null) {
                             associatedDeviceContext = createInputDeviceContextForDevice(associatedDevice);
-                            inputDeviceContexts.put(associatedDevice.getId(), associatedDeviceContext);
+                            putInputDeviceContext(associatedDevice.getId(), associatedDeviceContext);
                         }
 
                         // Assign a controller number for the associated device if one isn't assigned
@@ -1089,20 +1109,14 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
 
         // Otherwise create a new context
         context = createInputDeviceContextForDevice(event.getDevice());
-        inputDeviceContexts.put(event.getDeviceId(), context);
+        putInputDeviceContext(event.getDeviceId(), context);
 
         return context;
     }
 
-    private byte maxByMagnitude(byte a, byte b) {
-        int absA = Math.abs(a);
-        int absB = Math.abs(b);
-        if (absA > absB) {
-            return a;
-        }
-        else {
-            return b;
-        }
+    // Triggers go from 0 to 255 in an unsigned byte
+    private byte maxTrigger(byte a, byte b) {
+        return (a & 0xFF) > (b & 0xFF) ? a : b;
     }
 
     private short maxByMagnitude(short a, short b) {
@@ -1271,42 +1285,44 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
         // In order to properly handle controllers that are split into multiple devices,
         // we must aggregate all controllers with the same controller number into a single
         // device before we send it.
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            GenericControllerContext context = inputDeviceContexts.valueAt(i);
+        final SparseArray<InputDeviceContext> inputContexts = inputDeviceContexts;
+        for (int i = 0; i < inputContexts.size(); i++) {
+            GenericControllerContext context = inputContexts.valueAt(i);
             if (context.assignedControllerNumber &&
                     context.controllerNumber == controllerNumber &&
                     context.mouseEmulationActive == originalContext.mouseEmulationActive) {
                 inputMap |= context.inputMap;
-                leftTrigger |= maxByMagnitude(leftTrigger, context.leftTrigger);
-                rightTrigger |= maxByMagnitude(rightTrigger, context.rightTrigger);
-                leftStickX |= maxByMagnitude(leftStickX, context.leftStickX);
-                leftStickY |= maxByMagnitude(leftStickY, context.leftStickY);
-                rightStickX |= maxByMagnitude(rightStickX, context.rightStickX);
-                rightStickY |= maxByMagnitude(rightStickY, context.rightStickY);
+                leftTrigger = maxTrigger(leftTrigger, context.leftTrigger);
+                rightTrigger = maxTrigger(rightTrigger, context.rightTrigger);
+                leftStickX = maxByMagnitude(leftStickX, context.leftStickX);
+                leftStickY = maxByMagnitude(leftStickY, context.leftStickY);
+                rightStickX = maxByMagnitude(rightStickX, context.rightStickX);
+                rightStickY = maxByMagnitude(rightStickY, context.rightStickY);
             }
         }
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            GenericControllerContext context = usbDeviceContexts.valueAt(i);
+        final SparseArray<UsbDeviceContext> usbContexts = usbDeviceContexts;
+        for (int i = 0; i < usbContexts.size(); i++) {
+            GenericControllerContext context = usbContexts.valueAt(i);
             if (context.assignedControllerNumber &&
                     context.controllerNumber == controllerNumber &&
                     context.mouseEmulationActive == originalContext.mouseEmulationActive) {
                 inputMap |= context.inputMap;
-                leftTrigger |= maxByMagnitude(leftTrigger, context.leftTrigger);
-                rightTrigger |= maxByMagnitude(rightTrigger, context.rightTrigger);
-                leftStickX |= maxByMagnitude(leftStickX, context.leftStickX);
-                leftStickY |= maxByMagnitude(leftStickY, context.leftStickY);
-                rightStickX |= maxByMagnitude(rightStickX, context.rightStickX);
-                rightStickY |= maxByMagnitude(rightStickY, context.rightStickY);
+                leftTrigger = maxTrigger(leftTrigger, context.leftTrigger);
+                rightTrigger = maxTrigger(rightTrigger, context.rightTrigger);
+                leftStickX = maxByMagnitude(leftStickX, context.leftStickX);
+                leftStickY = maxByMagnitude(leftStickY, context.leftStickY);
+                rightStickX = maxByMagnitude(rightStickX, context.rightStickX);
+                rightStickY = maxByMagnitude(rightStickY, context.rightStickY);
             }
         }
         if (defaultContext.controllerNumber == controllerNumber) {
             inputMap |= defaultContext.inputMap;
-            leftTrigger |= maxByMagnitude(leftTrigger, defaultContext.leftTrigger);
-            rightTrigger |= maxByMagnitude(rightTrigger, defaultContext.rightTrigger);
-            leftStickX |= maxByMagnitude(leftStickX, defaultContext.leftStickX);
-            leftStickY |= maxByMagnitude(leftStickY, defaultContext.leftStickY);
-            rightStickX |= maxByMagnitude(rightStickX, defaultContext.rightStickX);
-            rightStickY |= maxByMagnitude(rightStickY, defaultContext.rightStickY);
+            leftTrigger = maxTrigger(leftTrigger, defaultContext.leftTrigger);
+            rightTrigger = maxTrigger(rightTrigger, defaultContext.rightTrigger);
+            leftStickX = maxByMagnitude(leftStickX, defaultContext.leftStickX);
+            leftStickY = maxByMagnitude(leftStickY, defaultContext.leftStickY);
+            rightStickX = maxByMagnitude(rightStickX, defaultContext.rightStickX);
+            rightStickY = maxByMagnitude(rightStickY, defaultContext.rightStickY);
         }
 
         // While a shortcut combo is held, the PC sees those buttons as released so the game
@@ -1366,29 +1382,6 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
                 if (bDown) {
                     if (inputSender != null) { inputSender.post(() -> conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT)); } else { conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT); }
                 }
-
-// === SNAPPY INPUT: delta-threshold gating ===
-if (inputSender != null) {
-    final int ci = Math.max(0, Math.min(MAX_CONTROLLERS - 1, controllerNumber));
-    boolean mapChanged = (inputMap != lastSentInputMap[ci]);
-    boolean axesChanged =
-            Math.abs(leftStickX - lastSentLeftStickX[ci]) >= AXIS_DELTA_MIN ||
-            Math.abs(leftStickY - lastSentLeftStickY[ci]) >= AXIS_DELTA_MIN ||
-            Math.abs(rightStickX - lastSentRightStickX[ci]) >= AXIS_DELTA_MIN ||
-            Math.abs(rightStickY - lastSentRightStickY[ci]) >= AXIS_DELTA_MIN ||
-            Math.abs((leftTrigger & 0xFF) - (lastSentLeftTrigger[ci] & 0xFF)) >= TRIGGER_DELTA_MIN ||
-            Math.abs((rightTrigger & 0xFF) - (lastSentRightTrigger[ci] & 0xFF)) >= TRIGGER_DELTA_MIN;
-    if (!mapChanged && !axesChanged) {
-        return;
-    }
-    lastSentInputMap[ci] = inputMap;
-    lastSentLeftStickX[ci] = leftStickX;
-    lastSentLeftStickY[ci] = leftStickY;
-    lastSentRightStickX[ci] = rightStickX;
-    lastSentRightStickY[ci] = rightStickY;
-    lastSentLeftTrigger[ci] = leftTrigger;
-    lastSentRightTrigger[ci] = rightTrigger;
-}
                 else {
                     if (inputSender != null) { inputSender.post(() -> conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT)); } else { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT); }
                 }
@@ -2240,8 +2233,9 @@ if (inputSender != null) {
             return;
         }
 
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+        final SparseArray<InputDeviceContext> inputContexts = inputDeviceContexts;
+        for (int i = 0; i < inputContexts.size(); i++) {
+            InputDeviceContext deviceContext = inputContexts.valueAt(i);
 
             if (deviceContext.controllerNumber == controllerNumber) {
                 foundMatchingDevice = true;
@@ -2274,8 +2268,9 @@ if (inputSender != null) {
             }
         }
 
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            UsbDeviceContext deviceContext = usbDeviceContexts.valueAt(i);
+        final SparseArray<UsbDeviceContext> usbContexts = usbDeviceContexts;
+        for (int i = 0; i < usbContexts.size(); i++) {
+            UsbDeviceContext deviceContext = usbContexts.valueAt(i);
 
             if (deviceContext.controllerNumber == controllerNumber) {
                 foundMatchingDevice = vibrated = true;
@@ -2314,8 +2309,9 @@ if (inputSender != null) {
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            for (int i = 0; i < inputDeviceContexts.size(); i++) {
-                InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+            final SparseArray<InputDeviceContext> inputContexts = inputDeviceContexts;
+            for (int i = 0; i < inputContexts.size(); i++) {
+                InputDeviceContext deviceContext = inputContexts.valueAt(i);
 
                 if (deviceContext.controllerNumber == controllerNumber) {
                     deviceContext.leftTriggerMotor = leftTrigger;
@@ -2330,8 +2326,9 @@ if (inputSender != null) {
             }
         }
 
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            UsbDeviceContext deviceContext = usbDeviceContexts.valueAt(i);
+        final SparseArray<UsbDeviceContext> usbContexts = usbDeviceContexts;
+        for (int i = 0; i < usbContexts.size(); i++) {
+            UsbDeviceContext deviceContext = usbContexts.valueAt(i);
 
             if (deviceContext.controllerNumber == controllerNumber) {
                 deviceContext.device.rumbleTriggers(leftTrigger, rightTrigger);
@@ -2431,12 +2428,14 @@ if (inputSender != null) {
         // Report rate is restricted to <= 200 Hz without the HIGH_SAMPLING_RATE_SENSORS permission
         reportRateHz = (short) Math.min(200, reportRateHz);
 
-        for (int i = 0; i < inputDeviceContexts.size() + usbDeviceContexts.size(); i++) {
+        final SparseArray<InputDeviceContext> inputContexts = inputDeviceContexts;
+        final SparseArray<UsbDeviceContext> usbContexts = usbDeviceContexts;
+        for (int i = 0; i < inputContexts.size() + usbContexts.size(); i++) {
             InputDeviceContext deviceContext;
-            if (i < inputDeviceContexts.size()) {
-                deviceContext = inputDeviceContexts.valueAt(i);
+            if (i < inputContexts.size()) {
+                deviceContext = inputContexts.valueAt(i);
             } else {
-                deviceContext = usbDeviceContexts.valueAt(i - inputDeviceContexts.size());
+                deviceContext = usbContexts.valueAt(i - inputContexts.size());
             }
 
             if (deviceContext.controllerNumber == controllerNumber) {
@@ -2499,8 +2498,9 @@ if (inputSender != null) {
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            for (int i = 0; i < inputDeviceContexts.size(); i++) {
-                InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+            final SparseArray<InputDeviceContext> inputContexts = inputDeviceContexts;
+            for (int i = 0; i < inputContexts.size(); i++) {
+                InputDeviceContext deviceContext = inputContexts.valueAt(i);
 
                 // Ignore input devices without an RGB LED
                 if (deviceContext.controllerNumber == controllerNumber && deviceContext.hasRgbLed) {
@@ -3210,7 +3210,7 @@ if (inputSender != null) {
             LimeLog.info("Removed controller: "+controller.getControllerId());
             releaseControllerNumber(context);
             context.destroy();
-            usbDeviceContexts.remove(controller.getControllerId());
+            putUsbDeviceContext(controller.getControllerId(), null);
         }
     }
 
@@ -3221,7 +3221,7 @@ if (inputSender != null) {
         }
 
         UsbDeviceContext context = createUsbDeviceContextForDevice(controller);
-        usbDeviceContexts.put(controller.getControllerId(), context);
+        putUsbDeviceContext(controller.getControllerId(), context);
     }
 
     class GenericControllerContext implements GameInputDevice{
@@ -3304,7 +3304,6 @@ if (inputSender != null) {
         }
 
         public void destroy() {
-        if (inputSender != null) { try { inputSender.shutdown(); } catch (Throwable ignored) {} }
             mouseEmulationActive = false;
             mainThreadHandler.removeCallbacks(mouseEmulationRunnable);
         }
@@ -3458,7 +3457,6 @@ if (inputSender != null) {
 
         @Override
         public void destroy() {
-        if (inputSender != null) { try { inputSender.shutdown(); } catch (Throwable ignored) {} }
             super.destroy();
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && vibratorManager != null) {
