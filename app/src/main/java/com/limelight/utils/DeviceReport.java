@@ -72,7 +72,8 @@ public final class DeviceReport {
     public static void saveLastSession(Context context, String codec, String decoderName,
                                        int width, int height, float fps, int bitrateKbps,
                                        boolean remote, int avgDecoderMs, int avgEndToEndMs,
-                                       float framesLostPercent, long durationSec, String framePacing) {
+                                       float framesLostPercent, long durationSec, String framePacing,
+                                       String network, int rttMs, int rttMaxMs, float rxFps, float shownFps) {
         try {
             JSONObject o = new JSONObject();
             o.put("codec", codec);
@@ -87,6 +88,11 @@ public final class DeviceReport {
             o.put("framesLostPercent", framesLostPercent);
             o.put("durationSec", durationSec);
             o.put("framePacing", framePacing != null ? framePacing : "");
+            o.put("network", network);
+            o.put("rttMs", rttMs);
+            o.put("rttMaxMs", rttMaxMs);
+            o.put("rxFps", rxFps);
+            o.put("shownFps", shownFps);
             o.put("appVersion", BuildConfig.VERSION_NAME);
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putString(LAST_SESSION_KEY, o.toString()).apply();
@@ -345,9 +351,22 @@ public final class DeviceReport {
             sb.append("- ").append(last.optInt("width")).append('x').append(last.optInt("height"))
                     .append(String.format(Locale.US, " @ %.0f fps", last.optDouble("fps")))
                     .append(", ").append(bitrateMbps(last.optInt("bitrateKbps"))).append(" Mbps")
-                    .append(", ").append(last.optBoolean("remote") ? "Internet/VPN" : "local network").append('\n');
+                    .append(", ").append(last.optBoolean("remote") ? "Internet/VPN" : "local network");
+            String network = last.optString("network");
+            if (!network.isEmpty()) {
+                sb.append(" over ").append(network);
+            }
+            sb.append('\n');
+            sb.append("- Network round trip: ")
+                    .append(SessionStats.rttText(last.optInt("rttMs", -1), last.optInt("rttMaxMs", -1))).append('\n');
+            if (last.optDouble("rxFps", -1) > 0) {
+                sb.append(String.format(Locale.US, "- Average fps: %.1f received, ", last.optDouble("rxFps")))
+                        .append(last.optDouble("shownFps", -1) > 0 ?
+                                String.format(Locale.US, "%.1f shown", last.optDouble("shownFps")) : "shown unknown")
+                        .append('\n');
+            }
             sb.append("- Avg decoding latency: ").append(last.optInt("avgDecoderMs")).append(" ms")
-                    .append(", avg end-to-end: ").append(last.optInt("avgEndToEndMs")).append(" ms").append('\n');
+                    .append(", from arrival to decoded: ").append(last.optInt("avgEndToEndMs")).append(" ms").append('\n');
             sb.append(String.format(Locale.US, "- Frames lost: %.2f%%", last.optDouble("framesLostPercent")))
                     .append(", duration: ").append(duration(last.optLong("durationSec")))
                     .append(", frame pacing: ").append(last.optString("framePacing")).append('\n');

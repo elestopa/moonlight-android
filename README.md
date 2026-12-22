@@ -24,6 +24,8 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 12. [Credits](#credits)
 13. [Support Diana](#support-diana)
 
+> **Your help matters a lot.** Every phone and every TV behaves differently, and we can't test them all. If you like, tick *Settings → Other → Send anonymous stats* and send a report with the speech-bubble button, even if it runs well. It's always optional: Diana works the same if you send nothing. [What is sent and what isn't](#anonymous-stats).
+
 ---
 
 ## Install
@@ -201,7 +203,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Anonymous stats
 
-**Optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements, plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
+**Optional, unticked by default, and very important to improve Diana:** they show what works and what fails on each model. If you tick the box, each session sends model, chip, versions, settings and measurements (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
 **Reports are separate.** They are only sent if you press *Send* after seeing the text: model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Diana takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Diana, and they are deleted after 90 days.
 
