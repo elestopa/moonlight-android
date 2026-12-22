@@ -153,7 +153,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 **Optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements, plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
-**Reports are separate.** They are only sent if you press *Send* after seeing the text: model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Diana takes out IPs, the names and addresses of your PCs, e-mails and keys. Only the developer reads them and they are deleted after 90 days.
+**Reports are separate.** They are only sent if you press *Send* after seeing the text: model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Diana takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Diana, and they are deleted after 90 days.
 
 ## Credits
 

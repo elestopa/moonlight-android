@@ -244,7 +244,7 @@ async function saveReport(request, env) {
   return json({ ok: true, code, days: REPORT_DAYS });
 }
 
-// Los informes solo los lee el desarrollador: mismo token y mismo 404 que /v1/tester
+// Los informes no son públicos: mismo token y mismo 404 que /v1/tester
 async function readReports(request, env, code) {
   if (!(await hasToken(request, env))) return json({ error: "not found" }, 404);
   if (code) {

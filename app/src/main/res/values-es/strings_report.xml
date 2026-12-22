@@ -2,7 +2,7 @@
 <resources>
     <string name="title_device_report">Enviar un informe</string>
     <string name="summary_device_report">Cuéntanos qué tal va Diana en este aparato. Sin cuenta ni escribir nada, y ves todo antes de enviarlo.</string>
-    <string name="report_preview_intro">Esto es todo lo que lleva el informe: aparato, ajustes, tus últimas partidas (solo números) y, si algo va mal, los errores de la app. No incluye IPs, nombres del PC ni de juegos, correos, claves ni identificadores del dispositivo. Si pulsas Enviar, solo lo puede leer el desarrollador de Diana y se borra a los 90 días.</string>
+    <string name="report_preview_intro">Esto es todo lo que lleva el informe: aparato, ajustes, tus últimas partidas (solo números) y, si algo va mal, los errores de la app. No incluye IPs, nombres del PC ni de juegos, correos, claves ni identificadores del dispositivo. Si pulsas Enviar, no se hace público: lo lee el desarrollador de Diana, con ayuda de Claude (una IA), solo para mejorar la app, y se borra a los 90 días.</string>
     <string name="report_open_github">Abrir en GitHub</string>
     <string name="report_copy">Copiar</string>
     <string name="report_share">Compartir</string>

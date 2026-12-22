@@ -42,7 +42,7 @@ import okhttp3.Response;
  * Sends a report from any device, a TV included, without typing or signing in anywhere:
  * <ul>
  * <li>Send: the text goes to Diana's own receiver (stats-server/, the one of the anonymous stats),
- *     which only the developer can read and which deletes it after 90 days. The app shows a short
+ *     which is not public (reading needs the developer's token) and deletes it after 90 days. The app shows a short
  *     code to mention it later.</li>
  * <li>QR without internet: the report text itself goes into one or more QR codes. Nothing leaves
  *     the TV: the phone camera reads the text and it can be pasted anywhere.</li>

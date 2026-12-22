@@ -8,7 +8,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Enviar un informe en dos pulsaciones
 - Nuevo botón con un bocadillo en la pantalla principal (y en *Ajustes → Otros → Enviar un informe*): eliges qué tal va (bien, tirones, retardo, se corta…), ves el texto completo y pulsas *Enviar*. Sin cuenta, sin QR y sin escribir nada.
-- Los informes ya no se suben a dpaste.com, donde eran públicos con el enlace y caducaban a los 7 días. Van al servidor de Diana, solo los lee el desarrollador y se borran a los 90 días. Al enviarlo sale un código corto por si quieres explicar algo más en GitHub.
+- Los informes ya no se suben a dpaste.com, donde eran públicos con el enlace y caducaban a los 7 días. Van al servidor de Diana y no son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Diana, y se borran a los 90 días. Al enviarlo sale un código corto por si quieres explicar algo más en GitHub.
 - El informe incluye las medidas de tus últimas 10 partidas y, si lo tienes activado, el registro de rendimiento, que ya no se guarda como archivo suelto en el aparato.
 - Más privacidad: el informe de fallo quita también los nombres y direcciones (incluida la DDNS) de tus PC, que podían aparecer en los avisos de la app.
 - Tras una partida de 10 minutos o más, Diana pregunta como mucho cada dos semanas si quieres enviar uno. Nunca envía nada sola, y se puede quitar con *No avisar más*.

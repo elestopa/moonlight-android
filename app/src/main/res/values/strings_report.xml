@@ -2,7 +2,7 @@
 <resources>
     <string name="title_device_report">Send a report</string>
     <string name="summary_device_report">Tell us how Diana runs on this device. No account and no typing, and you see everything before it is sent.</string>
-    <string name="report_preview_intro">This is everything the report holds: device, settings, your latest sessions (numbers only) and, if something is wrong, the app\'s errors. It has no IP addresses, PC or game names, e-mails, keys or device IDs. If you press Send, only Diana\'s developer can read it and it is deleted after 90 days.</string>
+    <string name="report_preview_intro">This is everything the report holds: device, settings, your latest sessions (numbers only) and, if something is wrong, the app\'s errors. It has no IP addresses, PC or game names, e-mails, keys or device IDs. If you press Send, it is not made public: Diana\'s developer reads it, with help from Claude (an AI), only to improve the app, and it is deleted after 90 days.</string>
     <string name="report_open_github">Open on GitHub</string>
     <string name="report_copy">Copy</string>
     <string name="report_share">Share</string>
