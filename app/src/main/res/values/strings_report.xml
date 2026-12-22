@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_device_report">Send a report</string>
-    <string name="summary_device_report">Tell us how Diana runs on this device. No account and no typing, and you see everything before it is sent.</string>
+    <string name="summary_device_report">Optional, and the best way to help fix problems and improve Diana on devices like yours, even if it runs well. No account and no typing, and you see everything before it is sent.</string>
     <string name="report_preview_intro">This is everything the report holds: device, settings, your latest sessions (numbers only) and, if something is wrong, the app\'s errors. It has no IP addresses, PC or game names, e-mails, keys or device IDs. If you press Send, it is not made public: Diana\'s developer reads it, with help from Claude (an AI), only to improve the app, and it is deleted after 90 days.</string>
     <string name="report_open_github">Open on GitHub</string>
     <string name="report_copy">Copy</string>
@@ -30,6 +30,6 @@
         <item>Something else</item>
     </string-array>
     <string name="report_ask_title">How did it go?</string>
-    <string name="report_ask_message">If you send a report, it helps improve Diana on devices like yours. It takes two presses and you see it all before it is sent.</string>
+    <string name="report_ask_message">It is optional, but your report is a great help to improve Diana on devices like yours, even if it runs well. It takes two presses and you see it all before it is sent.</string>
     <string name="report_ask_yes">See the report</string>
 </resources>
