@@ -11,6 +11,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Aparatos MediaTek con gráfica PowerVR GE8xxx** (Helio P22, P35, G25, G35 y similares): en HEVC, el decodificador podía quedarse colgado al perder paquetes. Ahora se recupera con una imagen completa. Los Fire TV no cambian.
 - Si un decodificador MediaTek, Qualcomm o NVIDIA rechaza todos los ajustes de baja latencia, Diana prueba sin ellos o muestra el error, en vez de quedarse reintentando sin fin.
 
+### Preparada para el cambio de nombre a Lunimbo
+- Diana pasará a llamarse **Lunimbo** en una versión posterior. Esta ya sabe instalarla desde *Actualizar* y pasarle tus PCs emparejados y tus ajustes. De momento no cambia nada más.
+
 ### Menos opciones para jugar fuera de casa
 - Se quitan *Encender por Internet: dirección* y *puerto UDP*: al encender el PC, la señal ya va a la dirección con la que lo añadiste (DDNS o IP pública) y a los puertos habituales. Si ya los tenías puestos, siguen funcionando.
 - *Encender por Internet: URL de ayuda* sigue en *Ajustes → Otros*, al final de la lista.

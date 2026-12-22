@@ -11,6 +11,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **MediaTek devices with PowerVR GE8xxx graphics** (Helio P22, P35, G25, G35 and similar): with HEVC the decoder could hang after packet loss. It now recovers with a full frame. Fire TVs are unchanged.
 - If a MediaTek, Qualcomm or NVIDIA decoder rejects every low-latency setting, Diana tries without them or shows the error instead of retrying forever.
 
+### Ready for the new name, Lunimbo
+- Diana will be renamed **Lunimbo** in a later version. This one already knows how to install it from *Update* and hand over your paired PCs and settings. Nothing else changes for now.
+
 ### Fewer options for playing away from home
 - *Wake over the Internet: address* and *UDP port* are gone: when you wake the PC, the signal already goes to the address you added it with (DDNS or public IP) and to the usual ports. If you had set them, they keep working.
 - *Wake over the Internet: relay URL* is still in *Settings → Other*, at the end of the list.

@@ -21,8 +21,8 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Diana's package name changes from com.limelight.noirdebug (inherited from Artemis "noir") to
- * com.limelight.diana. Android treats them as two different apps, so this class moves users over
- * without losing their paired PCs and settings:
+ * com.limelight.lunimbo, in the same step that renames the app to Lunimbo. Android treats them as
+ * two different apps, so this class moves users over without losing their paired PCs and settings:
  *
  *  1. The last builds with the old name (this code) export their data through
  *     {@link MigrationProvider}, only to apps signed with the same key.
@@ -36,8 +36,9 @@ public final class PackageMigration {
     private PackageMigration() {}
 
     public static final String LEGACY_PACKAGE = "com.limelight.noirdebug";
-    public static final String NEW_PACKAGE = "com.limelight.diana";
+    public static final String NEW_PACKAGE = "com.limelight.lunimbo";
 
+    // Marker and settings names keep "diana": installed builds already read them
     static final String MARKER = "diana-package:";
 
     // In noBackupFilesDir, so a restored backup doesn't skip or repeat the import
@@ -57,7 +58,7 @@ public final class PackageMigration {
         return own;
     }
 
-    /** "<!-- diana-package: com.limelight.diana -->" in the release notes, or null. */
+    /** "<!-- diana-package: com.limelight.lunimbo -->" in the release notes, or null. */
     static String packageFromNotes(String body) {
         if (body == null) {
             return null;

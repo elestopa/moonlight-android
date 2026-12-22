@@ -54,9 +54,9 @@
     <!-- Built-in screen mirroring receivers checked by MiracastNotice -->
     <queries>
         <package android:name="com.tcl.miracast" />
-        <!-- Package rename noirdebug -> diana: see utils.PackageMigration -->
+        <!-- Package rename noirdebug -> lunimbo: see utils.PackageMigration -->
         <package android:name="com.limelight.noirdebug" />
-        <package android:name="com.limelight.diana" />
+        <package android:name="com.limelight.lunimbo" />
     </queries>
 
     <application
