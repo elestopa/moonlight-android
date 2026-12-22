@@ -27,6 +27,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.preferences.SessionStats;
 
 import org.json.JSONObject;
 
@@ -40,8 +41,8 @@ import java.util.Locale;
  * the video decoders, a whitelist of stream settings and the numbers of the last stream.
  * It never holds host names, IP or DDNS addresses, PC UUIDs, pairing certificates,
  * session keys or device identifiers (serial, Android ID, Build.FINGERPRINT). Nothing is
- * sent by the app on its own: the person sees the text and then decides to upload it (a link
- * that expires, shown as a QR), show it as a QR without internet, open GitHub, copy or share it.
+ * sent by the app on its own: the person sees the text and then decides to send it to Diana's
+ * receiver ({@link ReportSender}), show it as a QR without internet, open GitHub, copy or share it.
  */
 public final class DeviceReport {
     private DeviceReport() {}
@@ -55,6 +56,17 @@ public final class DeviceReport {
 
     private static final String PREFS_NAME = "device_report";
     private static final String LAST_SESSION_KEY = "last_session";
+    private static final int RECENT_SESSIONS = 10;
+    private static final int PERF_ENTRIES = 5;
+
+    // After a long enough stream, ask once in a while how it went. Never sends anything by itself.
+    private static final String ASK_NEVER_KEY = "ask_never";
+    private static final String ASK_LAST_KEY = "ask_last";
+    private static final long ASK_EVERY_MS = 14L * 24 * 60 * 60 * 1000;
+    private static final long ASK_MIN_SESSION_SEC = 10 * 60;
+
+    /** What the receiver accepts as topic (REPORT_FIELDS in stats-server/src/index.js). */
+    private static final String[] TOPICS = {"good", "stutter", "latency", "crash", "av", "other"};
 
     /** Numbers of the stream that just ended. Only numbers and codec names: nothing about the host. */
     public static void saveLastSession(Context context, String codec, String decoderName,
@@ -277,12 +289,9 @@ public final class DeviceReport {
         return String.format(Locale.US, "%.1f", kbps / 1000f);
     }
 
-    /** The whole report, in English so anyone can read it on GitHub. */
-    public static String build(Context context) {
-        return build(context, false);
-    }
-
-    /** With withErrors, adds the last crash, how the app closed lately and the recent warnings. */
+    /**
+     * The whole report, in English so anyone can read it on GitHub.
+     * With withErrors, adds the last crash, how the app closed lately and the recent warnings. */
     public static String build(Context context, boolean withErrors) {
         StringBuilder sb = new StringBuilder();
         sb.append("Diana ").append(BuildConfig.VERSION_NAME)
@@ -309,7 +318,6 @@ public final class DeviceReport {
             sb.append("- Resolution: ").append(prefs.width).append('x').append(prefs.height)
                     .append(String.format(Locale.US, " @ %.0f fps", prefs.fps)).append('\n');
             sb.append("- Bitrate: ").append(bitrateMbps(prefs.bitrate)).append(" Mbps")
-                    .append(", Internet: ").append(prefs.remoteBitrateAuto ? "auto" : bitrateMbps(prefs.remoteBitrate) + " Mbps")
                     .append('\n');
             sb.append("- Codec: ").append(videoFormatName(prefs.videoFormat))
                     .append(", HDR: ").append(prefs.enableHdr)
@@ -347,6 +355,18 @@ public final class DeviceReport {
             if (!version.isEmpty() && !version.equals(BuildConfig.VERSION_NAME)) {
                 sb.append("- (recorded with Diana ").append(version).append(")\n");
             }
+        }
+        try {
+            String recent = SessionStats.recentLines(context, RECENT_SESSIONS);
+            if (!recent.isEmpty()) {
+                sb.append("\nRecent sessions (newest first):\n").append(recent);
+            }
+            String perf = PerformanceDataTracker.lines(new PerformanceDataTracker().getLog(context), PERF_ENTRIES);
+            if (!perf.isEmpty()) {
+                sb.append("\nPerformance log (best moment of each configuration):\n").append(perf);
+            }
+        } catch (Throwable t) {
+            sb.append("\nSessions: could not read them (").append(t.getClass().getSimpleName()).append(")\n");
         }
         if (withErrors) {
             try {
@@ -413,22 +433,42 @@ public final class DeviceReport {
         }
     }
 
-    /** Asks which form to fill, then shows the report so the person reads it before sending. */
+    /** Asks how it goes (one press, no typing), then shows the report so the person reads it before sending. */
     public static void show(final Activity activity) {
-        String[] choices = {
-                activity.getString(R.string.report_type_device),
-                activity.getString(R.string.report_type_bug)
-        };
         TvFocus.style(new AlertDialog.Builder(activity)
-                .setTitle(R.string.title_device_report)
-                .setItems(choices, (dialog, which) ->
-                        showPreview(activity, which == 1 ? TEMPLATE_BUG : TEMPLATE_DEVICE))
+                .setTitle(R.string.report_topic_title)
+                .setItems(R.array.report_topics, (dialog, which) -> showPreview(activity, TOPICS[which]))
                 .show());
     }
 
-    private static void showPreview(final Activity activity, final String template) {
-        final boolean bug = TEMPLATE_BUG.equals(template);
-        final String report = build(activity, bug);
+    static boolean shouldAsk(boolean never, long lastAskedMs, long nowMs, long sessionSec) {
+        return !never && sessionSec >= ASK_MIN_SESSION_SEC &&
+                (nowMs < lastAskedMs || nowMs - lastAskedMs >= ASK_EVERY_MS);
+    }
+
+    /** Back from a stream: offers to send a report, at most once every two weeks. */
+    public static void maybeAskAfterSession(final Activity activity, long sessionSec) {
+        final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        if (!ReportSender.canUpload() ||
+                !shouldAsk(prefs.getBoolean(ASK_NEVER_KEY, false), prefs.getLong(ASK_LAST_KEY, 0), now, sessionSec)) {
+            return;
+        }
+        prefs.edit().putLong(ASK_LAST_KEY, now).apply();
+        TvFocus.style(new AlertDialog.Builder(activity)
+                .setTitle(R.string.report_ask_title)
+                .setMessage(R.string.report_ask_message)
+                .setPositiveButton(R.string.report_ask_yes, (d, w) -> show(activity))
+                .setNegativeButton(R.string.session_advice_later, null)
+                .setNeutralButton(R.string.session_advice_never, (d, w) ->
+                        prefs.edit().putBoolean(ASK_NEVER_KEY, true).apply())
+                .show());
+    }
+
+    private static void showPreview(final Activity activity, final String topic) {
+        final boolean bug = !"good".equals(topic);
+        final String template = bug ? TEMPLATE_BUG : TEMPLATE_DEVICE;
+        final String report = "Topic: " + topic + "\n" + build(activity, bug);
 
         int pad = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16,
                 activity.getResources().getDisplayMetrics());
@@ -445,17 +485,21 @@ public final class DeviceReport {
         scroll.setFocusable(true);
         scroll.addView(text);
 
-        final String title = "Diana " + (bug ? "bug" : "device") + " report - " + getDeviceName();
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(bug ? R.string.report_type_bug : R.string.report_type_device)
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
+                .setTitle(R.string.title_device_report)
                 .setView(scroll)
-                // On a TV the easy way: upload, then scan the QR with the phone or read out the code
-                .setPositiveButton(R.string.report_upload, (d, w) -> ReportSender.upload(activity, title, report))
-                .setNeutralButton(R.string.report_qr_offline, (d, w) -> ReportSender.showTextQr(activity, report))
-                .setNegativeButton(R.string.report_more, (d, w) -> showMore(activity, template, report))
-                .create();
+                .setNegativeButton(R.string.report_more, (d, w) -> showMore(activity, template, report));
+        if (ReportSender.canUpload()) {
+            builder.setPositiveButton(R.string.report_upload, (d, w) ->
+                    ReportSender.upload(activity, topic, report, code ->
+                            buildIssueUrl(activity, template, "Report code: " + code, true)));
+            builder.setNeutralButton(R.string.report_qr_offline, (d, w) -> ReportSender.showTextQr(activity, report));
+        } else {
+            builder.setPositiveButton(R.string.report_qr_offline, (d, w) -> ReportSender.showTextQr(activity, report));
+        }
+        AlertDialog dialog = builder.create();
         dialog.setOnShowListener(d -> {
-            // Start on "Upload" so the remote or gamepad can send right away
+            // Start on "Send" so the remote or gamepad can send right away
             Button send = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (send != null) {
                 send.setFocusable(true);

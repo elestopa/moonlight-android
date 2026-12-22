@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 import android.os.Build;
 
 import com.limelight.BuildConfig;
+import com.limelight.computers.ComputerDatabaseManager;
+import com.limelight.nvstream.http.ComputerDetails;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -15,6 +17,8 @@ import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +28,8 @@ import java.util.regex.Pattern;
  * What goes in the "Errors" part of the bug report: the last Java crash of the app, how the
  * app closed the last few times (Android 11+), and the latest warnings and errors of the app's
  * own log. Every line goes through {@link #sanitize(String)} so IPs, MAC addresses, e-mails and
- * long hex IDs (UUIDs, keys, certificates) never reach the report.
+ * long hex IDs (UUIDs, keys, certificates) never reach the report, and {@link #redact} takes out
+ * the names and addresses (DDNS included) of the PCs added in Diana.
  */
 public final class CrashLog {
     private CrashLog() {}
@@ -43,6 +48,7 @@ public final class CrashLog {
     private static final Pattern MAC = Pattern.compile("\\b(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}\\b");
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+\\.[\\w.-]+");
     private static final Pattern LONG_HEX = Pattern.compile("\\b[0-9a-fA-F-]{16,}\\b");
+    private static final Pattern UNRESOLVED_HOST = Pattern.compile("(resolve host:? \"?)[^\"\\s:]+");
     private static final Pattern URL_HOST = Pattern.compile("(https?://)[^/\\s:]+");
 
     /** Keeps the default handler (so Android still closes the app) and saves the trace first. */
@@ -80,12 +86,47 @@ public final class CrashLog {
             return "";
         }
         s = URL_HOST.matcher(s).replaceAll("$1<host>");
+        s = UNRESOLVED_HOST.matcher(s).replaceAll("$1<host>");
         s = EMAIL.matcher(s).replaceAll("<email>");
         s = MAC.matcher(s).replaceAll("<mac>");
         s = IPV4.matcher(s).replaceAll("<ip>");
         s = IPV6.matcher(s).replaceAll("<ip>");
         s = LONG_HEX.matcher(s).replaceAll("<id>");
         return s;
+    }
+
+    /** Replaces each of these texts, in any case. Very short ones would break ordinary words. */
+    static String redact(String s, Iterable<String> secrets) {
+        for (String secret : secrets) {
+            if (secret != null && secret.trim().length() >= 3) {
+                s = Pattern.compile(Pattern.quote(secret.trim()), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
+                        .matcher(s).replaceAll("<pc>");
+            }
+        }
+        return s;
+    }
+
+    /** Names and addresses of the PCs added in Diana, the longest first. */
+    private static List<String> pcSecrets(Context context) {
+        List<String> secrets = new ArrayList<>();
+        ComputerDatabaseManager db = new ComputerDatabaseManager(context);
+        try {
+            for (ComputerDetails pc : db.getAllComputers()) {
+                if (pc.name != null) {
+                    secrets.add(pc.name);
+                }
+                for (ComputerDetails.AddressTuple a : new ComputerDetails.AddressTuple[]{
+                        pc.localAddress, pc.remoteAddress, pc.manualAddress, pc.ipv6Address}) {
+                    if (a != null && a.address != null) {
+                        secrets.add(a.address);
+                    }
+                }
+            }
+        } finally {
+            db.close();
+        }
+        Collections.sort(secrets, (a, b) -> b.length() - a.length());
+        return secrets;
     }
 
     private static String time(long ms) {
@@ -113,7 +154,8 @@ public final class CrashLog {
         sb.append("\nRecent warnings and errors:\n");
         String log = recentLog();
         sb.append(log.isEmpty() ? "- none\n" : log);
-        return sb.toString();
+        // If the PC list can't be read this throws, and the report goes without this whole section
+        return redact(sb.toString(), pcSecrets(context));
     }
 
     private static void decoderCrashes(Context context, StringBuilder sb) {

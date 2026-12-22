@@ -488,26 +488,8 @@ public class NvConnection {
             context.negotiatedPacketSize = context.streamConfig.getMaxPacketSize();
         }
 
-        // Apply the remote bitrate cap. Over the Internet the bottleneck is usually the host's
-        // upload or the client's mobile/hotel link, not the LAN, and Sunshine/Apollo can't
-        // change the bitrate mid-stream, so starting too high means a whole session of
-        // packet loss and frame drops.
+        // Same bitrate at home and away: the PC is the same whatever address reached it
         context.negotiatedBitrate = context.streamConfig.getBitrate();
-        int remoteBitrate = context.streamConfig.getRemoteBitrate();
-        if (context.negotiatedRemoteStreaming == StreamConfiguration.STREAM_CFG_REMOTE &&
-                remoteBitrate > 0 && remoteBitrate < context.negotiatedBitrate) {
-            context.negotiatedBitrate = remoteBitrate;
-            context.connListener.displayTransientMessage(
-                    appContext.getString(R.string.conn_remote_bitrate_capped, remoteBitrate / 1000f));
-
-            // Far below what this resolution needs (e.g. 4K60 under 28 Mbps), a lower one looks better
-            if (remoteBitrate < PreferenceConfiguration.getDefaultBitrate(
-                    context.negotiatedWidth + "x" + context.negotiatedHeight,
-                    String.valueOf(context.streamConfig.getRefreshRate())) * 0.35) {
-                context.connListener.displayTransientMessage(
-                        appContext.getString(R.string.conn_remote_lower_resolution));
-            }
-        }
 
         LimeLog.info("Connection type: " +
                 (context.negotiatedRemoteStreaming == StreamConfiguration.STREAM_CFG_REMOTE ? "remote" :

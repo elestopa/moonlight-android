@@ -244,8 +244,8 @@ public final class DeviceSetup {
                     ed -> ed.putString(PreferenceConfiguration.VSYNC_PRESENT_PREF_STRING, PreferenceConfiguration.VSYNC_PRESENT_AUTO)));
         }
 
-        // Dimensity: the MediaTek low latency keys (measured: 11.9 -> 7.0 ms decode)
-        if (DeviceClass.isDimensity(context)) {
+        // Vendor low latency keys wherever they change something (see recommendUltraLowLatency)
+        if (PreferenceConfiguration.recommendUltraLowLatency(context)) {
             boolean cur = prefs.getBoolean(PreferenceConfiguration.ULTRA_LOW_LATENCY_KEY, true);
             items.add(new Item(context.getString(R.string.title_checkbox_ultra_low_latency),
                     onOff(context, true), onOff(context, cur), cur,

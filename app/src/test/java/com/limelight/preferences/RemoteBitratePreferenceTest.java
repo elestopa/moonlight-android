@@ -2,6 +2,7 @@ package com.limelight.preferences;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import android.app.Activity;
 import android.view.ContextThemeWrapper;
@@ -34,11 +35,10 @@ public class RemoteBitratePreferenceTest {
     }
 
     @Test
-    public void untouchedRemoteBitrateShowsAutomaticNotTheLocalDefault() {
+    public void awayFromHomeBitrateIsGoneAndLocalShowsItsDefault() {
         PreferenceScreen screen = inflate();
-        SeekBarPreference remote = screen.findPreference("seekbar_remote_bitrate_kbps");
-        remote.getDialog();
-        assertEquals("Automatic", remote.valueText.getText().toString());
+        // The PC is the same whatever address reached it: one bitrate at home and away
+        assertNull(screen.findPreference("seekbar_remote_bitrate_kbps"));
 
         SeekBarPreference local = screen.findPreference("seekbar_bitrate_kbps");
         local.getDialog();

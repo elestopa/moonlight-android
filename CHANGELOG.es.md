@@ -6,6 +6,19 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Menos opciones para jugar fuera de casa
+- Se quitan *Encender por Internet: dirección* y *puerto UDP*: al encender el PC, la señal ya va a la dirección con la que lo añadiste (DDNS o IP pública) y a los puertos habituales. Si ya los tenías puestos, siguen funcionando.
+- *Encender por Internet: URL de ayuda* sigue en *Ajustes → Otros*, al final de la lista.
+- Se quita el *Perfil automático* en casa y fuera. Los perfiles normales siguen igual, y los cambias tú.
+- El menú de un PC apagado ya no enseña el enlace del fin de servicio de NVIDIA GameStream.
+
+### Enviar un informe en dos pulsaciones
+- Nuevo botón con un bocadillo en la pantalla principal (y en *Ajustes → Otros → Enviar un informe*): eliges qué tal va (bien, tirones, retardo, se corta…), ves el texto completo y pulsas *Enviar*. Sin cuenta, sin QR y sin escribir nada.
+- Los informes ya no se suben a dpaste.com, donde eran públicos con el enlace y caducaban a los 7 días. Van al servidor de Diana y no son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Diana, y se borran a los 90 días. Al enviarlo sale un código corto por si quieres explicar algo más en GitHub.
+- El informe incluye las medidas de tus últimas 10 partidas y, si lo tienes activado, el registro de rendimiento, que ya no se guarda como archivo suelto en el aparato.
+- Más privacidad: el informe de fallo quita también los nombres y direcciones (incluida la DDNS) de tus PC, que podían aparecer en los avisos de la app.
+- Tras una partida de 10 minutos o más, Diana pregunta como mucho cada dos semanas si quieres enviar uno. Nunca envía nada sola, y se puede quitar con *No avisar más*.
+
 ### Actualizador: la pantalla de instalación siempre aparece
 - Tras descargar una versión nueva, la pantalla de Android «¿Instalar esta actualización?» a veces no salía (sobre todo en Xiaomi/HyperOS) y había que descargarla otra vez. Ahora se abre desde la propia Diana y, si aun así no aparece, pulsar *Actualizar* la vuelve a mostrar sin descargar nada.
 
@@ -13,12 +26,21 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Cada versión trae una sola APK, `diana.apk`, para móvil, tablet, Android TV, Google TV y Fire TV (32 y 64 bits). Ya no hay que elegir entre la de TV y la de móvil, y todos usáis la misma app.
 - Se instala encima de la que tengas, sin desinstalar ni perder ajustes. El código 8141310 de Downloader y la actualización desde la app siguen funcionando igual: `diana-tv.apk` y `diana-movil.apk` siguen en cada versión como copias idénticas, para que las versiones antiguas se actualicen solas.
 
+### Estadísticas: se ve si se envían y qué ajustes llevabas
+- Debajo de *Enviar estadísticas anónimas* aparece cómo fue la última partida: enviada, no cuenta (menos de 1 minuto) o no enviada y por qué.
+- Cada partida enviada incluye también los ajustes del decodificador (latencia ultra baja, modo juego MediaTek, umbrales ajustados, LFR, decodificador asíncrono, sincronizar fotogramas) y el nombre del decodificador, para ver qué va mejor en cada modelo.
+- Ningún valor fuera de rango hace que se pierda la partida entera.
+
+### Latencia ultra baja donde sirve
+- *Latencia ultra baja del decodificador* viene activada en todos los aparatos donde cambia algo (decodificador con el modo de baja latencia de Android 11), no solo en móviles Dimensity. En una tele MediaTek y una tablet Honor se nota mucho. Se activa una vez al actualizar; puedes quitarla si ves artefactos.
+- *Modo juego del decodificador MediaTek (TV)* solo aparece si tu decodificador lo admite, y el texto explica que es solo para teles que muestran la mitad de fps.
+
 ### Donaciones voluntarias
 - Enlace de PayPal en el README y en *Ajustes → Acerca de → Créditos y licencia* para quien quiera apoyar el proyecto. Es opcional: Diana sigue siendo gratis y GPL v3, sin anuncios ni funciones de pago.
 
-### Bitrate fuera de casa sin límite
-- En *Automático*, fuera de casa se usa tu bitrate normal desde el primer momento. Ya no empieza más bajo ni se queda en 20 Mbps. Si quieres un tope, pon un valor en *Bitrate de vídeo fuera de casa*.
-- Vuelve *Bitrate en redes de datos limitados*: con datos móviles o compartiendo datos usa una cuarta parte del bitrate normal (o el valor que pongas). Si además hay tope fuera de casa, se usa el más bajo.
+### Un solo bitrate en casa y fuera
+- Se quita *Bitrate de vídeo fuera de casa*: el PC es el mismo lo añadas por IP local o por DDNS, así que se usa tu bitrate normal en los dos casos.
+- Vuelve *Bitrate en redes de datos limitados*: con datos móviles o compartiendo datos usa una cuarta parte del bitrate normal (o el valor que pongas).
 
 ### Encender el PC desde fuera de casa
 - Nueva opción *Encender por Internet: URL de ayuda*: Diana pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que encienda el PC. Funciona aunque el router no deje pasar el paquete de encendido, y con Tailscale sin abrir puertos. Al pulsar *Encender PC* te dice si el aparato de casa respondió.

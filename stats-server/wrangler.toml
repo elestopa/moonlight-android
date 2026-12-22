@@ -14,3 +14,13 @@ database_name = "diana-stats"
 # Base de datos creada el 14/12/2026 ("npx wrangler d1 create diana-stats"). No es secreto:
 # sin la sesión de Cloudflare de la cuenta no sirve de nada.
 database_id = "4ce75c36-bca0-4a96-b2e0-76386fb9cc30"
+
+# Borra cada noche los informes de más de 90 días
+[triggers]
+crons = ["17 4 * * *"]
+
+# Freno a envíos masivos de informes. El límite es común para todos, no por IP: el Worker no la lee.
+[[ratelimits]]
+name = "REPORT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

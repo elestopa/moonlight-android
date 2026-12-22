@@ -14,6 +14,7 @@ import android.os.Looper;
 
 import androidx.preference.PreferenceManager;
 
+import com.limelight.utils.DeviceReport;
 import com.limelight.utils.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -80,6 +82,11 @@ public final class SessionStats {
         public float lostPercent;
         public long durationSec;
         public long when;
+        /** Decoder settings in use, so the stats can tell which ones help on each model. */
+        public boolean ull, mtkGame, tight, lfr, asyncDecoder;
+        public String vsyncPresent = "";
+        /** MediaCodec decoder name (e.g. c2.mtk.hevc.decoder); "" if unknown. */
+        public String decoder = "";
 
         /** Same video settings and the same kind of connection, so latencies can be compared. */
         boolean sameContext(Session o) {
@@ -93,7 +100,9 @@ public final class SessionStats {
                     .put("kbps", bitrateKbps).put("remote", remote).put("net", network).put("overlay", overlay)
                     .put("lat", latencyMs).put("dec", decodeMs).put("shown", shownFps)
                     .put("rx", rxFps).put("prx", peakRxFps).put("pshown", peakShownFps).put("hz", displayHz)
-                    .put("lost", lostPercent).put("dur", durationSec).put("when", when);
+                    .put("lost", lostPercent).put("dur", durationSec).put("when", when)
+                    .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
+                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder);
         }
 
         static Session fromJson(JSONObject j) {
@@ -116,6 +125,13 @@ public final class SessionStats {
             s.lostPercent = (float) j.optDouble("lost", 0);
             s.durationSec = j.optLong("dur");
             s.when = j.optLong("when");
+            s.ull = j.optBoolean("ull");
+            s.mtkGame = j.optBoolean("mtk");
+            s.tight = j.optBoolean("tight");
+            s.lfr = j.optBoolean("lfr");
+            s.asyncDecoder = j.optBoolean("async");
+            s.vsyncPresent = j.optString("vsync");
+            s.decoder = j.optString("decoder");
             return s;
         }
     }
@@ -141,6 +157,10 @@ public final class SessionStats {
     /** Stores the session and sends it if the user opted in. Safe to call from the UI thread. */
     public static void record(final Context context, final Session s) {
         if (s == null || s.durationSec < MIN_SESSION_SEC || s.latencyMs <= 0) {
+            // Say why: otherwise "stats are on but nothing arrives" can't be told apart from a send failure
+            LimeLog.info("SessionStats: not recorded" + (s == null ? "" :
+                    " (" + s.durationSec + " s, latency " + s.latencyMs + " ms; needs " + MIN_SESSION_SEC + " s and a latency)"));
+            AnonymousStats.setLastStatus(context, "skipped");
             return;
         }
         final Context app = context.getApplicationContext();
@@ -155,15 +175,16 @@ public final class SessionStats {
                 save(prefs, history);
                 if (prefs.getBoolean(ADVICE_PREF_STRING, true)) {
                     prefs.edit().putBoolean(PENDING_PREF, true).apply();
-                    // The app list usually comes back before Game.onStop() records the stream,
-                    // so ask the screen that is already showing instead of waiting for the next one
-                    new Handler(Looper.getMainLooper()).post(() -> {
-                        Activity a = visibleScreen.get();
-                        if (a != null) {
-                            maybeShowAdvice(a);
-                        }
-                    });
                 }
+                endedSessionSec = s.durationSec;
+                // The app list usually comes back before Game.onStop() records the stream,
+                // so ask the screen that is already showing instead of waiting for the next one
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    Activity a = visibleScreen.get();
+                    if (a != null) {
+                        maybeShowAdvice(a);
+                    }
+                });
                 LimeLog.info("SessionStats: " + s.pacing + " " + s.resolution + "@" + s.fps + " " + s.network +
                         " -> " + Math.round(s.latencyMs) + " ms, " + Math.round(s.shownFps) + " fps shown / " +
                         Math.round(s.rxFps) + " received, " +
@@ -230,6 +251,27 @@ public final class SessionStats {
     static void clear(Context context) {
         PreferenceManager.getDefaultSharedPreferences(context).edit()
                 .remove(HISTORY_PREF).remove(PENDING_PREF).apply();
+    }
+
+    /** For "Send a report": the latest sessions, one line each, newest first. Only the date, not the time. */
+    public static String recentLines(Context context, int max) {
+        List<Session> history = load(PreferenceManager.getDefaultSharedPreferences(context));
+        StringBuilder sb = new StringBuilder();
+        for (int i = history.size() - 1; i >= Math.max(0, history.size() - max); i--) {
+            sb.append(line(history.get(i))).append('\n');
+        }
+        return sb.toString();
+    }
+
+    static String line(Session s) {
+        return String.format(Locale.US,
+                "- %tF %s@%d %s %s, %.0f Mbps, %s%s, pacing %s: %.0f ms (decode %d), %.1f fps shown / %.1f received, " +
+                        "%.2f%% lost, screen %.0f Hz, %d min [ull=%b mtk=%b tight=%b lfr=%b async=%b vsync=%s%s]",
+                s.when, s.resolution, s.fps, s.codec, s.decoder, s.bitrateKbps / 1000f, s.network,
+                s.remote ? " (remote)" : "", s.pacing, s.latencyMs, s.decodeMs, s.shownFps, s.rxFps,
+                s.lostPercent, s.displayHz, Math.round(s.durationSec / 60f),
+                s.ull, s.mtkGame, s.tight, s.lfr, s.asyncDecoder,
+                s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent, s.overlay ? " overlay" : "");
     }
 
     static int count(Context context) {
@@ -449,33 +491,50 @@ public final class SessionStats {
         }
     }
 
+    /** Length of the stream that just ended, until a screen has had the chance to ask about it. */
+    private static volatile long endedSessionSec;
+
+    /** Back from a stream: at most one question, either a better setting or how it went. */
     public static void maybeShowAdvice(final Activity activity) {
-        try {
-            if (activity == null || activity.isFinishing()) {
-                return;
+        if (activity == null || activity.isFinishing()) {
+            return;
+        }
+        visibleScreen = new WeakReference<>(activity);
+        boolean asked = showAdvice(activity);
+        long sessionSec = endedSessionSec;
+        endedSessionSec = 0;
+        if (!asked && sessionSec > 0) {
+            try {
+                DeviceReport.maybeAskAfterSession(activity, sessionSec);
+            } catch (Throwable t) {
+                LimeLog.warning("SessionStats: " + t);
             }
-            visibleScreen = new WeakReference<>(activity);
+        }
+    }
+
+    /** True if it asked something. */
+    private static boolean showAdvice(final Activity activity) {
+        try {
             final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
             if (!prefs.getBoolean(PENDING_PREF, false)) {
-                return;
+                return false;
             }
             prefs.edit().putBoolean(PENDING_PREF, false).apply();
             if (!prefs.getBoolean(ADVICE_PREF_STRING, true)) {
-                return;
+                return false;
             }
             List<Session> history = load(prefs);
             final String current = PreferenceConfiguration.getSelectedFramePacingName(activity);
             final Advice advice = decide(history, current,
                     PreferenceConfiguration.recommendedFramePacing(activity));
             if (advice == null) {
-                maybeShowFpsAdvice(activity, prefs, history);
-                return;
+                return maybeShowFpsAdvice(activity, prefs, history);
             }
             // "Not now" stores the time of the newest session then. Times, not counts: the
             // history is capped, so a count would stop growing at MAX_HISTORY.
             final String snoozeKey = SNOOZE_PREF_PREFIX + advice.from + ">" + advice.to;
             if (!snoozeOver(history, readSnooze(prefs, snoozeKey))) {
-                return;
+                return false;
             }
             final long newest = history.get(history.size() - 1).when;
 
@@ -501,26 +560,28 @@ public final class SessionStats {
             dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
             dialog.show();
             TvFocus.style(dialog);
+            return true;
         } catch (Throwable t) {
             LimeLog.warning("SessionStats: " + t);
+            return false;
         }
     }
 
-    private static void maybeShowFpsAdvice(final Activity activity, final SharedPreferences prefs,
+    private static boolean maybeShowFpsAdvice(final Activity activity, final SharedPreferences prefs,
                                            List<Session> history) {
         final FpsAdvice advice = decideFps(history);
         if (advice == null) {
-            return;
+            return false;
         }
         // Only if the setting in use is still the one measured (the user may have changed it)
         String curFps = ProfilesManager.getInstance().getOverlayingSharedPreferences(activity)
                 .getString(PreferenceConfiguration.FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS);
         if (!Integer.toString(advice.from).equals(curFps)) {
-            return;
+            return false;
         }
         final String snoozeKey = SNOOZE_PREF_PREFIX + "fps:" + advice.from + ">" + advice.to;
         if (!snoozeOver(history, readSnooze(prefs, snoozeKey))) {
-            return;
+            return false;
         }
         final long newest = history.get(history.size() - 1).when;
         LimeLog.info("SessionStats: fps advice " + advice.from + " -> " + advice.to +
@@ -547,6 +608,7 @@ public final class SessionStats {
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
         TvFocus.style(dialog);
+        return true;
     }
 
     /** Same as applyFramePacing(), for the frame rate. The bitrate, if never set, follows it. */

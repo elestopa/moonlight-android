@@ -12,15 +12,17 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 
 1. [Install](#install)
 2. [Key settings](#key-settings)
-3. [Network and router: if it stutters](#network-and-router-if-it-stutters)
-4. [Playing away from home](#playing-away-from-home)
-5. [Shortcuts](#shortcuts)
-6. [Measured](#measured)
-7. [What's new](#whats-new)
-8. [Bugs or new devices](#bugs-or-new-devices)
-9. [Anonymous stats](#anonymous-stats)
-10. [Credits](#credits)
-11. [Support Diana](#support-diana)
+3. [120 fps on 60 Hz TVs](#120-fps-on-60-hz-tvs)
+4. [On the PC: which host to use](#on-the-pc-which-host-to-use)
+5. [Network and router: if it stutters](#network-and-router-if-it-stutters)
+6. [Playing away from home](#playing-away-from-home)
+7. [Shortcuts](#shortcuts)
+8. [Measured](#measured)
+9. [What's new](#whats-new)
+10. [Bugs or new devices](#bugs-or-new-devices)
+11. [Anonymous stats](#anonymous-stats)
+12. [Credits](#credits)
+13. [Support Diana](#support-diana)
 
 ---
 
@@ -44,6 +46,45 @@ Then have a look at the [key settings](#key-settings).
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Diana warns you and takes you to *Force stop*.
 
 Still stuttering? It's almost always the Wi‑Fi: see [Network and router](#network-and-router-if-it-stutters).
+
+[↑ Contents](#contents)
+
+---
+
+## 120 fps on 60 Hz TVs
+
+For powerful PCs. The TV stays at 60 Hz, so **it doesn't look smoother: it lowers the latency**, because the picture arrives fresher.
+
+| Where | Setting |
+|---|---|
+| Diana | *Unlock all possible frame rates* → **120 fps**, *Prefer lowest latency* |
+| Apollo | *Virtual Desktop* (virtual display) |
+| Game | 120 fps cap, Reflex on and the GPU below 95 % |
+| If it can't reach 120 | Lower the graphics or DLSS, or try 2x frame generation (FG) |
+
+- **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
+- **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Diana at 60, loads the GPU and doesn't lower the latency.
+- **The TV's decoder has to keep up too.** A TCL with a Realtek chip (4K at 60 Hz) can't handle 1440p at 120: latency goes above 200 ms and the picture glitches. 1440p at 60 in *Balanced* works well there.
+- **Change the fps with the game and the session closed.** With a game open, Diana keeps the fps it started with.
+
+Measured on a Fire TV 4K Max with *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):
+
+| Diana | Game | Arrival → display | GPU |
+|---|---|---|---|
+| 60 fps | 60 cap | ~60 ms | 82 % |
+| 60 fps | 120 cap | ~62 ms | 99 % |
+| **120 fps** | **120 cap + 2x FG** | **~34 ms** | 97 % |
+
+This is one PC and one game, and it doesn't include the latency FG adds. Try it with your gamepad and keep whatever feels more direct.
+
+[↑ Contents](#contents)
+
+---
+
+## On the PC: which host to use
+
+- **Recommended: [Apollo](https://github.com/ClassicOldSong/Apollo).** It's what I use and test Diana with: it has a virtual display and is light on the GPU.
+- **Compatible:** [Sunshine](https://github.com/LizardByte/Sunshine), without a virtual display, and [Vibepollo](https://github.com/Nonary/Vibepollo), a fork of Apollo that had the same latency on my PC but used more GPU.
 
 [↑ Contents](#contents)
 
@@ -74,11 +115,11 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 
 ## Playing away from home
 
-- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Video bitrate on metered networks*). If the connection is weak, lower it by hand in *Video bitrate away from home*.
+- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Video bitrate on metered networks*). If the connection is weak, lower *Video bitrate* by hand and raise it again at home.
 - **Internet latency adds on top** of the home latency: don't expect the same numbers as on the [couch](#measured).
 - **The Wi‑Fi where you are** may have the same TWT issue described in [Network and router](#network-and-router-if-it-stutters), and you can't always change it.
 - **VPN:** WireGuard adds 1-2 ms. If you get odd drops, check the MTU (try 1280).
-- **Waking the PC from outside home:** the reliable way is *Settings → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `diana-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Forwarding a UDP port on the router can work too, but many routers forget a powered-off PC after a few minutes.
+- **Waking the PC from outside home:** the reliable way is *Settings → Other → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `diana-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
 
 [↑ Contents](#contents)
 
@@ -111,7 +152,7 @@ In the next version, *Settings → Help: shortcuts and settings* lists them all,
 
 | Device | Before | With Diana |
 |---|---|---|
-| Fire TV 4K Max | ~105 ms | ~60 ms (lowest latency) |
+| Fire TV 4K Max | ~105 ms | ~60 ms (lowest latency); [~34 ms at 120 fps](#120-fps-on-60-hz-tvs) |
 | TCL TV (Realtek) | ~77 ms | ~54 ms (Balanced + display sync) |
 | Dimensity phone | ~19 ms | ~8 ms |
 
@@ -126,7 +167,7 @@ The settings behind these numbers are in [Key settings](#key-settings).
 **Available now** ([download](https://github.com/elestopa/moonlight-android/releases/latest))
 - Automatic per-device settings with a recommended settings window.
 - Diana learns from your sessions and suggests the fastest frame pacing.
-- Away-from-home bitrate with no limit: the same as at home unless you set one (see [Playing away from home](#playing-away-from-home)).
+- Away-from-home bitrate with no limit: the same as at home (see [Playing away from home](#playing-away-from-home)).
 - Updates from inside the app, designed for the TV remote.
 - Less stutter on Realtek TVs and a visual full-range test.
 
@@ -147,11 +188,13 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Bugs or new devices
 
-*Settings → Other → Send a report* builds a report with no private data and passes it to your phone with a QR code, or open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+*Settings → Other → Send a report* (or the speech-bubble button on the main screen) sends a report in two presses, with no account: you see the whole text before it is sent. You can also open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 
 ## Anonymous stats
 
 **Optional and unticked by default.** If you tick the box, each session sends model, chip, versions, settings and measurements, plus at most one note a day that Diana was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
+
+**Reports are separate.** They are only sent if you press *Send* after seeing the text: model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Diana takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Diana, and they are deleted after 90 days.
 
 ## Credits
 
@@ -163,7 +206,7 @@ Diana exists thanks to the work of many people. Its code comes, in this order, f
 | [Artemis](https://github.com/ClassicOldSong/moonlight-android) (`noir` branch) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), with contributions from [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) and others | Virtual display, OTP pairing, keyboard and trackpad, profiles, Apollo integration |
 | [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR and CPU affinity. **Diana is a direct fork of this repo** |
 
-On the PC, Diana works with [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
+On the PC, Diana works with [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong), [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
 
 **License:** [GNU GPL v3](LICENSE.txt), inherited from Moonlight. Every author's copyright notices are kept; Diana's changes are released under the same license. The credits are also in the app, under *Settings → About → Credits and license*.
 
@@ -173,18 +216,15 @@ Thank you all!
 
 ## Support Diana
 
-Hi, I'm elestopa, the person behind Diana. I started it because I wanted to play from my PC on my phone and my TVs with the lowest latency possible, and little by little it grew into this. Thank you so much for using it 💙
+Hi, I'm elestopa. I started Diana because I wanted to play from my PC on my phone and my TVs with the lowest latency possible. Thank you so much for using it 💙
 
-Diana is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If it's made your game nights better and you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and honestly, just using it and telling me how it runs already helps a lot.
+Diana is free and **will always be free and open source (GPL v3)**: no ads, no paid features, nothing locked. If you feel like buying me a coffee, you can do it through [PayPal](https://paypal.me/elestopa). It's completely voluntary, and using it and telling me how it runs already helps a lot.
 
-I want to be fully transparent with you:
-- **The money comes to me, elestopa, personally.** It doesn't go to Moonlight, Artemis, Artemide, Apollo or Sunshine.
-- **I use it for** the hours I put into Diana and for test devices (phones, TVs, streaming sticks), so it works well on more of them.
-- **Donating gives you nothing extra**: no features, no priority, no advantage. Diana is exactly the same for everyone, whether you donate or not.
-- **Donations and the [anonymous stats](#anonymous-stats) have nothing to do with each other**: the stats are optional, carry no personal data and are never linked to a donation.
+To be fully transparent:
+- **How Diana is made:** I'm not an Android developer. I build it with AI help (Claude) and test it on my own devices. If you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/issues/new/choose) and I'll fix it.
+- **The money comes to me, elestopa, personally.** It helps me spend more time on Diana and buy test devices. It doesn't go to the original projects.
+- **Donating gives you nothing extra:** no features, no priority, no advantage. It's never linked to the [anonymous stats](#anonymous-stats) either.
 
-Diana is an unofficial fork and isn't affiliated with Moonlight, Artemis or Apollo, but it wouldn't exist without them. If you want to support them too: Moonlight and Apollo don't take donations, so a star on GitHub, a good bug report or some code is the best way to thank them. Sunshine does accept them, through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
-
-Thanks for being here, really ❤️
+**The credit for the foundation belongs to others.** Diana is an unofficial fork and wouldn't exist without [Moonlight](https://github.com/moonlight-stream/moonlight-android), [Artemis](https://github.com/ClassicOldSong/moonlight-android), [Artemide](https://github.com/derflacco/moonlight-android), [Apollo](https://github.com/ClassicOldSong/Apollo) and [Sunshine](https://github.com/LizardByte/Sunshine). Support them too: a star, a good bug report or some code. Of their repos, the only one I've seen asking for donations is Sunshine, through [GitHub Sponsors](https://github.com/sponsors/LizardByte) and [Patreon](https://www.patreon.com/LizardByte).
 
 [↑ Contents](#contents)

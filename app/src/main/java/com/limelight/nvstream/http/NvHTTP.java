@@ -772,7 +772,7 @@ public class NvHTTP {
             
             // Remove uninitialized apps
             if (!app.isInitialized()) {
-                LimeLog.warning("GFE returned incomplete app: "+app.getAppId()+" "+app.getAppName());
+                LimeLog.warning("GFE returned incomplete app: "+app.getAppId());
                 i.remove();
             }
         }

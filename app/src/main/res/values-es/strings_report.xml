@@ -1,23 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_device_report">Enviar un informe</string>
-    <string name="summary_device_report">Prepara un informe de dispositivo o de fallo y envíalo con un QR, sin iniciar sesión. Lo ves antes de enviar nada.</string>
-    <string name="report_type_device">Informe de dispositivo (qué tal va)</string>
-    <string name="report_type_bug">Informe de fallo</string>
-    <string name="report_preview_intro">Esto es todo lo que lleva el informe. No incluye IPs, nombres de equipo, correos, claves ni identificadores del dispositivo. No se envía nada hasta que lo subas, abras GitHub, lo copies o lo compartas.</string>
+    <string name="summary_device_report">Cuéntanos qué tal va Diana en este aparato. Sin cuenta ni escribir nada, y ves todo antes de enviarlo.</string>
+    <string name="report_preview_intro">Esto es todo lo que lleva el informe: aparato, ajustes, tus últimas partidas (solo números) y, si algo va mal, los errores de la app. No incluye IPs, nombres del PC ni de juegos, correos, claves ni identificadores del dispositivo. Si pulsas Enviar, no se hace público: lo lee el desarrollador de Diana, con ayuda de Claude (una IA), solo para mejorar la app, y se borra a los 90 días.</string>
     <string name="report_open_github">Abrir en GitHub</string>
     <string name="report_copy">Copiar</string>
     <string name="report_share">Compartir</string>
     <string name="report_copied">Informe copiado al portapapeles</string>
     <string name="report_too_long_copied">El informe es demasiado largo para un enlace y se ha copiado. Pégalo en el campo \"Informe de la app\".</string>
-    <string name="report_upload">Subir y ver QR</string>
-    <string name="report_uploading">Subiendo el informe…</string>
-    <string name="report_uploaded_title">Informe subido</string>
-    <string name="report_uploaded_intro">Escanea el código con la cámara del móvil para abrirlo, o escribe el enlace de abajo. Se borra solo a los %1$d días.</string>
-    <string name="report_upload_failed">No se ha podido subir el informe (sin internet o el servicio no responde). Puedes verlo como QR, que no necesita internet.</string>
+    <string name="report_upload">Enviar</string>
+    <string name="report_uploading">Enviando el informe…</string>
+    <string name="report_upload_failed">No se ha podido enviar el informe: no hay internet, o el servicio está ocupado o no responde. Prueba más tarde o míralo como QR, que no necesita internet.</string>
     <string name="report_qr_offline">QR sin internet</string>
     <string name="report_qr_offline_intro">Escanéalo con la cámara del móvil: te sale el texto del informe para copiarlo y pegarlo. No sale nada de este aparato.</string>
     <string name="report_qr_part">Parte %1$d de %2$d</string>
     <string name="report_qr_next">Siguiente QR</string>
     <string name="report_more">Más…</string>
+    <string name="report_sent_title">Informe enviado. ¡Gracias!</string>
+    <string name="report_sent_tv">Ya lo tenemos: no hace falta que hagas nada más. Si quieres explicar algo, escanea esto y se abre GitHub con el código puesto.</string>
+    <string name="report_sent_phone">Ya lo tenemos: no hace falta que hagas nada más.\n\nCódigo: %1$s\n\nSi quieres explicar algo, abre GitHub: el código ya va puesto.</string>
+    <string name="report_topic_title">¿Qué tal va Diana?</string>
+    <!-- Same order as DeviceReport.TOPICS -->
+    <string-array name="report_topics">
+        <item>Va bien</item>
+        <item>Tirones o pocos fps</item>
+        <item>Mucho retardo</item>
+        <item>Se corta o se cierra</item>
+        <item>Imagen o sonido mal</item>
+        <item>Otra cosa</item>
+    </string-array>
+    <string name="report_ask_title">¿Qué tal ha ido?</string>
+    <string name="report_ask_message">Si envías un informe, ayudas a mejorar Diana en aparatos como el tuyo. Son dos pulsaciones y lo ves todo antes de enviarlo.</string>
+    <string name="report_ask_yes">Ver el informe</string>
 </resources>

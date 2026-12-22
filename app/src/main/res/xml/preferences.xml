@@ -50,20 +50,6 @@
             seekbar:step="500" />
         <com.limelight.preferences.SeekBarPreference
             android:defaultValue="0"
-            android:dialogMessage="@string/summary_seekbar_remote_bitrate"
-            android:key="seekbar_remote_bitrate_kbps"
-            android:max="300000"
-            android:summary="@string/summary_seekbar_remote_bitrate"
-            android:text="@string/suffix_seekbar_bitrate_mbps"
-            android:title="@string/title_seekbar_remote_bitrate"
-            app:iconSpaceReserved="false"
-            seekbar:divisor="1000"
-            seekbar:keyStep="1000"
-            seekbar:min="0"
-            seekbar:step="500"
-            seekbar:zeroText="@string/seekbar_automatic" />
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="0"
             android:dialogMessage="@string/summary_seekbar_metered_bitrate"
             android:key="seekbar_metered_bitrate_kbps"
             android:max="300000"
@@ -1059,35 +1045,6 @@
             android:title="@string/title_import_settings"
             app:iconSpaceReserved="false" />
 
-        <EditTextPreference
-            android:key="edit_wol_host"
-            android:defaultValue=""
-            android:dialogMessage="@string/summary_wol_host"
-            android:singleLine="true"
-            android:summary="@string/summary_wol_host"
-            android:title="@string/title_wol_host"
-            app:iconSpaceReserved="false" />
-
-        <EditTextPreference
-            android:key="edit_wol_port"
-            android:defaultValue=""
-            android:dialogMessage="@string/summary_wol_port"
-            android:inputType="number"
-            android:singleLine="true"
-            android:summary="@string/summary_wol_port"
-            android:title="@string/title_wol_port"
-            app:iconSpaceReserved="false" />
-
-        <EditTextPreference
-            android:key="edit_wol_url"
-            android:defaultValue=""
-            android:dialogMessage="@string/summary_wol_url"
-            android:inputType="textUri"
-            android:singleLine="true"
-            android:summary="@string/summary_wol_url"
-            android:title="@string/title_wol_url"
-            app:iconSpaceReserved="false" />
-
         <Preference
             android:key="pref_device_setup"
             android:summary="@string/summary_device_setup"
@@ -1177,6 +1134,16 @@
             android:title="@string/title_app_version"
             app:iconSpaceReserved="false" />
 
+
+        <EditTextPreference
+            android:key="edit_wol_url"
+            android:defaultValue=""
+            android:dialogMessage="@string/summary_wol_url"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:summary="@string/summary_wol_url"
+            android:title="@string/title_wol_url"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

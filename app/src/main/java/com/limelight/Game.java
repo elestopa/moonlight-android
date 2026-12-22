@@ -45,7 +45,6 @@ import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.ExternalControllerView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
-import com.limelight.utils.AdaptiveRemoteBitrate;
 import com.limelight.utils.DeviceClass;
 import com.limelight.utils.ConnectionErrorText;
 import com.limelight.utils.Dialog;
@@ -267,8 +266,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private boolean startedOnMeteredNetwork;
     // Session quality, used to adapt the Internet bitrate cap for the next session
-    private volatile AdaptiveRemoteBitrate.Meter connectionMeter = new AdaptiveRemoteBitrate.Meter();
-    private String remoteBitrateKey;
     private long streamStartedAtMs = 0;
 
     public static final String EXTRA_HOST = "Host";
@@ -435,16 +432,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         startedOnMeteredNetwork = ((ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE))
                 .isActiveNetworkMetered();
-        if (prefConfig.remoteBitrateAuto) {
-            // Automatic (0): away from home uses the normal bitrate, with no cap of its own and
-            // nothing learned between sessions (playing away is assumed to be on a good Wi-Fi).
-            // Only a value set by hand limits it.
-            prefConfig.remoteBitrate = 0;
-        }
-        // The two settings stack, never fight: on a metered network (mobile data, hotspot) the
-        // metered bitrate replaces the normal one, at home or away. Then, only when the stream
-        // is remote, a hand-set "away from home" value can lower it further (NvConnection takes
-        // the smaller of the two). Automatic away from home adds no limit of its own.
+        // On a metered network (mobile data, hotspot) the metered bitrate replaces the normal one,
+        // at home or away. Otherwise the same bitrate is used at home and over the Internet.
         if (startedOnMeteredNetwork) {
             prefConfig.bitrate = prefConfig.meteredBitrate > 0 ? prefConfig.meteredBitrate :
                     Math.max(500, prefConfig.bitrate / 4);
@@ -837,7 +826,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .setApp(app)
                 .setEnableUltraLowLatency(prefConfig.enableUltraLowLatency)
                 .setBitrate(prefConfig.bitrate)
-                .setRemoteBitrate(prefConfig.remoteBitrate)
                 .setEnableSops(prefConfig.enableSops)
                 .enableLocalAudioPlayback(prefConfig.playHostAudio)
                 .setMaxPacketSize(1392)
@@ -1984,6 +1972,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
                 s.lostPercent = decoderRenderer.getFramesLostPercent();
                 s.durationSec = streamDurationSec;
+                s.ull = prefConfig.enableUltraLowLatency;
+                s.mtkGame = prefConfig.mtkCodec2GameMode;
+                s.tight = prefConfig.forceTightThresholds;
+                s.lfr = PreferenceConfiguration.getPreferLowerDelays(this);
+                s.asyncDecoder = prefConfig.enableAsyncDecoder;
+                s.vsyncPresent = prefConfig.vsyncPresentMode;
+                String decoderName = decoderRenderer.getActiveDecoderName();
+                s.decoder = decoderName != null ? decoderName : "";
                 s.when = System.currentTimeMillis();
                 com.limelight.preferences.SessionStats.record(this, s);
             }
@@ -3629,12 +3625,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void stopConnection() {
         if (connecting || connected) {
-            if (connected && conn != null && remoteBitrateKey != null && conn.isRemoteConnection() && streamStartedAtMs > 0) {
-                connectionMeter.setPoor(false);
-                AdaptiveRemoteBitrate.recordSession(this, remoteBitrateKey, conn.getNegotiatedBitrate(),
-                        SystemClock.elapsedRealtime() - streamStartedAtMs, connectionMeter, startedOnMeteredNetwork);
-                streamStartedAtMs = 0;
-            }
             connecting = connected = false;
             updatePipAutoEnter();
             if (idleDisconnect != null) {
@@ -3967,7 +3957,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void connectionStatusUpdate(final int connectionStatus) {
-        connectionMeter.setPoor(connectionStatus == MoonBridge.CONN_STATUS_POOR);
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -3978,10 +3967,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (connectionStatus == MoonBridge.CONN_STATUS_POOR) {
                     int activeBitrate = conn != null && conn.getNegotiatedBitrate() > 0 ?
                             conn.getNegotiatedBitrate() : prefConfig.bitrate;
-                    if (activeBitrate > 5000 && remoteBitrateKey != null && conn != null && conn.isRemoteConnection()) {
-                        notificationOverlayView.setText(getResources().getString(R.string.slow_connection_auto_msg));
-                    }
-                    else if (activeBitrate > 5000) {
+                    if (activeBitrate > 5000) {
                         notificationOverlayView.setText(getResources().getString(R.string.slow_connection_msg));
                     }
                     else {
@@ -4015,7 +4001,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connecting = false;
                 updatePipAutoEnter();
                 streamStartedAtMs = SystemClock.elapsedRealtime();
-                connectionMeter = new AdaptiveRemoteBitrate.Meter();
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
                 // stealing Wi-Fi airtime and causing stutter.

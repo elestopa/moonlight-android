@@ -27,7 +27,14 @@ CREATE TABLE IF NOT EXISTS sessions (
   rx_fps        REAL,                        -- fps que llegan del PC; NULL si la versión no lo manda
   peak_rx_fps   REAL,                        -- percentil 90 por segundo mientras llega vídeo
   peak_shown_fps REAL,                       -- lo mismo, de los mostrados
-  display_hz    REAL                         -- Hz de la pantalla al terminar la partida
+  display_hz    REAL,                        -- Hz de la pantalla al terminar la partida
+  ull           INTEGER,                     -- ajustes del decodificador (migración 004); NULL = no los manda
+  mtk_game      INTEGER,
+  tight         INTEGER,
+  lfr           INTEGER,
+  async_dec     INTEGER,
+  vsync_present TEXT,
+  decoder       TEXT
 );
 CREATE INDEX IF NOT EXISTS sessions_model ON sessions (model, frame_pacing);
 CREATE INDEX IF NOT EXISTS sessions_day ON sessions (day);
@@ -44,3 +51,17 @@ CREATE TABLE IF NOT EXISTS pings (
   tester       INTEGER NOT NULL   -- 1 = aparato de pruebas: no cuenta en el resumen
 );
 CREATE INDEX IF NOT EXISTS pings_day ON pings (day);
+
+-- Informes que el usuario decide enviar (migración 005). Solo se leen con TESTER_TOKEN.
+CREATE TABLE IF NOT EXISTS reports (
+  code         TEXT    PRIMARY KEY,  -- código corto al azar que ve el usuario (p. ej. K7MX4Q)
+  day          TEXT    NOT NULL,     -- AAAA-MM-DD; se borra a los 90 días
+  schema       INTEGER NOT NULL,
+  app_build    INTEGER NOT NULL,
+  topic        TEXT    NOT NULL,     -- good, stutter, latency, crash, av, other
+  model        TEXT    NOT NULL,
+  device_type  TEXT    NOT NULL,     -- phone, tablet, tv, firetv
+  tester       INTEGER NOT NULL,     -- 1 = aparato de pruebas
+  text         TEXT    NOT NULL      -- el mismo texto que el usuario ha visto antes de enviarlo
+);
+CREATE INDEX IF NOT EXISTS reports_day ON reports (day);

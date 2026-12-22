@@ -26,7 +26,6 @@ import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
-import com.limelight.profiles.AutoProfileSwitcher;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.TvFocus;
@@ -138,7 +137,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
-    private final static int AUTO_PROFILE_ID = 22;
     private final static int PAIR_ID_OTP = 21;
 
     private void initializeViews() {
@@ -185,6 +183,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 HelpLauncher.launchSetupGuide(PcView.this);
             }
         });
+        findViewById(R.id.reportButton).setOnClickListener(v ->
+                com.limelight.utils.DeviceReport.show(PcView.this));
         profilesButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -517,7 +517,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         if (computer.details.state == ComputerDetails.State.OFFLINE ||
             computer.details.state == ComputerDetails.State.UNKNOWN) {
             menu.add(Menu.NONE, WOL_ID, 1, getResources().getString(R.string.pcview_menu_send_wol));
-            menu.add(Menu.NONE, GAMESTREAM_EOL_ID, 2, getResources().getString(R.string.pcview_menu_eol));
         }
         else if (computer.details.pairState != PairState.PAIRED) {
             menu.add(Menu.NONE, PAIR_ID_OTP, 1, getResources().getString(R.string.pcview_menu_pair_pc_otp));
@@ -541,7 +540,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             }
 
             menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
-            menu.add(Menu.NONE, AUTO_PROFILE_ID, 4, getResources().getString(R.string.pcview_menu_auto_profile));
         }
 
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
@@ -891,10 +889,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                                 new NvApp("app", null, 0, false), managerBinder, null);
                     }
                 }, null);
-                return true;
-
-            case AUTO_PROFILE_ID:
-                AutoProfileSwitcher.showConfigDialog(PcView.this, computer.details);
                 return true;
 
             case VIEW_DETAILS_ID:

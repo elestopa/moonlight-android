@@ -1,23 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_device_report">Send a report</string>
-    <string name="summary_device_report">Prepare a device or bug report and send it with a QR, without signing in. You see it before anything is sent.</string>
-    <string name="report_type_device">Device report (how it runs)</string>
-    <string name="report_type_bug">Bug report</string>
-    <string name="report_preview_intro">This is everything the report holds. It has no IP addresses, host names, e-mails, keys or device IDs. Nothing is sent until you upload, open GitHub, copy or share it.</string>
+    <string name="summary_device_report">Tell us how Diana runs on this device. No account and no typing, and you see everything before it is sent.</string>
+    <string name="report_preview_intro">This is everything the report holds: device, settings, your latest sessions (numbers only) and, if something is wrong, the app\'s errors. It has no IP addresses, PC or game names, e-mails, keys or device IDs. If you press Send, it is not made public: Diana\'s developer reads it, with help from Claude (an AI), only to improve the app, and it is deleted after 90 days.</string>
     <string name="report_open_github">Open on GitHub</string>
     <string name="report_copy">Copy</string>
     <string name="report_share">Share</string>
     <string name="report_copied">Report copied to the clipboard</string>
     <string name="report_too_long_copied">The report is too long for a link: it was copied. Paste it in the \"Report from the app\" field.</string>
-    <string name="report_upload">Upload and show QR</string>
-    <string name="report_uploading">Uploading the report…</string>
-    <string name="report_uploaded_title">Report uploaded</string>
-    <string name="report_uploaded_intro">Scan the code with your phone camera to open it, or type the link below. It is deleted on its own after %1$d days.</string>
-    <string name="report_upload_failed">Could not upload the report (no internet or the service is not answering). You can show it as a QR instead: it does not need internet.</string>
+    <string name="report_upload">Send</string>
+    <string name="report_uploading">Sending the report…</string>
+    <string name="report_upload_failed">Could not send the report: no internet, or the service is busy or not answering. Try again later, or show it as a QR, which does not need internet.</string>
     <string name="report_qr_offline">QR without internet</string>
     <string name="report_qr_offline_intro">Scan it with your phone camera: you get the report text to copy and paste. Nothing leaves this device.</string>
     <string name="report_qr_part">Part %1$d of %2$d</string>
     <string name="report_qr_next">Next QR</string>
     <string name="report_more">More…</string>
+    <string name="report_sent_title">Report sent. Thank you!</string>
+    <string name="report_sent_tv">Diana already has it: you do not need to do anything else. If you want to explain more, scan this to open GitHub with the code filled in.</string>
+    <string name="report_sent_phone">Diana already has it: you do not need to do anything else.\n\nCode: %1$s\n\nIf you want to explain more, open GitHub: the code is already filled in.</string>
+    <string name="report_topic_title">How is Diana running?</string>
+    <!-- Same order as DeviceReport.TOPICS -->
+    <string-array name="report_topics">
+        <item>It runs well</item>
+        <item>Stutter or low fps</item>
+        <item>High latency</item>
+        <item>It disconnects or closes</item>
+        <item>Wrong picture or sound</item>
+        <item>Something else</item>
+    </string-array>
+    <string name="report_ask_title">How did it go?</string>
+    <string name="report_ask_message">If you send a report, it helps improve Diana on devices like yours. It takes two presses and you see it all before it is sent.</string>
+    <string name="report_ask_yes">See the report</string>
 </resources>
