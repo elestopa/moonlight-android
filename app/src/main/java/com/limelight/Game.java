@@ -1670,7 +1670,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     bestMode.getPhysicalHeight()+"x"+bestMode.getRefreshRate());
 
             // Only apply new window layout parameters if we've actually changed the display mode
-            if (currentDisplay.getMode().getModeId() != bestMode.getModeId()) {
+            // TEMPORARY test: with "enforce display mode", always pin the mode
+            if (prefConfig.enforceDisplayMode ||
+                    currentDisplay.getMode().getModeId() != bestMode.getModeId()) {
                 // If we only changed refresh rate and we're on an OS that supports Surface.setFrameRate()
                 // use that instead of using preferredDisplayModeId to avoid the possibility of triggering
                 // bugs that can cause the system to switch from 4K60 to 4K24 on Chromecast 4K.
@@ -4227,7 +4229,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Tell the OS about our frame rate to allow it to adapt the display refresh rate appropriately.
         // This must be the only setFrameRate() call on this surface: a later one replaces it.
         LimeLog.info("Surface frame rate: " + desiredFrameRate);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        // TEMPORARY test: with "enforce display mode", only the window asks for the refresh rate
+        if (prefConfig.enforceDisplayMode) {
+            LimeLog.info("TEST: setFrameRate() skipped, only preferredDisplayModeId");
+        }
+        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // We want to change frame rate even if it's not seamless, since prepareDisplayForRendering()
             // will not set the display mode on S+ if it only differs by the refresh rate. It depends
             // on us to trigger the frame rate switch here.
