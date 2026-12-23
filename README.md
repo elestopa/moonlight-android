@@ -183,7 +183,7 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 
 **For playing**
 - Per-game settings: long-press a game to change its resolution, fps, bitrate, codec and frame pacing.
-- Optimized configurations for your device: you see what changes before applying it.
+- Recommend settings: measures what your device can do, and you see what changes before applying it.
 - Lunimbo learns from your sessions and suggests the fastest frame pacing.
 - Automatic reconnect after a short network drop, without going back to the menu.
 - Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).

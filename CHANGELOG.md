@@ -15,7 +15,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **MediaTek Fire TV with AV1:** some queue settings that could cause wrong colors are no longer sent. HEVC and H.264 don't change.
 
 ### Settings
-- **Order:** the options Lunimbo adds are better placed. "Recommended settings for this device" is in Video; suggestions, statistics and reports are in the new "Your sessions" section; "Continue playing" is in the interface settings; and the wake-over-Internet URL is in the host settings. Original options stay where they were.
+- **Recommend settings:** a single entry in Video replaces "Optimized configurations", "Recommended settings for this device" and "Test the codecs". "Measure this device" plays a test video at 60, 90 or 120 fps and at 1080p, 1440p or 4K, depending on what you use, and says which resolution, frame rate and codec suit it. Nothing changes until you accept, it never raises the resolution, and it keeps a bitrate you set by hand.
+- **Order:** the options Lunimbo adds are better placed. suggestions, statistics and reports are in the new "Your sessions" section; "Continue playing" is in the interface settings; and the wake-over-Internet URL is in the host settings. Original options stay where they were.
 - **LFR:** the description now says it sets frame pacing to Lowest latency.
 - **Importing settings:** the app closed right after importing a file, although the settings were saved correctly. It no longer does.
 - **Codec test:** it now turns to landscape by itself and fills the screen.

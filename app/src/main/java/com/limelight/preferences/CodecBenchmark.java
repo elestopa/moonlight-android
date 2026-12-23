@@ -31,44 +31,78 @@ import java.util.concurrent.locks.LockSupport;
  * would send it, and measures how long the decoder takes. It uses the decoder and the low latency
  * options of the stream, so the result is about this device: no PC or network is involved.
  *
- * The clips (res/raw/codec_test_*.bin) are 1080p, about 30 KB per frame (28 Mbps at 120 fps),
- * encoded by an NVIDIA GPU without reordering. Format: [4-byte big-endian size][frame]..., the
+ * The clips (res/raw/codec_test_*.bin) have no reordering, like a stream: 1080p, about 30 KB per
+ * frame (28 Mbps at 120 fps), encoded by an NVIDIA GPU; 1440p (50 Mbps at 120 fps) and 4K (HEVC
+ * only, 40 Mbps at 60 fps), encoded by software. Format: [4-byte big-endian size][frame]..., the
  * first frame is a key frame. They are only 15 frames long to keep the APK small: the scene ends where
  * it starts, so the loop can't be seen, and the decoding times of the key frames, far more frequent
  * than in a stream, are left out. tools/codec-test/ has the page that makes them.
  */
 final class CodecBenchmark {
-    static final int WIDTH = 1920, HEIGHT = 1080;
     static final int MAX_FPS = 120;
 
     /** Not counted: decoders and CPU clocks need a moment to settle. */
     private static final long WARM_UP_NS = 2_000_000_000L;
-    private static final long MEASURE_NS = 14_000_000_000L;
+    private static final long MEASURE_NS = 8_000_000_000L;
     /** A decoder this far behind loses frames in a real stream: skip to the next key frame, as it does. */
     private static final long MAX_BACKLOG_NS = 200_000_000L;
     /** No output for this long: hung. */
     private static final long STALL_NS = 2_000_000_000L;
 
+    enum Size {
+        P1080(1920, 1080, "1080p"), P1440(2560, 1440, "1440p"), P2160(3840, 2160, "4K");
+
+        final int width, height;
+        final String label;
+
+        Size(int width, int height, String label) {
+            this.width = width;
+            this.height = height;
+            this.label = label;
+        }
+
+        /** The smallest one with at least as many pixels (nearly, for 1920x1200), or the largest. */
+        static Size forStream(int width, int height) {
+            for (Size size : values()) {
+                if ((long) width * height <= size.width * size.height * 1.12) {
+                    return size;
+                }
+            }
+            return P2160;
+        }
+    }
+
     enum Codec {
         // Order = preference when they measure the same. HEVC first: better picture than H.264 for
         // the same bitrate, and every GPU that streams can encode it, which is not true of AV1.
-        HEVC("video/hevc", "HEVC", "forceh265", R.raw.codec_test_hevc),
-        AV1("video/av01", "AV1", "forceav1", R.raw.codec_test_av1),
-        H264("video/avc", "H.264", "neverh265", R.raw.codec_test_avc);
+        HEVC("video/hevc", "HEVC", "forceh265", R.raw.codec_test_hevc, R.raw.codec_test_hevc_1440, R.raw.codec_test_hevc_2160),
+        AV1("video/av01", "AV1", "forceav1", R.raw.codec_test_av1, R.raw.codec_test_av1_1440),
+        H264("video/avc", "H.264", "neverh265", R.raw.codec_test_avc, R.raw.codec_test_avc_1440);
 
         final String mime, label, prefValue;
-        final int clip;
+        /** One for each {@link Size}, from the smallest; there may be none for the largest */
+        private final int[] clips;
 
-        Codec(String mime, String label, String prefValue, int clip) {
+        Codec(String mime, String label, String prefValue, int... clips) {
             this.mime = mime;
             this.label = label;
             this.prefValue = prefValue;
-            this.clip = clip;
+            this.clips = clips;
+        }
+
+        boolean hasClip(Size size) {
+            return size.ordinal() < clips.length;
+        }
+
+        int clip(Size size) {
+            return clips[size.ordinal()];
         }
     }
 
     static final class Result {
         final Codec codec;
+        final Size size;
+        final int fps;
         String decoder = "";
         /** false: no hardware decoder for this codec */
         boolean supported;
@@ -81,9 +115,22 @@ final class CodecBenchmark {
         float screenMs = -1;
         /** Frames per second that reached the screen; -1 if the system doesn't report it */
         float shownFps = -1;
+        /** Frames per second that came out of the decoder; -1 if there were too few to tell */
+        float decodedFps = -1;
 
-        Result(Codec codec) {
+        Result(Codec codec, Size size, int fps) {
             this.codec = codec;
+            this.size = size;
+            this.fps = fps;
+        }
+
+        /**
+         * It decodes every frame at the rate they arrive. A decoder slightly too slow loses nothing
+         * at first, it only falls further behind: that is why the rate counts too.
+         */
+        boolean holds() {
+            return supported && !failed && decoded > 0 && lostPercent() <= MAX_LOST_PERCENT &&
+                    (decodedFps < 0 || decodedFps >= fps * MIN_DECODED_RATIO);
         }
 
         /** Percentage of the frames that never came out of the decoder. */
@@ -93,14 +140,15 @@ final class CodecBenchmark {
         }
 
         String toLine() {
+            String label = codec.label + " " + size.label + " at " + fps + " fps";
             if (!supported) {
                 return codec.label + ": no hardware decoder";
             }
             if (failed) {
-                return codec.label + ": failed (" + decoder + ")";
+                return label + ": failed (" + decoder + ")";
             }
-            return String.format(Locale.US, "%s: decode %.1f ms (p95 %.1f), to screen %.1f ms, shown %.1f fps, %.1f%% lost (%s)",
-                    codec.label, avgMs, p95Ms, screenMs, shownFps, lostPercent(), decoder);
+            return String.format(Locale.US, "%s: decode %.1f ms (p95 %.1f), %.1f fps, to screen %.1f ms, shown %.1f fps, %.1f%% lost (%s)",
+                    label, avgMs, p95Ms, decodedFps, screenMs, shownFps, lostPercent(), decoder);
         }
     }
 
@@ -115,13 +163,14 @@ final class CodecBenchmark {
     /** More than this lost, or this much below the best one's fps, can be seen. */
     static final float MAX_LOST_PERCENT = 1f;
     static final float MIN_SHOWN_RATIO = 0.95f;
+    static final float MIN_DECODED_RATIO = 0.98f;
     /** Differences this small are not noticeable and change from run to run. */
     static final float SAME_MS = 3f;
 
     private static float bestShown(List<Result> results) {
         float best = -1;
         for (Result r : results) {
-            if (r.supported && !r.failed) {
+            if (r.holds()) {
                 best = Math.max(best, r.shownFps);
             }
         }
@@ -130,8 +179,7 @@ final class CodecBenchmark {
 
     /** It loses no frames and shows as many as the best one. */
     private static boolean keepsUp(Result r, float bestShown) {
-        return r.supported && !r.failed && r.lostPercent() <= MAX_LOST_PERCENT &&
-                (r.shownFps < 0 || r.shownFps >= bestShown * MIN_SHOWN_RATIO);
+        return r.holds() && (r.shownFps < 0 || r.shownFps >= bestShown * MIN_SHOWN_RATIO);
     }
 
     enum Advice {
@@ -155,7 +203,7 @@ final class CodecBenchmark {
         if (current == null || !current.supported || current.failed) {
             return Advice.NOT_WORKING;
         }
-        if (current.lostPercent() > MAX_LOST_PERCENT) {
+        if (!current.holds()) {
             return Advice.LOSES_FRAMES;
         }
         if (!keepsUp(current, bestShown(results))) {
@@ -199,9 +247,9 @@ final class CodecBenchmark {
 
     // ---- Measuring ----
 
-    static Result run(Context context, Codec codec, Surface surface, int fps, boolean ultraLowLatency,
-                      boolean mtkGameMode, Stop stop) {
-        Result result = new Result(codec);
+    static Result run(Context context, Codec codec, Size size, Surface surface, int fps,
+                      boolean ultraLowLatency, boolean mtkGameMode, Stop stop) {
+        Result result = new Result(codec, size, fps);
         MediaCodecInfo info = MediaCodecHelper.findProbableSafeDecoder(codec.mime, -1);
         if (info == null) {
             return result;
@@ -212,8 +260,8 @@ final class CodecBenchmark {
         MediaCodec decoder = null;
         HandlerThread callbacks = new HandlerThread("CodecTestShown");
         try {
-            byte[][] frames = readClip(context, codec.clip);
-            decoder = open(info, codec.mime, surface, fps, ultraLowLatency, mtkGameMode);
+            byte[][] frames = readClip(context, codec.clip(size));
+            decoder = open(info, codec.mime, size, surface, fps, ultraLowLatency, mtkGameMode);
             if (decoder == null) {
                 result.failed = true;
                 return result;
@@ -233,7 +281,7 @@ final class CodecBenchmark {
             }
             callbacks.quitSafely();
         }
-        LimeLog.info("CodecTest: " + fps + " fps, " + result.toLine());
+        LimeLog.info("CodecTest: " + result.toLine());
         return result;
     }
 
@@ -256,16 +304,16 @@ final class CodecBenchmark {
     }
 
     /** Same format and same order of low latency options as MediaCodecDecoderRenderer. */
-    private static MediaCodec open(MediaCodecInfo info, String mime, Surface surface, int fps,
+    private static MediaCodec open(MediaCodecInfo info, String mime, Size size, Surface surface, int fps,
                                    boolean ultraLowLatency, boolean mtkGameMode) {
         for (int tryNumber = 0; ; tryNumber++) {
-            MediaFormat format = MediaFormat.createVideoFormat(mime, WIDTH, HEIGHT);
+            MediaFormat format = MediaFormat.createVideoFormat(mime, size.width, size.height);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 format.setInteger(MediaFormat.KEY_FRAME_RATE, fps);
             }
             if (MediaCodecHelper.decoderSupportsAdaptivePlayback(info, mime)) {
-                format.setInteger(MediaFormat.KEY_MAX_WIDTH, WIDTH);
-                format.setInteger(MediaFormat.KEY_MAX_HEIGHT, HEIGHT);
+                format.setInteger(MediaFormat.KEY_MAX_WIDTH, size.width);
+                format.setInteger(MediaFormat.KEY_MAX_HEIGHT, size.height);
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 format.setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED);
@@ -335,7 +383,7 @@ final class CodecBenchmark {
 
             long[] times = new long[(int) (MEASURE_NS / periodNs) + 16];
             int count = 0, decoded = 0;
-            long sum = 0;
+            long sum = 0, firstOutputNs = 0, lastCountedNs = 0;
             MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             try {
                 // After the last frame, wait a little for the ones still inside the decoder
@@ -361,6 +409,10 @@ final class CodecBenchmark {
                     Long due = pending.remove(info.presentationTimeUs);
                     if (due != null) {
                         decoded++;
+                        lastCountedNs = now;
+                        if (firstOutputNs == 0) {
+                            firstOutputNs = now;
+                        }
                     }
                     if (due != null && !keyFrames.remove(info.presentationTimeUs)) {
                         long took = now - due;
@@ -387,6 +439,9 @@ final class CodecBenchmark {
                 Arrays.sort(times, 0, count);
                 result.avgMs = sum / 1e6f / count;
                 result.p95Ms = times[Math.min(count - 1, count * 95 / 100)] / 1e6f;
+            }
+            if (decoded > 1 && lastCountedNs > firstOutputNs) {
+                result.decodedFps = (decoded - 1) * 1e9f / (lastCountedNs - firstOutputNs);
             }
             // The callbacks for the last frames arrive a bit after the frames
             Thread.sleep(100);

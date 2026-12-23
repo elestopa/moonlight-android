@@ -1,7 +1,9 @@
 package com.limelight.preferences;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -9,7 +11,7 @@ import java.util.Arrays;
 
 public class CodecBenchmarkTest {
     private static CodecBenchmark.Result result(CodecBenchmark.Codec codec, float ms, float shown, int decoded) {
-        CodecBenchmark.Result r = new CodecBenchmark.Result(codec);
+        CodecBenchmark.Result r = new CodecBenchmark.Result(codec, CodecBenchmark.Size.P1080, 120);
         r.supported = true;
         r.sent = 1000;
         r.decoded = decoded;
@@ -79,11 +81,31 @@ public class CodecBenchmarkTest {
         assertEquals(CodecBenchmark.Advice.FEWER_FPS, advice(CodecBenchmark.Codec.AV1,
                 hevc, result(CodecBenchmark.Codec.AV1, 6, 60, 1000)));
         assertEquals(CodecBenchmark.Advice.NOT_WORKING, advice(CodecBenchmark.Codec.AV1,
-                hevc, new CodecBenchmark.Result(CodecBenchmark.Codec.AV1)));
+                hevc, new CodecBenchmark.Result(CodecBenchmark.Codec.AV1, CodecBenchmark.Size.P1080, 120)));
     }
 
     @Test
     public void noDecoder() {
-        assertNull(best(new CodecBenchmark.Result(CodecBenchmark.Codec.AV1)));
+        assertNull(best(new CodecBenchmark.Result(CodecBenchmark.Codec.AV1, CodecBenchmark.Size.P1080, 120)));
+    }
+
+    @Test
+    public void aDecoderThatFallsBehindDoesNotHold() {
+        // Nothing lost yet, but frames come out slower than they arrive
+        CodecBenchmark.Result r = result(CodecBenchmark.Codec.HEVC, 90, 87, 1000);
+        r.decodedFps = 87;
+        assertFalse(r.holds());
+        r.decodedFps = 119.5f;
+        assertTrue(r.holds());
+    }
+
+    @Test
+    public void clipClosestToTheStream() {
+        assertEquals(CodecBenchmark.Size.P1080, CodecBenchmark.Size.forStream(1280, 720));
+        assertEquals(CodecBenchmark.Size.P1080, CodecBenchmark.Size.forStream(1920, 1080));
+        assertEquals(CodecBenchmark.Size.P1080, CodecBenchmark.Size.forStream(1920, 1200));
+        assertEquals(CodecBenchmark.Size.P1440, CodecBenchmark.Size.forStream(2592, 1220));
+        assertEquals(CodecBenchmark.Size.P1440, CodecBenchmark.Size.forStream(2560, 1440));
+        assertEquals(CodecBenchmark.Size.P2160, CodecBenchmark.Size.forStream(3840, 2160));
     }
 }

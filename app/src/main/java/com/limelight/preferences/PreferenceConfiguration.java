@@ -954,7 +954,7 @@ public class PreferenceConfiguration {
         return false;
     }
 
-    private static float getMaxDisplayRefreshRate(Context context) {
+    static float getMaxDisplayRefreshRate(Context context) {
         Display display = getDefaultDisplay(context);
         if (display == null) {
             return 60;

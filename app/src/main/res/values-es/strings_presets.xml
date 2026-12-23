@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="title_optimized_presets">Configuraciones optimizadas</string>
-    <string name="summary_optimized_presets">Elige una ya preparada para este aparato. No cambia nada hasta que la confirmas.</string>
+    <string name="title_optimized_presets">Recomendar ajustes</string>
+    <string name="summary_optimized_presets">Mide lo que aguanta este aparato y te dice qué cambiar, o te deja elegir una configuración ya preparada. No cambia nada hasta que lo confirmas.</string>
+    <string name="presets_measure">Medir este aparato</string>
+    <string name="presets_measure_info">Reproduce un vídeo de prueba durante un minuto más o menos y dice qué resolución, fps y códec le van bien. No necesita el PC.</string>
     <string name="presets_in_use">%1$s (en uso)</string>
     <string name="presets_close">Cerrar</string>
     <string name="presets_back">Volver</string>
     <string name="presets_use">Usar esta</string>
-    <string name="preset_recommended">Recomendada</string>
-    <string name="preset_recommended_info">El mejor equilibrio entre imagen, fluidez y retardo para este aparato.</string>
+    <string name="preset_recommended">La de serie para este aparato</string>
+    <string name="preset_recommended_info">Los ajustes con los que empieza Lunimbo en un aparato como este, sin medirlo.</string>
     <string name="preset_less_delay">Menos retardo</string>
     <string name="preset_less_delay_info">El mando responde antes. A cambio puede haber más saltos en la imagen.</string>
     <string name="preset_smoother">Más fluidez</string>
@@ -16,7 +18,7 @@
     <string name="preset_sharper_info">Más detalle. Añade algo de retardo y necesita cable o un wifi muy bueno.</string>
     <string name="preset_high_fps">120 fps (prueba)</string>
     <string name="preset_high_fps_info">El doble de fotogramas: la imagen debería llegar antes a la pantalla e ir más suave. Aún no se ha medido en este aparato.</string>
-    <string name="presets_note_firetv_high_fps">Opción de prueba. Pon también el juego del PC a 120 fps. Si las estadísticas muestran muchos menos de 120 fps o muchos fotogramas descartados, vuelve a «Recomendada».</string>
+    <string name="presets_note_firetv_high_fps">Opción de prueba. Pon también el juego del PC a 120 fps. Si las estadísticas muestran muchos menos de 120 fps o muchos fotogramas descartados, vuelve a la de serie.</string>
     <string name="preset_weak_network">Wifi flojo o fuera de casa</string>
     <string name="preset_weak_network_info">Usa menos datos para que no se corte. La imagen pierde algo de detalle.</string>
     <string name="presets_note_game_resolution">Pon también el juego a esta resolución: no siempre cambia solo.</string>

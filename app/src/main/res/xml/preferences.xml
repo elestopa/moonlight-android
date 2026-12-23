@@ -20,11 +20,6 @@
             android:summary="@string/summary_optimized_presets"
             android:title="@string/title_optimized_presets"
             app:iconSpaceReserved="false" />
-        <Preference
-            android:key="pref_device_setup"
-            android:summary="@string/summary_device_setup"
-            android:title="@string/title_device_setup"
-            app:iconSpaceReserved="false" />
         <ListPreference
             android:defaultValue="1280x720"
             android:entries="@array/resolution_names"
@@ -985,11 +980,6 @@
             android:key="video_format"
             android:summary="@string/summary_video_format"
             android:title="@string/title_video_format"
-            app:iconSpaceReserved="false" />
-        <Preference
-            android:key="pref_codec_test"
-            android:summary="@string/summary_codec_test"
-            android:title="@string/title_codec_test"
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"

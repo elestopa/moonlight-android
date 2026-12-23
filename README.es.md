@@ -183,7 +183,7 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 
 **Para jugar**
 - Ajustes por juego: mantén pulsado un juego para cambiar su resolución, fps, bitrate, códec y ritmo de fotogramas.
-- Configuraciones optimizadas para tu aparato: ves lo que cambia antes de aplicarlo.
+- Recomendar ajustes: mide lo que aguanta tu aparato y ves lo que cambia antes de aplicarlo.
 - Lunimbo aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
