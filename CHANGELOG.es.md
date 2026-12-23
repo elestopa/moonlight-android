@@ -14,6 +14,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Snapdragon con Latencia ultra baja:** se enviaba un ajuste al revés, que hacía esperar al decodificador y en algún chip podía dejar la pantalla sin imagen. También se quitan otros dos: uno que permitía descartar fotogramas sin avisar y otro que podía cerrar el vídeo en algunos modelos.
 - **Fire TV con MediaTek, en AV1:** ya no se envían unos ajustes de cola que podían dar colores incorrectos. HEVC y H.264 no cambian.
 
+### Estadísticas en pantalla
+- **«Mostrados en pantalla»** daba saltos falsos (79 y luego 45 con 62 recibidos) porque Android avisa de los fotogramas en tandas. Ahora usa la hora de cada fotograma, y las caídas reales se siguen viendo. Se llama «Mostrados según Android», porque es lo que dice el sistema: en alguna pantalla a 60 Hz puede decir 120.
+
 ### Ajustes
 - **Importar ajustes:** la app se cerraba justo después de importar un archivo, aunque los ajustes se guardaban bien. Ya no se cierra.
 - **Prueba de códecs:** se pone sola en horizontal y a pantalla completa.

@@ -14,6 +14,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Snapdragon with Ultra Low Latency:** one setting was sent the wrong way round, which made the decoder wait and could leave some chips with no picture. Two others are gone too: one let the decoder drop frames silently, and the other could crash video on some models.
 - **MediaTek Fire TV with AV1:** some queue settings that could cause wrong colors are no longer sent. HEVC and H.264 don't change.
 
+### On-screen stats
+- **"Shown on screen"** made false jumps (79, then 45, with 62 received) because Android reports frames in batches. It now uses the time of each frame, and real drops still show. It is now called "Shown according to Android", because it is what the system says: on some screens running at 60 Hz it can say 120.
+
 ### Settings
 - **Importing settings:** the app closed right after importing a file, although the settings were saved correctly. It no longer does.
 - **Codec test:** it now turns to landscape by itself and fills the screen.

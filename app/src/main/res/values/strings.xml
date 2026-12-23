@@ -759,7 +759,7 @@
     <string name="vsync_present_fast">Intermediate</string>
     <string name="vsync_present_on">Always</string>
     <string name="vsync_present_off">Never</string>
-    <string name="perf_overlay_displayed">Shown on screen: %1$.1f FPS · arrival to screen: %2$.1f ms</string>
+    <string name="perf_overlay_displayed">Shown according to Android: %1$.1f FPS · arrival to screen: %2$.1f ms</string>
     <!-- Connection error details: which step failed and what each port is for -->
     <string name="conn_stage_platform">the device could not prepare its network</string>
     <string name="conn_stage_name_resolution">the PC\'s address could not be found</string>

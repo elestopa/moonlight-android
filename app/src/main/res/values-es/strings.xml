@@ -707,7 +707,7 @@
     <string name="vsync_present_fast">Intermedio</string>
     <string name="vsync_present_on">Siempre</string>
     <string name="vsync_present_off">Nunca</string>
-    <string name="perf_overlay_displayed">Mostrados en pantalla: %1$.1f FPS · llegada a pantalla: %2$.1f ms</string>
+    <string name="perf_overlay_displayed">Mostrados según Android: %1$.1f FPS · llegada a pantalla: %2$.1f ms</string>
     <!-- Detalle del error de conexión: qué paso falló y para qué sirve cada puerto -->
     <string name="conn_stage_platform">el aparato no pudo preparar su red</string>
     <string name="conn_stage_name_resolution">no se encontró la dirección del PC</string>
