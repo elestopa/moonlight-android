@@ -24,7 +24,7 @@
     <string name="codec_test_why_fps">%1$s muestra aquí %2$s fps; %3$s muestra %4$s.</string>
     <string name="codec_test_why_slower">%1$s tarda aquí %2$s ms más que %3$s.</string>
     <string name="codec_test_av1_pc">AV1 también necesita que la gráfica del PC lo codifique (GeForce RTX 40, Radeon RX 7000, Intel Arc o posteriores).</string>
-    <string name="codec_test_screen_lower">La pantalla se ha quedado a %1$d Hz durante la prueba, aunque declara %2$d. Con más fps no verías más imágenes y puede haber tirones. Si tu aparato deja elegir la frecuencia de refresco, pon la más alta y vuelve a medir.</string>
+    <string name="codec_test_screen_lower">La pantalla se ha quedado a %1$d Hz durante la prueba, aunque declara %2$d. Con más fps no verías más imágenes y puede haber tirones. Si tu aparato deja elegir la frecuencia de refresco, pon la más alta y vuelve a medir; si ya lo está, es el sistema quien la limita.</string>
     <string name="codec_test_extra_120">Usar 1080p a 120 fps</string>
     <string name="codec_test_extra_120_info">Extra: este aparato también aguanta 1080p a 120 fps en HEVC. Con «Menor latencia» puede bajar el retardo aunque la tele vaya a 60 Hz, si el PC mueve el juego a 120 fps. El botón de abajo pone las dos cosas.</string>
     <string name="codec_test_explain">Se mide el decodificador y la pantalla, no el wifi ni el PC, y se mide velocidad, no calidad de imagen: si al jugar ves colores raros, prueba otro códec.</string>
