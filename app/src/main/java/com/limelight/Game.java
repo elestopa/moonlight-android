@@ -195,8 +195,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     public NvConnection conn;
     private SpinnerDialog spinner;
-    /** Extra line of the "connecting" window on the first try on this device, or "" */
-    private String connectingHint = "";
     private boolean displayedFailureDialog = false;
     private boolean connecting = false;
     public boolean connected = false;
@@ -416,12 +414,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_reconnecting_title),
                     getResources().getString(R.string.conn_reconnecting_msg), true);
         } else {
-            String firstTry = com.limelight.preferences.SessionStats.announceFirstTry(this);
-            if (firstTry != null) {
-                connectingHint = "\n\n" + firstTry;
-            }
             spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
-                    getResources().getString(R.string.conn_establishing_msg) + connectingHint, true);
+                    getResources().getString(R.string.conn_establishing_msg), true);
         }
 
         // Read the stream preferences
@@ -3661,7 +3655,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             @Override
             public void run() {
                 if (spinner != null) {
-                    spinner.setMessage(getResources().getString(R.string.conn_starting) + " " + stage + connectingHint);
+                    spinner.setMessage(getResources().getString(R.string.conn_starting) + " " + stage);
                 }
             }
         });
@@ -3720,7 +3714,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             if (!reconnecting) {
                 runOnUiThread(() -> {
                     if (spinner != null) {
-                        spinner.setMessage(getResources().getString(R.string.unlocking_or_starting) + connectingHint);
+                        spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
                     }
                 });
             }
@@ -4040,6 +4034,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         });
     }
 
+    /** First try on this device: a few seconds at the top, away from the toasts (metered network...). */
+    private void showFirstTryHint() {
+        if (getIntent().hasExtra(EXTRA_AUTO_RECONNECT_AT)) {
+            return;
+        }
+        String hint = com.limelight.preferences.SessionStats.announceFirstTry(this);
+        if (hint != null) {
+            final TextView view = findViewById(R.id.firstTryHint);
+            view.setText(hint);
+            view.setVisibility(View.VISIBLE);
+            view.postDelayed(() -> view.setVisibility(View.GONE), 7000);
+        }
+    }
+
     @Override
     public void connectionStarted() {
         runOnUiThread(new Runnable() {
@@ -4060,10 +4068,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connecting = false;
                 updatePipAutoEnter();
                 streamStartedAtMs = SystemClock.elapsedRealtime();
-                if (!connectingHint.isEmpty()) {
-                    // The connecting window can be gone in a second, before anyone reads it
-                    Toast.makeText(Game.this, connectingHint.trim(), Toast.LENGTH_LONG).show();
-                }
+                showFirstTryHint();
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
                 // stealing Wi-Fi airtime and causing stutter.

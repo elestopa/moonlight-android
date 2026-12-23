@@ -749,7 +749,7 @@ public final class SessionStats {
         return prefs.getBoolean(ADVICE_PREF_STRING, true) && state >= 0 && state < FIRST_TRY_MAX;
     }
 
-    /** Text for the "connecting" window and the start of the stream on the first try, or null. Counts as announced. */
+    /** Text for the start of the stream on the first try, or null. Counts as announced. */
     public static String announceFirstTry(Context context) {
         try {
             if (!isFirstTry(context)) {
