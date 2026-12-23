@@ -18,7 +18,7 @@
     <string name="updater_installing">Android is checking and installing the update. If it asks you to confirm, accept. Lunimbo may close by itself: open it again and it will be up to date.</string>
     <string name="updater_installing_title">Installing…</string>
     <string name="updater_installing_hide">Hide</string>
-    <string name="updater_error_cancelled">The install was cancelled, so you still have the same version. If you didn\'t cancel it, Android or the device\'s security check stopped it. Trying again downloads it again.</string>
+    <string name="updater_error_cancelled">The install was cancelled, so you still have the same version. If you didn\'t cancel it, Android or the device\'s security check stopped it.</string>
     <string name="updater_retry">Try again</string>
     <string name="updater_checking">Checking for updates…</string>
     <string name="updater_up_to_date">You have the latest Lunimbo version.</string>

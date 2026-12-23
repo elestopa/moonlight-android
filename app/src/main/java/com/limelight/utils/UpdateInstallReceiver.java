@@ -54,6 +54,10 @@ public class UpdateInstallReceiver extends BroadcastReceiver {
                 String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
                 LimeLog.warning("UpdateInstallReceiver: install failed: " + status + " " + msg);
                 boolean aborted = status == PackageInstaller.STATUS_FAILURE_ABORTED;
+                if (aborted && SelfUpdater.retryIfRefused(context, sessionId, msg)) {
+                    CrashLog.saveUpdateFailure(context, status, msg + " (tried again with prompt)");
+                    return;
+                }
                 boolean signature = status == PackageInstaller.STATUS_FAILURE_CONFLICT ||
                         status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE;
                 String text = aborted ? context.getString(R.string.updater_error_cancelled) :

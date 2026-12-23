@@ -37,6 +37,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Updating without downloading twice
 - Once the download ended, pressing *Update* again before Android answered downloaded it all a second time. Lunimbo now remembers it is under way and shows "Installing…", and says that the app may close by itself while it updates.
 - If the install is cancelled or fails, it says so and offers *Try again*. The reason goes in the report.
+- Some phones (seen on HyperOS) refused the first install without asking. Lunimbo now repeats it by itself with the confirmation screen, and neither that nor *Try again* downloads the update again when there is room to spare.
 
 ### True 4K on the NVIDIA Shield and other TV boxes
 - When streaming at 4K, Diana could output 4096x2160 (cinema 4K) over HDMI instead of 3840x2160 if the TV supports it. It happened on the NVIDIA Shield and other boxes, and on some of them the stream failed to start. It now stays at 3840x2160.

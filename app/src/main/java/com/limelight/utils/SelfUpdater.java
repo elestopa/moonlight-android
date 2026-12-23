@@ -27,6 +27,8 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -49,9 +51,9 @@ import java.util.Locale;
  * When GitHub gives the asset's SHA-256 we check it before committing, so a broken download
  * is never offered for install.
  *
- * Android always shows its own "install this update?" screen for apps installed outside a store
- * (no silent install without root or device owner), and, the first time, the app needs the
- * "install unknown apps" permission. Both screens work with a TV remote.
+ * Android may show its own "install this update?" screen. Since Android 12 we ask to skip it, as
+ * the app updates itself; some systems refuse that outright, and then we ask again with the screen
+ * (retryIfRefused). The first time, the app also needs the "install unknown apps" permission. Both screens work with a TV remote.
  */
 public final class SelfUpdater {
     private SelfUpdater() {}
@@ -164,6 +166,17 @@ public final class SelfUpdater {
     private static volatile long committedAtMs;
     private static UpdateChecker.Release committedRelease;
     private static AlertDialog installingDialog;
+    // True when the session handed to Android asked to update without a prompt
+    private static volatile boolean committedSilent;
+    // Copy of the last downloaded APK, so trying again doesn't download it again. Only kept while
+    // this process lives: cleanUp() deletes it the next time the app starts.
+    private static volatile File keptApk;
+    private static volatile int keptApkBuild = -1;
+
+    // Phones that refuse to update without a prompt (seen on HyperOS). Holds Build.FINGERPRINT, so
+    // it is tried again after a system update.
+    private static final String PREFS = "diana_self_updater";
+    private static final String KEY_NO_SILENT = "no_silent_update";
     // Install that failed or was cancelled, to be told as soon as one of our screens is in front
     private static UpdateChecker.Release failedRelease;
     private static String failedMessage;
@@ -321,6 +334,58 @@ public final class SelfUpdater {
         return true;
     }
 
+    /**
+     * The system refused the update by itself, before asking anything: HyperOS answers ABORTED
+     * "Permission denied" to a session that asks to install without a prompt (the user pressing
+     * Cancel says "User rejected permissions"). Install the same APK again, this time with
+     * Android's confirmation screen. Returns false when it can't: then the failure is told.
+     */
+    static boolean retryIfRefused(Context context, int sessionId, String message) {
+        if (sessionId < 0 || sessionId != committedSessionId || !committedSilent ||
+                message == null || !message.contains("Permission denied")) {
+            return false;
+        }
+        final Context app = context.getApplicationContext();
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_NO_SILENT, Build.FINGERPRINT).apply();
+        final UpdateChecker.Release release = committedRelease;
+        if (busy || release == null || keptApkFor(release) == null) {
+            return false;
+        }
+        LimeLog.info("SelfUpdater: update without a prompt refused, trying with Android's prompt");
+        // "Installing..." stays on screen until Android answers again
+        committedSessionId = -1;
+        busy = true;
+        final Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            final String error = install(app, release, new boolean[1], null);
+            main.post(() -> {
+                if (error != null) {
+                    dismissInstalling();
+                    failedRelease = release;
+                    failedMessage = error;
+                    failedCanRetry = true;
+                    Activity activity = resumedActivity.get();
+                    if (activity != null) {
+                        showFailureIfAny(activity);
+                    }
+                }
+            });
+        }, "SelfUpdater").start();
+        return true;
+    }
+
+    private static boolean silentAllowed(Context context) {
+        return !Build.FINGERPRINT.equals(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_NO_SILENT, null));
+    }
+
+    /** The APK of this release if it was already downloaded and checked, or null. */
+    private static File keptApkFor(UpdateChecker.Release release) {
+        File file = keptApk;
+        return file != null && keptApkBuild == release.build && file.length() > 0 ? file : null;
+    }
+
     private static void showFailureIfAny(final Activity activity) {
         final UpdateChecker.Release release = failedRelease;
         if (release == null || activity.isFinishing()) {
@@ -467,7 +532,8 @@ public final class SelfUpdater {
             LimeLog.info("SelfUpdater: cleanup failed: " + e);
         }
         // Leftovers of an older Diana that downloaded to cache
-        File[] old = context.getCacheDir().listFiles((dir, name) -> name.endsWith(".apk"));
+        File[] old = context.getCacheDir().listFiles((dir, name) ->
+                name.endsWith(".apk") && !busy && keptApk == null);
         if (old != null) {
             for (File f : old) {
                 //noinspection ResultOfMethodCallIgnored
@@ -589,7 +655,7 @@ public final class SelfUpdater {
         }
 
         // Room for one copy of the APK plus a margin for the install itself
-        if (release.apkSize > 0) {
+        if (release.apkSize > 0 && keptApkFor(release) == null) {
             long free = Environment.getDataDirectory().getUsableSpace();
             long needed = release.apkSize * 2 + 20L * 1024 * 1024;
             if (free < needed) {
@@ -609,63 +675,96 @@ public final class SelfUpdater {
         TvFocus.style(ui.dialog);
 
         new Thread(() -> {
-            PackageInstaller installer = app.getPackageManager().getPackageInstaller();
-            int sessionId = -1;
-            PackageInstaller.Session session = null;
-            String error = null;
-            boolean committed = false;
-            try {
-                PackageInstaller.SessionParams params =
-                        new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                // Locked to our package, or to Diana's new name when this is the old app
-                // (PackageMigration): Android refuses any other APK
-                final String target = PackageMigration.installTarget(app, release.packageName);
-                final boolean selfUpdate = target.equals(app.getPackageName());
-                params.setAppPackageName(target);
-                if (release.apkSize > 0) {
-                    params.setSize(release.apkSize);
+            final int before = committedSessionId;
+            final String error = install(app, release, cancelled,
+                    (done, total) -> main.post(() -> ui.update(done, total)));
+            main.post(() -> {
+                ui.dismiss();
+                if (error != null) {
+                    showError(activity, error);
+                } else if (committedSessionId >= 0 && committedSessionId != before &&
+                        committedSessionId != pendingSessionId) {
+                    // Not answered yet (it may already have asked to confirm, or failed)
+                    showInstalling(activity);
                 }
-                if (Build.VERSION.SDK_INT >= 31 && selfUpdate) {
-                    // Updating ourselves: Android 12+ can skip its prompt when it allows it
-                    params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-                }
-                sessionId = installer.createSession(params);
-                session = installer.openSession(sessionId);
+            });
+        }, "SelfUpdater").start();
+    }
 
-                streamApk(release, session, cancelled, (done, total) -> main.post(() -> ui.update(done, total)));
+    /**
+     * Fills an install session with the APK (downloading it unless it is already here) and hands
+     * it to Android. Runs on a background thread with "busy" set, and clears it. Returns the error
+     * to show, or null when Android has it or the user cancelled.
+     */
+    private static String install(Context app, UpdateChecker.Release release, boolean[] cancelled,
+                                  ProgressListener listener) {
+        PackageInstaller installer = app.getPackageManager().getPackageInstaller();
+        int sessionId = -1;
+        PackageInstaller.Session session = null;
+        String error = null;
+        boolean committed = false;
+        try {
+            PackageInstaller.SessionParams params =
+                    new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            // Locked to our package, or to Diana's new name when this is the old app
+            // (PackageMigration): Android refuses any other APK
+            final String target = PackageMigration.installTarget(app, release.packageName);
+            final boolean selfUpdate = target.equals(app.getPackageName());
+            params.setAppPackageName(target);
+            if (release.apkSize > 0) {
+                params.setSize(release.apkSize);
+            }
+            final boolean silent = Build.VERSION.SDK_INT >= 31 && selfUpdate && silentAllowed(app);
+            if (silent) {
+                // Updating ourselves: Android 12+ can skip its prompt when it allows it
+                params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+            }
+            sessionId = installer.createSession(params);
+            session = installer.openSession(sessionId);
 
-                if (cancelled[0]) {
-                    throw new InterruptedException();
-                }
+            File kept = keptApkFor(release);
+            if (kept != null) {
+                copyApk(kept, session);
+            } else {
+                streamApk(app, release, session, cancelled, listener);
+            }
 
-                Intent status = new Intent(app, UpdateInstallReceiver.class).setAction(ACTION_INSTALL_STATUS)
-                        .putExtra(UpdateInstallReceiver.EXTRA_TARGET, target)
-                        .putExtra(UpdateInstallReceiver.EXTRA_SESSION, sessionId);
-                int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-                if (Build.VERSION.SDK_INT >= 31) {
-                    // The installer fills in the status extras
-                    flags |= PendingIntent.FLAG_MUTABLE;
-                }
-                PendingIntent pi = PendingIntent.getBroadcast(app, sessionId, status, flags);
-                // Before commit(): Android's answer can arrive right away
-                committedRelease = release;
-                committedAtMs = SystemClock.elapsedRealtime();
-                committedSessionId = sessionId;
-                session.commit(pi.getIntentSender());
-                committed = true;
-                LimeLog.info("SelfUpdater: session " + sessionId + " committed for build " + release.build);
-            } catch (InterruptedException e) {
-                LimeLog.info("SelfUpdater: cancelled");
-            } catch (ChecksumException e) {
-                error = app.getString(R.string.updater_error_corrupt);
-            } catch (Exception e) {
-                LimeLog.warning("SelfUpdater: download failed: " + e);
-                error = app.getString(R.string.updater_error_download, String.valueOf(e.getMessage()));
-            } finally {
-                if (session != null) {
-                    session.close();
-                }
-                if (!committed && sessionId >= 0) {
+            if (cancelled[0]) {
+                throw new InterruptedException();
+            }
+
+            Intent status = new Intent(app, UpdateInstallReceiver.class).setAction(ACTION_INSTALL_STATUS)
+                    .putExtra(UpdateInstallReceiver.EXTRA_TARGET, target)
+                    .putExtra(UpdateInstallReceiver.EXTRA_SESSION, sessionId);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 31) {
+                // The installer fills in the status extras
+                flags |= PendingIntent.FLAG_MUTABLE;
+            }
+            PendingIntent pi = PendingIntent.getBroadcast(app, sessionId, status, flags);
+            // Before commit(): Android's answer can arrive right away
+            busy = false;
+            committedRelease = release;
+            committedSilent = silent;
+            committedAtMs = SystemClock.elapsedRealtime();
+            committedSessionId = sessionId;
+            session.commit(pi.getIntentSender());
+            committed = true;
+            LimeLog.info("SelfUpdater: session " + sessionId + " committed for build " + release.build +
+                    (silent ? "" : " (with prompt)"));
+        } catch (InterruptedException e) {
+            LimeLog.info("SelfUpdater: cancelled");
+        } catch (ChecksumException e) {
+            error = app.getString(R.string.updater_error_corrupt);
+        } catch (Exception e) {
+            LimeLog.warning("SelfUpdater: download failed: " + e);
+            error = app.getString(R.string.updater_error_download, String.valueOf(e.getMessage()));
+        } finally {
+            if (session != null) {
+                session.close();
+            }
+            if (!committed) {
+                if (sessionId >= 0) {
                     if (committedSessionId == sessionId) {
                         committedSessionId = -1;
                     }
@@ -677,20 +776,21 @@ public final class SelfUpdater {
                 }
                 busy = false;
             }
+        }
+        return error;
+    }
 
-            final String finalError = error;
-            final int finalSession = committed ? sessionId : -1;
-            main.post(() -> {
-                ui.dismiss();
-                if (finalError != null) {
-                    showError(activity, finalError);
-                } else if (finalSession >= 0 && finalSession == committedSessionId &&
-                        finalSession != pendingSessionId) {
-                    // Not answered yet (it may already have asked to confirm, or failed)
-                    showInstalling(activity);
-                }
-            });
-        }, "SelfUpdater").start();
+    private static void copyApk(File from, PackageInstaller.Session session) throws IOException {
+        try (InputStream in = new FileInputStream(from);
+             OutputStream out = session.openWrite("diana.apk", 0, from.length())) {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+            session.fsync(out);
+        }
+        LimeLog.info("SelfUpdater: using the APK already downloaded");
     }
 
     private interface ProgressListener {
@@ -703,8 +803,22 @@ public final class SelfUpdater {
         }
     }
 
-    private static void streamApk(UpdateChecker.Release release, PackageInstaller.Session session,
+    private static void streamApk(Context app, UpdateChecker.Release release, PackageInstaller.Session session,
                                   boolean[] cancelled, ProgressListener listener) throws Exception {
+        // Keep a copy to try again without downloading, only where there is room to spare
+        File copy = null;
+        OutputStream copyOut = null;
+        if (release.apkSize > 0 && release.apkSha256 != null &&
+                app.getCacheDir().getUsableSpace() > release.apkSize * 3 + 50L * 1024 * 1024) {
+            try {
+                copy = new File(app.getCacheDir(), "update.apk");
+                keptApk = null;
+                copyOut = new FileOutputStream(copy);
+            } catch (IOException e) {
+                copyOut = null;
+            }
+        }
+        boolean copyOk = false;
         HttpURLConnection conn = (HttpURLConnection) new URL(release.apkUrl).openConnection();
         try {
             conn.setConnectTimeout(15000);
@@ -727,6 +841,15 @@ public final class SelfUpdater {
                         return;
                     }
                     out.write(buf, 0, n);
+                    if (copyOut != null) {
+                        try {
+                            copyOut.write(buf, 0, n);
+                        } catch (IOException e) {
+                            // Only the copy failed: go on without it
+                            closeQuietly(copyOut);
+                            copyOut = null;
+                        }
+                    }
                     sha.update(buf, 0, n);
                     done += n;
                     if (done - lastReport >= 256 * 1024) {
@@ -748,8 +871,30 @@ public final class SelfUpdater {
             }
             LimeLog.info("SelfUpdater: downloaded " + release.apkUrl + " sha256=" + got +
                     (release.apkSha256 != null ? " (verified)" : " (no digest from GitHub)"));
+            if (copyOut != null) {
+                copyOut.close();
+                copyOk = true;
+                keptApkBuild = release.build;
+                keptApk = copy;
+            }
         } finally {
             conn.disconnect();
+            if (!copyOk) {
+                closeQuietly(copyOut);
+                if (copy != null) {
+                    //noinspection ResultOfMethodCallIgnored
+                    copy.delete();
+                }
+            }
+        }
+    }
+
+    private static void closeQuietly(OutputStream out) {
+        if (out != null) {
+            try {
+                out.close();
+            } catch (IOException ignored) {
+            }
         }
     }
 
