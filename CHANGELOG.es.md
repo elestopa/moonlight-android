@@ -15,6 +15,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Fire TV con MediaTek, en AV1:** ya no se envían unos ajustes de cola que podían dar colores incorrectos. HEVC y H.264 no cambian.
 
 ### Ajustes
+- **Orden:** las opciones que añade Lunimbo, mejor colocadas. «Ajustes recomendados para este aparato» está en Vídeo; las sugerencias, las estadísticas y los informes, en la sección nueva «Tus partidas»; «Seguir jugando», en Configuración de la interfaz; y la URL de encendido por Internet, en Configuración de servidor. Las opciones originales no cambian de sitio.
+- **LFR:** el texto explica que pone el ritmo en Menor latencia.
 - **Importar ajustes:** la app se cerraba justo después de importar un archivo, aunque los ajustes se guardaban bien. Ya no se cierra.
 - **Prueba de códecs:** se pone sola en horizontal y a pantalla completa.
 

@@ -411,7 +411,7 @@ public class StreamSettings extends AppCompatActivity {
             if (homeContinue != null) {
                 if (!HomeScreenGames.isSupported(getActivity())) {
                     PreferenceCategory category =
-                            (PreferenceCategory) findPreference("category_settings_misc");
+                            (PreferenceCategory) findPreference("category_ui_settings");
                     category.removePreference(homeContinue);
                 }
                 else {
