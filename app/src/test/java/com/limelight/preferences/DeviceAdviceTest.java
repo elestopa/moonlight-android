@@ -12,6 +12,7 @@ import com.limelight.preferences.CodecBenchmark.Size;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -36,7 +37,9 @@ public class DeviceAdviceTest {
             r.decoded = Math.round(1000 * out / step.fps);
             r.decodedFps = out;
             r.avgMs = out < step.fps ? 150 : 7;
-            r.shownFps = Math.min(out, shownHz);
+            // As on the Honor: every frame counts as shown, whatever the screen does
+            r.shownFps = out;
+            r.screenHz = shownHz;
             results.add(r);
         }
         return advisor.decide(results);
@@ -91,7 +94,21 @@ public class DeviceAdviceTest {
         DeviceAdvice.Advice a = measure(device(1800, 1080, 60, Codec.HEVC, 120), 60, (c, s) -> 240);
         assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
         assertEquals(0, a.fps);
-        assertTrue(a.screenStayedLower);
+        assertEquals(60, a.screenStayedAt);
+        // Already at 120 fps: left alone, but it says so
+        a = measure(device(1800, 1080, 120, Codec.HEVC, 120), 60, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(60, a.screenStayedAt);
+    }
+
+    @Test
+    public void screenRateIsTheUsualTimeBetweenVsyncs() {
+        long[] periods = new long[100];
+        Arrays.fill(periods, 16_666_667L);
+        // Missed vsyncs
+        periods[3] = periods[50] = 50_000_000L;
+        assertEquals(60, ScreenRateMeter.rate(periods), 0.1f);
+        assertEquals(-1, ScreenRateMeter.rate(new long[5]), 0);
     }
 
     @Test
@@ -110,7 +127,7 @@ public class DeviceAdviceTest {
         DeviceAdvice.Advice a = measure(fireTv(120), 60, (c, s) -> 130);
         assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
         assertFalse(a.extra120);
-        assertFalse(a.screenStayedLower);
+        assertEquals(0, a.screenStayedAt);
     }
 
     @Test

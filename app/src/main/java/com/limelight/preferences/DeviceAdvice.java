@@ -23,7 +23,7 @@ final class DeviceAdvice {
         float fps;
         CodecBenchmark.Codec codec;
         boolean hdr;
-        /** Fastest mode of the screen */
+        /** Fastest mode the screen declares; whether it gets there is measured */
         float screenHz;
         /** Codecs with a hardware decoder */
         Set<CodecBenchmark.Codec> decoders = EnumSet.noneOf(CodecBenchmark.Codec.class);
@@ -66,8 +66,8 @@ final class DeviceAdvice {
         /** 0 = leave as it is */
         int fps;
         boolean lower1080;
-        /** The decoder would do more frames per second, but the screen stayed at a lower rate */
-        boolean screenStayedLower;
+        /** Hz the screen stayed at, when lower than the frame rate tested and than what it declares; else 0 */
+        int screenStayedAt;
         /** 1080p120 HEVC with lowest latency can be offered as an extra */
         boolean extra120;
         /** Results the advice is based on */
@@ -127,7 +127,7 @@ final class DeviceAdvice {
         List<CodecBenchmark.Result> top = at(done, size, topFps);
         List<CodecBenchmark.Result> base = at(done, size, BASE_FPS);
         List<CodecBenchmark.Result> smaller = at(done, CodecBenchmark.Size.P1080, BASE_FPS);
-        advice.screenStayedLower = raises(topFps) && anyHolds(top) && !accepted(top);
+        advice.screenStayedAt = screenStayedAt(top);
 
         if (accepted(top)) {
             advice.results = top;
@@ -179,8 +179,26 @@ final class DeviceAdvice {
             return false;
         }
         CodecBenchmark.Result best = CodecBenchmark.best(results);
-        return !raises(best.fps) || best.fps <= BASE_FPS || best.shownFps < 0 ||
-                best.shownFps >= best.fps * MIN_ON_SCREEN_RATIO;
+        return !raises(best.fps) || best.fps <= BASE_FPS || reachesScreen(best);
+    }
+
+    /**
+     * Both measurements have to agree: a device may count every frame as shown although the screen
+     * refreshes at half that rate. With neither there is no proof, so no.
+     */
+    private static boolean reachesScreen(CodecBenchmark.Result r) {
+        float needed = r.fps * MIN_ON_SCREEN_RATIO;
+        return (r.screenHz > 0 || r.shownFps > 0) && (r.screenHz <= 0 || r.screenHz >= needed) &&
+                (r.shownFps <= 0 || r.shownFps >= needed);
+    }
+
+    private int screenStayedAt(List<CodecBenchmark.Result> results) {
+        for (CodecBenchmark.Result r : results) {
+            if (r.screenHz > 0 && r.screenHz < Math.min(r.fps, device.screenHz) * MIN_ON_SCREEN_RATIO) {
+                return Math.round(r.screenHz);
+            }
+        }
+        return 0;
     }
 
     private static boolean anyHolds(List<CodecBenchmark.Result> results) {

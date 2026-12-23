@@ -115,6 +115,8 @@ final class CodecBenchmark {
         float screenMs = -1;
         /** Frames per second that reached the screen; -1 if the system doesn't report it */
         float shownFps = -1;
+        /** Real refresh rate of the screen meanwhile ({@link ScreenRateMeter}); -1 if unknown */
+        float screenHz = -1;
         /** Frames per second that came out of the decoder; -1 if there were too few to tell */
         float decodedFps = -1;
 
@@ -147,8 +149,8 @@ final class CodecBenchmark {
             if (failed) {
                 return label + ": failed (" + decoder + ")";
             }
-            return String.format(Locale.US, "%s: decode %.1f ms (p95 %.1f), %.1f fps, to screen %.1f ms, shown %.1f fps, %.1f%% lost (%s)",
-                    label, avgMs, p95Ms, decodedFps, screenMs, shownFps, lostPercent(), decoder);
+            return String.format(Locale.US, "%s: decode %.1f ms (p95 %.1f), %.1f fps, to screen %.1f ms, shown %.1f fps, screen at %.1f Hz, %.1f%% lost (%s)",
+                    label, avgMs, p95Ms, decodedFps, screenMs, shownFps, screenHz, lostPercent(), decoder);
         }
     }
 

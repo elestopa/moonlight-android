@@ -199,8 +199,12 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                     Thread.sleep(LABEL_MS);
                     // Nothing over the video while it measures: drawing on top adds latency
                     runOnUiThread(() -> panel.setVisibility(View.GONE));
-                    results.add(CodecBenchmark.run(this, step.codec, step.size, target, step.fps,
-                            config.enableUltraLowLatency, config.mtkCodec2GameMode, () -> stop));
+                    ScreenRateMeter screen = new ScreenRateMeter();
+                    screen.start();
+                    CodecBenchmark.Result result = CodecBenchmark.run(this, step.codec, step.size, target,
+                            step.fps, config.enableUltraLowLatency, config.mtkCodec2GameMode, () -> stop);
+                    result.screenHz = screen.stop();
+                    results.add(result);
                 }
             } catch (InterruptedException e) {
                 return;
@@ -216,12 +220,16 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         worker.start();
     }
 
+    /** Asks the screen for its rate the same way a stream does (Game.surfaceCreated). */
     private static void setFrameRate(Surface target, int fps) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                target.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
-            } catch (Exception ignored) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                target.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
+                        Surface.CHANGE_FRAME_RATE_ALWAYS);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                target.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
             }
+        } catch (Exception ignored) {
         }
     }
 
@@ -278,8 +286,9 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                     title.setText(R.string.codec_test_keep_title);
                     break;
             }
-            if (advice.screenStayedLower) {
-                text.add(getString(R.string.codec_test_screen_lower));
+            if (advice.screenStayedAt > 0) {
+                text.add(getString(R.string.codec_test_screen_lower, advice.screenStayedAt,
+                        Math.round(device.screenHz)));
             }
             if (advice.extra120) {
                 text.add(getString(R.string.codec_test_extra_120_info));
@@ -473,8 +482,8 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         if (advice.verdict == DeviceAdvice.Verdict.CHANGE) {
             sb.append(' ').append(newValues(advice));
         }
-        if (advice.screenStayedLower) {
-            sb.append(", the screen stayed at a lower rate");
+        if (advice.screenStayedAt > 0) {
+            sb.append(", the screen stayed at ").append(advice.screenStayedAt).append(" Hz");
         }
         sb.append('\n');
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);

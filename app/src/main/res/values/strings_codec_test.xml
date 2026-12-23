@@ -24,7 +24,7 @@
     <string name="codec_test_why_fps">%1$s shows %2$s fps here; %3$s shows %4$s.</string>
     <string name="codec_test_why_slower">%1$s takes %2$s ms longer than %3$s here.</string>
     <string name="codec_test_av1_pc">AV1 also needs a PC graphics card that encodes it (GeForce RTX 40, Radeon RX 7000, Intel Arc or newer).</string>
-    <string name="codec_test_screen_lower">The decoder can do more frames per second, but the screen stayed at a lower rate during the test. If your device lets you choose the refresh rate, set the highest one and measure again.</string>
+    <string name="codec_test_screen_lower">The screen stayed at %1$d Hz during the test, although it declares %2$d. More frames per second would not be seen and can cause stutter. If your device lets you choose the refresh rate, set the highest one and measure again.</string>
     <string name="codec_test_extra_120">Use 1080p at 120 fps</string>
     <string name="codec_test_extra_120_info">Extra: this device also keeps up with 1080p at 120 fps in HEVC. With Lowest latency the delay may go down even on a 60 Hz TV, if the PC runs the game at 120 fps. The button below sets both.</string>
     <string name="codec_test_explain">This measures the decoder and the screen, not the Wi-Fi or the PC, and it measures speed, not picture quality: if you see wrong colours while playing, try another codec.</string>
