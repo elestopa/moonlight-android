@@ -43,6 +43,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Notice when the PC sends few fps
 - If the PC sends far fewer fps than you asked for (for example, 58 of 120), Lunimbo tells you when the session ends, even a short one (from about 12 seconds of moving picture), and lists what to check on the PC: fps limit, V-Sync, a maxed-out graphics card or the screen's refresh rate. Still pictures and network losses don't count.
 - The report adds the fps of the worst seconds and the pauses of 100 ms or more between frames, which the average hides.
+- Performance overlay: the bandwidth no longer reads 0 now and then on recent Android versions.
 
 ### See which version you have
 - *Settings → Other → Version* shows the Diana number, the same one as in Releases (for example, "Diana 207 · 20.2.6 (57)"). It used to say the same in every version. The report has it too.

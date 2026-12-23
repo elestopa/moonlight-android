@@ -43,6 +43,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Aviso si el PC envía pocos fps
 - Si el PC envía bastantes menos fps de los que pediste (por ejemplo, 58 de 120), Lunimbo te lo dice al terminar la partida, aunque sea corta (desde unos 12 segundos con la imagen en movimiento), y te indica qué mirar en el PC: límite de fps, V-Sync, gráfica al máximo o Hz de la pantalla. No cuenta los ratos con la imagen quieta ni lo que se pierde en la red.
 - El informe añade los fps de los peores segundos y las pausas de 100 ms o más entre fotogramas, que la media esconde.
+- Estadísticas en pantalla: el ancho de banda ya no marca 0 a ratos en versiones recientes de Android.
 
 ### Se ve qué versión tienes
 - *Ajustes → Otros → Versión* enseña el número de Diana, el mismo que sale en Releases (por ejemplo, «Diana 207 · 20.2.6 (57)»). Antes ponía lo mismo en todas las versiones. El informe también lo lleva.

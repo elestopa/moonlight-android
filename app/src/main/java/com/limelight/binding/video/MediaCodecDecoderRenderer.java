@@ -339,7 +339,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile float minDecodeTime = Float.MAX_VALUE;
     private volatile String minDecodeTimeFullLog = "";
 
-    private long lastNetDataNum;
+    private final com.limelight.utils.NetRate netRate = new com.limelight.utils.NetRate();
     private LinkedBlockingQueue<Integer> outputBufferQueue = new LinkedBlockingQueue<>();
     private static final int OUTPUT_BUFFER_QUEUE_LIMIT = 3;
     private static final int BUFFER_INFO_SLOTS = 128;
@@ -2654,7 +2654,6 @@ if (preferLowerDelays) {
 
     private HandlerThread perfThread;
     private Handler perfHandler;
-    private long lastNetDataMs;
 
     // Low-priority thread for the stats overlay text, so it never competes with decoding
     private synchronized Handler getPerfHandler() {
@@ -2702,13 +2701,10 @@ if (preferLowerDelays) {
                     fps.totalFps));
             if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
                 long netData=TrafficStatsHelper.getPackageRxBytes(Process.myUid())+TrafficStatsHelper.getPackageTxBytes(Process.myUid());
-                long nowMs = SystemClock.uptimeMillis();
-                if(lastNetDataNum!=0 && nowMs > lastNetDataMs){
-                    float mbps = (netData-lastNetDataNum) * 8f / 1000f / (nowMs - lastNetDataMs);
-                    sb.append(" \u00b7 ").append(context.getString(R.string.perf_overlay_lite_mbps, mbps));
+                float bytesPerSec = netRate.update(netData, SystemClock.uptimeMillis());
+                if(bytesPerSec >= 0){
+                    sb.append(" \u00b7 ").append(context.getString(R.string.perf_overlay_lite_mbps, bytesPerSec * 8f / 1e6f));
                 }
-                lastNetDataNum=netData;
-                lastNetDataMs=nowMs;
             }
         }else{
             sb.append(context.getString(R.string.perf_overlay_streamdetails, initialWidth + "x" + initialHeight, fps.totalFps)).append('\n');
@@ -2719,16 +2715,16 @@ if (preferLowerDelays) {
                     (float)lastTwo.framesLost / lastTwo.totalFrames * 100)).append('\n');
             if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
                 long netData=TrafficStatsHelper.getPackageRxBytes(Process.myUid())+TrafficStatsHelper.getPackageTxBytes(Process.myUid());
-                if(lastNetDataNum!=0){
+                float bytesPerSec = netRate.update(netData, SystemClock.uptimeMillis());
+                if(bytesPerSec >= 0){
                     sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
-                    float realtimeNetData=(netData-lastNetDataNum)/1024f;
+                    float realtimeNetData=bytesPerSec/1024f;
                     if(realtimeNetData>=1000){
                         sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\n");
                     }else{
                         sb.append(String.format("%.2f", realtimeNetData) +"K/s\n");
                     }
                 }
-                lastNetDataNum=netData;
             }
             sb.append(context.getString(R.string.perf_overlay_netlatency,
                     (int)(rttInfo >> 32), (int)rttInfo)).append('\n');
