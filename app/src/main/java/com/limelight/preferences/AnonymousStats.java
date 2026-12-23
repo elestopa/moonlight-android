@@ -93,7 +93,7 @@ public final class AnonymousStats {
         // A ping or a send result means the box was ticked at some point, before ASKED_PREF existed
         if (!isAvailable() || !prefs.getBoolean(ASK_PENDING_PREF, false) || prefs.getBoolean(ASKED_PREF, false) ||
                 prefs.getBoolean(PREF_STRING, false) || prefs.contains(PING_DAY_PREF) ||
-                prefs.contains(LAST_STATUS_PREF)) {
+                everSent(getLastStatus(activity))) {
             return false;
         }
         prefs.edit().putBoolean(ASKED_PREF, true).remove(ASK_PENDING_PREF).apply();
@@ -113,6 +113,11 @@ public final class AnonymousStats {
             no.post(() -> focusNo(dialog));
         }
         return true;
+    }
+
+    /** "skipped" is also noted for sessions under a minute with the box unticked, like a first try. */
+    static boolean everSent(String lastStatus) {
+        return !lastStatus.isEmpty() && !lastStatus.endsWith("|skipped");
     }
 
     private static void focusNo(AlertDialog dialog) {

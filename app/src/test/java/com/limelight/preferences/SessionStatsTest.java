@@ -127,6 +127,14 @@ public class SessionStatsTest {
         assertTrue(SessionStats.snoozeOver(h, mark));
     }
 
+    @Test
+    public void shortFirstTryStillGetsTheStatsQuestion() {
+        assertFalse(AnonymousStats.everSent(""));
+        assertFalse(AnonymousStats.everSent("1798000000000|skipped"));
+        assertTrue(AnonymousStats.everSent("1798000000000|ok"));
+        assertTrue(AnonymousStats.everSent("1798000000000|http 400 bad"));
+    }
+
     private static boolean pcShort(int fps, int sent, int sentLast, int movingSec, float lost) {
         SessionStats.Session s = s("latency", 9, sent);
         s.fps = fps;
