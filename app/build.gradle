@@ -159,10 +159,10 @@ android {
             // still installs; it just won't update over published Diana builds.
             signingConfig hasDianaKey ? signingConfigs.dianaDebug : signingConfigs.debug
             buildConfigField "int", "DIANA_BUILD", "${dianaBuild}"
-            buildConfigField "String", "UPDATE_REPO", "\"elestopa/moonlight-android\""
-            buildConfigField "String", "STATS_URL", "\"${dianaStatsUrl}\""
-            applicationIdSuffix ".lunimbo"
-            resValue "string", "app_label", "Lunimbo"
+            buildConfigField "String", "UPDATE_REPO", "\"\""
+            buildConfigField "String", "STATS_URL", "\"\""
+            applicationIdSuffix ".lunimbo.hztest"
+            resValue "string", "app_label", "Lunimbo HZ"
             resValue "string", "app_label_root", "Lunimbo (Root)"
             resValue "string", "app_label_game", "Lunimbo (Game)"
 

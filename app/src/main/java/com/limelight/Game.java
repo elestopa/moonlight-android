@@ -787,6 +787,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             gamepadMask |= 1;
         }
 
+        com.limelight.utils.HzTest.read();
         // Set to the optimal mode for streaming
         float displayRefreshRate = prepareDisplayForRendering(currentDisplay);
         LimeLog.info("Display refresh rate: "+displayRefreshRate);
@@ -1695,6 +1696,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
 
             displayRefreshRate = bestMode.getRefreshRate();
+            com.limelight.utils.HzTest.applyWindow(this, bestMode.getModeId(), displayRefreshRate);
         }
         // On L, we can at least tell the OS that we want a refresh rate
         else {
@@ -4227,7 +4229,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Tell the OS about our frame rate to allow it to adapt the display refresh rate appropriately.
         // This must be the only setFrameRate() call on this surface: a later one replaces it.
         LimeLog.info("Surface frame rate: " + desiredFrameRate);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        com.limelight.utils.HzTest.startLog(this);
+        if (com.limelight.utils.HzTest.active()) {
+            com.limelight.utils.HzTest.applySurface(this, streamView, holder, desiredFrameRate);
+        }
+        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // We want to change frame rate even if it's not seamless, since prepareDisplayForRendering()
             // will not set the display mode on S+ if it only differs by the refresh rate. It depends
             // on us to trigger the frame rate switch here.
@@ -4287,6 +4293,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
+        com.limelight.utils.HzTest.stop();
         updateSustainedPerformanceMode(false);
 
         if (!surfaceCreated) {
