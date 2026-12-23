@@ -1208,7 +1208,7 @@ android.media.MediaFormat __inF = null, __outF = null;
             } catch (Throwable ignored) {}
 
 
-        MediaCodecHelper.applyFrameworkLowLatencyPostStart(videoDecoder);
+        MediaCodecHelper.applyFrameworkLowLatencyPostStart(videoDecoder, format.getString(MediaFormat.KEY_MIME));
 
         // Log which vendor parameters this decoder really declares, and which of ours it ignores
         try { MediaCodecHelper.logSupportedVendorParameters(videoDecoder, format); } catch (Throwable ignored) {}

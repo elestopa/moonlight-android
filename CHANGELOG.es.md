@@ -6,6 +6,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Vídeo: ajustes de baja latencia por chip
+- **Cajas de TV con Amlogic y Android 14** (Xiaomi TV Stick 4K y TV Box S, onn 4K, Homatics y otras): en HEVC la imagen podía ir a saltos, a unos pocos fotogramas por segundo, aunque las estadísticas dijeran 60. Ahora no se usan ahí las opciones de baja latencia que lo provocan. Los Fire TV no cambian.
+- **Snapdragon con Latencia ultra baja:** se enviaba un ajuste al revés, que hacía esperar al decodificador y en algún chip podía dejar la pantalla sin imagen. También se quitan otros dos: uno que permitía descartar fotogramas sin avisar y otro que podía cerrar el vídeo en algunos modelos.
+- **Fire TV con MediaTek, en AV1:** ya no se envían unos ajustes de cola que podían dar colores incorrectos. HEVC y H.264 no cambian.
+
 ### Diana ahora se llama Lunimbo
 - Mismo proyecto y misma app, con otro nombre: «Diana» ya era el nombre de las compilaciones de prueba de Artemis y se prestaba a confusión.
 - Android la instala como app aparte (paquete `com.limelight.lunimbo`). Al abrirla se trae tus PCs emparejados y tus ajustes, y te ofrece desinstalar Diana.
