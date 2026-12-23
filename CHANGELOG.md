@@ -17,6 +17,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Snapdragon with Ultra Low Latency:** one setting was sent the wrong way round, which made the decoder wait and could leave some chips with no picture. Two others are gone too: one let the decoder drop frames silently, and the other could crash video on some models.
 - **MediaTek Fire TV with AV1:** some queue settings that could cause wrong colors are no longer sent. HEVC and H.264 don't change.
 
+### On-screen stats
+- **"Shown on screen"** made false jumps (79, then 45, with 62 received) because Android reports frames in batches. It now uses the time of each frame, and real drops still show. It is now called "Shown according to Android", because it is what the system says: on some screens running at 60 Hz it can say 120.
+
 ### Settings
 - **Recommend settings:** a single entry in Video replaces "Optimized configurations", "Recommended settings for this device" and "Test the codecs". "Measure this device" plays a test video at 60, 90 or 120 fps and at 1080p, 1440p or 4K, depending on what you use, and says which resolution, frame rate and codec suit it. Nothing changes until you accept, it never raises the resolution, and it keeps a bitrate you set by hand.
 - **Order:** the options Lunimbo adds are better placed. Suggestions, statistics and reports are in the new "Your sessions" section; "Continue playing" is in the interface settings; and the wake-over-Internet URL is in the host settings. Original options stay where they were.

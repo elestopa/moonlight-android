@@ -510,6 +510,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private long logArrivalSumNs, logReleaseSumNs, logStartNs;
     private volatile float lastDisplayedFps = -1f, lastArrivalToDisplayMs = -1f;
     private long dispWindowStartNs;
+    // The overlay's "shown" fps. Guarded by displayStatsLock
+    private final ShownFps shownFps = new ShownFps();
     // Whole-stream totals of the same measure, for the per-session stats (SessionStats)
     private int sessShownFrames, sessArrivalFrames;
     private long sessArrivalSumNs, sessFirstShownNs, sessLastShownNs;
@@ -557,6 +559,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         synchronized (displayStatsLock) {
             dispFrames++;
             logFrames++;
+            shownFps.onShown(shownNs);
             // PTS is the monotonic time (ms) the frame was fully received, same clock as nanoTime
             long arrival = shownNs - ptsUs * 1000L;
             if (arrival > 0 && arrival < 1_000_000_000L) {
@@ -589,9 +592,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private void flipDisplayStatsWindow() {
         final long now = System.nanoTime();
         synchronized (displayStatsLock) {
+            lastDisplayedFps = shownFps.onWindow(now);
             if (dispWindowStartNs != 0 && now > dispWindowStartNs) {
                 float secs = (now - dispWindowStartNs) / 1e9f;
-                lastDisplayedFps = dispFrames / secs;
                 lastArrivalToDisplayMs = dispFrames > 0 ? (dispArrivalSumNs / 1e6f) / dispFrames : -1f;
                 // Only windows where the PC really sent video (not idle menus or a paused game)
                 if (secs <= 2f && winRxFrames >= 10) {
@@ -2786,6 +2789,8 @@ if (preferLowerDelays) {
                 sessRttMaxMs = Math.max(sessRttMaxMs, rttMs);
                 sessRttSamples++;
             }
+            // Before the overlay reads it, so its "shown" fps cover the same seconds as the other lines
+            flipDisplayStatsWindow();
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
                 // Only copy the numbers here: this is the video thread. Text formatting, the
                 // traffic counters and the overlay update run on a low-priority thread.
@@ -2801,7 +2806,6 @@ if (preferLowerDelays) {
                     h.post(() -> publishPerfStats(lastTwo, fps, displayedFps, arrivalToDisplayMs));
                 }
             }
-            flipDisplayStatsWindow();
             globalVideoStats.add(activeWindowVideoStats);
             lastWindowVideoStats.copy(activeWindowVideoStats);
             activeWindowVideoStats.clear();

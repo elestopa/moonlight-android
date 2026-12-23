@@ -17,6 +17,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Snapdragon con Latencia ultra baja:** se enviaba un ajuste al revés, que hacía esperar al decodificador y en algún chip podía dejar la pantalla sin imagen. También se quitan otros dos: uno que permitía descartar fotogramas sin avisar y otro que podía cerrar el vídeo en algunos modelos.
 - **Fire TV con MediaTek, en AV1:** ya no se envían unos ajustes de cola que podían dar colores incorrectos. HEVC y H.264 no cambian.
 
+### Estadísticas en pantalla
+- **«Mostrados en pantalla»** daba saltos falsos (79 y luego 45 con 62 recibidos) porque Android avisa de los fotogramas en tandas. Ahora usa la hora de cada fotograma, y las caídas reales se siguen viendo. Se llama «Mostrados según Android», porque es lo que dice el sistema: en alguna pantalla a 60 Hz puede decir 120.
+
 ### Ajustes
 - **Recomendar ajustes:** una sola entrada en Vídeo sustituye a «Configuraciones optimizadas», «Ajustes recomendados para este aparato» y «Probar los códecs». «Medir este aparato» reproduce un vídeo de prueba a 60, 90 o 120 fps y a 1080p, 1440p o 4K, según lo que uses, y dice qué resolución, fps y códec le van bien. No cambia nada hasta que lo aceptas, no sube la resolución y respeta el bitrate que hayas puesto a mano.
 - **Orden:** las opciones que añade Lunimbo, mejor colocadas. Las sugerencias, las estadísticas y los informes, en la sección nueva «Tus partidas»; «Seguir jugando», en Configuración de la interfaz; y la URL de encendido por Internet, en Configuración de servidor. Las opciones originales no cambian de sitio.
