@@ -282,7 +282,7 @@ final class CodecBenchmark {
                 decoder.configure(format, surface, null, 0);
                 decoder.setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT);
                 decoder.start();
-                MediaCodecHelper.applyFrameworkLowLatencyPostStart(decoder);
+                MediaCodecHelper.applyFrameworkLowLatencyPostStart(decoder, mime);
                 return decoder;
             } catch (Exception e) {
                 LimeLog.warning("CodecTest: " + info.getName() + " try " + tryNumber + ": " + e);

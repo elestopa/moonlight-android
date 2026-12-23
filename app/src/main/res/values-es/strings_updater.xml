@@ -11,7 +11,11 @@
     </string-array>
     <string name="updater_update_now">Actualizar</string>
     <string name="updater_downloading">Descargando actualización…</string>
-    <string name="updater_installing">Descarga lista. Confirma la instalación en la siguiente pantalla.</string>
+    <string name="updater_installing">Android está comprobando e instalando la actualización. Si te pide confirmarla, acepta. Lunimbo puede cerrarse sola: vuelve a abrirla y ya estará actualizada.</string>
+    <string name="updater_installing_title">Instalando…</string>
+    <string name="updater_installing_hide">Ocultar</string>
+    <string name="updater_error_cancelled">La instalación se ha cancelado y sigues con la misma versión. Si no la has cancelado tú, la ha parado Android o la comprobación de seguridad del aparato.</string>
+    <string name="updater_retry">Reintentar</string>
     <string name="updater_checking">Buscando actualizaciones…</string>
     <string name="updater_up_to_date">Tienes la última versión de Lunimbo.</string>
     <string name="updater_check_failed">No se pudo buscar actualizaciones. Revisa la conexión a internet y vuelve a probar.</string>

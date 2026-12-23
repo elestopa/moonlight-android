@@ -6,6 +6,18 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Estadísticas: te pregunta una vez
+- Tras la primera prueba, Lunimbo pregunta una sola vez si quieres enviar estadísticas anónimas. Es voluntario y, digas lo que digas, funciona igual. Son lo que más ayuda a que vaya mejor en tu aparato.
+
+### Vídeo: ajustes de baja latencia por chip
+- **Cajas de TV con Amlogic y Android 14** (Xiaomi TV Stick 4K y TV Box S, onn 4K, Homatics y otras): en HEVC la imagen podía ir a saltos, a unos pocos fotogramas por segundo, aunque las estadísticas dijeran 60. Ahora no se usan ahí las opciones de baja latencia que lo provocan. Los Fire TV no cambian.
+- **Snapdragon con Latencia ultra baja:** se enviaba un ajuste al revés, que hacía esperar al decodificador y en algún chip podía dejar la pantalla sin imagen. También se quitan otros dos: uno que permitía descartar fotogramas sin avisar y otro que podía cerrar el vídeo en algunos modelos.
+- **Fire TV con MediaTek, en AV1:** ya no se envían unos ajustes de cola que podían dar colores incorrectos. HEVC y H.264 no cambian.
+
+### Ajustes
+- **Importar ajustes:** la app se cerraba justo después de importar un archivo, aunque los ajustes se guardaban bien. Ya no se cierra.
+- **Prueba de códecs:** se pone sola en horizontal y a pantalla completa.
+
 ### Diana ahora se llama Lunimbo
 - Mismo proyecto y misma app, con otro nombre: «Diana» ya era el nombre de las compilaciones de prueba de Artemis y se prestaba a confusión.
 - Android la instala como app aparte (paquete `com.limelight.lunimbo`). Al abrirla se trae tus PCs emparejados y tus ajustes, y te ofrece desinstalar Diana.
@@ -22,6 +34,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Imagen en imagen:** Diana podía cerrarse con un vídeo muy alargado, como 32:9.
 - Corregidos otros cierres poco frecuentes al desconectar un mando o salir de una pantalla, y pequeñas fugas de memoria en partidas largas.
 
+### Actualizar sin descargar dos veces
+- Al terminar la descarga, si volvías a pulsar *Actualizar* antes de que Android respondiera, Lunimbo la descargaba entera otra vez. Ahora recuerda que ya está en marcha y muestra «Instalando…», y avisa de que la app puede cerrarse sola al actualizarse.
+- Si la instalación se cancela o falla, lo dice y ofrece *Reintentar*. El motivo sale en el informe.
+- Algunos móviles (visto en HyperOS) rechazaban la primera instalación sin preguntar. Ahora Lunimbo la repite sola con la pantalla de confirmación, y ni eso ni *Reintentar* vuelven a descargar la actualización si hay espacio de sobra.
+
 ### 4K de verdad en la NVIDIA Shield y otras cajas de TV
 - Al jugar a 4K, Diana podía sacar 4096x2160 (el 4K de cine) por HDMI en vez de 3840x2160, si la tele lo admite. Pasaba en la NVIDIA Shield y en otras cajas, y en alguna la partida no llegaba a empezar. Ahora se queda en 3840x2160.
 
@@ -36,6 +53,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### El aviso de bajar a 60 fps ya no sale en teles de 60 Hz que van bien
 - Con 120 fps en una tele de 60 Hz, como un Fire TV 4K Max, Diana proponía bajar a 60 aunque se mostraban todos los fotogramas, y así subía el retardo. Ahora solo lo propone si el aparato descarta parte de lo que llega del PC.
+
+### Primera prueba: te dice cómo va
+- La primera vez que juegas con esta versión, al empezar te propone jugar unos 20 segundos. Al salir te dice si va bien o de dónde viene el problema (red, PC, pantalla o aparato) y qué probar. Sale una sola vez; se repite con *Ajustes → Borrar las medidas guardadas*.
+
+### Aviso si el PC envía pocos fps
+- Si el PC envía bastantes menos fps de los que pediste (por ejemplo, 58 de 120), Lunimbo te lo dice al terminar la partida, aunque sea corta (desde unos 12 segundos con la imagen en movimiento), y te indica qué mirar en el PC: límite de fps, V-Sync, gráfica al máximo o Hz de la pantalla. No cuenta los ratos con la imagen quieta ni lo que se pierde en la red.
+- El informe añade los fps de los peores segundos y las pausas de 100 ms o más entre fotogramas, que la media esconde.
+- Estadísticas en pantalla: el ancho de banda ya no marca 0 a ratos en versiones recientes de Android.
 
 ### Se ve qué versión tienes
 - *Ajustes → Otros → Versión* enseña el número de Diana, el mismo que sale en Releases (por ejemplo, «Diana 207 · 20.2.6 (57)»). Antes ponía lo mismo en todas las versiones. El informe también lo lleva.

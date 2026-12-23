@@ -38,7 +38,8 @@ public class EditProfileActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        // ProfilePreferenceFragment can't be restored either (see StreamSettings); it's created below
+        super.onCreate(null);
         setContentView(R.layout.activity_edit_profile);
 
         UiHelper.setLocale(this);

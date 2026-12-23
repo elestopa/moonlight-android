@@ -1,15 +1,20 @@
 package com.limelight.preferences;
 
+import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.widget.Button;
 
 import androidx.preference.PreferenceManager;
 
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
+import com.limelight.R;
 import com.limelight.utils.DeviceClass;
 import com.limelight.utils.DeviceReport;
+import com.limelight.utils.TvFocus;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -46,6 +51,10 @@ public final class AnonymousStats {
     private static final String PING_WEEK_PREF = "diana_stats_ping_week";
     private static final String PING_MONTH_PREF = "diana_stats_ping_month";
     private static final String QUEUE_PREF = "diana_anonymous_stats_queue";
+    /** The user was asked once, or has ticked or unticked the box: never ask again. */
+    private static final String ASKED_PREF = "lunimbo_stats_asked";
+    /** The first try was answered and the question hasn't been shown yet. */
+    private static final String ASK_PENDING_PREF = "lunimbo_stats_ask_pending";
     /** Sends that failed (offline, server down) wait here for the next stream. */
     private static final int MAX_QUEUE = 10;
     private static final int TIMEOUT_MS = 8000;
@@ -62,11 +71,62 @@ public final class AnonymousStats {
 
     static void setEnabled(Context context, boolean enabled) {
         SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(context).edit()
-                .putBoolean(PREF_STRING, enabled);
+                .putBoolean(PREF_STRING, enabled)
+                .putBoolean(ASKED_PREF, true);
         if (!enabled) {
             ed.remove(QUEUE_PREF);
         }
         ed.apply();
+    }
+
+    /** The first try's answer has been closed: the question may be asked from now on. */
+    static void askLater(Context context) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(ASK_PENDING_PREF, true).apply();
+    }
+
+    /**
+     * Asks once whether to send stats, if nothing shows the user already decided. Yes and no
+     * weigh the same, and closing it with Back counts as no. True if the question was shown.
+     */
+    static boolean maybeAsk(Activity activity) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        // A ping or a send result means the box was ticked at some point, before ASKED_PREF existed
+        if (!isAvailable() || !prefs.getBoolean(ASK_PENDING_PREF, false) || prefs.getBoolean(ASKED_PREF, false) ||
+                prefs.getBoolean(PREF_STRING, false) || prefs.contains(PING_DAY_PREF) ||
+                everSent(getLastStatus(activity))) {
+            return false;
+        }
+        prefs.edit().putBoolean(ASKED_PREF, true).remove(ASK_PENDING_PREF).apply();
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.stats_ask_title)
+                .setMessage(R.string.stats_ask_message)
+                .setPositiveButton(R.string.stats_ask_yes, (d, w) -> setEnabled(activity, true))
+                .setNegativeButton(R.string.stats_ask_no, null)
+                .create();
+        // On a TV the focus starts on "No": a second press of OK must not turn sending on
+        dialog.setOnShowListener(d -> focusNo(dialog));
+        dialog.show();
+        TvFocus.style(dialog);
+        Button no = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        if (no != null) {
+            // Some TVs (TCL, Realtek) leave nothing focused after onShow
+            no.post(() -> focusNo(dialog));
+        }
+        return true;
+    }
+
+    /** "skipped" is also noted for sessions under a minute with the box unticked, like a first try. */
+    static boolean everSent(String lastStatus) {
+        return !lastStatus.isEmpty() && !lastStatus.endsWith("|skipped");
+    }
+
+    private static void focusNo(AlertDialog dialog) {
+        Button no = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        if (no != null && !no.hasFocus() && DeviceClass.isTv(dialog.getContext())) {
+            no.setFocusable(true);
+            no.setFocusableInTouchMode(true);
+            no.requestFocus();
+        }
     }
 
     /** Set once the version entry in Settings has been pressed 7 times: shows the tester box */

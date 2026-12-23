@@ -339,7 +339,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile float minDecodeTime = Float.MAX_VALUE;
     private volatile String minDecodeTimeFullLog = "";
 
-    private long lastNetDataNum;
+    private final com.limelight.utils.NetRate netRate = new com.limelight.utils.NetRate();
     private LinkedBlockingQueue<Integer> outputBufferQueue = new LinkedBlockingQueue<>();
     private static final int OUTPUT_BUFFER_QUEUE_LIMIT = 3;
     private static final int BUFFER_INFO_SLOTS = 128;
@@ -529,6 +529,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private final int[] sessRxHist = new int[FPS_HIST_MAX + 1];
     private final int[] sessShownHist = new int[FPS_HIST_MAX + 1];
     private int winRxFrames;
+    // What the PC sends, the worst seconds and the pauses, for the report and the low-fps notice
+    private final FrameFlow frameFlow;
 
     private void noteRelease(long ptsUs, long nowNs) {
         synchronized (displayStatsLock) {
@@ -588,6 +590,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                     sessShownHist[Math.min(FPS_HIST_MAX, Math.round(dispFrames / secs))]++;
                 }
             }
+            // 0 seconds: the first window has no known start, so it is only cleared
+            frameFlow.onWindow(dispWindowStartNs != 0 ? (now - dispWindowStartNs) / 1e9f : 0f, dispFrames);
             winRxFrames = 0;
             dispWindowStartNs = now;
             dispFrames = 0;
@@ -864,6 +868,7 @@ this.prefs = prefs;
         this.activeWindowVideoStats = new VideoStats();
         this.lastWindowVideoStats = new VideoStats();
         this.globalVideoStats = new VideoStats();
+        this.frameFlow = new FrameFlow(prefs.bitrate, prefs.fps);
 
         avcDecoder = findAvcDecoder();
         if (avcDecoder != null) {
@@ -1208,7 +1213,7 @@ android.media.MediaFormat __inF = null, __outF = null;
             } catch (Throwable ignored) {}
 
 
-        MediaCodecHelper.applyFrameworkLowLatencyPostStart(videoDecoder);
+        MediaCodecHelper.applyFrameworkLowLatencyPostStart(videoDecoder, format.getString(MediaFormat.KEY_MIME));
 
         // Log which vendor parameters this decoder really declares, and which of ours it ignores
         try { MediaCodecHelper.logSupportedVendorParameters(videoDecoder, format); } catch (Throwable ignored) {}
@@ -2649,7 +2654,6 @@ if (preferLowerDelays) {
 
     private HandlerThread perfThread;
     private Handler perfHandler;
-    private long lastNetDataMs;
 
     // Low-priority thread for the stats overlay text, so it never competes with decoding
     private synchronized Handler getPerfHandler() {
@@ -2697,13 +2701,10 @@ if (preferLowerDelays) {
                     fps.totalFps));
             if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
                 long netData=TrafficStatsHelper.getPackageRxBytes(Process.myUid())+TrafficStatsHelper.getPackageTxBytes(Process.myUid());
-                long nowMs = SystemClock.uptimeMillis();
-                if(lastNetDataNum!=0 && nowMs > lastNetDataMs){
-                    float mbps = (netData-lastNetDataNum) * 8f / 1000f / (nowMs - lastNetDataMs);
-                    sb.append(" \u00b7 ").append(context.getString(R.string.perf_overlay_lite_mbps, mbps));
+                float bytesPerSec = netRate.update(netData, SystemClock.uptimeMillis());
+                if(bytesPerSec >= 0){
+                    sb.append(" \u00b7 ").append(context.getString(R.string.perf_overlay_lite_mbps, bytesPerSec * 8f / 1e6f));
                 }
-                lastNetDataNum=netData;
-                lastNetDataMs=nowMs;
             }
         }else{
             sb.append(context.getString(R.string.perf_overlay_streamdetails, initialWidth + "x" + initialHeight, fps.totalFps)).append('\n');
@@ -2714,16 +2715,16 @@ if (preferLowerDelays) {
                     (float)lastTwo.framesLost / lastTwo.totalFrames * 100)).append('\n');
             if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
                 long netData=TrafficStatsHelper.getPackageRxBytes(Process.myUid())+TrafficStatsHelper.getPackageTxBytes(Process.myUid());
-                if(lastNetDataNum!=0){
+                float bytesPerSec = netRate.update(netData, SystemClock.uptimeMillis());
+                if(bytesPerSec >= 0){
                     sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
-                    float realtimeNetData=(netData-lastNetDataNum)/1024f;
+                    float realtimeNetData=bytesPerSec/1024f;
                     if(realtimeNetData>=1000){
                         sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\n");
                     }else{
                         sb.append(String.format("%.2f", realtimeNetData) +"K/s\n");
                     }
                 }
-                lastNetDataNum=netData;
             }
             sb.append(context.getString(R.string.perf_overlay_netlatency,
                     (int)(rttInfo >> 32), (int)rttInfo)).append('\n');
@@ -2788,7 +2789,9 @@ if (preferLowerDelays) {
             }
             sessRxLastNs = rxNs;
             winRxFrames++;
+            frameFlow.onFrame(lastFrameNumber == 0 ? 0 : frameNumber - lastFrameNumber - 1, receiveTimeMs);
         }
+        frameFlow.onData(decodeUnitLength);
 
         lastFrameNumber = frameNumber;
 
@@ -3222,6 +3225,11 @@ if (preferLowerDelays) {
         synchronized (displayStatsLock) {
             return com.limelight.preferences.SessionStats.histPercentile(sessShownHist, 0.9f);
         }
+    }
+
+    /** What the PC sent, the worst seconds and the pauses between frames, whole stream. */
+    public FrameFlow.Summary getSessionFrameFlow() {
+        return frameFlow.summary();
     }
 
     public float getFramesLostPercent() {

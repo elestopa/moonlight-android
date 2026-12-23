@@ -272,6 +272,9 @@ public final class DeviceSetup {
         if (tv && DeviceClass.isMediaTek()) {
             notes.add(context.getString(R.string.device_setup_note_mtk_hdr));
         }
+        if (SessionStats.isFirstTry(context)) {
+            notes.add(context.getString(R.string.first_try_hint));
+        }
         notes.add(context.getString(R.string.device_setup_note_report));
         return notes;
     }

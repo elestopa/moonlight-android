@@ -19,6 +19,11 @@ public class SessionLineTest {
         assertTrue(line, line.contains("mobile (remote)"));
         assertTrue(line, line.contains("network round trip 48 ms (highest 120 ms)"));
         assertTrue(line, line.contains("ull=true"));
+        assertFalse(line, line.contains("pauses"));
+        s.flow.pauses = 2;
+        s.flow.longestPauseMs = 340;
+        line = SessionStats.line(s);
+        assertTrue(line, line.endsWith("; 2 pauses of 100 ms or more (longest 340 ms, 0 with lost frames)"));
     }
 
     @Test

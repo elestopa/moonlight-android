@@ -3,6 +3,8 @@ package com.limelight.preferences;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -18,6 +20,7 @@ import com.limelight.utils.DeviceReport;
 import com.limelight.utils.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.binding.video.FrameFlow;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
 
@@ -50,7 +53,15 @@ public final class SessionStats {
     static final String ADVICE_PREF_STRING = "checkbox_session_advice";
     private static final String HISTORY_PREF = "diana_session_history_v1";
     private static final String PENDING_PREF = "diana_session_advice_pending";
+    /** "Don't warn again" of the notice about the PC's frame rate: only that one, not the other advice. */
+    private static final String PC_FPS_NEVER_PREF = "diana_pc_fps_notice_never";
+    /** First try on this device: 0 not started, 1.. times announced, FIRST_TRY_DONE once answered. */
+    private static final String FIRST_TRY_PREF = "diana_first_try";
+    private static final int FIRST_TRY_DONE = -1;
+    private static final int FIRST_TRY_MAX = 3;
     private static final String SNOOZE_PREF_PREFIX = "diana_session_advice_snooze:";
+
+    private static final String PC_FPS_SNOOZE_PREFIX = SNOOZE_PREF_PREFIX + "pcfps:";
 
     /** Sessions shorter than this say little (connection tests, quick checks). */
     static final long MIN_SESSION_SEC = 60;
@@ -89,6 +100,8 @@ public final class SessionStats {
         public String vsyncPresent = "";
         /** MediaCodec decoder name (e.g. c2.mtk.hevc.decoder); "" if unknown. */
         public String decoder = "";
+        /** What the PC sent, the worst seconds and the pauses; empty in older builds. */
+        public FrameFlow.Summary flow = new FrameFlow.Summary();
 
         /** Same video settings and the same kind of connection, so latencies can be compared. */
         boolean sameContext(Session o) {
@@ -105,7 +118,8 @@ public final class SessionStats {
                     .put("rtt", rttMs).put("rttmax", rttMaxMs)
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when)
                     .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
-                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder);
+                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder)
+                    .put("flow", flow.toJson());
         }
 
         static Session fromJson(JSONObject j) {
@@ -137,6 +151,7 @@ public final class SessionStats {
             s.asyncDecoder = j.optBoolean("async");
             s.vsyncPresent = j.optString("vsync");
             s.decoder = j.optString("decoder");
+            s.flow = FrameFlow.Summary.fromJson(j.optJSONObject("flow"));
             return s;
         }
     }
@@ -166,6 +181,11 @@ public final class SessionStats {
             LimeLog.info("SessionStats: not recorded" + (s == null ? "" :
                     " (" + s.durationSec + " s, latency " + s.latencyMs + " ms; needs " + MIN_SESSION_SEC + " s and a latency)"));
             AnonymousStats.setLastStatus(context, "skipped");
+            if (s != null) {
+                // Not kept, but a quick try is when a hint about how it went helps most
+                endedSession = s;
+                askVisibleScreen();
+            }
             return;
         }
         final Context app = context.getApplicationContext();
@@ -182,14 +202,10 @@ public final class SessionStats {
                     prefs.edit().putBoolean(PENDING_PREF, true).apply();
                 }
                 endedSessionSec = s.durationSec;
+                endedSession = s;
                 // The app list usually comes back before Game.onStop() records the stream,
                 // so ask the screen that is already showing instead of waiting for the next one
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    Activity a = visibleScreen.get();
-                    if (a != null) {
-                        maybeShowAdvice(a);
-                    }
-                });
+                askVisibleScreen();
                 LimeLog.info("SessionStats: " + s.pacing + " " + s.resolution + "@" + s.fps + " " + s.network +
                         " -> " + Math.round(s.latencyMs) + " ms, " + Math.round(s.shownFps) + " fps shown / " +
                         Math.round(s.rxFps) + " received, " +
@@ -199,6 +215,15 @@ public final class SessionStats {
             }
             AnonymousStats.maybeSend(app, s);
         }, "SessionStats").start();
+    }
+
+    private static void askVisibleScreen() {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            Activity a = visibleScreen.get();
+            if (a != null) {
+                maybeShowAdvice(a);
+            }
+        });
     }
 
     /** wifi, ethernet, mobile or other: the kind of connection, never which one. */
@@ -254,8 +279,14 @@ public final class SessionStats {
 
     /** Settings > "Forget the measurements": drops the history kept on this device. */
     static void clear(Context context) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit()
-                .remove(HISTORY_PREF).remove(PENDING_PREF).apply();
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences.Editor ed = prefs.edit();
+        for (String key : prefs.getAll().keySet()) {
+            if (key.startsWith(PC_FPS_SNOOZE_PREFIX)) {
+                ed.remove(key);
+            }
+        }
+        ed.remove(HISTORY_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).remove(FIRST_TRY_PREF).apply();
     }
 
     /** For "Send a report": the latest sessions, one line each, newest first. Only the date, not the time. */
@@ -278,13 +309,14 @@ public final class SessionStats {
                 String.format(Locale.US, "ull=%b mtk=%b tight=%b lfr=%b async=%b vsync=%s",
                         s.ull, s.mtkGame, s.tight, s.lfr, s.asyncDecoder,
                         s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent);
+        String flow = s.flow.text();
         return String.format(Locale.US,
                 "- %tF %s@%d %s %s, %.0f Mbps, %s%s, pacing %s: %.0f ms (decode %d), %.1f fps shown / %.1f received, " +
-                        "%.2f%% lost, screen %.0f Hz, network round trip %s, %d min [%s%s]",
+                        "%.2f%% lost, screen %.0f Hz, network round trip %s, %d min [%s%s]%s",
                 s.when, s.resolution, s.fps, s.codec, s.decoder, s.bitrateKbps / 1000f, s.network,
                 s.remote ? " (remote)" : "", s.pacing, s.latencyMs, s.decodeMs, s.shownFps, s.rxFps,
                 s.lostPercent, s.displayHz, rttText(s.rttMs, s.rttMaxMs), Math.round(s.durationSec / 60f),
-                settings, s.overlay ? " overlay" : "");
+                settings, s.overlay ? " overlay" : "", flow.isEmpty() ? "" : "; " + flow);
     }
 
     static int count(Context context) {
@@ -454,11 +486,79 @@ public final class SessionStats {
         return null;
     }
 
+    /**
+     * Moving picture needed before the frame rate says something about the PC. Short on purpose:
+     * someone trying the app closes it at the first stutter. A short session weighs loading
+     * screens and 30 fps scenes more, so until PC_FPS_LONG_SEC it has to be a clearer case.
+     */
+    static final int PC_FPS_MIN_MOVING_SEC = FrameFlow.MIN_SECONDS;
+    static final int PC_FPS_LONG_SEC = 120;
+    /** The PC falls clearly short: median sent per second below this share of the requested fps. */
+    static final float PC_FALLS_SHORT = 0.75f;
+    static final float PC_FALLS_SHORT_BRIEF = 0.6f;
+    /** With more loss than this the network is the first thing to fix. */
+    static final float PC_FPS_MAX_LOST = 3f;
+
+    /**
+     * Whether the PC sent far fewer frames than requested in this session. Seen in two reports of
+     * stutter at 120 fps: ~57 and ~85 arrived and the phone showed them all. Frames lost on the
+     * way count as sent and seconds with a still picture don't count ({@link FrameFlow}). In a
+     * short session its last 30 seconds must fall short too: a slow start followed by a game that
+     * keeps up says nothing, and a fast menu before a slow game doesn't hide it. A game capped on purpose looks the same, so the notice says so.
+     * Pure logic, unit tested.
+     */
+    static boolean pcFallsShort(Session s) {
+        FrameFlow.Summary f = s.flow;
+        if (s.fps < 60 || f.sentFps <= 0 || f.movingSec < PC_FPS_MIN_MOVING_SEC || s.lostPercent > PC_FPS_MAX_LOST) {
+            return false;
+        }
+        if (f.movingSec >= PC_FPS_LONG_SEC) {
+            return f.sentFps < s.fps * PC_FALLS_SHORT;
+        }
+        return f.sentFps < s.fps * PC_FALLS_SHORT_BRIEF && f.recentSentFps < s.fps * PC_FALLS_SHORT_BRIEF;
+    }
+
+    /** How the first try on a device went, worst problem first. */
+    enum FirstTry { TOO_SHORT, NETWORK, PC, SCREEN, DEVICE, PAUSES, UNEVEN, SLOW, GOOD }
+
+    /** Latency from which it's worth trying another "Frame pacing" (same limit as decide()). */
+    static final float SLOW_LATENCY_MS = 70;
+    /** Pauses that nobody would call going well. */
+    static final int FIRST_TRY_PAUSES = 3;
+
+    /** Pure logic, unit tested. */
+    static FirstTry firstTry(Session s) {
+        FrameFlow.Summary f = s.flow;
+        if (f.sentFps <= 0 || f.movingSec < PC_FPS_MIN_MOVING_SEC) {
+            return FirstTry.TOO_SHORT;
+        }
+        if (s.lostPercent > PC_FPS_MAX_LOST || f.pausesWithLoss >= FIRST_TRY_PAUSES) {
+            return FirstTry.NETWORK;
+        }
+        if (pcFallsShort(s)) {
+            return FirstTry.PC;
+        }
+        if (f.shownFps > 0 && f.shownFps <= f.receivedFps * DEVICE_DROPS_RATIO) {
+            return s.displayHz >= 50 && s.displayHz < s.fps * SCREEN_BELOW_FPS ? FirstTry.SCREEN : FirstTry.DEVICE;
+        }
+        if (f.pauses >= FIRST_TRY_PAUSES) {
+            return FirstTry.PAUSES;
+        }
+        if (f.sentFps < s.fps * 0.9f) {
+            return FirstTry.UNEVEN;
+        }
+        return s.latencyMs >= SLOW_LATENCY_MS ? FirstTry.SLOW : FirstTry.GOOD;
+    }
+
     /** q-quantile of a histogram with 1 fps bins; -1 with fewer than 30 samples. */
     public static float histPercentile(int[] hist, float q) {
+        return histPercentile(hist, q, 30);
+    }
+
+    public static float histPercentile(int[] hist, float q, int minSamples) {
         int n = 0;
         for (int c : hist) n += c;
-        if (n < 30) {
+        if (n < minSamples) {
             return -1f;
         }
         int target = (int) Math.ceil(n * q);
@@ -512,13 +612,28 @@ public final class SessionStats {
     /** Length of the stream that just ended, until a screen has had the chance to ask about it. */
     private static volatile long endedSessionSec;
 
-    /** Back from a stream: at most one question, either a better setting or how it went. */
+    /** The stream that just ended, short ones too, until a screen has looked at it. */
+    private static volatile Session endedSession;
+
+    /** Back from a stream: at most one message (result of the first try, a better setting, the PC falling short or how it went). */
     public static void maybeShowAdvice(final Activity activity) {
         if (activity == null || activity.isFinishing()) {
             return;
         }
         visibleScreen = new WeakReference<>(activity);
-        boolean asked = showAdvice(activity);
+        Session ended = endedSession;
+        endedSession = null;
+        boolean asked = false;
+        try {
+            asked = ended != null && maybeShowFirstTry(activity, ended);
+            if (!asked) {
+                // The stats question left pending, e.g. because the first answer led to Settings
+                asked = AnonymousStats.maybeAsk(activity) || showAdvice(activity) ||
+                        ended != null && pcFallsShort(ended) && maybeShowPcFpsNotice(activity, ended, null);
+            }
+        } catch (Throwable t) {
+            LimeLog.warning("SessionStats: " + t);
+        }
         long sessionSec = endedSessionSec;
         endedSessionSec = 0;
         if (!asked && sessionSec > 0) {
@@ -624,6 +739,113 @@ public final class SessionStats {
                         prefs.edit().putBoolean(ADVICE_PREF_STRING, false).apply())
                 .create();
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
+        dialog.show();
+        TvFocus.style(dialog);
+        return true;
+    }
+
+    /** Whether the next stream still counts as the first try. Also once after updating to this version. */
+    static boolean isFirstTry(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        int state = prefs.getInt(FIRST_TRY_PREF, 0);
+        return prefs.getBoolean(ADVICE_PREF_STRING, true) && state >= 0 && state < FIRST_TRY_MAX;
+    }
+
+    /** Text for the start of the stream on the first try, or null. Counts as announced. */
+    public static String announceFirstTry(Context context) {
+        try {
+            if (!isFirstTry(context)) {
+                return null;
+            }
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+            prefs.edit().putInt(FIRST_TRY_PREF, prefs.getInt(FIRST_TRY_PREF, 0) + 1).apply();
+            return context.getString(R.string.first_try_hint);
+        } catch (Throwable t) {
+            LimeLog.warning("SessionStats: " + t);
+            return null;
+        }
+    }
+
+    /** The answer promised by announceFirstTry(): always something, good or bad. */
+    private static boolean maybeShowFirstTry(final Activity activity, Session s) {
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        int state = prefs.getInt(FIRST_TRY_PREF, 0);
+        if (state <= 0) {
+            return false;
+        }
+        FirstTry result = firstTry(s);
+        LimeLog.info("SessionStats: first try: " + result + ", " + s.flow.text());
+        if (result != FirstTry.TOO_SHORT || state >= FIRST_TRY_MAX) {
+            prefs.edit().putInt(FIRST_TRY_PREF, FIRST_TRY_DONE).apply();
+        }
+        // Once the answer is closed, whether it went well or badly; not if nothing was measured
+        final boolean measured = result != FirstTry.TOO_SHORT;
+        final boolean[] toSettings = {false};
+        final DialogInterface.OnDismissListener thenAsk = d -> {
+            if (measured) {
+                AnonymousStats.askLater(activity);
+                if (!toSettings[0] && visibleScreen.get() == activity && !activity.isFinishing()) {
+                    AnonymousStats.maybeAsk(activity);
+                }
+            }
+        };
+        if (result == FirstTry.PC && maybeShowPcFpsNotice(activity, s, thenAsk)) {
+            return true;
+        }
+        int shown = Math.min(s.fps, s.flow.shownFps > 0 ? s.flow.shownFps : s.flow.receivedFps);
+        String msg;
+        switch (result) {
+            case TOO_SHORT: msg = activity.getString(R.string.first_try_short); break;
+            case NETWORK: msg = activity.getString(R.string.first_try_network, s.lostPercent); break;
+            case SCREEN: msg = activity.getString(R.string.first_try_screen, Math.round(s.displayHz), shown, s.flow.receivedFps); break;
+            case DEVICE: msg = activity.getString(R.string.first_try_device, shown, s.flow.receivedFps); break;
+            case PAUSES: msg = activity.getString(R.string.first_try_pauses, s.flow.pauses, s.flow.longestPauseMs); break;
+            case SLOW: msg = activity.getString(R.string.first_try_slow, shown, s.fps, Math.round(s.latencyMs)); break;
+            case GOOD: msg = activity.getString(R.string.first_try_good, shown, s.fps, Math.round(s.latencyMs)); break;
+            default: msg = activity.getString(R.string.first_try_uneven, s.flow.sentFps, s.fps); break;
+        }
+        AlertDialog.Builder b = new AlertDialog.Builder(activity)
+                .setTitle(result == FirstTry.GOOD ? R.string.first_try_title_good : R.string.first_try_title)
+                .setMessage(msg)
+                .setPositiveButton(android.R.string.ok, null);
+        if (result != FirstTry.GOOD && result != FirstTry.TOO_SHORT) {
+            b.setNeutralButton(R.string.first_try_settings, (d, w) -> {
+                toSettings[0] = true;
+                activity.startActivity(new Intent(activity, StreamSettings.class));
+            });
+        }
+        AlertDialog dialog = b.create();
+        dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
+        dialog.setOnDismissListener(thenAsk);
+        dialog.show();
+        TvFocus.style(dialog);
+        return true;
+    }
+
+    /** Changes nothing: says that the missing fps come from the PC and what to look at there. */
+    private static boolean maybeShowPcFpsNotice(final Activity activity, Session last,
+                                                DialogInterface.OnDismissListener onDismiss) {
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        if (!prefs.getBoolean(ADVICE_PREF_STRING, true) || prefs.getBoolean(PC_FPS_NEVER_PREF, false)) {
+            return false;
+        }
+        int sent = last.flow.sentFps;
+        final String snoozeKey = PC_FPS_SNOOZE_PREFIX + last.fps;
+        if (!snoozeOver(load(prefs), readSnooze(prefs, snoozeKey))) {
+            return false;
+        }
+        // It only informs, so once shown it counts as read, also if closed with Back
+        prefs.edit().putLong(snoozeKey, last.when).apply();
+        LimeLog.info("SessionStats: the PC sent " + sent + " of " + last.fps + " fps");
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(activity.getString(R.string.session_pc_fps_title, sent, last.fps))
+                .setMessage(activity.getString(R.string.session_pc_fps, last.fps, sent))
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.session_advice_never, (d, w) ->
+                        prefs.edit().putBoolean(PC_FPS_NEVER_PREF, true).apply())
+                .create();
+        dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
+        dialog.setOnDismissListener(onDismiss);
         dialog.show();
         TvFocus.style(dialog);
         return true;

@@ -1981,7 +1981,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
                         framePacingName(), com.limelight.preferences.SessionStats.networkType(this),
                         decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
-                        decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps());
+                        decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
+                        decoderRenderer.getSessionFrameFlow());
             }
 
             // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
@@ -2005,6 +2006,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.rxFps = decoderRenderer.getSessionReceivedFps();
                 s.peakRxFps = decoderRenderer.getSessionPeakReceivedFps();
                 s.peakShownFps = decoderRenderer.getSessionPeakDisplayedFps();
+                s.flow = decoderRenderer.getSessionFrameFlow();
                 try {
                     // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz)
                     s.displayHz = getWindowManager().getDefaultDisplay().getRefreshRate();
@@ -4032,6 +4034,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         });
     }
 
+    /** First try on this device: a few seconds at the top, away from the toasts (metered network...). */
+    private void showFirstTryHint() {
+        if (getIntent().hasExtra(EXTRA_AUTO_RECONNECT_AT)) {
+            return;
+        }
+        String hint = com.limelight.preferences.SessionStats.announceFirstTry(this);
+        if (hint != null) {
+            final TextView view = findViewById(R.id.firstTryHint);
+            view.setText(hint);
+            view.setVisibility(View.VISIBLE);
+            view.postDelayed(() -> view.setVisibility(View.GONE), 7000);
+        }
+    }
+
     @Override
     public void connectionStarted() {
         runOnUiThread(new Runnable() {
@@ -4052,6 +4068,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connecting = false;
                 updatePipAutoEnter();
                 streamStartedAtMs = SystemClock.elapsedRealtime();
+                showFirstTryHint();
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
                 // stealing Wi-Fi airtime and causing stutter.

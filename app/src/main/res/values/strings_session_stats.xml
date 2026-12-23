@@ -3,7 +3,7 @@
     <string name="title_session_advice">Suggest settings after playing</string>
     <string name="summary_session_advice">Lunimbo keeps the latency and frame rate of each session on this device and tells you when another option would be clearly faster. Nothing is sent.</string>
     <string name="title_anonymous_stats">Send anonymous stats to improve Lunimbo</string>
-    <string name="summary_anonymous_stats">Optional, and a great help: it shows us what works and what fails on each model. Sent after each session: device model and chip, Android and Lunimbo versions, video and decoder settings, latency, frame rate, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home. And at most one note a day that Lunimbo was used (version and device type), to count installs in use. Never your IP, PC name, games or any ID.</string>
+    <string name="summary_anonymous_stats">Optional, and a great help: it shows us what works and what fails on each model. Sent after each session: device model and chip, Android and Lunimbo versions, video and decoder settings, latency, frame rate, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home. And at most one note a day that Lunimbo was used (version and device type), to count installs in use. Never your PC name, games or any ID, and your IP is neither read nor stored.</string>
     <string name="title_stats_tester">This is a test device</string>
     <string name="summary_stats_tester">For Lunimbo\'s development: its sends don\'t count in the public summary.</string>
     <string name="title_clear_session_stats">Forget saved measurements</string>
@@ -15,6 +15,20 @@
     <string name="session_advice_fps_title">This device can\'t keep up with %1$d fps</string>
     <string name="session_advice_fps">In your last sessions at %1$d fps about %2$d fps arrived from the PC, but the screen showed only %3$d: this device dropped the rest. At %4$d fps it can show them all, and the automatic bitrate adjusts on its own.\n\nSwitch to %4$d fps? You can change it back in Settings.</string>
     <string name="session_advice_fps_screen">In your last sessions at %1$d fps the screen was running at %2$d Hz: about %3$d fps arrived from the PC but only %4$d were shown. If your phone has a 120 Hz option in its display settings, turn it on. Otherwise, at %5$d fps nothing is lost, latency drops a little and the automatic bitrate adjusts on its own.\n\nSwitch to %5$d fps? You can change it back in Settings.</string>
+    <string name="first_try_hint">First try: play for about 20 seconds and I\'ll tell you how it runs when you leave.</string>
+    <string name="first_try_title">Your first try</string>
+    <string name="first_try_title_good">It runs well on this device</string>
+    <string name="first_try_settings">Settings</string>
+    <string name="first_try_short">Not enough time to measure. It takes about 20 seconds with the picture moving: menus and still screens don\'t count.\n\nTry again for a little longer.</string>
+    <string name="first_try_good">About %1$d of %2$d fps were shown, with about %3$d ms of latency on this device (network and PC not included).\n\nNothing needs changing.</string>
+    <string name="first_try_slow">About %1$d of %2$d fps were shown, but with about %3$d ms of latency on this device.\n\nTo lower it, try another Frame pacing option in Settings.</string>
+    <string name="first_try_network">The network is failing: %1$.1f%% of the frames were lost, which shows as stutter.\n\nTry 5 GHz Wi-Fi, moving closer to the router or a cable. If it stays the same, lower the bitrate in Settings.</string>
+    <string name="first_try_device">This device can\'t keep up: about %2$d fps arrived from the PC and only %1$d were shown.\n\nTry lowering the resolution or the fps in Settings.</string>
+    <string name="first_try_screen">The screen was running at %1$d Hz: about %3$d fps arrived from the PC and only %2$d were shown.\n\nRaise the refresh rate in the device\'s display settings, if it has the option, or lower the fps in Settings.</string>
+    <string name="first_try_pauses">There were %1$d pauses, the longest of %2$d ms, with hardly any network loss.\n\nThey usually come from the game loading, the PC or patchy Wi-Fi. If they keep happening, lower the game\'s quality or try a cable.</string>
+    <string name="first_try_uneven">Not quite there: the PC sent about %1$d of %2$d fps.\n\nIt may be a loading screen or a demanding scene. If you notice stutter, lower the game\'s quality on the PC.</string>
+    <string name="session_pc_fps_title">The PC sends %1$d of %2$d fps</string>
+    <string name="session_pc_fps">You asked for %1$d fps, but in this session, while the picture was moving, the PC sent about %2$d per second. The missing frames never left the PC: they were not lost on the network or on this device.\n\nWhat to check on the PC:\n• The game\'s fps limit and V-Sync.\n• The graphics card: if it is at 95–100%%, lower the game\'s quality or the resolution.\n• The refresh rate of the screen being streamed (also the virtual one): it must reach %1$d Hz.\n\nIf it was a video, a loading screen or a cutscene, or the game runs at that rate on purpose, all is well.</string>
     <string name="session_advice_switch">Switch</string>
     <string name="session_advice_later">Not now</string>
     <string name="session_advice_never">Don\'t warn again</string>
@@ -24,4 +38,8 @@
     <string name="stats_tester_steps_left">%d more presses to show the test device option</string>
     <string name="stats_tester_unlocked">Test device option visible (above, under the anonymous stats)</string>
     <string name="stats_tester_already_unlocked">The test device option is already visible</string>
+    <string name="stats_ask_title">Will you help me improve Lunimbo?</string>
+    <string name="stats_ask_message">I can only test it on my own devices. To know how it runs on yours I need data: model, chip, versions, settings and measurements of each session, and at most one usage note a day. Your PC name, your games and any ID are not sent, and your IP is neither read nor stored. It’s optional: Lunimbo works the same if you say no. You can change it at any time in Settings.</string>
+    <string name="stats_ask_yes">Yes, send</string>
+    <string name="stats_ask_no">No, thanks</string>
 </resources>

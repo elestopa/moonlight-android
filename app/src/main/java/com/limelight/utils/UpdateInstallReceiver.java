@@ -28,9 +28,6 @@ public class UpdateInstallReceiver extends BroadcastReceiver {
                 intent.getIntExtra(EXTRA_SESSION, -1));
         LimeLog.info("SelfUpdater: install status " + status + " " +
                 intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
-        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            SelfUpdater.onSessionFinished(sessionId);
-        }
         switch (status) {
             case PackageInstaller.STATUS_PENDING_USER_ACTION: {
                 Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
@@ -41,6 +38,7 @@ public class UpdateInstallReceiver extends BroadcastReceiver {
                 return;
             }
             case PackageInstaller.STATUS_SUCCESS: {
+                SelfUpdater.onSessionFinished(sessionId);
                 // Usually not reached: Android stops the old app as it replaces it. It is reached
                 // when Diana was installed under its new package name: open it, so it brings over
                 // the PCs and settings right away (PackageMigration)
@@ -50,20 +48,34 @@ public class UpdateInstallReceiver extends BroadcastReceiver {
                 }
                 break;
             }
-            case PackageInstaller.STATUS_FAILURE_ABORTED:
-                // The user pressed Cancel on Android's prompt; the session data is discarded
-                break;
             default: {
+                // ABORTED is Cancel on Android's prompt, but also a phone's own security check
+                // stopping it without any message, so it is told too
                 String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
                 LimeLog.warning("UpdateInstallReceiver: install failed: " + status + " " + msg);
-                int text = status == PackageInstaller.STATUS_FAILURE_STORAGE ?
-                        R.string.updater_error_storage :
-                        status == PackageInstaller.STATUS_FAILURE_CONFLICT ||
-                                status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ?
-                        R.string.updater_error_signature : 0;
-                Toast.makeText(context, text != 0 ? context.getString(text) :
-                        context.getString(R.string.updater_error_install, String.valueOf(msg)),
-                        Toast.LENGTH_LONG).show();
+                boolean aborted = status == PackageInstaller.STATUS_FAILURE_ABORTED;
+                if (aborted && SelfUpdater.retryIfRefused(context, sessionId, msg)) {
+                    CrashLog.saveUpdateFailure(context, status, msg + " (tried again with prompt)");
+                    return;
+                }
+                boolean signature = status == PackageInstaller.STATUS_FAILURE_CONFLICT ||
+                        status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE;
+                String text = aborted ? context.getString(R.string.updater_error_cancelled) :
+                        status == PackageInstaller.STATUS_FAILURE_STORAGE ?
+                                context.getString(R.string.updater_error_storage) :
+                        signature ? context.getString(R.string.updater_error_signature) :
+                        context.getString(R.string.updater_error_install, String.valueOf(msg));
+                boolean told = SelfUpdater.onInstallFailed(sessionId, text, !signature);
+                if (!told) {
+                    SelfUpdater.onSessionFinished(sessionId);
+                }
+                // An aborted session we don't know is a leftover that cleanUp dropped
+                if (told || !aborted) {
+                    CrashLog.saveUpdateFailure(context, status, msg);
+                }
+                if (!told && !aborted) {
+                    Toast.makeText(context, text, Toast.LENGTH_LONG).show();
+                }
                 break;
             }
         }

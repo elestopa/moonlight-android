@@ -6,6 +6,18 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Stats: asked once
+- After the first try, Lunimbo asks a single time whether you want to send anonymous stats. It’s optional and it works the same whatever you answer. They are what helps most to make it run better on your device.
+
+### Video: low latency settings per chip
+- **Amlogic TV boxes with Android 14** (Xiaomi TV Stick 4K and TV Box S, onn 4K, Homatics and others): with HEVC the picture could stutter at a few frames per second even though the stats said 60. The low latency options that cause it are no longer used there. Fire TV doesn't change.
+- **Snapdragon with Ultra Low Latency:** one setting was sent the wrong way round, which made the decoder wait and could leave some chips with no picture. Two others are gone too: one let the decoder drop frames silently, and the other could crash video on some models.
+- **MediaTek Fire TV with AV1:** some queue settings that could cause wrong colors are no longer sent. HEVC and H.264 don't change.
+
+### Settings
+- **Importing settings:** the app closed right after importing a file, although the settings were saved correctly. It no longer does.
+- **Codec test:** it now turns to landscape by itself and fills the screen.
+
 ### Diana is now called Lunimbo
 - Same project and same app, new name: "Diana" was already the name of Artemis's debug builds, which was confusing.
 - Android installs it as a separate app (package `com.limelight.lunimbo`). When you open it, it brings over your paired PCs and settings and offers to uninstall Diana.
@@ -22,6 +34,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Picture-in-picture:** Diana could crash with very wide video, such as 32:9.
 - Fixed other rare crashes when a gamepad disconnects or when leaving a screen, and small memory leaks in long sessions.
 
+### Updating without downloading twice
+- Once the download ended, pressing *Update* again before Android answered downloaded it all a second time. Lunimbo now remembers it is under way and shows "Installing…", and says that the app may close by itself while it updates.
+- If the install is cancelled or fails, it says so and offers *Try again*. The reason goes in the report.
+- Some phones (seen on HyperOS) refused the first install without asking. Lunimbo now repeats it by itself with the confirmation screen, and neither that nor *Try again* downloads the update again when there is room to spare.
+
 ### True 4K on the NVIDIA Shield and other TV boxes
 - When streaming at 4K, Diana could output 4096x2160 (cinema 4K) over HDMI instead of 3840x2160 if the TV supports it. It happened on the NVIDIA Shield and other boxes, and on some of them the stream failed to start. It now stays at 3840x2160.
 
@@ -36,6 +53,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### The suggestion to drop to 60 fps no longer shows on 60 Hz TVs that keep up
 - With 120 fps on a 60 Hz TV, such as a Fire TV 4K Max, Diana suggested dropping to 60 even though every frame was shown, which raised latency. Now it only does so when the device drops part of what arrives from the PC.
+
+### First try: it tells you how it runs
+- The first time you play with this version, it suggests playing for about 20 seconds as the stream starts. When you leave, it says whether it runs well or where the problem is (network, PC, screen or device) and what to try. It shows only once; *Settings → Forget saved measurements* brings it back.
+
+### Notice when the PC sends few fps
+- If the PC sends far fewer fps than you asked for (for example, 58 of 120), Lunimbo tells you when the session ends, even a short one (from about 12 seconds of moving picture), and lists what to check on the PC: fps limit, V-Sync, a maxed-out graphics card or the screen's refresh rate. Still pictures and network losses don't count.
+- The report adds the fps of the worst seconds and the pauses of 100 ms or more between frames, which the average hides.
+- Performance overlay: the bandwidth no longer reads 0 now and then on recent Android versions.
 
 ### See which version you have
 - *Settings → Other → Version* shows the Diana number, the same one as in Releases (for example, "Diana 207 · 20.2.6 (57)"). It used to say the same in every version. The report has it too.

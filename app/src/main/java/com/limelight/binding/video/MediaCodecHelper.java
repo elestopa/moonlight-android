@@ -54,6 +54,7 @@ public class MediaCodecHelper {
 
     private static boolean isLowEndSnapdragon = false;
     private static boolean isAdreno620 = false;
+    private static boolean isFireDevice = false;
     private static boolean initialized = false;
 
     static {
@@ -378,6 +379,37 @@ public class MediaCodecHelper {
         return glRenderer != null && glRenderer.toLowerCase(Locale.US).matches(".*powervr.*\\bge8\\d{3}\\b.*");
     }
 
+    /**
+     * Amlogic's Codec2 HEVC decoder on Android 14 TV boxes (Xiaomi TV Stick and TV Box S 3rd Gen,
+     * onn 4K, Homatics 4K Pro V2, Strong Leap S3+ V2...) accepts the low latency options, but then
+     * the screen only updates a few times per second while the stats still say 60 fps. As
+     * configure() succeeds, retrying with fewer options never notices it. H.264 and AV1 are fine.
+     *
+     * Limited to Android 14+ because every report is from there, and never on Fire TV, where
+     * Amlogic decoders need low latency to work with HEVC.
+     *
+     * https://github.com/moonlight-stream/moonlight-android/issues/1584
+     * https://github.com/moonlight-stream/moonlight-android/issues/1610
+     * https://github.com/ClassicOldSong/moonlight-android/pull/603
+     */
+    static boolean amlogicHevcLowLatencyStalls(String decoderName, String mimeType, boolean fireDevice, int sdk) {
+        return decoderName != null && !fireDevice && sdk >= 34 &&
+                "video/hevc".equalsIgnoreCase(mimeType) &&
+                decoderName.toLowerCase(Locale.US).startsWith("c2.amlogic");
+    }
+
+    private static boolean amlogicHevcLowLatencyStalls(String decoderName, String mimeType) {
+        return amlogicHevcLowLatencyStalls(decoderName, mimeType, isFireDevice, Build.VERSION.SDK_INT);
+    }
+
+    /**
+     * On MediaTek Fire TVs, the queue depth keys give wrong colors with AV1 (seen by the Nightjar
+     * fork), so the queue and timeout keys are left out there.
+     */
+    static boolean mtkQueueKeysAllowed(String mimeType, boolean fireDevice) {
+        return !(fireDevice && "video/av01".equalsIgnoreCase(mimeType));
+    }
+
     private static String getAdrenoVersionString(String glRenderer) {
         glRenderer = glRenderer.toLowerCase().trim();
 
@@ -439,6 +471,8 @@ public class MediaCodecHelper {
         // We still have to check Build.MANUFACTURER to catch Amazon Fire tablets.
         if (context.getPackageManager().hasSystemFeature("amazon.hardware.fire_tv") ||
                 Build.MANUFACTURER.equalsIgnoreCase("Amazon")) {
+            isFireDevice = true;
+
             // HEVC and RFI have been confirmed working on Fire TV 2, Fire TV Stick 2, Fire TV 4K Max,
             // Fire HD 8 2020, and Fire HD 8 2022 models.
             //
@@ -671,6 +705,16 @@ public class MediaCodecHelper {
 
         boolean setNewOption = false;
 
+        final String mimeType = videoFormat.getString(MediaFormat.KEY_MIME);
+        if (amlogicHevcLowLatencyStalls(decoderInfo.getName(), mimeType)) {
+            if (tryNumber < 1) {
+                LimeLog.info("Not using low latency options with " + decoderInfo.getName() + ": they stall the picture");
+                videoFormat.setInteger(MediaFormat.KEY_PRIORITY, 0);
+                return true;
+            }
+            return false;
+        }
+
 //derflacco
         // NVIDIA Tegra extra low-latency toggles
         if (tryNumber < LAST_VENDOR_OPTIONS_TRY && isNvidiaDecoder(decoderInfo.getName())) {
@@ -689,7 +733,7 @@ public class MediaCodecHelper {
 
             // If this decoder officially supports FEATURE_LowLatency, we will just use that alone
             // for try 0. Otherwise, we'll include it as best effort with other options.
-            if (!ultraLowLatency && decoderSupportsAndroidRLowLatency(decoderInfo, videoFormat.getString(MediaFormat.KEY_MIME))) {
+            if (!ultraLowLatency && decoderSupportsAndroidRLowLatency(decoderInfo, mimeType)) {
                 return true;
             }
 
@@ -747,10 +791,10 @@ public class MediaCodecHelper {
                 //
                 // We will first try both, then try vendor.qti-ext-dec-low-latency.enable alone if that fails
                 if (tryNumber < 4) {
-                    // Adjust picture-order flag: 0 for OMX.qcom (disable reordering), 1 for C2.*
-                    boolean __isOmxQcom = decoderInfo.getName() != null &&
-                            decoderInfo.getName().toLowerCase(java.util.Locale.US).startsWith("omx.qcom");
-                    safeSet(videoFormat, "vendor.qti-ext-dec-picture-order.enable", __isOmxQcom ? 0 : 1);
+                    // 1 = output in decode order, 0 = wait to output in display order
+                    // (omx_vdec_extensions.hpp: enable ? QOMX_VIDEO_DECODE_ORDER : QOMX_VIDEO_DISPLAY_ORDER).
+                    // 0 also makes the Snapdragon 8 Gen 2 HEVC decoder stop returning frames.
+                    safeSet(videoFormat, "vendor.qti-ext-dec-picture-order.enable", 1);
                     setNewOption = true;
                 }
                 if (tryNumber < 5) {
@@ -789,18 +833,20 @@ public class MediaCodecHelper {
                     safeSet(videoFormat, "vendor.mtk.vdec.low-latency.mode", 1);    // Enable low-latency path
                     // safeSet(videoFormat, "vendor.mtk.vdec.ultra-low-latency", 0);   // ULL off for stability
                     safeSet(videoFormat, "vendor.mtk.vdec.disable-idle", 1);        // Prevent clock downscaling
-                    safeSet(videoFormat, "vendor.mtk.vdec.preload.frame.count", 1); // Light prebuffering
 
-                    // Queue / timeouts (moderate)
-                    safeSet(videoFormat, "vendor.mtk.vdec.buffer.fetch.timeout.ms", 4);
-                    safeSet(videoFormat, "vendor.mtk.vdec.bq.guard.interval.time", 4);
-                    // Codec2 MediaTek decoders declare these parameters with a ".value" field
-                    // (confirmed on Dimensity 8300 via getSupportedVendorParameters()); the names
-                    // without the suffix are not declared and have no effect there.
-                    safeSet(videoFormat, "vendor.mtk.vdec.buffer.fetch.timeout.ms.value", 4);
-                    safeSet(videoFormat, "vendor.mtk.vdec.bq.guard.interval.time.value", 4);
-                    safeSet(videoFormat, "vendor.mtk.vdec.input.max.queue.depth", 3);
-                    safeSet(videoFormat, "vendor.mtk.vdec.output.max.queue.depth", 3);
+                    // Prebuffering, queue and timeouts (moderate)
+                    if (mtkQueueKeysAllowed(mimeType, isFireDevice)) {
+                        safeSet(videoFormat, "vendor.mtk.vdec.preload.frame.count", 1);
+                        safeSet(videoFormat, "vendor.mtk.vdec.buffer.fetch.timeout.ms", 4);
+                        safeSet(videoFormat, "vendor.mtk.vdec.bq.guard.interval.time", 4);
+                        // Codec2 MediaTek decoders declare these parameters with a ".value" field
+                        // (confirmed on Dimensity 8300 via getSupportedVendorParameters()); the names
+                        // without the suffix are not declared and have no effect there.
+                        safeSet(videoFormat, "vendor.mtk.vdec.buffer.fetch.timeout.ms.value", 4);
+                        safeSet(videoFormat, "vendor.mtk.vdec.bq.guard.interval.time.value", 4);
+                        safeSet(videoFormat, "vendor.mtk.vdec.input.max.queue.depth", 3);
+                        safeSet(videoFormat, "vendor.mtk.vdec.output.max.queue.depth", 3);
+                    }
 
                     // Pacing: controlled by the app
                     safeSet(videoFormat, "vendor.mtk.vdec.vsync.adjust.enable", 0);
@@ -1063,6 +1109,12 @@ public class MediaCodecHelper {
     }
 
     public static boolean decoderSupportsRefFrameInvalidationHevc(MediaCodecInfo decoderInfo) {
+        // Without low latency mode, several reference frames can add a lot of latency on Amlogic
+        // (see below), so packet loss is recovered with a full IDR frame there.
+        if (amlogicHevcLowLatencyStalls(decoderInfo.getName(), "video/hevc")) {
+            return false;
+        }
+
         // HEVC decoders seem to universally support RFI, but it can have huge latency penalties
         // for some decoders due to the number of references frames being > 1. Old Amlogic
         // decoders are known to have this problem.
@@ -1708,38 +1760,30 @@ public class MediaCodecHelper {
             safeSet(videoFormat, MediaFormat.KEY_OPERATING_RATE, (int) Short.MAX_VALUE);
             safeSet(videoFormat, MediaFormat.KEY_PRIORITY, 0);
         }
-        // Qualcomm: ensure vendor low latency and frame-order tweaks
-        if (isQualcommDecoder(decoderName)) {
-            safeSet(videoFormat, "vendor.qti-ext-dec-low-latency.enable", 1);
-            safeSet(videoFormat, "vendor.qti-ext-dec-picture-order.enable", 0);
-            safeSet(videoFormat, "vendor.qti-ext-dec-frame-drop.enable", 1);
-            safeSet(videoFormat, MediaFormat.KEY_OPERATING_RATE, (int) Short.MAX_VALUE);
-            safeSet(videoFormat, MediaFormat.KEY_PRIORITY, 0);
-        }
-
-        // Legacy Qualcomm OMX decoders: apply vendor keys + AOSP knobs
-        if (decoderName != null && decoderName.toLowerCase(java.util.Locale.US).startsWith("omx.qcom")) {
-            // Low latency & reordering off
-            safeSet(videoFormat, "vendor.qti-ext-dec-low-latency.enable", 1);
-            safeSet(videoFormat, "vendor.qti-ext-dec-picture-order.enable", 0);
-            safeSet(videoFormat, "vendor.qti-ext-dec-frame-drop.enable", 1);
+        // Legacy Qualcomm OMX decoders. Everything else Qualcomm needs is in setDecoderLowLatencyOptions():
+        // these run last, so repeating a key here would override the value and the retries there.
+        // Left out on purpose:
+        // - vendor.qti-ext-dec-frame-drop.enable: lets the decoder drop frames without telling us.
+        // - KEY_PRIORITY 0 together with the maximum KEY_OPERATING_RATE: crashes some Snapdragons
+        //   (see decoderSupportsMaxOperatingRate()).
+        if (decoderName.toLowerCase(java.util.Locale.US).startsWith("omx.qcom")) {
             // Reduce DPB output delay on older OMX stacks
             safeSet(videoFormat, "vendor.qti-ext-dec-dpb-output-delay.enable", 0);
-            // Prefer IDR when possible
+            // 0 = decode every picture type
             safeSet(videoFormat, "vendor.qti-ext-dec-picture-type.enable", 0); //ignored in logs
-            safeSet(videoFormat, MediaFormat.KEY_OPERATING_RATE, (int) Short.MAX_VALUE);
-            safeSet(videoFormat, MediaFormat.KEY_PRIORITY, 0);
-            }
         }
+    }
+
     public static boolean isMediaTekDecoder(String decoderName) {
         return isDecoderInList(mtkDecoderPrefixes, decoderName);
     }
 
     /** Apply framework low-latency after codec.start() on API 30+. */
-    public static void applyFrameworkLowLatencyPostStart(final android.media.MediaCodec codec) {
+    public static void applyFrameworkLowLatencyPostStart(final android.media.MediaCodec codec, String mimeType) {
         if (codec == null) return;
-        // See setDecoderLowLatencyOptions(): this mode hangs some decoders
-        if (!isLowLatencyAllowed(codec.getName())) return;
+        // See setDecoderLowLatencyOptions(): this mode hangs or stalls some decoders
+        if (!isLowLatencyAllowed(codec.getName()) ||
+                amlogicHevcLowLatencyStalls(codec.getName(), mimeType)) return;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
             try {
                 android.os.Bundle b = new android.os.Bundle();
@@ -1748,14 +1792,6 @@ public class MediaCodecHelper {
                 try { LimeLog.info("Applied post-start low-latency parameter"); } catch (Throwable ignored) {}
             } catch (Throwable ignored) {}
         }
-    }
-
-    /** Overload compatibile con la call a 3 argomenti. */
-    public static void applyFrameworkLowLatencyPostStart(final android.media.MediaCodec codec,
-                                                         final android.media.MediaCodecInfo decoderInfo,
-                                                         final String mime) {
-        // decoderInfo/mime non servono ora: delega alla 1-arg
-        applyFrameworkLowLatencyPostStart(codec);
     }
 // --- end helpers ---
 }
