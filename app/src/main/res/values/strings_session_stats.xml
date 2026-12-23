@@ -15,11 +15,11 @@
     <string name="session_advice_fps_title">This device can\'t keep up with %1$d fps</string>
     <string name="session_advice_fps">In your last sessions at %1$d fps about %2$d fps arrived from the PC, but the screen showed only %3$d: this device dropped the rest. At %4$d fps it can show them all, and the automatic bitrate adjusts on its own.\n\nSwitch to %4$d fps? You can change it back in Settings.</string>
     <string name="session_advice_fps_screen">In your last sessions at %1$d fps the screen was running at %2$d Hz: about %3$d fps arrived from the PC but only %4$d were shown. If your phone has a 120 Hz option in its display settings, turn it on. Otherwise, at %5$d fps nothing is lost, latency drops a little and the automatic bitrate adjusts on its own.\n\nSwitch to %5$d fps? You can change it back in Settings.</string>
-    <string name="first_try_hint">First try: play for about 30 seconds, moving around the game, and when you leave I\'ll tell you how it runs on this device.</string>
+    <string name="first_try_hint">First try: play for about 20 seconds and I\'ll tell you how it runs when you leave.</string>
     <string name="first_try_title">Your first try</string>
     <string name="first_try_title_good">It runs well on this device</string>
     <string name="first_try_settings">Settings</string>
-    <string name="first_try_short">Not enough time to measure. It takes about 30 seconds with the picture moving: menus and still screens don\'t count.\n\nI\'ll tell you after the next session.</string>
+    <string name="first_try_short">Not enough time to measure. It takes about 20 seconds with the picture moving: menus and still screens don\'t count.\n\nTry again for a little longer.</string>
     <string name="first_try_good">About %1$d of %2$d fps were shown, with about %3$d ms of latency on this device (network and PC not included).\n\nNothing needs changing.</string>
     <string name="first_try_slow">About %1$d of %2$d fps were shown, but with about %3$d ms of latency on this device.\n\nTo lower it, try another Frame pacing option in Settings.</string>
     <string name="first_try_network">The network is failing: %1$.1f%% of the frames were lost, which shows as stutter.\n\nTry 5 GHz Wi-Fi, moving closer to the router or a cable. If it stays the same, lower the bitrate in Settings.</string>

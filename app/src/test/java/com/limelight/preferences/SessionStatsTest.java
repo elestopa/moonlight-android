@@ -139,7 +139,7 @@ public class SessionStatsTest {
 
     @Test
     public void pcFallsShortInOneShortSession() {
-        assertTrue(pcShort(120, 58, 61, 20, 0));
+        assertTrue(pcShort(120, 58, 61, 12, 0));
         assertTrue(pcShort(60, 32, 40, 45, 0));
         // Less clear: only with enough video
         assertFalse(pcShort(120, 84, 88, 60, 0));
@@ -152,7 +152,7 @@ public class SessionStatsTest {
     public void pcDoesNotFallShortWithoutGrounds() {
         assertFalse(pcShort(120, 100, 118, 600, 0));
         // Mostly still picture, network loss, 30 fps asked, or no measure
-        assertFalse(pcShort(120, 58, 61, 19, 0));
+        assertFalse(pcShort(120, 58, 61, 11, 0));
         assertFalse(pcShort(120, 58, 61, 600, 5));
         assertFalse(pcShort(30, 15, 16, 600, 0));
         assertFalse(pcShort(120, -1, -1, 0, 0));
@@ -186,7 +186,7 @@ public class SessionStatsTest {
         assertEquals(SessionStats.FirstTry.PAUSES, SessionStats.firstTry(s));
         s.flow.pausesWithLoss = 3;
         assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
-        s.flow.movingSec = 19;
+        s.flow.movingSec = 11;
         assertEquals(SessionStats.FirstTry.TOO_SHORT, SessionStats.firstTry(s));
         assertEquals(SessionStats.FirstTry.TOO_SHORT, SessionStats.firstTry(new SessionStats.Session()));
     }

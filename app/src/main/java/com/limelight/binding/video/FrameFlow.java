@@ -21,8 +21,8 @@ import java.util.Locale;
  */
 public final class FrameFlow {
     private static final int FPS_MAX = 240;
-    /** Seconds of moving picture needed to say anything, so that "play for 30 seconds" is enough. */
-    public static final int MIN_SECONDS = 20;
+    /** Seconds of moving picture needed to say anything, so that "play for 20 seconds" is enough. */
+    public static final int MIN_SECONDS = 12;
     /**
      * Share of the bitrate's size per frame from which the picture counts as moving. Low, because
      * the repeats of a still picture are nearly empty, while a video or a calm game is not.

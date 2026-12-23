@@ -742,15 +742,14 @@ public final class SessionStats {
         return true;
     }
 
-    /** Whether the next stream still counts as the first try: nothing measured here before. */
+    /** Whether the next stream still counts as the first try. Also once after updating to this version. */
     static boolean isFirstTry(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         int state = prefs.getInt(FIRST_TRY_PREF, 0);
-        return prefs.getBoolean(ADVICE_PREF_STRING, true) &&
-                (state == 0 ? load(prefs).isEmpty() : state > 0 && state < FIRST_TRY_MAX);
+        return prefs.getBoolean(ADVICE_PREF_STRING, true) && state >= 0 && state < FIRST_TRY_MAX;
     }
 
-    /** Text for the "connecting" window on the first try, or null. Counts as announced. */
+    /** Text for the "connecting" window and the start of the stream on the first try, or null. Counts as announced. */
     public static String announceFirstTry(Context context) {
         try {
             if (!isFirstTry(context)) {
@@ -774,10 +773,8 @@ public final class SessionStats {
         }
         FirstTry result = firstTry(s);
         LimeLog.info("SessionStats: first try: " + result + ", " + s.flow.text());
-        if (result != FirstTry.TOO_SHORT) {
+        if (result != FirstTry.TOO_SHORT || state >= FIRST_TRY_MAX) {
             prefs.edit().putInt(FIRST_TRY_PREF, FIRST_TRY_DONE).apply();
-        } else if (state > 1) {
-            return false; // said once is enough; the next stream may still answer
         }
         if (result == FirstTry.PC && maybeShowPcFpsNotice(activity, s)) {
             return true;

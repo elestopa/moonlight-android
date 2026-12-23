@@ -4060,6 +4060,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connecting = false;
                 updatePipAutoEnter();
                 streamStartedAtMs = SystemClock.elapsedRealtime();
+                if (!connectingHint.isEmpty()) {
+                    // The connecting window can be gone in a second, before anyone reads it
+                    Toast.makeText(Game.this, connectingHint.trim(), Toast.LENGTH_LONG).show();
+                }
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
                 // stealing Wi-Fi airtime and causing stutter.

@@ -15,11 +15,11 @@
     <string name="session_advice_fps_title">Este aparato no llega a %1$d fps</string>
     <string name="session_advice_fps">En tus últimas partidas a %1$d fps llegaban del PC unos %2$d fps, pero la pantalla solo mostraba %3$d: el resto se descartaba en este aparato. A %4$d fps puede mostrarlos todos, y el bitrate automático se ajusta solo.\n\n¿Cambio a %4$d fps? Puedes volver a cambiarlo en Ajustes.</string>
     <string name="session_advice_fps_screen">En tus últimas partidas a %1$d fps la pantalla iba a %2$d Hz: llegaban del PC unos %3$d fps, pero solo se mostraban %4$d. Si tu móvil tiene la opción de 120 Hz en Ajustes de pantalla, actívala. Si no, a %5$d fps no pierdes nada, baja un poco el retardo y el bitrate automático se ajusta solo.\n\n¿Cambio a %5$d fps? Puedes volver a cambiarlo en Ajustes.</string>
-    <string name="first_try_hint">Primera prueba: juega unos 30 segundos, moviéndote por el juego, y al salir te digo cómo va en este aparato.</string>
+    <string name="first_try_hint">Primera prueba: juega unos 20 segundos y al salir te digo cómo va aquí.</string>
     <string name="first_try_title">Tu primera prueba</string>
     <string name="first_try_title_good">Va bien en este aparato</string>
     <string name="first_try_settings">Ajustes</string>
-    <string name="first_try_short">Faltó tiempo para medir. Hacen falta unos 30 segundos con la imagen en movimiento: los menús y las pantallas quietas no cuentan.\n\nTe lo digo en la próxima partida.</string>
+    <string name="first_try_short">Faltó tiempo para medir. Hacen falta unos 20 segundos con la imagen en movimiento: los menús y las pantallas quietas no cuentan.\n\nPrueba otra vez, un poco más de rato.</string>
     <string name="first_try_good">Se vieron unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la red ni el PC).\n\nNo hace falta tocar nada.</string>
     <string name="first_try_slow">Se vieron unos %1$d de %2$d fps, pero con unos %3$d ms de retardo en este aparato.\n\nPara bajarlo, prueba otra opción de Ritmo de fotogramas en Ajustes.</string>
     <string name="first_try_network">La red falla: se perdió un %1$.1f %% de los fotogramas, y eso se nota como tirones.\n\nPrueba wifi de 5 GHz, acercarte al router o el cable. Si sigue igual, baja el bitrate en Ajustes.</string>

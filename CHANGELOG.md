@@ -38,10 +38,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - With 120 fps on a 60 Hz TV, such as a Fire TV 4K Max, Diana suggested dropping to 60 even though every frame was shown, which raised latency. Now it only does so when the device drops part of what arrives from the PC.
 
 ### First try: it tells you how it runs
-- The first time you play on a device, the connecting window suggests playing for about 30 seconds. When you leave, it says whether it runs well or where the problem is (network, PC, screen or device) and what to try. It doesn't show if you already have saved sessions; *Settings → Delete saved measurements* brings it back.
+- The first time you play with this version, it suggests playing for about 20 seconds as it connects. When you leave, it says whether it runs well or where the problem is (network, PC, screen or device) and what to try. It shows only once; *Settings → Forget saved measurements* brings it back.
 
 ### Notice when the PC sends few fps
-- If the PC sends far fewer fps than you asked for (for example, 58 of 120), Lunimbo tells you when the session ends, even a short one (from about 20 seconds of moving picture), and lists what to check on the PC: fps limit, V-Sync, a maxed-out graphics card or the screen's refresh rate. Still pictures and network losses don't count.
+- If the PC sends far fewer fps than you asked for (for example, 58 of 120), Lunimbo tells you when the session ends, even a short one (from about 12 seconds of moving picture), and lists what to check on the PC: fps limit, V-Sync, a maxed-out graphics card or the screen's refresh rate. Still pictures and network losses don't count.
 - The report adds the fps of the worst seconds and the pauses of 100 ms or more between frames, which the average hides.
 
 ### See which version you have
