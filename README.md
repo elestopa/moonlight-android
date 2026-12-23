@@ -50,7 +50,7 @@ Then have a look at the [key settings](#key-settings).
 
 - **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
 - **Recommended settings.** On first launch Lunimbo detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
-- **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* only on Realtek TVs like TCL, where it works better with display sync.
+- **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* only on Realtek TVs like TCL, where it works better with display sync, or if you see stutter with lowest latency.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Lunimbo warns you and takes you to *Force stop*.
 
@@ -166,6 +166,26 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 | Dimensity phone | ~19 ms | ~8 ms |
 
 The settings behind these numbers are in [Key settings](#key-settings).
+
+### Tested by the developer
+
+| Device | What works best | Result |
+|---|---|---|
+| Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 at 120 fps, lowest latency, ultra low latency | ~117 fps, 6-7 ms decoding |
+| Fire TV 4K Max (1080p TV) | HEVC 1080p at 120 fps, lowest latency, 28 Mbps | ~34 ms arrival → screen (with FG 2x) |
+| TCL G10 TV (Realtek) | HEVC 1440p at 60 fps, Balanced, 51 Mbps | ~55 ms arrival → screen |
+| Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60 fps, Balanced, 50 Mbps | 42-48 ms arrival → screen |
+
+On the Honor, *lowest latency* goes down to ~12 ms, but with the screen at 60 Hz it skips frames in bursts. Measured on a single tablet.
+
+### With data from other people
+
+Taken from the [anonymous statistics](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md), as of 23 December 2026. Few sessions so far: treat them as a guide.
+
+| Device | Settings used | Sessions | Arrival → screen |
+|---|---|---|---|
+| Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 and 120 fps, lowest latency | 17 | ~11 ms |
+| Lenovo Tab P11 Pro 2nd gen (Kompanio 1300T) | HEVC 1080p at 120 fps, lowest latency | 3 | ~6 ms |
 
 [↑ Contents](#contents)
 
