@@ -25,7 +25,7 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 13. [Credits](#credits)
 14. [Support Lunimbo](#support-lunimbo)
 
-> **Your help matters a lot.** Every phone and every TV behaves differently, and we can't test them all. If you like, tick *Settings → Other → Send anonymous stats* and send a report with the speech-bubble button, even if it runs well. It's always optional: Lunimbo works the same if you send nothing. [How to help, what is sent and what isn't](#help-with-data-from-your-device).
+> **Lunimbo gets better with your data.** I make it on my own, not for profit, and I can only test it on my own devices. What I really need to keep improving it is [stats](#help-with-data-from-your-device) from other phones and TVs. They are optional and anonymous, and [the summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md). If you’d rather not send them, that’s fine: Lunimbo works the same. Donations are a separate thing: if one comes in, thank you; if not, that’s fine too.
 
 ---
 
@@ -222,7 +222,7 @@ Below is [what is sent and what isn't](#anonymous-stats) in each case.
 
 ## Anonymous stats
 
-**Optional, unticked by default, and very important to improve Lunimbo:** they show what works and what fails on each model. If you tick the box, each session sends model, chip, versions, settings and measurements (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your IP, PC, games or anything linking two reports. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
+**Optional, unticked by default, and very important to improve Lunimbo:** they show what works and what fails on each model. If you tick the box, each session sends model, chip, versions, settings and measurements (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
 **Reports are separate.** They are only sent if you press *Send* after seeing the text: model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
 
