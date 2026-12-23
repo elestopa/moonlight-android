@@ -50,7 +50,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
-- **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* solo en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla.
+- **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
 
@@ -166,6 +166,26 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 | Móvil Dimensity | ~19 ms | ~8 ms |
 
 Los ajustes que dan estos números están en [Ajustes clave](#ajustes-clave).
+
+### Probados por el desarrollador
+
+| Aparato | Lo que mejor va | Resultado |
+|---|---|---|
+| Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120 fps, menor latencia, latencia ultra baja | ~117 fps, 6-7 ms de decodificación |
+| Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120 fps, menor latencia, 28 Mbps | ~34 ms llegada → pantalla (con FG 2x) |
+| TV TCL G10 (Realtek) | HEVC 1440p a 60 fps, Equilibrado, 51 Mbps | ~55 ms llegada → pantalla |
+| Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms llegada → pantalla |
+
+En la Honor, *menor latencia* baja a ~12 ms, pero con la pantalla a 60 Hz se salta fotogramas por rachas. Medido en una sola tablet.
+
+### Con datos de otras personas
+
+Sacados de las [estadísticas anónimas](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md), a 23 de diciembre de 2026. Son pocas partidas: tómalos como orientación.
+
+| Aparato | Ajustes usados | Partidas | Llegada → pantalla |
+|---|---|---|---|
+| Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 y 120 fps, menor latencia | 17 | ~11 ms |
+| Lenovo Tab P11 Pro 2.ª gen. (Kompanio 1300T) | HEVC 1080p a 120 fps, menor latencia | 3 | ~6 ms |
 
 [↑ Índice](#índice)
 
