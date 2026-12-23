@@ -11,6 +11,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Snapdragon con Latencia ultra baja:** se enviaba un ajuste al revés, que hacía esperar al decodificador y en algún chip podía dejar la pantalla sin imagen. También se quitan otros dos: uno que permitía descartar fotogramas sin avisar y otro que podía cerrar el vídeo en algunos modelos.
 - **Fire TV con MediaTek, en AV1:** ya no se envían unos ajustes de cola que podían dar colores incorrectos. HEVC y H.264 no cambian.
 
+### Ajustes
+- **Importar ajustes:** la app se cerraba justo después de importar un archivo, aunque los ajustes se guardaban bien. Ya no se cierra.
+- **Prueba de códecs:** se pone sola en horizontal y a pantalla completa.
+
 ### Diana ahora se llama Lunimbo
 - Mismo proyecto y misma app, con otro nombre: «Diana» ya era el nombre de las compilaciones de prueba de Artemis y se prestaba a confusión.
 - Android la instala como app aparte (paquete `com.limelight.lunimbo`). Al abrirla se trae tus PCs emparejados y tus ajustes, y te ofrece desinstalar Diana.

@@ -15,6 +15,9 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -49,6 +52,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_codec_test);
+        hideSystemBars();
         MediaCodecHelper.initialize(this, GlPreferences.readPreferences(this).glRenderer);
 
         panel = findViewById(R.id.codec_test_panel);
@@ -63,6 +67,23 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         close.setOnClickListener(v -> finish());
         action.setOnClickListener(v -> start());
         action.setEnabled(false); // until the surface exists
+    }
+
+    /** Full screen, like a stream: the clock bar covered part of the video. */
+    private void hideSystemBars() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        bars.hide(WindowInsetsCompat.Type.systemBars());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // Android may show the bars again after a dialog or another app
+        if (hasFocus) {
+            hideSystemBars();
+        }
     }
 
     @Override
