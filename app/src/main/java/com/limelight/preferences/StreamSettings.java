@@ -100,9 +100,9 @@ public class StreamSettings extends AppCompatActivity {
 
         setContentView(R.layout.activity_stream_settings);
 
-        // recreate() keeps the old window, which is already attached, so onAttachedToWindow() is not
-        // called and the screen stayed black after importing settings. On a normal start this runs
-        // after onAttachedToWindow() and does nothing.
+        // When Android recreates a visible activity it keeps the old window, which is already attached,
+        // so onAttachedToWindow() is not called and the screen stayed black. On a normal start this
+        // runs after onAttachedToWindow() and does nothing.
         getWindow().getDecorView().post(() -> {
             if (prefsFragment == null && !isFinishing() && !isDestroyed()) {
                 reloadSettings();
@@ -1267,8 +1267,12 @@ public class StreamSettings extends AppCompatActivity {
 
         private void onSettingsImported() {
             Toast.makeText(getActivity(), getString(R.string.settings_imported), Toast.LENGTH_LONG).show();
-            // Reload everything (language, profiles, every preference screen)
-            requireActivity().recreate();
+            // Reload everything (language, profiles, every preference screen) by opening the screen again,
+            // the same as leaving and coming back. recreate() reuses the attached window: see onCreate().
+            Activity activity = requireActivity();
+            activity.startActivity(new Intent(activity, StreamSettings.class));
+            activity.finish();
+            activity.overridePendingTransition(0, 0);
         }
 
         int READ_REQUEST_CODE = 1001;
