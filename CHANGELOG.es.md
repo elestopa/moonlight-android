@@ -27,6 +27,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Imagen en imagen:** Diana podía cerrarse con un vídeo muy alargado, como 32:9.
 - Corregidos otros cierres poco frecuentes al desconectar un mando o salir de una pantalla, y pequeñas fugas de memoria en partidas largas.
 
+### Actualizar sin descargar dos veces
+- Al terminar la descarga, si volvías a pulsar *Actualizar* antes de que Android respondiera, Lunimbo la descargaba entera otra vez. Ahora recuerda que ya está en marcha y muestra «Instalando…», y avisa de que la app puede cerrarse sola al actualizarse.
+- Si la instalación se cancela o falla, lo dice y ofrece *Reintentar*. El motivo sale en el informe.
+
 ### 4K de verdad en la NVIDIA Shield y otras cajas de TV
 - Al jugar a 4K, Diana podía sacar 4096x2160 (el 4K de cine) por HDMI en vez de 3840x2160, si la tele lo admite. Pasaba en la NVIDIA Shield y en otras cajas, y en alguna la partida no llegaba a empezar. Ahora se queda en 3840x2160.
 

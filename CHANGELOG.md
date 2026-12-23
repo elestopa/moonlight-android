@@ -27,6 +27,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Picture-in-picture:** Diana could crash with very wide video, such as 32:9.
 - Fixed other rare crashes when a gamepad disconnects or when leaving a screen, and small memory leaks in long sessions.
 
+### Updating without downloading twice
+- Once the download ended, pressing *Update* again before Android answered downloaded it all a second time. Lunimbo now remembers it is under way and shows "Installing…", and says that the app may close by itself while it updates.
+- If the install is cancelled or fails, it says so and offers *Try again*. The reason goes in the report.
+
 ### True 4K on the NVIDIA Shield and other TV boxes
 - When streaming at 4K, Diana could output 4096x2160 (cinema 4K) over HDMI instead of 3840x2160 if the TV supports it. It happened on the NVIDIA Shield and other boxes, and on some of them the stream failed to start. It now stays at 3840x2160.
 

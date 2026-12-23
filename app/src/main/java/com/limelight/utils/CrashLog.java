@@ -38,6 +38,7 @@ public final class CrashLog {
     private static final String KEY_TRACE = "last_trace";
     private static final String KEY_TIME = "last_time";
     private static final String KEY_VERSION = "last_version";
+    private static final String KEY_UPDATE_FAILURE = "last_update_failure";
     private static final int MAX_TRACE_LINES = 40;
     private static final int MAX_LOG_LINES = 60;
     private static final int MAX_EXITS = 3;
@@ -133,6 +134,14 @@ public final class CrashLog {
         return new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date(ms));
     }
 
+    /** Why Android didn't install a self-update (PackageInstaller status and its message). */
+    static void saveUpdateFailure(Context context, int status, String message) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_UPDATE_FAILURE, time(System.currentTimeMillis()) + ", from build " +
+                        BuildConfig.DIANA_BUILD + ", status " + status + ", " + message)
+                .apply();
+    }
+
     /** The "Errors" section of the bug report, ready to append. */
     public static String build(Context context) {
         StringBuilder sb = new StringBuilder();
@@ -146,6 +155,11 @@ public final class CrashLog {
             sb.append("- ").append(time(p.getLong(KEY_TIME, 0)))
                     .append(", Lunimbo ").append(p.getString(KEY_VERSION, "?")).append('\n');
             sb.append(sanitize(trace));
+        }
+
+        String update = p.getString(KEY_UPDATE_FAILURE, null);
+        if (update != null) {
+            sb.append("- Last update not installed: ").append(sanitize(update)).append('\n');
         }
 
         decoderCrashes(context, sb);
