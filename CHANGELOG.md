@@ -16,6 +16,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Settings
 - **Importing settings:** the app closed right after importing a file, although the settings were saved correctly. It no longer does.
+- **Exporting settings on TVs with no file picker** (TCL and others with Google TV): it said "You don't have an app that can do this" and saved nothing. They are now saved in Lunimbo's folder, and *Import settings* loads them from there.
 - **Codec test:** it now turns to landscape by itself and fills the screen.
 
 ### Diana is now called Lunimbo

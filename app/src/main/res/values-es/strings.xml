@@ -685,7 +685,7 @@
     <string name="title_import_settings">Importar ajustes</string>
     <string name="summary_import_settings">Carga un archivo exportado con Lunimbo. Sustituye los ajustes actuales.</string>
     <string name="settings_exported">Ajustes exportados</string>
-    <string name="settings_exported_to">Este dispositivo no tiene selector de archivos. Ajustes guardados en %1$s</string>
+    <string name="settings_exported_to">Ajustes guardados. Este dispositivo no tiene selector de archivos, así que están en la carpeta de Lunimbo y «Importar ajustes» los cargará desde ahí. Si desinstalas la app, se borran.\n\n%1$s</string>
     <string name="settings_imported">Ajustes importados</string>
     <string name="settings_import_no_picker">Este dispositivo no tiene selector de archivos. Copia el archivo a %1$s y vuelve a intentarlo.</string>
     <string name="title_wol_url">Encender por Internet: URL de ayuda (opcional)</string>

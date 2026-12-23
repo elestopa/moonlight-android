@@ -16,6 +16,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Ajustes
 - **Importar ajustes:** la app se cerraba justo después de importar un archivo, aunque los ajustes se guardaban bien. Ya no se cierra.
+- **Exportar ajustes en teles sin selector de archivos** (TCL y otras con Google TV): salía «No tienes ninguna aplicación que pueda hacer eso» y no se guardaba nada. Ahora se guardan en la carpeta de Lunimbo, e *Importar ajustes* los carga desde ahí.
 - **Prueba de códecs:** se pone sola en horizontal y a pantalla completa.
 
 ### Diana ahora se llama Lunimbo

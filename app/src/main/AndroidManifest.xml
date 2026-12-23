@@ -57,6 +57,17 @@
         <!-- Package rename noirdebug -> lunimbo: see utils.PackageMigration -->
         <package android:name="com.limelight.noirdebug" />
         <package android:name="com.limelight.lunimbo" />
+        <!-- To tell a real file picker from Android TV's placeholder: see utils.FilePicker -->
+        <intent>
+            <action android:name="android.intent.action.CREATE_DOCUMENT" />
+            <category android:name="android.intent.category.OPENABLE" />
+            <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT" />
+            <category android:name="android.intent.category.OPENABLE" />
+            <data android:mimeType="*/*" />
+        </intent>
     </queries>
 
     <application

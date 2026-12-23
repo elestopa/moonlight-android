@@ -738,7 +738,7 @@
     <string name="title_import_settings">Import settings</string>
     <string name="summary_import_settings">Loads a file exported by Lunimbo. Replaces the current settings.</string>
     <string name="settings_exported">Settings exported</string>
-    <string name="settings_exported_to">This device has no file picker. Settings saved to %1$s</string>
+    <string name="settings_exported_to">Settings saved. This device has no file picker, so they are in Lunimbo\'s own folder and “Import settings” will load them from there. Uninstalling the app deletes them.\n\n%1$s</string>
     <string name="settings_imported">Settings imported</string>
     <string name="settings_import_no_picker">This device has no file picker. Copy the file to %1$s and try again.</string>
     <string name="title_wol_url">Wake over the Internet: relay URL (optional)</string>
