@@ -127,12 +127,12 @@ public class SessionStatsTest {
         assertTrue(SessionStats.snoozeOver(h, mark));
     }
 
-    private static boolean pcShort(int fps, int sent, int sentHigh, int movingSec, float lost) {
+    private static boolean pcShort(int fps, int sent, int sentLast, int movingSec, float lost) {
         SessionStats.Session s = s("latency", 9, sent);
         s.fps = fps;
         s.lostPercent = lost;
         s.flow.sentFps = sent;
-        s.flow.sentHighFps = sentHigh;
+        s.flow.recentSentFps = sentLast;
         s.flow.movingSec = movingSec;
         return SessionStats.pcFallsShort(s);
     }
@@ -140,10 +140,12 @@ public class SessionStatsTest {
     @Test
     public void pcFallsShortInOneShortSession() {
         assertTrue(pcShort(120, 58, 61, 12, 0));
-        assertTrue(pcShort(60, 32, 40, 45, 0));
+        assertTrue(pcShort(60, 32, 33, 45, 0));
         // Less clear: only with enough video
         assertFalse(pcShort(120, 84, 88, 60, 0));
         assertTrue(pcShort(120, 84, 88, 120, 0));
+        // X6 Pro with a video, after finding it at ~105 fps (report 2GBDSN)
+        assertTrue(pcShort(120, 55, 54, 92, 0));
         // A slow start (loading, intro) and then the game keeps up
         assertFalse(pcShort(120, 60, 118, 60, 0));
     }
@@ -163,7 +165,7 @@ public class SessionStatsTest {
         s.fps = 120;
         s.displayHz = hz;
         s.flow.movingSec = 25;
-        s.flow.sentFps = s.flow.sentHighFps = sent;
+        s.flow.sentFps = s.flow.recentSentFps = sent;
         s.flow.receivedFps = received;
         s.flow.shownFps = shown;
         s.flow.pauses = 0;

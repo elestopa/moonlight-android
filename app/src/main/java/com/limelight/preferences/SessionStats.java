@@ -502,8 +502,8 @@ public final class SessionStats {
      * Whether the PC sent far fewer frames than requested in this session. Seen in two reports of
      * stutter at 120 fps: ~57 and ~85 arrived and the phone showed them all. Frames lost on the
      * way count as sent and seconds with a still picture don't count ({@link FrameFlow}). In a
-     * short session even its best seconds must fall short, so a slow start followed by a game that
-     * keeps up says nothing. A game capped on purpose looks the same, so the notice says so.
+     * short session its last 30 seconds must fall short too: a slow start followed by a game that
+     * keeps up says nothing, and a fast menu before a slow game doesn't hide it. A game capped on purpose looks the same, so the notice says so.
      * Pure logic, unit tested.
      */
     static boolean pcFallsShort(Session s) {
@@ -514,7 +514,7 @@ public final class SessionStats {
         if (f.movingSec >= PC_FPS_LONG_SEC) {
             return f.sentFps < s.fps * PC_FALLS_SHORT;
         }
-        return f.sentFps < s.fps * PC_FALLS_SHORT_BRIEF && f.sentHighFps < s.fps * PC_FALLS_SHORT;
+        return f.sentFps < s.fps * PC_FALLS_SHORT_BRIEF && f.recentSentFps < s.fps * PC_FALLS_SHORT_BRIEF;
     }
 
     /** How the first try on a device went, worst problem first. */
