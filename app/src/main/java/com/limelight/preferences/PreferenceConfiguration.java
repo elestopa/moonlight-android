@@ -954,6 +954,19 @@ public class PreferenceConfiguration {
         return false;
     }
 
+    /** Whether the screen declares a mode at about this refresh rate. */
+    static boolean hasRefreshRate(Context context, int hz) {
+        Display display = getDefaultDisplay(context);
+        if (display != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            for (Display.Mode mode : display.getSupportedModes()) {
+                if (Math.abs(mode.getRefreshRate() - hz) <= 2) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     static float getMaxDisplayRefreshRate(Context context) {
         Display display = getDefaultDisplay(context);
         if (display == null) {

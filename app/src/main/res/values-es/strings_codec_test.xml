@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="codec_test_intro">Verás el mismo vídeo varias veces, unos 10 segundos cada una: entre 30 y 90 segundos en total. No toques nada hasta que salga el resultado.\n\nNo se cambia nada si no lo aceptas al final.</string>
+    <string name="codec_test_intro">Verás el mismo vídeo varias veces, unos 10 segundos cada una: entre medio minuto y 2 minutos en total. No toques nada hasta que salga el resultado.\n\nNo se cambia nada si no lo aceptas al final.</string>
     <string name="codec_test_start">Empezar</string>
     <string name="codec_test_running">Prueba %1$d: %2$s, %3$s a %4$d fps</string>
     <string name="codec_test_row_ok">%1$s, %2$s a %3$d fps: aguanta, tarda %4$s ms en decodificar</string>
@@ -24,7 +24,9 @@
     <string name="codec_test_why_fps">%1$s muestra aquí %2$s fps; %3$s muestra %4$s.</string>
     <string name="codec_test_why_slower">%1$s tarda aquí %2$s ms más que %3$s.</string>
     <string name="codec_test_av1_pc">AV1 también necesita que la gráfica del PC lo codifique (GeForce RTX 40, Radeon RX 7000, Intel Arc o posteriores).</string>
-    <string name="codec_test_screen_lower">La pantalla se ha quedado a %1$d Hz durante la prueba, aunque declara %2$d. Con más fps no verías más imágenes y puede haber tirones. Si tu aparato deja elegir la frecuencia de refresco, pon la más alta y vuelve a medir; si ya lo está, es el sistema quien la limita.</string>
+    <string name="codec_test_screen_lower">A %1$d fps la pantalla se ha quedado a %2$d Hz, aunque declara %3$d: no verías más imágenes y puede haber tirones. Si tu aparato deja elegir la frecuencia de refresco, pon la más alta y vuelve a medir; si ya lo está, es el sistema quien la limita.</string>
+    <string name="codec_test_screen_other">A %1$d fps la pantalla se ha quedado a %2$d Hz, aunque declara %3$d. A %4$d fps sí llega.</string>
+    <string name="codec_test_why_less_fps_screen">El decodificador aguanta %1$d fps, pero la pantalla no llega.</string>
     <string name="codec_test_extra_120">Usar 1080p a 120 fps</string>
     <string name="codec_test_extra_120_info">Extra: este aparato también aguanta 1080p a 120 fps en HEVC. Con «Menor latencia» puede bajar el retardo aunque la tele vaya a 60 Hz, si el PC mueve el juego a 120 fps. El botón de abajo pone las dos cosas.</string>
     <string name="codec_test_explain">Se mide el decodificador y la pantalla, no el wifi ni el PC, y se mide velocidad, no calidad de imagen: si al jugar ves colores raros, prueba otro códec.</string>

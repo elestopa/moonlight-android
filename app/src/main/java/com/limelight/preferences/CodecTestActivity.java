@@ -160,6 +160,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         d.codec = codecInUse(config);
         d.hdr = config.enableHdr;
         d.screenHz = PreferenceConfiguration.getMaxDisplayRefreshRate(context);
+        d.screenHas90 = PreferenceConfiguration.hasRefreshRate(context, 90);
         for (CodecBenchmark.Codec codec : CodecBenchmark.Codec.values()) {
             if (MediaCodecHelper.findProbableSafeDecoder(codec.mime, -1) != null) {
                 d.decoders.add(codec);
@@ -204,6 +205,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                     CodecBenchmark.Result result = CodecBenchmark.run(this, step.codec, step.size, target,
                             step.fps, config.enableUltraLowLatency, config.mtkCodec2GameMode, () -> stop);
                     result.screenHz = screen.stop();
+                    LimeLog.info("CodecTest: " + result.toLine());
                     results.add(result);
                 }
             } catch (InterruptedException e) {
@@ -287,8 +289,11 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                     break;
             }
             if (advice.screenStayedAt > 0) {
-                text.add(getString(R.string.codec_test_screen_lower, advice.screenStayedAt,
-                        Math.round(device.screenHz)));
+                text.add(advice.goodFps > DeviceAdvice.BASE_FPS && advice.goodFps < advice.screenTestedFps ?
+                        getString(R.string.codec_test_screen_other, advice.screenTestedFps,
+                                advice.screenStayedAt, Math.round(device.screenHz), advice.goodFps) :
+                        getString(R.string.codec_test_screen_lower, advice.screenTestedFps,
+                                advice.screenStayedAt, Math.round(device.screenHz)));
             }
             if (advice.extra120) {
                 text.add(getString(R.string.codec_test_extra_120_info));
@@ -344,7 +349,8 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         } else if (advice.fps > device.fps) {
             why.add(getString(R.string.codec_test_why_more_fps, advice.fps));
         } else if (advice.fps != 0) {
-            why.add(getString(R.string.codec_test_why_less_fps, Math.round(device.fps)));
+            why.add(getString(advice.screenIsTheLimit ? R.string.codec_test_why_less_fps_screen :
+                    R.string.codec_test_why_less_fps, new DeviceAdvice(device).currentRate()));
         }
         if (advice.codec != null && !advice.lower1080) {
             CodecBenchmark.Result best = CodecBenchmark.best(advice.results);

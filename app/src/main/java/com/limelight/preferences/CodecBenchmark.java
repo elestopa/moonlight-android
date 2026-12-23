@@ -283,7 +283,6 @@ final class CodecBenchmark {
             }
             callbacks.quitSafely();
         }
-        LimeLog.info("CodecTest: " + result.toLine());
         return result;
     }
 

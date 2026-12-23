@@ -24,12 +24,20 @@ public class DeviceAdviceTest {
 
     private final List<Result> results = new ArrayList<>();
 
-    private DeviceAdvice.Advice measure(DeviceAdvice.Device device, float shownHz, Decoder decoder) {
+    private interface Screen {
+        float hz(int fps);
+    }
+
+    private DeviceAdvice.Advice measure(DeviceAdvice.Device device, float hz, Decoder decoder) {
+        return measure(device, fps -> hz, decoder);
+    }
+
+    private DeviceAdvice.Advice measure(DeviceAdvice.Device device, Screen screen, Decoder decoder) {
         DeviceAdvice advisor = new DeviceAdvice(device);
         results.clear();
         DeviceAdvice.Step step;
         while ((step = advisor.next(results)) != null) {
-            assertTrue("too many tests", results.size() < 10);
+            assertTrue("too many tests", results.size() < 13);
             float out = Math.min(step.fps, decoder.maxFps(step.codec, step.size));
             Result r = new Result(step.codec, step.size, step.fps);
             r.supported = true;
@@ -39,7 +47,7 @@ public class DeviceAdviceTest {
             r.avgMs = out < step.fps ? 150 : 7;
             // As on the Honor: every frame counts as shown, whatever the screen does
             r.shownFps = out;
-            r.screenHz = shownHz;
+            r.screenHz = screen.hz(step.fps);
             results.add(r);
         }
         return advisor.decide(results);
@@ -99,6 +107,47 @@ public class DeviceAdviceTest {
         a = measure(device(1800, 1080, 120, Codec.HEVC, 120), 60, (c, s) -> 240);
         assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
         assertEquals(60, a.screenStayedAt);
+    }
+
+    /** Honor Pad X9a: declares 120 Hz but drops to 60 if asked for it; asked for 90, it goes to 90. */
+    private DeviceAdvice.Advice measureHonor(float fps) {
+        DeviceAdvice.Device d = device(1800, 1080, fps, Codec.HEVC, 120);
+        d.screenHas90 = true;
+        d.decoders = EnumSet.of(Codec.HEVC, Codec.H264);
+        return measure(d, f -> f == 90 ? 90 : 60, (c, s) -> 240);
+    }
+
+    @Test
+    public void screenThatRefuses120ButReaches90() {
+        DeviceAdvice.Advice a = measureHonor(90);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(90, a.goodFps);
+        assertEquals(120, a.screenTestedFps);
+        assertEquals(60, a.screenStayedAt);
+
+        a = measureHonor(60);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertEquals(90, a.fps);
+
+        a = measureHonor(120);
+        assertEquals(90, a.fps);
+        assertTrue(a.screenIsTheLimit);
+    }
+
+    @Test
+    public void neverLowersAFrameRateItHasNotMeasured() {
+        // 90 fps in use and no 90 Hz mode declared: 90 is measured anyway
+        DeviceAdvice.Advice a = measure(device(1920, 1080, 90, Codec.HEVC, 120), 60, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        boolean measured = false;
+        for (Result r : results) {
+            measured |= r.fps == 90;
+        }
+        assertTrue(measured);
+        // The decoder is the limit: lower to what does hold
+        a = measure(device(1920, 1080, 90, Codec.HEVC, 120), 120, (c, s) -> 70);
+        assertEquals(60, a.fps);
+        assertFalse(a.screenIsTheLimit);
     }
 
     @Test

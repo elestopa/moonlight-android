@@ -1,9 +1,11 @@
 package com.limelight.preferences;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Settings > Recommend settings > Measure: which tests to run with {@link CodecBenchmark} and what
@@ -25,6 +27,8 @@ final class DeviceAdvice {
         boolean hdr;
         /** Fastest mode the screen declares; whether it gets there is measured */
         float screenHz;
+        /** It declares a 90 Hz mode too: some screens refuse 120 and drop to 60, but do reach 90 */
+        boolean screenHas90;
         /** Codecs with a hardware decoder */
         Set<CodecBenchmark.Codec> decoders = EnumSet.noneOf(CodecBenchmark.Codec.class);
         /** Fire TV: AV1 is never suggested */
@@ -66,8 +70,13 @@ final class DeviceAdvice {
         /** 0 = leave as it is */
         int fps;
         boolean lower1080;
-        /** Hz the screen stayed at, when lower than the frame rate tested and than what it declares; else 0 */
+        /** Hz the screen stayed at, when lower than {@link #screenTestedFps} and than what it declares; else 0 */
         int screenStayedAt;
+        int screenTestedFps;
+        /** Frame rate the advice is about: the one recommended or, if it doesn't change, the one kept */
+        int goodFps;
+        /** Lowering the frame rate: the decoder could do it, but the screen didn't get there */
+        boolean screenIsTheLimit;
         /** 1080p120 HEVC with lowest latency can be offered as an extra */
         boolean extra120;
         /** Results the advice is based on */
@@ -77,6 +86,8 @@ final class DeviceAdvice {
     private final Device device;
     private final CodecBenchmark.Size size;
     private final int topFps;
+    /** Frame rates to try, from the highest; always ends in BASE_FPS */
+    private final List<Integer> rates = new ArrayList<>();
 
     DeviceAdvice(Device device) {
         this.device = device;
@@ -87,6 +98,17 @@ final class DeviceAdvice {
         int current = Math.min(CodecBenchmark.MAX_FPS, Math.round(device.fps));
         // 59 or 61 count as 60
         topFps = current > wanted + 2 ? current : wanted;
+        TreeSet<Integer> set = new TreeSet<>(Collections.reverseOrder());
+        set.add(topFps);
+        set.add(BASE_FPS);
+        if (current > BASE_FPS + 2) {
+            // Always measured, so nothing is said about it without having tried it
+            set.add(current);
+        }
+        if (device.screenHas90 && topFps > 92) {
+            set.add(90);
+        }
+        rates.addAll(set);
     }
 
     /** The next test, or null if there is enough to give advice. */
@@ -94,17 +116,16 @@ final class DeviceAdvice {
         if (!measurable()) {
             return firstMissing(size, BASE_FPS, done);
         }
-        Step step = firstMissing(size, topFps, done);
-        if (step != null) {
-            return step;
-        }
-        boolean ok = accepted(at(done, size, topFps));
-        if (!ok && topFps > BASE_FPS) {
-            step = firstMissing(size, BASE_FPS, done);
+        boolean ok = false;
+        for (int fps : rates) {
+            Step step = firstMissing(size, fps, done);
             if (step != null) {
                 return step;
             }
-            ok = accepted(at(done, size, BASE_FPS));
+            if (accepted(at(done, size, fps))) {
+                ok = true;
+                break;
+            }
         }
         if (!ok && size != CodecBenchmark.Size.P1080) {
             return firstMissing(CodecBenchmark.Size.P1080, BASE_FPS, done);
@@ -124,23 +145,40 @@ final class DeviceAdvice {
             advice.verdict = Verdict.NOT_MEASURABLE;
             return advice;
         }
-        List<CodecBenchmark.Result> top = at(done, size, topFps);
+        int good = 0;
+        for (int fps : rates) {
+            List<CodecBenchmark.Result> results = at(done, size, fps);
+            if (advice.screenStayedAt == 0) {
+                advice.screenStayedAt = screenStayedAt(results);
+                advice.screenTestedFps = advice.screenStayedAt != 0 ? fps : 0;
+            }
+            if (accepted(results)) {
+                good = fps;
+                break;
+            }
+        }
+        List<CodecBenchmark.Result> inUse = at(done, size, currentRate());
+        boolean decoderHoldsCurrent = anyHolds(inUse);
+        if (good == BASE_FPS && currentRate() > BASE_FPS && decoderHoldsCurrent) {
+            // Only the screen falls short, and no other rate does better: leave it, but say so
+            good = currentRate();
+        }
         List<CodecBenchmark.Result> base = at(done, size, BASE_FPS);
         List<CodecBenchmark.Result> smaller = at(done, CodecBenchmark.Size.P1080, BASE_FPS);
-        advice.screenStayedAt = screenStayedAt(top);
 
-        if (accepted(top)) {
-            advice.results = top;
-            advice.fps = raises(topFps) ? topFps : 0;
-        } else if (accepted(base)) {
-            advice.results = base;
-            advice.fps = Math.abs(device.fps - BASE_FPS) > 2 ? BASE_FPS : 0;
+        if (good != 0) {
+            advice.results = at(done, size, good);
+            advice.goodFps = good;
+            // Above MAX_FPS the frame rate in use can't be measured, so it stays if MAX_FPS is fine
+            advice.fps = raises(good) || good < currentRate() ? good : 0;
+            advice.screenIsTheLimit = good < currentRate() && decoderHoldsCurrent;
         } else if (size != CodecBenchmark.Size.P1080 && accepted(smaller)) {
             advice.results = smaller;
             advice.lower1080 = true;
+            advice.goodFps = BASE_FPS;
             advice.fps = Math.abs(device.fps - BASE_FPS) > 2 ? BASE_FPS : 0;
         } else {
-            advice.results = !smaller.isEmpty() ? smaller : !base.isEmpty() ? base : top;
+            advice.results = !smaller.isEmpty() ? smaller : !base.isEmpty() ? base : inUse;
             advice.verdict = Verdict.NOTHING_HOLDS;
             return advice;
         }
@@ -173,23 +211,32 @@ final class DeviceAdvice {
         return fps > device.fps + 2;
     }
 
-    /** Some codec keeps up and, if this means raising the frame rate, the frames got to the screen. */
+    /** The frame rate in use, as measured: 59 or 61 count as 60, and so does anything lower. */
+    int currentRate() {
+        int current = Math.min(CodecBenchmark.MAX_FPS, Math.round(device.fps));
+        return current > BASE_FPS + 2 ? current : BASE_FPS;
+    }
+
+    /** Some codec keeps up and, above 60 fps, the frames get to the screen. */
     private boolean accepted(List<CodecBenchmark.Result> results) {
         if (!anyHolds(results)) {
             return false;
         }
         CodecBenchmark.Result best = CodecBenchmark.best(results);
-        return !raises(best.fps) || best.fps <= BASE_FPS || reachesScreen(best);
-    }
-
-    /**
-     * Both measurements have to agree: a device may count every frame as shown although the screen
-     * refreshes at half that rate. With neither there is no proof, so no.
-     */
-    private static boolean reachesScreen(CodecBenchmark.Result r) {
-        float needed = r.fps * MIN_ON_SCREEN_RATIO;
-        return (r.screenHz > 0 || r.shownFps > 0) && (r.screenHz <= 0 || r.screenHz >= needed) &&
-                (r.shownFps <= 0 || r.shownFps >= needed);
+        if (best.fps <= BASE_FPS) {
+            return true;
+        }
+        // Playing at more than the screen declares is a choice (120 fps on a 60 Hz TV has less delay)
+        if (!raises(best.fps) && best.fps > device.screenHz + 2) {
+            return true;
+        }
+        // Both measurements have to agree: a device may count every frame as shown although the screen
+        // refreshes at half that rate. With neither there is no proof to recommend raising it.
+        float needed = best.fps * MIN_ON_SCREEN_RATIO;
+        boolean unknown = best.screenHz <= 0 && best.shownFps <= 0;
+        boolean falls = (best.screenHz > 0 && best.screenHz < needed) ||
+                (best.shownFps > 0 && best.shownFps < needed);
+        return !falls && !(unknown && raises(best.fps));
     }
 
     private int screenStayedAt(List<CodecBenchmark.Result> results) {
