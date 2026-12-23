@@ -16,7 +16,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Ajustes
 - **Recomendar ajustes:** una sola entrada en Vídeo sustituye a «Configuraciones optimizadas», «Ajustes recomendados para este aparato» y «Probar los códecs». «Medir este aparato» reproduce un vídeo de prueba a 60, 90 o 120 fps y a 1080p, 1440p o 4K, según lo que uses, y dice qué resolución, fps y códec le van bien. No cambia nada hasta que lo aceptas, no sube la resolución y respeta el bitrate que hayas puesto a mano.
-- **Orden:** las opciones que añade Lunimbo, mejor colocadas. las sugerencias, las estadísticas y los informes, en la sección nueva «Tus partidas»; «Seguir jugando», en Configuración de la interfaz; y la URL de encendido por Internet, en Configuración de servidor. Las opciones originales no cambian de sitio.
+- **Orden:** las opciones que añade Lunimbo, mejor colocadas. Las sugerencias, las estadísticas y los informes, en la sección nueva «Tus partidas»; «Seguir jugando», en Configuración de la interfaz; y la URL de encendido por Internet, en Configuración de servidor. Las opciones originales no cambian de sitio.
 - **LFR:** el texto explica que pone el ritmo en Menor latencia.
 - **Importar ajustes:** la app se cerraba justo después de importar un archivo, aunque los ajustes se guardaban bien. Ya no se cierra.
 - **Prueba de códecs:** se pone sola en horizontal y a pantalla completa.
