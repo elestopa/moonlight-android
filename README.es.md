@@ -25,7 +25,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 13. [Créditos](#créditos)
 14. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
 
-> **Tu ayuda cuenta mucho.** Cada móvil y cada tele se comporta distinto, y no podemos probarlos todos. Si quieres, marca *Ajustes → Otros → Enviar estadísticas anónimas* y envía un informe con el botón del bocadillo, también si te va bien. Es siempre opcional: Lunimbo funciona igual si no envías nada. [Cómo ayudar, qué se envía y qué no](#ayuda-con-los-datos-de-tu-aparato).
+> **Lunimbo mejora con vuestros datos.** La hago por mi cuenta, sin ánimo de lucro, y solo puedo probarla en mis aparatos. Lo que de verdad necesito para seguir mejorándola son [estadísticas](#ayuda-con-los-datos-de-tu-aparato) de otros móviles y teles. Son voluntarias y anónimas, y [el resumen es público](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md). Si no quieres enviarlas, no pasa nada: Lunimbo funciona igual. Las donaciones van aparte: si cae alguna, gracias; si no, tan contento.
 
 ---
 
@@ -222,7 +222,7 @@ Debajo tienes [qué se envía y qué no](#estadísticas-anónimas) en cada caso.
 
 ## Estadísticas anónimas
 
-**Voluntarias y desmarcadas por defecto, y muy importantes para mejorar Lunimbo:** enseñan qué va bien y qué falla en cada modelo. Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca la IP, el PC, los juegos ni nada que una dos envíos. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
+**Voluntarias y desmarcadas por defecto, y muy importantes para mejorar Lunimbo:** enseñan qué va bien y qué falla en cada modelo. Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
 
 **Los informes van aparte.** Solo se envían si pulsas *Enviar* después de ver el texto: modelo, ajustes, medidas de tus últimas partidas, el código corto del envío y, si algo falla, los errores de la app. Lunimbo quita IPs, nombres y direcciones de tus PC, correos y claves. No son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Lunimbo, y se borran a los 90 días.
 

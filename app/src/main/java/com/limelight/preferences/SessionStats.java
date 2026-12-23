@@ -3,6 +3,7 @@ package com.limelight.preferences;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
@@ -626,8 +627,9 @@ public final class SessionStats {
         try {
             asked = ended != null && maybeShowFirstTry(activity, ended);
             if (!asked) {
-                asked = showAdvice(activity) ||
-                        ended != null && pcFallsShort(ended) && maybeShowPcFpsNotice(activity, ended);
+                // The stats question left pending, e.g. because the first answer led to Settings
+                asked = AnonymousStats.maybeAsk(activity) || showAdvice(activity) ||
+                        ended != null && pcFallsShort(ended) && maybeShowPcFpsNotice(activity, ended, null);
             }
         } catch (Throwable t) {
             LimeLog.warning("SessionStats: " + t);
@@ -776,7 +778,18 @@ public final class SessionStats {
         if (result != FirstTry.TOO_SHORT || state >= FIRST_TRY_MAX) {
             prefs.edit().putInt(FIRST_TRY_PREF, FIRST_TRY_DONE).apply();
         }
-        if (result == FirstTry.PC && maybeShowPcFpsNotice(activity, s)) {
+        // Once the answer is closed, whether it went well or badly; not if nothing was measured
+        final boolean measured = result != FirstTry.TOO_SHORT;
+        final boolean[] toSettings = {false};
+        final DialogInterface.OnDismissListener thenAsk = d -> {
+            if (measured) {
+                AnonymousStats.askLater(activity);
+                if (!toSettings[0] && visibleScreen.get() == activity && !activity.isFinishing()) {
+                    AnonymousStats.maybeAsk(activity);
+                }
+            }
+        };
+        if (result == FirstTry.PC && maybeShowPcFpsNotice(activity, s, thenAsk)) {
             return true;
         }
         int shown = Math.min(s.fps, s.flow.shownFps > 0 ? s.flow.shownFps : s.flow.receivedFps);
@@ -796,18 +809,22 @@ public final class SessionStats {
                 .setMessage(msg)
                 .setPositiveButton(android.R.string.ok, null);
         if (result != FirstTry.GOOD && result != FirstTry.TOO_SHORT) {
-            b.setNeutralButton(R.string.first_try_settings, (d, w) ->
-                    activity.startActivity(new Intent(activity, StreamSettings.class)));
+            b.setNeutralButton(R.string.first_try_settings, (d, w) -> {
+                toSettings[0] = true;
+                activity.startActivity(new Intent(activity, StreamSettings.class));
+            });
         }
         AlertDialog dialog = b.create();
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
+        dialog.setOnDismissListener(thenAsk);
         dialog.show();
         TvFocus.style(dialog);
         return true;
     }
 
     /** Changes nothing: says that the missing fps come from the PC and what to look at there. */
-    private static boolean maybeShowPcFpsNotice(final Activity activity, Session last) {
+    private static boolean maybeShowPcFpsNotice(final Activity activity, Session last,
+                                                DialogInterface.OnDismissListener onDismiss) {
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         if (!prefs.getBoolean(ADVICE_PREF_STRING, true) || prefs.getBoolean(PC_FPS_NEVER_PREF, false)) {
             return false;
@@ -828,6 +845,7 @@ public final class SessionStats {
                         prefs.edit().putBoolean(PC_FPS_NEVER_PREF, true).apply())
                 .create();
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
+        dialog.setOnDismissListener(onDismiss);
         dialog.show();
         TvFocus.style(dialog);
         return true;
