@@ -100,6 +100,15 @@ public class StreamSettings extends AppCompatActivity {
 
         setContentView(R.layout.activity_stream_settings);
 
+        // recreate() keeps the old window, which is already attached, so onAttachedToWindow() is not
+        // called and the screen stayed black after importing settings. On a normal start this runs
+        // after onAttachedToWindow() and does nothing.
+        getWindow().getDecorView().post(() -> {
+            if (prefsFragment == null && !isFinishing() && !isDestroyed()) {
+                reloadSettings();
+            }
+        });
+
 //        UiHelper.notifyNewRootView(this);
     }
 
