@@ -451,6 +451,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         com.limelight.preferences.SessionStats.maybeShowAdvice(this);
 
         // Diana's new package name: say once that the PCs and settings came over from the old one
+        com.limelight.utils.PackageMigration.showNoticeIfNeeded(this);
 
         // Diana builds: tell the user when a newer build has been published
         // (at once when its phone notification was tapped)

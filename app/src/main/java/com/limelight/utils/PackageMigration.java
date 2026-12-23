@@ -42,7 +42,7 @@ import java.util.zip.ZipInputStream;
 public final class PackageMigration {
     private PackageMigration() {}
 
-    public static final String LEGACY_PACKAGE = "com.limelight.lunimbo";
+    public static final String LEGACY_PACKAGE = "com.limelight.noirdebug";
     public static final String NEW_PACKAGE = "com.limelight.lunimbo";
 
     // Marker and settings names keep "diana": installed builds already read them
@@ -97,6 +97,9 @@ public final class PackageMigration {
      * SharedPreferences or database of this process is opened.
      */
     public static void importFromLegacyIfNeeded(Context context) {
+        if (!context.getPackageName().startsWith(NEW_PACKAGE)) {
+            return;
+        }
         File done = new File(noBackupDir(context), DONE_FILE);
         if (done.exists()) {
             // Lunimbo 219 (testing channel) copied the file but never read it: it is still there
