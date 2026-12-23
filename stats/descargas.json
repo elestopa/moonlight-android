@@ -229,12 +229,22 @@
   },
   "diana-263": {
    "assets": {
+    "diana-movil.apk": 2,
+    "diana-tv.apk": 2,
+    "diana.apk": 2,
+    "lunimbo.apk": 10
+   },
+   "published_at": "2026-12-23T16:45:49Z",
+   "seen": "2026-12-23"
+  },
+  "diana-267": {
+   "assets": {
     "diana-movil.apk": 0,
     "diana-tv.apk": 0,
     "diana.apk": 0,
     "lunimbo.apk": 0
    },
-   "published_at": "2026-12-23T16:45:49Z",
+   "published_at": "2026-12-23T19:47:50Z",
    "seen": "2026-12-23"
   },
   "diana-86": {
