@@ -4,16 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import android.content.Context;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
-
-import androidx.test.core.app.ApplicationProvider;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.MediaCodecInfoBuilder;
 
@@ -25,7 +23,7 @@ public class VendorKeysTest {
 
     @Before
     public void setUp() {
-        MediaCodecHelper.initialize(ApplicationProvider.<Context>getApplicationContext(), "Adreno (TM) 740");
+        MediaCodecHelper.initialize(RuntimeEnvironment.getApplication(), "Adreno (TM) 740");
     }
 
     private static MediaFormat configure(String decoder, String mime, int tryNumber) {
