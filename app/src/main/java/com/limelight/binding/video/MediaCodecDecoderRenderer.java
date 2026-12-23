@@ -531,6 +531,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int winRxFrames;
     // What the PC sends, the worst seconds and the pauses, for the report and the low-fps notice
     private final FrameFlow frameFlow;
+    // Frames received against frames handed to the screen, for the report. Guarded by displayStatsLock
+    private final DeliveryStats delivery = new DeliveryStats();
 
     private void noteRelease(long ptsUs, long nowNs) {
         synchronized (displayStatsLock) {
@@ -541,7 +543,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 
-    // A decoded frame that this app discarded because a newer one was ready
+    // A decoded frame that this app discarded instead of handing it to the screen
     private void noteAppDrop() {
         synchronized (displayStatsLock) {
             logAppDrops++;
@@ -608,7 +610,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             dispRelCount = 0;
 
             if (logStartNs == 0) {
+                // The frames before the first window have no known duration
                 logStartNs = now;
+                clearLogWindow();
             } else if (now - logStartNs >= 5_000_000_000L) {
                 float secs = (now - logStartNs) / 1e9f;
                 VsyncSnapshot snap = vsyncSnapshot;
@@ -623,17 +627,22 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
                         counters[0], counters[1], vsyncFallbacks,
                         snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6));
+                delivery.onWindow(secs, logReceived, logReleased, logAppDrops);
                 logStartNs = now;
-                logFrames = 0;
-                logRelCount = 0;
-                logReleased = 0;
-                logAppDrops = 0;
-                logReceived = 0;
-                logArrivalSumNs = 0;
-                logReleaseSumNs = 0;
-                vsyncFallbacks = 0;
+                clearLogWindow();
             }
         }
+    }
+
+    private void clearLogWindow() {
+        logFrames = 0;
+        logRelCount = 0;
+        logReleased = 0;
+        logAppDrops = 0;
+        logReceived = 0;
+        logArrivalSumNs = 0;
+        logReleaseSumNs = 0;
+        vsyncFallbacks = 0;
     }
 
     private void logDisplayDiagnostics() {
@@ -1181,14 +1190,14 @@ this.prefs = prefs;
                                      if (newPtsNs - oldPtsNs >= minDeltaNs) {
                                              Integer oldIdx = asyncOutputQueue.poll();
                                             if (oldIdx != null && oldIdx >= 0) {
-                                                   try { codec.releaseOutputBuffer(oldIdx, false); } catch (Throwable ignored) {}
+                                                   try { codec.releaseOutputBuffer(oldIdx, false); } catch (Throwable ignored) {} noteAppDrop();
                                                 }
                                             if (!asyncOutputQueue.offer(index)) {
-                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {}
+                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {} noteAppDrop();
                                                 }
                                         } else {
                                              // Keep the current queue; drop the newcomer to avoid thrash
-                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {}
+                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {} noteAppDrop();
                                         }
                                 }
 
@@ -2033,12 +2042,12 @@ if (preferLowerDelays) {
 
                     if (deltaNs >= minIfdNs) {
                         // Drop the old one, keep the newer
-                        try { videoDecoder.releaseOutputBuffer(first, /*render*/ false); } catch (Throwable ignored) {}
+                        try { videoDecoder.releaseOutputBuffer(first, /*render*/ false); } catch (Throwable ignored) {} noteAppDrop();
                         toPresent = maybeNewer;
                         droppedFirst = true;
                     } else {
                         // Not worth dropping: release the newer silently, present the first
-                        try { videoDecoder.releaseOutputBuffer(maybeNewer, /*render*/ false); } catch (Throwable ignored) {}
+                        try { videoDecoder.releaseOutputBuffer(maybeNewer, /*render*/ false); } catch (Throwable ignored) {} noteAppDrop();
                     }
                 }
             }
@@ -2152,7 +2161,7 @@ if (preferLowerDelays) {
                                         final long __vsyncNs = (vsyncPeriodNs > 0 ? vsyncPeriodNs : periodNs);
                                         final boolean __allowSoftDrop = (recentDrops == 0) || (frameAgeNs >= __vsyncNs);
                                         if ((tooOldHard || (isLate && backlogLikely && dropCooldownOk)) && __allowSoftDrop) {
-                                            videoDecoder.releaseOutputBuffer(lastIndex, /* render */ false);
+                                            videoDecoder.releaseOutputBuffer(lastIndex, /* render */ false); noteAppDrop();
                                             frameDropped = true;
                                             lastDropNs = nowNs;
                                             recentDrops = Math.min(10, recentDrops + 1);
@@ -2234,7 +2243,7 @@ if (preferLowerDelays) {
                                 // refresh rate).
                                 if (outputBufferQueue.size() == OUTPUT_BUFFER_QUEUE_LIMIT) {
                                     try {
-                                        videoDecoder.releaseOutputBuffer(outputBufferQueue.take(), false);
+                                        videoDecoder.releaseOutputBuffer(outputBufferQueue.take(), false); noteAppDrop();
                                         frameDropped = true;
                                     } catch (InterruptedException e) {
                                         return;
@@ -3203,6 +3212,13 @@ if (preferLowerDelays) {
     /** What the PC sent, the worst seconds and the pauses between frames, whole stream. */
     public FrameFlow.Summary getSessionFrameFlow() {
         return frameFlow.summary();
+    }
+
+    /** Frames handed to the screen of those received, and the worst stretch. Empty if too short. */
+    public String getSessionDelivery() {
+        synchronized (displayStatsLock) {
+            return delivery.text();
+        }
     }
 
     public float getFramesLostPercent() {

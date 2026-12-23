@@ -1982,7 +1982,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         framePacingName(), com.limelight.preferences.SessionStats.networkType(this),
                         decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
                         decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
-                        decoderRenderer.getSessionFrameFlow());
+                        decoderRenderer.getSessionFrameFlow(), decoderRenderer.getSessionDelivery());
             }
 
             // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
