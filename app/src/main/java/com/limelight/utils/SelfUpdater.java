@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.widget.Button;
@@ -152,6 +153,21 @@ public final class SelfUpdater {
     private static boolean confirmShownSinceResume;
     private static WeakReference<Activity> resumedActivity = new WeakReference<>(null);
     private static boolean lifecycleRegistered;
+    // Android's screen covered us after we launched it, so it did appear
+    private static boolean confirmCoveredUs;
+
+    // Session handed to Android and not answered yet. Android can take a while to check the APK,
+    // and since Android 12 it may install the update without any screen: until it answers,
+    // "Update" must not download everything again. If it never answers, allow a new try.
+    private static final long COMMIT_ANSWER_TIMEOUT_MS = 3 * 60 * 1000;
+    private static volatile int committedSessionId = -1;
+    private static volatile long committedAtMs;
+    private static UpdateChecker.Release committedRelease;
+    private static AlertDialog installingDialog;
+    // Install that failed or was cancelled, to be told as soon as one of our screens is in front
+    private static UpdateChecker.Release failedRelease;
+    private static String failedMessage;
+    private static boolean failedCanRetry;
 
     private static void trackActivities(Activity activity) {
         if (!activity.isFinishing()) {
@@ -166,6 +182,7 @@ public final class SelfUpdater {
             @Override public void onActivityStarted(Activity a) {}
             @Override public void onActivityResumed(Activity a) {
                 resumedActivity = new WeakReference<>(a);
+                showFailureIfAny(a);
                 // The prompt was blocked while we were in the background: show it now, once
                 if (pendingConfirm != null && !confirmShownSinceResume) {
                     showConfirm(a);
@@ -175,10 +192,17 @@ public final class SelfUpdater {
                 if (resumedActivity.get() == a) {
                     resumedActivity = new WeakReference<>(null);
                 }
+                if (pendingConfirm != null && confirmShownSinceResume) {
+                    confirmCoveredUs = true;
+                }
             }
             @Override public void onActivityStopped(Activity a) {}
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
-            @Override public void onActivityDestroyed(Activity a) {}
+            @Override public void onActivityDestroyed(Activity a) {
+                if (installingDialog != null && installingDialog.getOwnerActivity() == a) {
+                    dismissInstalling();
+                }
+            }
         });
     }
 
@@ -187,6 +211,7 @@ public final class SelfUpdater {
         pendingConfirm = confirm;
         pendingSessionId = sessionId;
         confirmShownSinceResume = false;
+        dismissInstalling();
         Activity activity = resumedActivity.get();
         if (activity != null && !activity.isFinishing()) {
             showConfirm(activity);
@@ -211,6 +236,7 @@ public final class SelfUpdater {
             return;
         }
         confirmShownSinceResume = true;
+        confirmCoveredUs = false;
         try {
             // From an activity in front: never a "background start", so no OEM blocks it
             activity.startActivity(new Intent(confirm));
@@ -219,7 +245,8 @@ public final class SelfUpdater {
             // it: ask the user to press Install, a start from a click is never blocked
             final int session = pendingSessionId;
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                if (pendingConfirm != null && pendingSessionId == session &&
+                // (if it did cover us, the user may have answered already: don't ask again)
+                if (!confirmCoveredUs && pendingConfirm != null && pendingSessionId == session &&
                         resumedActivity.get() == activity && !activity.isFinishing()) {
                     LimeLog.warning("SelfUpdater: install prompt didn't appear, asking the user");
                     showInstallButton(activity);
@@ -268,6 +295,99 @@ public final class SelfUpdater {
             pendingConfirm = null;
             pendingSessionId = -1;
         }
+        if (sessionId < 0 || sessionId == committedSessionId) {
+            committedSessionId = -1;
+            dismissInstalling();
+        }
+    }
+
+    /**
+     * The install was cancelled or failed: tell the user, and offer to try again. Returns false
+     * when the session isn't one started since the app opened (such as a leftover dropped by
+     * cleanUp), so there is nothing to tell.
+     */
+    static boolean onInstallFailed(int sessionId, String message, boolean canRetry) {
+        if (sessionId < 0 || sessionId != committedSessionId) {
+            return false;
+        }
+        failedRelease = committedRelease;
+        failedMessage = message;
+        failedCanRetry = canRetry;
+        onSessionFinished(sessionId);
+        Activity activity = resumedActivity.get();
+        if (activity != null) {
+            showFailureIfAny(activity);
+        }
+        return true;
+    }
+
+    private static void showFailureIfAny(final Activity activity) {
+        final UpdateChecker.Release release = failedRelease;
+        if (release == null || activity.isFinishing()) {
+            return;
+        }
+        failedRelease = null;
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
+                .setTitle(R.string.updater_error_title)
+                .setMessage(failedMessage);
+        if (failedCanRetry) {
+            builder.setPositiveButton(R.string.updater_retry, (d, w) -> start(activity, release))
+                    .setNegativeButton(R.string.update_available_later, null);
+        } else {
+            builder.setPositiveButton(android.R.string.ok, null);
+        }
+        AlertDialog dialog = builder.create();
+        focusPositiveOnShow(dialog);
+        dialog.show();
+        TvFocus.style(dialog);
+    }
+
+    /** True while Android has the downloaded update and hasn't answered yet. */
+    private static boolean waitingForAndroid(Context context) {
+        int session = committedSessionId;
+        if (session < 0) {
+            return false;
+        }
+        if (SystemClock.elapsedRealtime() - committedAtMs < COMMIT_ANSWER_TIMEOUT_MS) {
+            try {
+                if (context.getPackageManager().getPackageInstaller().getSessionInfo(session) != null) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        LimeLog.warning("SelfUpdater: no answer from Android for session " + session);
+        onSessionFinished(session);
+        return false;
+    }
+
+    private static void showInstalling(Activity activity) {
+        if (activity.isFinishing() || activity.isDestroyed() ||
+                (installingDialog != null && installingDialog.isShowing())) {
+            return;
+        }
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.updater_installing_title)
+                .setMessage(R.string.updater_installing)
+                .setPositiveButton(R.string.updater_installing_hide, null)
+                .create();
+        dialog.setOwnerActivity(activity);
+        focusPositiveOnShow(dialog);
+        installingDialog = dialog;
+        dialog.show();
+        TvFocus.style(dialog);
+    }
+
+    private static void dismissInstalling() {
+        AlertDialog dialog = installingDialog;
+        installingDialog = null;
+        if (dialog != null) {
+            try {
+                dialog.dismiss();
+            } catch (Exception ignored) {
+                // Activity already gone
+            }
+        }
     }
 
     /** True when a downloaded update is still waiting for the user's OK on Android's screen. */
@@ -295,6 +415,11 @@ public final class SelfUpdater {
             // Already downloaded and waiting for the OK: show Android's screen again, don't
             // download it all a second time
             showConfirm(activity);
+            return;
+        }
+        if (waitingForAndroid(activity)) {
+            // Android is still checking or installing it: say so, don't download it again
+            showInstalling(activity);
             return;
         }
         if (release.apkUrl == null) {
@@ -332,7 +457,8 @@ public final class SelfUpdater {
         try {
             PackageInstaller installer = context.getPackageManager().getPackageInstaller();
             for (PackageInstaller.SessionInfo info : installer.getMySessions()) {
-                if (!busy && info.getSessionId() != pendingSessionId) {
+                if (!busy && info.getSessionId() != pendingSessionId &&
+                        info.getSessionId() != committedSessionId) {
                     LimeLog.info("SelfUpdater: abandoning leftover session " + info.getSessionId());
                     installer.abandonSession(info.getSessionId());
                 }
@@ -521,6 +647,10 @@ public final class SelfUpdater {
                     flags |= PendingIntent.FLAG_MUTABLE;
                 }
                 PendingIntent pi = PendingIntent.getBroadcast(app, sessionId, status, flags);
+                // Before commit(): Android's answer can arrive right away
+                committedRelease = release;
+                committedAtMs = SystemClock.elapsedRealtime();
+                committedSessionId = sessionId;
                 session.commit(pi.getIntentSender());
                 committed = true;
                 LimeLog.info("SelfUpdater: session " + sessionId + " committed for build " + release.build);
@@ -536,6 +666,9 @@ public final class SelfUpdater {
                     session.close();
                 }
                 if (!committed && sessionId >= 0) {
+                    if (committedSessionId == sessionId) {
+                        committedSessionId = -1;
+                    }
                     // Discards the partial APK
                     try {
                         installer.abandonSession(sessionId);
@@ -546,13 +679,15 @@ public final class SelfUpdater {
             }
 
             final String finalError = error;
-            final boolean finalCommitted = committed;
+            final int finalSession = committed ? sessionId : -1;
             main.post(() -> {
                 ui.dismiss();
                 if (finalError != null) {
                     showError(activity, finalError);
-                } else if (finalCommitted) {
-                    Toast.makeText(app, R.string.updater_installing, Toast.LENGTH_LONG).show();
+                } else if (finalSession >= 0 && finalSession == committedSessionId &&
+                        finalSession != pendingSessionId) {
+                    // Not answered yet (it may already have asked to confirm, or failed)
+                    showInstalling(activity);
                 }
             });
         }, "SelfUpdater").start();
