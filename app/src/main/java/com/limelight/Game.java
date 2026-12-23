@@ -195,6 +195,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     public NvConnection conn;
     private SpinnerDialog spinner;
+    /** Extra line of the "connecting" window on the first try on this device, or "" */
+    private String connectingHint = "";
     private boolean displayedFailureDialog = false;
     private boolean connecting = false;
     public boolean connected = false;
@@ -414,8 +416,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_reconnecting_title),
                     getResources().getString(R.string.conn_reconnecting_msg), true);
         } else {
+            String firstTry = com.limelight.preferences.SessionStats.announceFirstTry(this);
+            if (firstTry != null) {
+                connectingHint = "\n\n" + firstTry;
+            }
             spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
-                    getResources().getString(R.string.conn_establishing_msg), true);
+                    getResources().getString(R.string.conn_establishing_msg) + connectingHint, true);
         }
 
         // Read the stream preferences
@@ -3655,7 +3661,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             @Override
             public void run() {
                 if (spinner != null) {
-                    spinner.setMessage(getResources().getString(R.string.conn_starting) + " " + stage);
+                    spinner.setMessage(getResources().getString(R.string.conn_starting) + " " + stage + connectingHint);
                 }
             }
         });
@@ -3714,7 +3720,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             if (!reconnecting) {
                 runOnUiThread(() -> {
                     if (spinner != null) {
-                        spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
+                        spinner.setMessage(getResources().getString(R.string.unlocking_or_starting) + connectingHint);
                     }
                 });
             }

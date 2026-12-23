@@ -127,38 +127,68 @@ public class SessionStatsTest {
         assertTrue(SessionStats.snoozeOver(h, mark));
     }
 
-    private static SessionStats.Session pc(int fps, int sent, int movingSec, float lost) {
+    private static boolean pcShort(int fps, int sent, int sentHigh, int movingSec, float lost) {
         SessionStats.Session s = s("latency", 9, sent);
         s.fps = fps;
         s.lostPercent = lost;
         s.flow.sentFps = sent;
+        s.flow.sentHighFps = sentHigh;
         s.flow.movingSec = movingSec;
+        return SessionStats.pcFallsShort(s);
+    }
+
+    @Test
+    public void pcFallsShortInOneShortSession() {
+        assertTrue(pcShort(120, 58, 61, 20, 0));
+        assertTrue(pcShort(60, 32, 40, 45, 0));
+        // Less clear: only with enough video
+        assertFalse(pcShort(120, 84, 88, 60, 0));
+        assertTrue(pcShort(120, 84, 88, 120, 0));
+        // A slow start (loading, intro) and then the game keeps up
+        assertFalse(pcShort(120, 60, 118, 60, 0));
+    }
+
+    @Test
+    public void pcDoesNotFallShortWithoutGrounds() {
+        assertFalse(pcShort(120, 100, 118, 600, 0));
+        // Mostly still picture, network loss, 30 fps asked, or no measure
+        assertFalse(pcShort(120, 58, 61, 19, 0));
+        assertFalse(pcShort(120, 58, 61, 600, 5));
+        assertFalse(pcShort(30, 15, 16, 600, 0));
+        assertFalse(pcShort(120, -1, -1, 0, 0));
+    }
+
+    private static SessionStats.Session first(int sent, int received, int shown, float hz, float lat) {
+        SessionStats.Session s = s("latency", lat, shown);
+        s.fps = 120;
+        s.displayHz = hz;
+        s.flow.movingSec = 25;
+        s.flow.sentFps = s.flow.sentHighFps = sent;
+        s.flow.receivedFps = received;
+        s.flow.shownFps = shown;
+        s.flow.pauses = 0;
         return s;
     }
 
-    private static int pcFps(SessionStats.Session... sessions) {
-        return SessionStats.decidePcFps(java.util.Arrays.asList(sessions));
-    }
-
     @Test
-    public void pcFpsNoticeAfterTwoLowSessions() {
-        assertEquals(58, pcFps(pc(120, 60, 600, 0), pc(120, 58, 600, 0)));
-        assertEquals(84, pcFps(pc(120, 85, 600, 0), pc(120, 84, 600, 0)));
-        // Other settings and sessions without the measure in between don't count
-        assertEquals(58, pcFps(pc(120, 60, 600, 0), pc(60, 60, 600, 0), pc(120, -1, 0, 0), pc(120, 58, 600, 0)));
-    }
-
-    @Test
-    public void noPcFpsNoticeWithoutGrounds() {
-        assertEquals(-1, pcFps());
-        assertEquals(-1, pcFps(pc(120, 58, 600, 0)));
-        assertEquals(-1, pcFps(pc(120, 118, 600, 0), pc(120, 58, 600, 0)));
-        assertEquals(-1, pcFps(pc(120, 58, 600, 0), pc(120, 100, 600, 0)));
-        // Mostly still picture, network loss, 30 fps, or sessions from older builds
-        assertEquals(-1, pcFps(pc(120, 58, 60, 0), pc(120, 58, 60, 0)));
-        assertEquals(-1, pcFps(pc(120, 58, 600, 5), pc(120, 58, 600, 5)));
-        assertEquals(-1, pcFps(pc(30, 15, 600, 0), pc(30, 15, 600, 0)));
-        assertEquals(-1, pcFps(pc(120, -1, 0, 0), pc(120, -1, 0, 0)));
+    public void firstTryAlwaysHasAnAnswer() {
+        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 117, 120, 7)));
+        // A 60 Hz TV that takes every frame, and a system that doesn't report what it shows
+        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 118, 60, 34)));
+        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 0, 120, 7)));
+        assertEquals(SessionStats.FirstTry.SLOW, SessionStats.firstTry(first(118, 118, 117, 120, 105)));
+        assertEquals(SessionStats.FirstTry.PC, SessionStats.firstTry(first(58, 58, 58, 120, 7)));
+        assertEquals(SessionStats.FirstTry.UNEVEN, SessionStats.firstTry(first(90, 90, 90, 120, 7)));
+        assertEquals(SessionStats.FirstTry.SCREEN, SessionStats.firstTry(first(118, 118, 60, 60, 11)));
+        assertEquals(SessionStats.FirstTry.DEVICE, SessionStats.firstTry(first(118, 116, 46, 120, 11)));
+        SessionStats.Session s = first(118, 110, 110, 120, 7);
+        s.flow.pauses = 3;
+        assertEquals(SessionStats.FirstTry.PAUSES, SessionStats.firstTry(s));
+        s.flow.pausesWithLoss = 3;
+        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        s.flow.movingSec = 19;
+        assertEquals(SessionStats.FirstTry.TOO_SHORT, SessionStats.firstTry(s));
+        assertEquals(SessionStats.FirstTry.TOO_SHORT, SessionStats.firstTry(new SessionStats.Session()));
     }
 
     private static SessionStats.Session hfr(float rx, float shown) {

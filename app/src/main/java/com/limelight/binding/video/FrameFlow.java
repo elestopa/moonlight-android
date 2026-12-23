@@ -21,8 +21,13 @@ import java.util.Locale;
  */
 public final class FrameFlow {
     private static final int FPS_MAX = 240;
-    /** Share of the bitrate's size per frame from which the picture counts as moving. */
-    static final float MOVING_SIZE_RATIO = 0.2f;
+    /** Seconds of moving picture needed to say anything, so that "play for 30 seconds" is enough. */
+    public static final int MIN_SECONDS = 20;
+    /**
+     * Share of the bitrate's size per frame from which the picture counts as moving. Low, because
+     * the repeats of a still picture are nearly empty, while a video or a calm game is not.
+     */
+    static final float MOVING_SIZE_RATIO = 0.05f;
     /** A gap this long between two frames is a visible stop. Hosts repeat a still picture more often. */
     static final int PAUSE_MS = 100;
     /** Longer than this is not a hitch: the app was left or the connection dropped. */
@@ -39,7 +44,7 @@ public final class FrameFlow {
     private final int[] sentHist = new int[FPS_MAX + 1];
     private final int[] receivedHist = new int[FPS_MAX + 1];
     private final int[] shownHist = new int[FPS_MAX + 1];
-    private float movingSec;
+    private float movingSec, totalSec;
     private int pauses, pausesWithLoss, longestPauseMs;
 
     public FrameFlow(int bitrateKbps, float fps) {
@@ -73,6 +78,9 @@ public final class FrameFlow {
 
     /** About once a second. shown: frames the system says it showed in that time. */
     void onWindow(float secs, int shown) {
+        synchronized (this) {
+            totalSec += secs;
+        }
         // Longer windows hold a pause, which is counted on its own
         if (secs > 0 && secs <= 2f && winReceived > 0 && winBytes >= movingBytesPerFrame * winReceived) {
             synchronized (this) {
@@ -94,9 +102,13 @@ public final class FrameFlow {
     synchronized Summary summary() {
         Summary s = new Summary();
         s.movingSec = Math.round(movingSec);
-        s.sentFps = Math.round(SessionStats.histPercentile(sentHist, 0.5f));
-        s.receivedLowFps = Math.round(SessionStats.histPercentile(receivedHist, 0.1f));
-        s.shownLowFps = Math.round(SessionStats.histPercentile(shownHist, 0.1f));
+        s.totalSec = Math.round(totalSec);
+        s.sentFps = Math.round(SessionStats.histPercentile(sentHist, 0.5f, MIN_SECONDS));
+        s.sentHighFps = Math.round(SessionStats.histPercentile(sentHist, 0.9f, MIN_SECONDS));
+        s.receivedFps = Math.round(SessionStats.histPercentile(receivedHist, 0.5f, MIN_SECONDS));
+        s.shownFps = Math.round(SessionStats.histPercentile(shownHist, 0.5f, MIN_SECONDS));
+        s.receivedLowFps = Math.round(SessionStats.histPercentile(receivedHist, 0.1f, MIN_SECONDS));
+        s.shownLowFps = Math.round(SessionStats.histPercentile(shownHist, 0.1f, MIN_SECONDS));
         if (s.receivedLowFps >= 0) {
             int min = 0;
             while (receivedHist[min] == 0) {
@@ -114,8 +126,12 @@ public final class FrameFlow {
     public static final class Summary {
         /** Seconds with a moving picture, the ones behind the fps below. */
         public int movingSec;
-        /** Median per second that the PC sent. */
-        public int sentFps = -1;
+        /** All the seconds measured, still picture included. */
+        public int totalSec;
+        /** Per second that the PC sent: median, and the start of the best 10 %. */
+        public int sentFps = -1, sentHighFps = -1;
+        /** Median per second received and shown (0 when the system doesn't report it). */
+        public int receivedFps = -1, shownFps = -1;
         /** Received: the worst second, and the limit of the worst 10 % of them. */
         public int receivedMinFps = -1, receivedLowFps = -1;
         /** Shown: the limit of the worst 10 %; 0 when the system doesn't report it. */
@@ -124,7 +140,8 @@ public final class FrameFlow {
         public int pauses = -1, pausesWithLoss, longestPauseMs;
 
         public JSONObject toJson() throws JSONException {
-            return new JSONObject().put("sec", movingSec).put("sent", sentFps)
+            return new JSONObject().put("sec", movingSec).put("total", totalSec).put("sent", sentFps).put("senthigh", sentHighFps)
+                    .put("rx", receivedFps).put("sh", shownFps)
                     .put("rxmin", receivedMinFps).put("rxlow", receivedLowFps).put("shlow", shownLowFps)
                     .put("pauses", pauses).put("ploss", pausesWithLoss).put("pmax", longestPauseMs);
         }
@@ -133,7 +150,11 @@ public final class FrameFlow {
             Summary s = new Summary();
             if (j != null) {
                 s.movingSec = j.optInt("sec");
+                s.totalSec = j.optInt("total");
                 s.sentFps = j.optInt("sent", -1);
+                s.sentHighFps = j.optInt("senthigh", -1);
+                s.receivedFps = j.optInt("rx", -1);
+                s.shownFps = j.optInt("sh", -1);
                 s.receivedMinFps = j.optInt("rxmin", -1);
                 s.receivedLowFps = j.optInt("rxlow", -1);
                 s.shownLowFps = j.optInt("shlow", -1);
@@ -149,12 +170,14 @@ public final class FrameFlow {
             StringBuilder sb = new StringBuilder();
             if (sentFps >= 0) {
                 sb.append(String.format(Locale.US,
-                        "moving picture (%d s): PC sent %d fps (median), received %d in the worst 10%% and %d in the worst second",
-                        movingSec, sentFps, receivedLowFps, receivedMinFps));
+                        "moving picture (%d of %d s): PC sent %d fps (median; %d in the best 10%%), received %d in the worst 10%% and %d in the worst second",
+                        movingSec, totalSec, sentFps, sentHighFps, receivedLowFps, receivedMinFps));
                 if (shownLowFps > 0) {
                     sb.append(", shown ").append(shownLowFps).append(" in the worst 10%");
                 }
                 sb.append("; ");
+            } else if (totalSec > 0) {
+                sb.append("moving picture: only ").append(movingSec).append(" of ").append(totalSec).append(" s; ");
             }
             if (pauses >= 0) {
                 sb.append(pauses).append(" pauses of ").append(PAUSE_MS).append(" ms or more");

@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class FrameFlowTest {
-    // 48 Mbps at 120 fps: 50,000 bytes per frame, moving from 10,000
+    // 48 Mbps at 120 fps: 50,000 bytes per frame, moving from 2,500
     private final FrameFlow flow = new FrameFlow(48000, 120);
     private long now = 1000;
 
@@ -56,7 +56,7 @@ public class FrameFlowTest {
         assertEquals(1, s.pauses);
         assertEquals(1, s.pausesWithLoss);
         assertEquals(330, s.longestPauseMs);
-        assertTrue(s.text(), s.text().contains("PC sent 100 fps (median), received 50 in the worst 10% and 20 in the worst second"));
+        assertTrue(s.text(), s.text().contains("PC sent 100 fps (median; 100 in the best 10%), received 50 in the worst 10% and 20 in the worst second"));
     }
 
     @Test

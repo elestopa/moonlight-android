@@ -37,8 +37,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### El aviso de bajar a 60 fps ya no sale en teles de 60 Hz que van bien
 - Con 120 fps en una tele de 60 Hz, como un Fire TV 4K Max, Diana proponía bajar a 60 aunque se mostraban todos los fotogramas, y así subía el retardo. Ahora solo lo propone si el aparato descarta parte de lo que llega del PC.
 
+### Primera prueba: te dice cómo va
+- La primera vez que juegas en un aparato, la ventana de conexión te propone jugar unos 30 segundos. Al salir te dice si va bien o de dónde viene el problema (red, PC, pantalla o aparato) y qué probar. Quien ya tenga partidas guardadas no lo ve; se repite con *Ajustes → Borrar las medidas guardadas*.
+
 ### Aviso si el PC envía pocos fps
-- Si en dos partidas seguidas el PC envía bastantes menos fps de los que pediste (por ejemplo, 58 de 120), Lunimbo te lo dice al terminar y te indica qué mirar en el PC: límite de fps, V-Sync, gráfica al máximo o Hz de la pantalla. No cuenta los ratos con la imagen quieta ni lo que se pierde en la red.
+- Si el PC envía bastantes menos fps de los que pediste (por ejemplo, 58 de 120), Lunimbo te lo dice al terminar la partida, aunque sea corta (desde unos 20 segundos con la imagen en movimiento), y te indica qué mirar en el PC: límite de fps, V-Sync, gráfica al máximo o Hz de la pantalla. No cuenta los ratos con la imagen quieta ni lo que se pierde en la red.
 - El informe añade los fps de los peores segundos y las pausas de 100 ms o más entre fotogramas, que la media esconde.
 
 ### Se ve qué versión tienes
