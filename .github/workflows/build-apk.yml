@@ -167,33 +167,46 @@ jobs:
             FLAGS="--prerelease --latest=false"
           else
             TITLE="Lunimbo ${BUILD}"
-            AVISO="Versión estable."
             FLAGS="--latest"
           fi
+          # "Descargar" goes first so the file to pick is seen without scrolling. The app reads
+          # "## Novedades" up to the next "## " heading, so it must stay the last section and
+          # nothing else may follow it.
           {
-            echo "## Novedades"
-            echo
-            cat release/novedades.md
-            echo
             echo "## Descargar"
             echo
-            echo "Lunimbo ${BUILD} · ${AVISO} Rama ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
-            echo
-            echo '- **Una sola APK para todo:** `lunimbo.apk` (móvil, tablet, Android TV, Google TV y Fire TV; 32 y 64 bits: usa 64 bits si el sistema lo permite).'
-            if [ "$CANAL" = "estable" ]; then
-              echo '- **TV y Fire TV:** en la app *Downloader* escribe el código **8141310** (o abre `aftv.news/8141310` en un navegador).'
+            if [ "$CANAL" = "pruebas" ]; then
+              echo "> ${AVISO}"
+              echo
             fi
-            echo '- `diana.apk`, `diana-tv.apk` y `diana-movil.apk` son copias idénticas de `lunimbo.apk`, para que las versiones antiguas se sigan actualizando solas.'
+            echo "**[⬇ lunimbo.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/diana-${BUILD}/lunimbo.apk)** · una sola APK para móvil, tablet, Android TV, Google TV y Fire TV."
             echo
-            echo 'Lunimbo es el nombre nuevo de **Diana** (paquete `com.limelight.lunimbo`, antes `com.limelight.noirdebug`). Se instala como app aparte y se trae tus PCs y ajustes; luego puedes desinstalar Diana.'
+            if [ "$CANAL" = "estable" ]; then
+              echo '- **En la tele:** en la app *Downloader* escribe **8141310** (baja siempre la última estable).'
+            fi
+            echo '- Los `diana*.apk` son el mismo archivo con el nombre antiguo, para que las Diana instaladas se actualicen solas. No hace falta bajarlos.'
+            echo '- **¿Vienes de Diana?** Lunimbo se trae tus PCs y ajustes al abrirlo; después puedes desinstalar Diana.'
+            echo
+            echo "<sub>Lunimbo ${BUILD} · rama ${GITHUB_REF_NAME} · commit ${GITHUB_SHA::7}</sub>"
             echo
             # The updater of the old com.limelight.noirdebug builds reads this marker
             # (utils.PackageMigration) and installs the release as the new app instead of failing.
             echo '<!-- diana-package: com.limelight.lunimbo -->'
+            echo
+            echo "## Novedades"
+            echo
+            cat release/novedades.md
           } > release/notes.md
           cat release/notes.md
           # shellcheck disable=SC2086
-          gh release create "diana-${BUILD}" release/lunimbo.apk release/diana.apk release/diana-tv.apk release/diana-movil.apk \
+          # The text after "#" is the label shown on the Releases page. Download URLs and the
+          # updater keep using the file name.
+          COPIA="(copia para Diana antiguas, no descargar)"
+          gh release create "diana-${BUILD}" \
+            "release/lunimbo.apk#⬇ lunimbo.apk (descarga este)" \
+            "release/diana.apk#diana.apk ${COPIA}" \
+            "release/diana-tv.apk#diana-tv.apk ${COPIA}" \
+            "release/diana-movil.apk#diana-movil.apk ${COPIA}" \
             --target "${GITHUB_SHA}" \
             --title "$TITLE" \
             --notes-file release/notes.md \
