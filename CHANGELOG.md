@@ -14,6 +14,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Snapdragon with Ultra Low Latency:** one setting was sent the wrong way round, which made the decoder wait and could leave some chips with no picture. Two others are gone too: one let the decoder drop frames silently, and the other could crash video on some models.
 - **MediaTek Fire TV with AV1:** some queue settings that could cause wrong colors are no longer sent. HEVC and H.264 don't change.
 
+### Settings
+- **Importing settings:** the app closed right after importing a file, although the settings were saved correctly. It no longer does.
+- **Codec test:** it now turns to landscape by itself and fills the screen.
+
 ### Diana is now called Lunimbo
 - Same project and same app, new name: "Diana" was already the name of Artemis's debug builds, which was confusing.
 - Android installs it as a separate app (package `com.limelight.lunimbo`). When you open it, it brings over your paired PCs and settings and offers to uninstall Diana.

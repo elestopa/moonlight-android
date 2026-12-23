@@ -90,7 +90,9 @@ public class StreamSettings extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 //        setTheme(R.style.AppTheme);
-        super.onCreate(savedInstanceState);
+        // Don't restore the fragments: SettingsFragment has no empty constructor, so recreating the
+        // activity (importing settings, process death) crashed. reloadSettings() adds a new one anyway.
+        super.onCreate(null);
 
         previousPrefs = PreferenceConfiguration.readPreferences(this);
 
@@ -894,8 +896,7 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_device_setup");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    // Reload Settings after "Use these" so the screen shows the new values. recreate() crashed:
-                    // SettingsFragment has no empty constructor to be restored with
+                    // Reload Settings after "Use these" so the screen shows the new values
                     DeviceSetup.show(requireActivity(), this::reloadSettings);
                     return true;
                 });
