@@ -34,6 +34,11 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 - **Una sola APK para todo:** `lunimbo.apk` vale para móvil, tablet, Android TV, Google TV y Fire TV (32 y 64 bits, también sistemas de 32 bits como el Fire TV 4K Max).
 - **TV, Google TV o Fire TV:** instala **Downloader**, permítele instalar apps y escribe el código **8141310**. Siempre baja la última versión.
 - **Móvil o tablet:** descarga [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) (o desde [Releases](https://github.com/elestopa/moonlight-android/releases/latest)).
+
+  <img src="store-assets/qr-lunimbo.png" width="200" alt="Código QR para descargar lunimbo.apk">
+
+  Escanéalo con la cámara del móvil para bajar la última versión.
+
 - **Actualizar:** Lunimbo avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Si vienes de Diana, mira la nota de abajo.
 - **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
 
