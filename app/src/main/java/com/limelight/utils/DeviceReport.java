@@ -25,6 +25,7 @@ import android.widget.Toast;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.binding.video.FrameFlow;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.SessionStats;
@@ -78,7 +79,8 @@ public final class DeviceReport {
                                        int width, int height, float fps, int bitrateKbps,
                                        boolean remote, int avgDecoderMs, int avgEndToEndMs,
                                        float framesLostPercent, long durationSec, String framePacing,
-                                       String network, int rttMs, int rttMaxMs, float rxFps, float shownFps) {
+                                       String network, int rttMs, int rttMaxMs, float rxFps, float shownFps,
+                                       FrameFlow.Summary flow) {
         try {
             JSONObject o = new JSONObject();
             o.put("codec", codec);
@@ -98,6 +100,7 @@ public final class DeviceReport {
             o.put("rttMaxMs", rttMaxMs);
             o.put("rxFps", rxFps);
             o.put("shownFps", shownFps);
+            o.put("flow", flow.toJson());
             o.put("appVersion", appVersion());
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putString(LAST_SESSION_KEY, o.toString()).apply();
@@ -374,6 +377,10 @@ public final class DeviceReport {
                         .append(last.optDouble("shownFps", -1) > 0 ?
                                 String.format(Locale.US, "%.1f shown", last.optDouble("shownFps")) : "shown unknown")
                         .append('\n');
+            }
+            String flow = FrameFlow.Summary.fromJson(last.optJSONObject("flow")).text();
+            if (!flow.isEmpty()) {
+                sb.append("- Smoothness: ").append(flow).append('\n');
             }
             sb.append("- Avg decoding latency: ").append(last.optInt("avgDecoderMs")).append(" ms")
                     .append(", from arrival to decoded: ").append(last.optInt("avgEndToEndMs")).append(" ms").append('\n');

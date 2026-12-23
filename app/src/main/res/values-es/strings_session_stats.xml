@@ -15,6 +15,8 @@
     <string name="session_advice_fps_title">Este aparato no llega a %1$d fps</string>
     <string name="session_advice_fps">En tus últimas partidas a %1$d fps llegaban del PC unos %2$d fps, pero la pantalla solo mostraba %3$d: el resto se descartaba en este aparato. A %4$d fps puede mostrarlos todos, y el bitrate automático se ajusta solo.\n\n¿Cambio a %4$d fps? Puedes volver a cambiarlo en Ajustes.</string>
     <string name="session_advice_fps_screen">En tus últimas partidas a %1$d fps la pantalla iba a %2$d Hz: llegaban del PC unos %3$d fps, pero solo se mostraban %4$d. Si tu móvil tiene la opción de 120 Hz en Ajustes de pantalla, actívala. Si no, a %5$d fps no pierdes nada, baja un poco el retardo y el bitrate automático se ajusta solo.\n\n¿Cambio a %5$d fps? Puedes volver a cambiarlo en Ajustes.</string>
+    <string name="session_pc_fps_title">El PC envía %1$d de %2$d fps</string>
+    <string name="session_pc_fps">Pediste %1$d fps, pero en tus últimas partidas, con la imagen en movimiento, el PC enviaba unos %2$d por segundo. Los que faltan no salieron del PC: no se perdieron en la red ni en este aparato.\n\nQué mirar en el PC:\n• El límite de fps y el V-Sync del juego.\n• La gráfica: si va al 95–100 %%, baja la calidad del juego o la resolución.\n• Los Hz de la pantalla que se transmite (también la virtual): deben llegar a %1$d Hz.\n\nSi el juego o el vídeo va a esos fps a propósito, no pasa nada.</string>
     <string name="session_advice_switch">Cambiar</string>
     <string name="session_advice_later">Ahora no</string>
     <string name="session_advice_never">No avisar más</string>

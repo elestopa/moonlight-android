@@ -529,6 +529,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private final int[] sessRxHist = new int[FPS_HIST_MAX + 1];
     private final int[] sessShownHist = new int[FPS_HIST_MAX + 1];
     private int winRxFrames;
+    // What the PC sends, the worst seconds and the pauses, for the report and the low-fps notice
+    private final FrameFlow frameFlow;
 
     private void noteRelease(long ptsUs, long nowNs) {
         synchronized (displayStatsLock) {
@@ -588,6 +590,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                     sessShownHist[Math.min(FPS_HIST_MAX, Math.round(dispFrames / secs))]++;
                 }
             }
+            // 0 seconds: the first window has no known start, so it is only cleared
+            frameFlow.onWindow(dispWindowStartNs != 0 ? (now - dispWindowStartNs) / 1e9f : 0f, dispFrames);
             winRxFrames = 0;
             dispWindowStartNs = now;
             dispFrames = 0;
@@ -864,6 +868,7 @@ this.prefs = prefs;
         this.activeWindowVideoStats = new VideoStats();
         this.lastWindowVideoStats = new VideoStats();
         this.globalVideoStats = new VideoStats();
+        this.frameFlow = new FrameFlow(prefs.bitrate, prefs.fps);
 
         avcDecoder = findAvcDecoder();
         if (avcDecoder != null) {
@@ -2788,7 +2793,9 @@ if (preferLowerDelays) {
             }
             sessRxLastNs = rxNs;
             winRxFrames++;
+            frameFlow.onFrame(lastFrameNumber == 0 ? 0 : frameNumber - lastFrameNumber - 1, receiveTimeMs);
         }
+        frameFlow.onData(decodeUnitLength);
 
         lastFrameNumber = frameNumber;
 
@@ -3222,6 +3229,11 @@ if (preferLowerDelays) {
         synchronized (displayStatsLock) {
             return com.limelight.preferences.SessionStats.histPercentile(sessShownHist, 0.9f);
         }
+    }
+
+    /** What the PC sent, the worst seconds and the pauses between frames, whole stream. */
+    public FrameFlow.Summary getSessionFrameFlow() {
+        return frameFlow.summary();
     }
 
     public float getFramesLostPercent() {

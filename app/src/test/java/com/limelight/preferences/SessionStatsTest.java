@@ -127,6 +127,40 @@ public class SessionStatsTest {
         assertTrue(SessionStats.snoozeOver(h, mark));
     }
 
+    private static SessionStats.Session pc(int fps, int sent, int movingSec, float lost) {
+        SessionStats.Session s = s("latency", 9, sent);
+        s.fps = fps;
+        s.lostPercent = lost;
+        s.flow.sentFps = sent;
+        s.flow.movingSec = movingSec;
+        return s;
+    }
+
+    private static int pcFps(SessionStats.Session... sessions) {
+        return SessionStats.decidePcFps(java.util.Arrays.asList(sessions));
+    }
+
+    @Test
+    public void pcFpsNoticeAfterTwoLowSessions() {
+        assertEquals(58, pcFps(pc(120, 60, 600, 0), pc(120, 58, 600, 0)));
+        assertEquals(84, pcFps(pc(120, 85, 600, 0), pc(120, 84, 600, 0)));
+        // Other settings and sessions without the measure in between don't count
+        assertEquals(58, pcFps(pc(120, 60, 600, 0), pc(60, 60, 600, 0), pc(120, -1, 0, 0), pc(120, 58, 600, 0)));
+    }
+
+    @Test
+    public void noPcFpsNoticeWithoutGrounds() {
+        assertEquals(-1, pcFps());
+        assertEquals(-1, pcFps(pc(120, 58, 600, 0)));
+        assertEquals(-1, pcFps(pc(120, 118, 600, 0), pc(120, 58, 600, 0)));
+        assertEquals(-1, pcFps(pc(120, 58, 600, 0), pc(120, 100, 600, 0)));
+        // Mostly still picture, network loss, 30 fps, or sessions from older builds
+        assertEquals(-1, pcFps(pc(120, 58, 60, 0), pc(120, 58, 60, 0)));
+        assertEquals(-1, pcFps(pc(120, 58, 600, 5), pc(120, 58, 600, 5)));
+        assertEquals(-1, pcFps(pc(30, 15, 600, 0), pc(30, 15, 600, 0)));
+        assertEquals(-1, pcFps(pc(120, -1, 0, 0), pc(120, -1, 0, 0)));
+    }
+
     private static SessionStats.Session hfr(float rx, float shown) {
         SessionStats.Session s = s("latency", 11, shown);
         s.resolution = "2712x1220";

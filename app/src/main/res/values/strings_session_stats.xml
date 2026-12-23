@@ -15,6 +15,8 @@
     <string name="session_advice_fps_title">This device can\'t keep up with %1$d fps</string>
     <string name="session_advice_fps">In your last sessions at %1$d fps about %2$d fps arrived from the PC, but the screen showed only %3$d: this device dropped the rest. At %4$d fps it can show them all, and the automatic bitrate adjusts on its own.\n\nSwitch to %4$d fps? You can change it back in Settings.</string>
     <string name="session_advice_fps_screen">In your last sessions at %1$d fps the screen was running at %2$d Hz: about %3$d fps arrived from the PC but only %4$d were shown. If your phone has a 120 Hz option in its display settings, turn it on. Otherwise, at %5$d fps nothing is lost, latency drops a little and the automatic bitrate adjusts on its own.\n\nSwitch to %5$d fps? You can change it back in Settings.</string>
+    <string name="session_pc_fps_title">The PC sends %1$d of %2$d fps</string>
+    <string name="session_pc_fps">You asked for %1$d fps, but in your last sessions, while the picture was moving, the PC sent about %2$d per second. The missing frames never left the PC: they were not lost on the network or on this device.\n\nWhat to check on the PC:\n• The game\'s fps limit and V-Sync.\n• The graphics card: if it is at 95–100%%, lower the game\'s quality or the resolution.\n• The refresh rate of the screen being streamed (also the virtual one): it must reach %1$d Hz.\n\nIf the game or video runs at that rate on purpose, all is well.</string>
     <string name="session_advice_switch">Switch</string>
     <string name="session_advice_later">Not now</string>
     <string name="session_advice_never">Don\'t warn again</string>

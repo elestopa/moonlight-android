@@ -1981,7 +1981,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
                         framePacingName(), com.limelight.preferences.SessionStats.networkType(this),
                         decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
-                        decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps());
+                        decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
+                        decoderRenderer.getSessionFrameFlow());
             }
 
             // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
@@ -2005,6 +2006,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.rxFps = decoderRenderer.getSessionReceivedFps();
                 s.peakRxFps = decoderRenderer.getSessionPeakReceivedFps();
                 s.peakShownFps = decoderRenderer.getSessionPeakDisplayedFps();
+                s.flow = decoderRenderer.getSessionFrameFlow();
                 try {
                     // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz)
                     s.displayHz = getWindowManager().getDefaultDisplay().getRefreshRate();

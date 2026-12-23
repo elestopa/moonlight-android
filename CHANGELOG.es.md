@@ -37,6 +37,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### El aviso de bajar a 60 fps ya no sale en teles de 60 Hz que van bien
 - Con 120 fps en una tele de 60 Hz, como un Fire TV 4K Max, Diana proponía bajar a 60 aunque se mostraban todos los fotogramas, y así subía el retardo. Ahora solo lo propone si el aparato descarta parte de lo que llega del PC.
 
+### Aviso si el PC envía pocos fps
+- Si en dos partidas seguidas el PC envía bastantes menos fps de los que pediste (por ejemplo, 58 de 120), Lunimbo te lo dice al terminar y te indica qué mirar en el PC: límite de fps, V-Sync, gráfica al máximo o Hz de la pantalla. No cuenta los ratos con la imagen quieta ni lo que se pierde en la red.
+- El informe añade los fps de los peores segundos y las pausas de 100 ms o más entre fotogramas, que la media esconde.
+
 ### Se ve qué versión tienes
 - *Ajustes → Otros → Versión* enseña el número de Diana, el mismo que sale en Releases (por ejemplo, «Diana 207 · 20.2.6 (57)»). Antes ponía lo mismo en todas las versiones. El informe también lo lleva.
 

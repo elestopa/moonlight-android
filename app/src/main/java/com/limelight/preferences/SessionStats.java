@@ -18,6 +18,7 @@ import com.limelight.utils.DeviceReport;
 import com.limelight.utils.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.binding.video.FrameFlow;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
 
@@ -50,6 +51,8 @@ public final class SessionStats {
     static final String ADVICE_PREF_STRING = "checkbox_session_advice";
     private static final String HISTORY_PREF = "diana_session_history_v1";
     private static final String PENDING_PREF = "diana_session_advice_pending";
+    /** "Don't warn again" of the notice about the PC's frame rate: only that one, not the other advice. */
+    private static final String PC_FPS_NEVER_PREF = "diana_pc_fps_notice_never";
     private static final String SNOOZE_PREF_PREFIX = "diana_session_advice_snooze:";
 
     /** Sessions shorter than this say little (connection tests, quick checks). */
@@ -89,6 +92,8 @@ public final class SessionStats {
         public String vsyncPresent = "";
         /** MediaCodec decoder name (e.g. c2.mtk.hevc.decoder); "" if unknown. */
         public String decoder = "";
+        /** What the PC sent, the worst seconds and the pauses; empty in older builds. */
+        public FrameFlow.Summary flow = new FrameFlow.Summary();
 
         /** Same video settings and the same kind of connection, so latencies can be compared. */
         boolean sameContext(Session o) {
@@ -105,7 +110,8 @@ public final class SessionStats {
                     .put("rtt", rttMs).put("rttmax", rttMaxMs)
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when)
                     .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
-                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder);
+                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder)
+                    .put("flow", flow.toJson());
         }
 
         static Session fromJson(JSONObject j) {
@@ -137,6 +143,7 @@ public final class SessionStats {
             s.asyncDecoder = j.optBoolean("async");
             s.vsyncPresent = j.optString("vsync");
             s.decoder = j.optString("decoder");
+            s.flow = FrameFlow.Summary.fromJson(j.optJSONObject("flow"));
             return s;
         }
     }
@@ -255,7 +262,7 @@ public final class SessionStats {
     /** Settings > "Forget the measurements": drops the history kept on this device. */
     static void clear(Context context) {
         PreferenceManager.getDefaultSharedPreferences(context).edit()
-                .remove(HISTORY_PREF).remove(PENDING_PREF).apply();
+                .remove(HISTORY_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).apply();
     }
 
     /** For "Send a report": the latest sessions, one line each, newest first. Only the date, not the time. */
@@ -278,13 +285,14 @@ public final class SessionStats {
                 String.format(Locale.US, "ull=%b mtk=%b tight=%b lfr=%b async=%b vsync=%s",
                         s.ull, s.mtkGame, s.tight, s.lfr, s.asyncDecoder,
                         s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent);
+        String flow = s.flow.text();
         return String.format(Locale.US,
                 "- %tF %s@%d %s %s, %.0f Mbps, %s%s, pacing %s: %.0f ms (decode %d), %.1f fps shown / %.1f received, " +
-                        "%.2f%% lost, screen %.0f Hz, network round trip %s, %d min [%s%s]",
+                        "%.2f%% lost, screen %.0f Hz, network round trip %s, %d min [%s%s]%s",
                 s.when, s.resolution, s.fps, s.codec, s.decoder, s.bitrateKbps / 1000f, s.network,
                 s.remote ? " (remote)" : "", s.pacing, s.latencyMs, s.decodeMs, s.shownFps, s.rxFps,
                 s.lostPercent, s.displayHz, rttText(s.rttMs, s.rttMaxMs), Math.round(s.durationSec / 60f),
-                settings, s.overlay ? " overlay" : "");
+                settings, s.overlay ? " overlay" : "", flow.isEmpty() ? "" : "; " + flow);
     }
 
     static int count(Context context) {
@@ -454,6 +462,43 @@ public final class SessionStats {
         return null;
     }
 
+    /** Moving picture needed in each session before its frame rate says something about the PC. */
+    static final int PC_FPS_MIN_MOVING_SEC = 120;
+    /** The PC falls clearly short: median sent per second below this share of the requested fps. */
+    static final float PC_FALLS_SHORT = 0.75f;
+    /** With more loss than this the network is the first thing to fix. */
+    static final float PC_FPS_MAX_LOST = 3f;
+
+    /**
+     * Whether the PC sent far fewer frames than requested in the last two sessions with the same
+     * resolution and frame rate. Seen in two reports of stutter at 120 fps: ~57 and ~85 arrived
+     * and the phone showed them all. Frames lost on the way count as sent and seconds with a still
+     * picture don't count ({@link FrameFlow}). A game capped on purpose looks the same, so the
+     * notice says so. Pure logic, unit tested.
+     *
+     * @return the fps the PC sent in the last session, or -1 if there is nothing to say
+     */
+    static int decidePcFps(List<Session> history) {
+        if (history.isEmpty()) {
+            return -1;
+        }
+        Session last = history.get(history.size() - 1);
+        int low = 0;
+        for (int i = history.size() - 1; i >= 0 && low < 2; i--) {
+            Session s = history.get(i);
+            if (s != last && (s.fps != last.fps || !s.resolution.equals(last.resolution)
+                    || s.flow.sentFps <= 0 || s.flow.movingSec < PC_FPS_MIN_MOVING_SEC)) {
+                continue;
+            }
+            if (s.fps < 60 || s.flow.sentFps <= 0 || s.flow.movingSec < PC_FPS_MIN_MOVING_SEC
+                    || s.lostPercent > PC_FPS_MAX_LOST || s.flow.sentFps >= s.fps * PC_FALLS_SHORT) {
+                return -1;
+            }
+            low++;
+        }
+        return low == 2 ? last.flow.sentFps : -1;
+    }
+
     /** q-quantile of a histogram with 1 fps bins; -1 with fewer than 30 samples. */
     public static float histPercentile(int[] hist, float q) {
         int n = 0;
@@ -546,13 +591,14 @@ public final class SessionStats {
             final Advice advice = decide(history, current,
                     PreferenceConfiguration.recommendedFramePacing(activity));
             if (advice == null) {
-                return maybeShowFpsAdvice(activity, prefs, history);
+                return maybeShowFpsAdvice(activity, prefs, history) ||
+                        maybeShowPcFpsNotice(activity, prefs, history);
             }
             // "Not now" stores the time of the newest session then. Times, not counts: the
             // history is capped, so a count would stop growing at MAX_HISTORY.
             final String snoozeKey = SNOOZE_PREF_PREFIX + advice.from + ">" + advice.to;
             if (!snoozeOver(history, readSnooze(prefs, snoozeKey))) {
-                return false;
+                return maybeShowPcFpsNotice(activity, prefs, history);
             }
             final long newest = history.get(history.size() - 1).when;
 
@@ -622,6 +668,34 @@ public final class SessionStats {
                         prefs.edit().putLong(snoozeKey, newest).apply())
                 .setNeutralButton(R.string.session_advice_never, (d, w) ->
                         prefs.edit().putBoolean(ADVICE_PREF_STRING, false).apply())
+                .create();
+        dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
+        dialog.show();
+        TvFocus.style(dialog);
+        return true;
+    }
+
+    /** Changes nothing: says that the missing fps come from the PC and what to look at there. */
+    private static boolean maybeShowPcFpsNotice(final Activity activity, final SharedPreferences prefs,
+                                             List<Session> history) {
+        int sent = decidePcFps(history);
+        if (sent < 0 || prefs.getBoolean(PC_FPS_NEVER_PREF, false)) {
+            return false;
+        }
+        Session last = history.get(history.size() - 1);
+        final String snoozeKey = SNOOZE_PREF_PREFIX + "pcfps:" + last.fps;
+        if (!snoozeOver(history, readSnooze(prefs, snoozeKey))) {
+            return false;
+        }
+        // It only informs, so once shown it counts as read, also if closed with Back
+        prefs.edit().putLong(snoozeKey, last.when).apply();
+        LimeLog.info("SessionStats: the PC sent " + sent + " of " + last.fps + " fps");
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(activity.getString(R.string.session_pc_fps_title, sent, last.fps))
+                .setMessage(activity.getString(R.string.session_pc_fps, last.fps, sent))
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.session_advice_never, (d, w) ->
+                        prefs.edit().putBoolean(PC_FPS_NEVER_PREF, true).apply())
                 .create();
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
