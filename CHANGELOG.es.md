@@ -6,26 +6,36 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Recomendar ajustes
+- **Mide tu aparato y te dice qué le va mejor:** entra en *Ajustes → Recomendar ajustes → Medir este aparato*. Reproduce un vídeo de prueba, sin usar el PC, y te propone resolución, fps y códec. Tarda entre medio minuto y 2 minutos.
+- **Comprueba si la pantalla llega de verdad a esos fps.** Si se queda en menos Hz de los que anuncia, te lo dice y mira si va bien a 90 fps antes de bajarte a 60.
+- **No cambia nada sin tu permiso,** y respeta el bitrate que hayas puesto a mano.
+- Reúne en un solo sitio las configuraciones ya preparadas (menos retardo, más fluidez, wifi flojo…), los ajustes recomendados y la prueba de códecs.
+
+### Vídeo
+- **Menor latencia:** ya no descarta fotogramas que aún servían. Puede reducir los tirones, sobre todo a 120 fps, sin añadir retardo.
+
+### Ajustes
+- **Más ordenados:** las sugerencias, las estadísticas y los informes están juntos en una sección nueva, *Tus partidas*. *Seguir jugando* y la dirección web para encender el PC por Internet también cambian de sitio. Las opciones que ya venían de Moonlight y Artemis siguen donde estaban.
+- **Exportar e importar en teles sin selector de archivos,** como las TCL con Google TV: antes daba un error y no se guardaba nada. Ahora la copia se guarda en la carpeta de Lunimbo y se importa desde ahí. Si desinstalas la app, esa copia se borra.
+- **LFR (experimental):** ahora avisa de que pone el ritmo en *Menor latencia* aunque tengas elegido otro.
+
+### Estadísticas e informes
+- **Fps mostrados:** el dato ya no da saltos falsos. Ahora se llama *Mostrados según Android*, porque es lo que dice el sistema y la pantalla puede ir a menos.
+- **Informes:** indican cuántos fotogramas llegaron, cuántos se enviaron a la pantalla y cuál fue el peor momento. Así se ve si los tirones vienen del aparato o de antes, es decir, del PC o la red.
+
+## Lunimbo 263 y anteriores (23 de diciembre de 2026)
+
 ### Estadísticas: te pregunta una vez
 - Tras la primera prueba, Lunimbo pregunta una sola vez si quieres enviar estadísticas anónimas. Es voluntario y, digas lo que digas, funciona igual. Son lo que más ayuda a que vaya mejor en tu aparato.
-
-### Vídeo: Menor latencia
-- **Fotogramas tirados de más:** con el ritmo en «Menor latencia», Lunimbo descartaba fotogramas que llegaban algo tarde aunque no hubiera otro más nuevo para mostrar. Ya no los descarta, sin añadir espera.
 
 ### Vídeo: ajustes de baja latencia por chip
 - **Cajas de TV con Amlogic y Android 14** (Xiaomi TV Stick 4K y TV Box S, onn 4K, Homatics y otras): en HEVC la imagen podía ir a saltos, a unos pocos fotogramas por segundo, aunque las estadísticas dijeran 60. Ahora no se usan ahí las opciones de baja latencia que lo provocan. Los Fire TV no cambian.
 - **Snapdragon con Latencia ultra baja:** se enviaba un ajuste al revés, que hacía esperar al decodificador y en algún chip podía dejar la pantalla sin imagen. También se quitan otros dos: uno que permitía descartar fotogramas sin avisar y otro que podía cerrar el vídeo en algunos modelos.
 - **Fire TV con MediaTek, en AV1:** ya no se envían unos ajustes de cola que podían dar colores incorrectos. HEVC y H.264 no cambian.
 
-### Estadísticas en pantalla
-- **«Mostrados en pantalla»** daba saltos falsos (79 y luego 45 con 62 recibidos) porque Android avisa de los fotogramas en tandas. Ahora usa la hora de cada fotograma, y las caídas reales se siguen viendo. Se llama «Mostrados según Android», porque es lo que dice el sistema: en alguna pantalla a 60 Hz puede decir 120.
-
 ### Ajustes
-- **Recomendar ajustes:** una sola entrada en Vídeo sustituye a «Configuraciones optimizadas», «Ajustes recomendados para este aparato» y «Probar los códecs». «Medir este aparato» reproduce un vídeo de prueba a 60, 90 o 120 fps y a 1080p, 1440p o 4K, según lo que uses, y dice qué resolución, fps y códec le van bien. No cambia nada hasta que lo aceptas, no sube la resolución y respeta el bitrate que hayas puesto a mano.
-- **Orden:** las opciones que añade Lunimbo, mejor colocadas. Las sugerencias, las estadísticas y los informes, en la sección nueva «Tus partidas»; «Seguir jugando», en Configuración de la interfaz; y la URL de encendido por Internet, en Configuración de servidor. Las opciones originales no cambian de sitio.
-- **LFR:** el texto explica que pone el ritmo en Menor latencia.
 - **Importar ajustes:** la app se cerraba justo después de importar un archivo, aunque los ajustes se guardaban bien. Ya no se cierra.
-- **Exportar ajustes en teles sin selector de archivos** (TCL y otras con Google TV): salía «No tienes ninguna aplicación que pueda hacer eso» y no se guardaba nada. Ahora se guardan en la carpeta de Lunimbo, e *Importar ajustes* los carga desde ahí.
 - **Prueba de códecs:** se pone sola en horizontal y a pantalla completa.
 
 ### Diana ahora se llama Lunimbo
