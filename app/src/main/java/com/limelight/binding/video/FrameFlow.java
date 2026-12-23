@@ -43,6 +43,8 @@ public final class FrameFlow {
     private int winReceived, winSent;
     private long winBytes;
     private long lastArrivalMs;
+    private int prevShown;
+    private float prevShownSecs;
 
     // Under the lock
     private final int[] sentHist = new int[FPS_MAX + 1];
@@ -50,6 +52,7 @@ public final class FrameFlow {
     private final int[] shownHist = new int[FPS_MAX + 1];
     private final int[] recentSent = new int[RECENT_SECONDS];
     private int movingWindows;
+    private long movingReceived, movingShown;
     private float movingSec, totalSec;
     private int pauses, pausesWithLoss, longestPauseMs;
 
@@ -82,7 +85,11 @@ public final class FrameFlow {
         winBytes += bytes;
     }
 
-    /** About once a second. shown: frames the system says it showed in that time. */
+    /**
+     * About once a second. shown: frames the system says it showed in that time. Some systems tell
+     * it in batches, so one second can say 79 and the next 45 with a steady 62 (Poco X6 Pro): each
+     * value is averaged with the previous second, and the session's figure uses the totals.
+     */
     void onWindow(float secs, int shown) {
         synchronized (this) {
             totalSec += secs;
@@ -93,10 +100,15 @@ public final class FrameFlow {
                 sentHist[bin(winSent / secs)]++;
                 recentSent[movingWindows++ % RECENT_SECONDS] = bin(winSent / secs);
                 receivedHist[bin(winReceived / secs)]++;
-                shownHist[bin(shown / secs)]++;
+                shownHist[bin((shown + prevShown) / (secs + prevShownSecs))]++;
+                movingReceived += winReceived;
+                movingShown += shown;
                 movingSec += secs;
             }
         }
+        boolean usable = secs > 0 && secs <= 2f;
+        prevShown = usable ? shown : 0;
+        prevShownSecs = usable ? secs : 0f;
         winReceived = 0;
         winSent = 0;
         winBytes = 0;
@@ -118,7 +130,9 @@ public final class FrameFlow {
             s.recentSentFps = recent[recent.length / 2];
         }
         s.receivedFps = Math.round(SessionStats.histPercentile(receivedHist, 0.5f, MIN_SECONDS));
-        s.shownFps = Math.round(SessionStats.histPercentile(shownHist, 0.5f, MIN_SECONDS));
+        if (s.receivedFps >= 0 && movingReceived > 0) {
+            s.shownFps = Math.round(s.receivedFps * Math.min(1f, (float) movingShown / movingReceived));
+        }
         s.receivedLowFps = Math.round(SessionStats.histPercentile(receivedHist, 0.1f, MIN_SECONDS));
         s.shownLowFps = Math.round(SessionStats.histPercentile(shownHist, 0.1f, MIN_SECONDS));
         if (s.receivedLowFps >= 0) {
@@ -144,7 +158,7 @@ public final class FrameFlow {
         public int sentFps = -1, sentHighFps = -1;
         /** Median of the last 30 moving seconds: the game itself, after menus and loading. */
         public int recentSentFps = -1;
-        /** Median per second received and shown (0 when the system doesn't report it). */
+        /** Received per second (median), and the share of it that was shown (0 when the system doesn't report it). */
         public int receivedFps = -1, shownFps = -1;
         /** Received: the worst second, and the limit of the worst 10 % of them. */
         public int receivedMinFps = -1, receivedLowFps = -1;

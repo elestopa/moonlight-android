@@ -11,12 +11,16 @@ public class FrameFlowTest {
     private long now = 1000;
 
     private void second(int frames, int bytes, int lostPerFrame) {
+        second(frames, bytes, lostPerFrame, frames);
+    }
+
+    private void second(int frames, int bytes, int lostPerFrame, int shown) {
         for (int i = 0; i < frames; i++) {
             now += 1000 / frames;
             flow.onFrame(lostPerFrame, now);
             flow.onData(bytes);
         }
-        flow.onWindow(1f, frames);
+        flow.onWindow(1f, shown);
     }
 
     @Test
@@ -66,6 +70,28 @@ public class FrameFlowTest {
         assertEquals(1, s.pausesWithLoss);
         assertEquals(330, s.longestPauseMs);
         assertTrue(s.text(), s.text().contains("PC sent 100 fps (median; 100 in the best 10%, 50 in the last 30 s), received 50 in the worst 10% and 20 in the worst second"));
+    }
+
+    @Test
+    public void shownFramesToldInBatches() {
+        // Poco X6 Pro: 62 fps arrive, "79 shown" one second and "45" the next
+        for (int i = 0; i < 20; i++) second(62, 30000, 0, i % 2 == 0 ? 45 : 79);
+        FrameFlow.Summary s = flow.summary();
+        assertEquals(62, s.shownFps);
+        assertEquals(62, s.shownLowFps);
+    }
+
+    @Test
+    public void framesReallyDroppedStillShow() {
+        for (int i = 0; i < 20; i++) second(118, 30000, 0, i % 2 == 0 ? 50 : 70);
+        assertEquals(60, flow.summary().shownFps);
+        FrameFlow silent = new FrameFlow(48000, 120); // the system doesn't report it
+        for (int i = 0; i < 20; i++) {
+            silent.onFrame(0, 0);
+            silent.onData(30000);
+            silent.onWindow(1f, 0);
+        }
+        assertEquals(0, silent.summary().shownFps);
     }
 
     @Test
