@@ -278,6 +278,7 @@
     <string name="summary_checkbox_small_icon_mode">Smaller box art in the app grid allows more apps to be visible on screen</string>
 
     <string name="category_host_settings">Host Settings</string>
+    <string name="category_my_sessions">Your sessions</string>
     <string name="title_checkbox_enable_sops">Optimize game settings</string>
     <string name="summary_checkbox_enable_sops">Allow GFE to modify game settings for optimal streaming</string>
     <string name="title_checkbox_host_audio">Play audio on PC</string>
@@ -703,7 +704,7 @@
     <string name="rename">Rename</string>
     <string name="save">Save</string>
     <string name="title_low_latency_frame_balance">LFR (Experimental)</string>
-    <string name="summary_low_latency_frame_balance">Minimizes delay by dropping queued frames. Can increase stutter: on MediaTek Dimensity it was worse than Ultra Low Latency alone.</string>
+    <string name="summary_low_latency_frame_balance">Minimizes delay by dropping queued frames. Sets frame pacing to Lowest latency even if another one is selected above, and can increase stutter: on MediaTek Dimensity it was worse than Ultra Low Latency alone.</string>
     <string name="category_perf_monitor_settings">Performance Monitor</string>
     <string name="title_checkbox_enable_async_decoder">Use async video decoder (experimental)</string>
     <string name="summary_checkbox_enable_async_decoder">Enable MediaCodec callback mode to reduce blocking on the app thread. Recommended on recent Snapdragon devices.</string>

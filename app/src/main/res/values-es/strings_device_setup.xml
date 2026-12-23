@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="title_device_setup">Ajustes recomendados para este aparato</string>
-    <string name="summary_device_setup">Muestra lo que Lunimbo ha detectado y los ajustes que usa aquí. Puedes volver a ellos si cambiaste algo.</string>
     <string name="device_setup_title_applied">Lunimbo está ajustada para este aparato</string>
     <string name="device_setup_title_recommended">Ajustes recomendados para este aparato</string>
     <string name="device_setup_detected">Detectado:</string>
@@ -9,7 +7,7 @@
     <string name="device_setup_recommended">Recomendado:</string>
     <string name="device_setup_now">ahora: %1$s</string>
     <string name="device_setup_ok">Vale</string>
-    <string name="device_setup_change">Cambiar</string>
+    <string name="device_setup_measure">Medir</string>
     <string name="device_setup_use">Usar estos</string>
     <string name="device_setup_keep">Dejar los míos</string>
     <string name="device_setup_video">Vídeo</string>
@@ -25,5 +23,5 @@
     <string name="device_setup_type_phone">móvil</string>
     <string name="device_setup_note_tv_4k">Para jugar por Internet, en la mayoría de teles va mejor 1080p que 4K: el chip no da para más.</string>
     <string name="device_setup_note_mtk_hdr">El HDR en teles MediaTek aún no está probado. Actívalo en Ajustes si quieres probarlo.</string>
-    <string name="device_setup_note_report">Puedes volver a ver esto en Ajustes.</string>
+    <string name="device_setup_note_report">Puedes medir el aparato cuando quieras en Ajustes &gt; Recomendar ajustes.</string>
 </resources>

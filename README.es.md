@@ -128,7 +128,7 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 - **La latencia de Internet se suma** a la de casa: no esperes los mismos números que en el [salón](#medido).
 - **El Wi‑Fi de donde estés** puede tener el mismo problema de TWT que se explica en [Red y router](#red-y-router-si-hay-tirones), y no siempre podrás cambiarlo.
 - **VPN:** WireGuard añade 1-2 ms. Si hay cortes raros, revisa el MTU (prueba con 1280).
-- **Encender el PC desde fuera:** lo fiable es *Ajustes → Otros → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `diana-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. También puede valer añadir el PC por DDNS o IP pública y reenviarle el puerto UDP 9 en el router, pero muchos routers olvidan el PC apagado a los pocos minutos.
+- **Encender el PC desde fuera:** lo fiable es *Ajustes → Configuración de servidor → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `diana-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. También puede valer añadir el PC por DDNS o IP pública y reenviarle el puerto UDP 9 en el router, pero muchos routers olvidan el PC apagado a los pocos minutos.
 
 [↑ Índice](#índice)
 
@@ -203,7 +203,7 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 
 **Para jugar**
 - Ajustes por juego: mantén pulsado un juego para cambiar su resolución, fps, bitrate, códec y ritmo de fotogramas.
-- Configuraciones optimizadas para tu aparato: ves lo que cambia antes de aplicarlo.
+- Recomendar ajustes: mide lo que aguanta tu aparato y ves lo que cambia antes de aplicarlo.
 - Lunimbo aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
@@ -226,15 +226,15 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ## Fallos o aparatos nuevos
 
-*Ajustes → Otros → Enviar un informe* (o el botón del bocadillo en la pantalla principal) envía un informe en dos pulsaciones, sin cuenta: ves el texto entero antes de enviarlo. También puedes abrirlo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). Si solo quieres contar qué tal te va, usa [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+*Ajustes → Tus partidas → Enviar un informe* (o el botón del bocadillo en la pantalla principal) envía un informe en dos pulsaciones, sin cuenta: ves el texto entero antes de enviarlo. También puedes abrirlo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). Si solo quieres contar qué tal te va, usa [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 
 ## Ayuda con los datos de tu aparato
 
 Con datos reales de cada modelo se pueden mejorar los ajustes recomendados. Es **siempre opcional** y no necesitas cuenta de GitHub ni de nada.
 
-1. **Activa las estadísticas:** *Ajustes → Otros → Enviar estadísticas anónimas para mejorar Lunimbo*.
+1. **Activa las estadísticas:** *Ajustes → Tus partidas → Enviar estadísticas anónimas para mejorar Lunimbo*.
 2. **Juega como siempre**, a ser posible 10 minutos o más.
-3. **Si algo va mal, envía un informe:** *Ajustes → Otros → Enviar un informe*, o el botón del bocadillo en la pantalla principal. Verás el texto entero antes de enviarlo y al final te da un código, por si quieres citarlo.
+3. **Si algo va mal, envía un informe:** *Ajustes → Tus partidas → Enviar un informe*, o el botón del bocadillo en la pantalla principal. Verás el texto entero antes de enviarlo y al final te da un código, por si quieres citarlo.
 
 Debajo tienes [qué se envía y qué no](#estadísticas-anónimas) en cada caso.
 
@@ -242,7 +242,7 @@ Debajo tienes [qué se envía y qué no](#estadísticas-anónimas) en cada caso.
 
 ## Estadísticas anónimas
 
-**Voluntarias y desmarcadas por defecto, y muy importantes para mejorar Lunimbo:** enseñan qué va bien y qué falla en cada modelo. Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactiva en *Ajustes → Otros*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
+**Voluntarias y desmarcadas por defecto, y muy importantes para mejorar Lunimbo:** enseñan qué va bien y qué falla en cada modelo. Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactiva en *Ajustes → Tus partidas*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
 
 **Los informes van aparte.** Solo se envían si pulsas *Enviar* después de ver el texto: modelo, ajustes, medidas de tus últimas partidas, el código corto del envío y, si algo falla, los errores de la app. Lunimbo quita IPs, nombres y direcciones de tus PC, correos y claves. No son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Lunimbo, y se borran a los 90 días.
 

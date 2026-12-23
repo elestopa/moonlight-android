@@ -128,7 +128,7 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 - **Internet latency adds on top** of the home latency: don't expect the same numbers as on the [couch](#measured).
 - **The Wi‑Fi where you are** may have the same TWT issue described in [Network and router](#network-and-router-if-it-stutters), and you can't always change it.
 - **VPN:** WireGuard adds 1-2 ms. If you get odd drops, check the MTU (try 1280).
-- **Waking the PC from outside home:** the reliable way is *Settings → Other → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `diana-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
+- **Waking the PC from outside home:** the reliable way is *Settings → Host Settings → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `diana-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
 
 [↑ Contents](#contents)
 
@@ -203,7 +203,7 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 
 **For playing**
 - Per-game settings: long-press a game to change its resolution, fps, bitrate, codec and frame pacing.
-- Optimized configurations for your device: you see what changes before applying it.
+- Recommend settings: measures what your device can do, and you see what changes before applying it.
 - Lunimbo learns from your sessions and suggests the fastest frame pacing.
 - Automatic reconnect after a short network drop, without going back to the menu.
 - Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
@@ -226,15 +226,15 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Bugs or new devices
 
-*Settings → Other → Send a report* (or the speech-bubble button on the main screen) sends a report in two presses, with no account: you see the whole text before it is sent. You can also open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+*Settings → Your sessions → Send a report* (or the speech-bubble button on the main screen) sends a report in two presses, with no account: you see the whole text before it is sent. You can also open one in [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). To just say how it runs for you, use [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 
 ## Help with data from your device
 
 Real data from each model helps improve the recommended settings. It is **always optional**, and you don't need a GitHub account or any other.
 
-1. **Turn on the stats:** *Settings → Other → Send anonymous stats to improve Lunimbo*.
+1. **Turn on the stats:** *Settings → Your sessions → Send anonymous stats to improve Lunimbo*.
 2. **Play as usual**, ideally for 10 minutes or more.
-3. **If something goes wrong, send a report:** *Settings → Other → Send a report*, or the speech-bubble button on the main screen. You see the whole text before sending it, and you get a code in case you want to mention it.
+3. **If something goes wrong, send a report:** *Settings → Your sessions → Send a report*, or the speech-bubble button on the main screen. You see the whole text before sending it, and you get a code in case you want to mention it.
 
 Below is [what is sent and what isn't](#anonymous-stats) in each case.
 
@@ -242,7 +242,7 @@ Below is [what is sent and what isn't](#anonymous-stats) in each case.
 
 ## Anonymous stats
 
-**Optional, unticked by default, and very important to improve Lunimbo:** they show what works and what fails on each model. If you tick the box, each session sends model, chip, versions, settings and measurements (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn it off in *Settings → Other*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
+**Optional, unticked by default, and very important to improve Lunimbo:** they show what works and what fails on each model. If you tick the box, each session sends model, chip, versions, settings and measurements (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn it off in *Settings → Your sessions*. Public summary on the [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) branch; receiver code in [`stats-server/`](stats-server/README.md).
 
 **Reports are separate.** They are only sent if you press *Send* after seeing the text: model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
 

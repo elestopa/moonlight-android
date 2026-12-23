@@ -36,7 +36,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="@string/title_codec_test"
+                android:text="@string/presets_measure"
                 android:textColor="#FFFFFF"
                 android:textSize="24sp" />
 
@@ -66,6 +66,15 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="@string/codec_test_start" />
+
+            <Button
+                android:id="@+id/codec_test_extra"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/codec_test_extra_120"
+                android:visibility="gone" />
 
             <Button
                 android:id="@+id/codec_test_close"

@@ -411,7 +411,7 @@ public class StreamSettings extends AppCompatActivity {
             if (homeContinue != null) {
                 if (!HomeScreenGames.isSupported(getActivity())) {
                     PreferenceCategory category =
-                            (PreferenceCategory) findPreference("category_settings_misc");
+                            (PreferenceCategory) findPreference("category_ui_settings");
                     category.removePreference(homeContinue);
                 }
                 else {
@@ -902,15 +902,6 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            _pref = findPreference("pref_device_setup");
-            if (_pref != null) {
-                _pref.setOnPreferenceClickListener(preference -> {
-                    // Reload Settings after "Use these" so the screen shows the new values
-                    DeviceSetup.show(requireActivity(), this::reloadSettings);
-                    return true;
-                });
-            }
-
             // Stats: suggestions from this device's own sessions, and opt-in anonymous sending
             _pref = findPreference(AnonymousStats.PREF_STRING);
             if (_pref != null) {
@@ -1023,15 +1014,8 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_optimized_presets");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    OptimizedPresetsDialog.show(requireActivity(), this::reloadSettings);
-                    return true;
-                });
-            }
-
-            _pref = findPreference("pref_codec_test");
-            if (_pref != null) {
-                _pref.setOnPreferenceClickListener(preference -> {
-                    startActivityForResult(new Intent(requireActivity(), CodecTestActivity.class), CODEC_TEST_CODE);
+                    OptimizedPresetsDialog.show(requireActivity(), this::reloadSettings, () ->
+                            startActivityForResult(new Intent(requireActivity(), CodecTestActivity.class), CODEC_TEST_CODE));
                     return true;
                 });
             }
@@ -1282,14 +1266,9 @@ public class StreamSettings extends AppCompatActivity {
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
             if (requestCode == CODEC_TEST_CODE) {
-                String codec = resultCode == Activity.RESULT_OK && data != null ?
-                        data.getStringExtra(CodecTestActivity.EXTRA_CODEC) : null;
-                ListPreference codecPref = findPreference(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING);
-                if (codec != null && codecPref != null) {
-                    // Through the preference so the list updates and the active profile is written
-                    codecPref.setValue(codec);
-                    Toast.makeText(getActivity(), getString(R.string.codec_test_applied, codecPref.getEntry()),
-                            Toast.LENGTH_LONG).show();
+                // The test already wrote the settings: show the new values
+                if (resultCode == Activity.RESULT_OK) {
+                    reloadSettings();
                 }
                 return;
             }

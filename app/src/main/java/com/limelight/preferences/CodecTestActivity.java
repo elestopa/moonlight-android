@@ -1,11 +1,11 @@
 package com.limelight.preferences;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.MediaCodecInfo;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -13,36 +13,43 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.preference.PreferenceManager;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.profiles.ProfilesManager;
+import com.limelight.profiles.SettingsProfile;
+import com.limelight.utils.DeviceClass;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * One-minute test of H.264, HEVC and AV1 on this device ({@link CodecBenchmark}). Shows the
- * measurements and, only if it is worth it, offers to change to the codec that worked best. Changes
- * nothing by itself.
+ * Settings > Recommend settings > Measure this device: plays a test video in the codecs, resolution
+ * and frame rates chosen by {@link DeviceAdvice}, then shows what was measured and what to change.
+ * Changes nothing unless the user accepts. It writes the settings itself because it can also be
+ * opened from the first start window.
  */
 public class CodecTestActivity extends AppCompatActivity implements SurfaceHolder.Callback {
-    public static final String EXTRA_CODEC = "codec"; // video_format_values
     private static final String PREFS = "codec_test";
     private static final String LAST_KEY = "last";
     private static final long LABEL_MS = 1500;
 
     private View panel;
     private TextView title, message, details;
-    private Button action, close;
+    private Button action, extra, close;
     private Surface surface;
     private Thread worker;
     private volatile boolean stop;
@@ -60,6 +67,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         message = findViewById(R.id.codec_test_message);
         details = findViewById(R.id.codec_test_details);
         action = findViewById(R.id.codec_test_action);
+        extra = findViewById(R.id.codec_test_extra);
         close = findViewById(R.id.codec_test_close);
         SurfaceView video = findViewById(R.id.codec_test_surface);
         video.getHolder().addCallback(this);
@@ -124,10 +132,6 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         }
     }
 
-    private static int testFps(PreferenceConfiguration config) {
-        return Math.max(30, Math.min(CodecBenchmark.MAX_FPS, Math.round(config.fps)));
-    }
-
     /**
      * The codec a stream would use with the current setting. In automatic, the usual choice of
      * MediaCodecDecoderRenderer: HEVC if its decoder is known to work well or for HDR, else H.264.
@@ -147,19 +151,35 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         }
     }
 
+    private static DeviceAdvice.Device describe(Context context, PreferenceConfiguration config) {
+        DeviceAdvice.Device d = new DeviceAdvice.Device();
+        boolean realtekTv = DeviceClass.isTv(context) && PreferenceConfiguration.isRealtekSoc();
+        d.width = config.width;
+        d.height = config.height;
+        d.fps = config.fps;
+        d.codec = codecInUse(config);
+        d.hdr = config.enableHdr;
+        d.screenHz = PreferenceConfiguration.getMaxDisplayRefreshRate(context);
+        d.screenHas90 = PreferenceConfiguration.hasRefreshRate(context, 90);
+        for (CodecBenchmark.Codec codec : CodecBenchmark.Codec.values()) {
+            if (MediaCodecHelper.findProbableSafeDecoder(codec.mime, -1) != null) {
+                d.decoders.add(codec);
+            }
+        }
+        d.avoidAv1 = DeviceClass.isFireTv(context);
+        d.avoidHevc1080 = realtekTv;
+        d.offer120 = DeviceClass.isFireTv(context);
+        return d;
+    }
+
     private void start() {
         final Surface target = surface;
         if (target == null || worker != null) {
             return;
         }
         final PreferenceConfiguration config = PreferenceConfiguration.readPreferences(this);
-        final int fps = testFps(config);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                target.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
-            } catch (Exception ignored) {
-            }
-        }
+        final DeviceAdvice.Device device = describe(this, config);
+        final DeviceAdvice advisor = new DeviceAdvice(device);
         action.setVisibility(View.GONE);
         close.setVisibility(View.GONE);
         message.setVisibility(View.GONE);
@@ -167,19 +187,26 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
 
         worker = new Thread(() -> {
             List<CodecBenchmark.Result> results = new ArrayList<>();
-            CodecBenchmark.Codec[] codecs = CodecBenchmark.Codec.values();
             try {
-                for (int i = 0; i < codecs.length && !stop; i++) {
-                    final String label = getString(R.string.codec_test_running, i + 1, codecs.length, codecs[i].label);
+                DeviceAdvice.Step step;
+                while (!stop && (step = advisor.next(results)) != null) {
+                    final String label = getString(R.string.codec_test_running, results.size() + 1,
+                            step.codec.label, step.size.label, step.fps);
                     runOnUiThread(() -> {
                         title.setText(label);
                         panel.setVisibility(View.VISIBLE);
                     });
+                    setFrameRate(target, step.fps);
                     Thread.sleep(LABEL_MS);
                     // Nothing over the video while it measures: drawing on top adds latency
                     runOnUiThread(() -> panel.setVisibility(View.GONE));
-                    results.add(CodecBenchmark.run(this, codecs[i], target, fps,
-                            config.enableUltraLowLatency, config.mtkCodec2GameMode, () -> stop));
+                    ScreenRateMeter screen = new ScreenRateMeter();
+                    screen.start();
+                    CodecBenchmark.Result result = CodecBenchmark.run(this, step.codec, step.size, target,
+                            step.fps, config.enableUltraLowLatency, config.mtkCodec2GameMode, () -> stop);
+                    result.screenHz = screen.stop();
+                    LimeLog.info("CodecTest: " + result.toLine());
+                    results.add(result);
                 }
             } catch (InterruptedException e) {
                 return;
@@ -187,96 +214,161 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                 LimeLog.warning("CodecTest: " + t);
             }
             if (!stop) {
-                save(getApplicationContext(), fps, results, config);
-                runOnUiThread(() -> show(results, config, fps));
+                DeviceAdvice.Advice advice = advisor.decide(results);
+                save(getApplicationContext(), results, config, advice);
+                runOnUiThread(() -> show(results, config, device, advice));
             }
         }, "CodecTest");
         worker.start();
     }
 
-    private void show(List<CodecBenchmark.Result> results, PreferenceConfiguration config, int fps) {
+    /** Asks the screen for its rate the same way a stream does (Game.surfaceCreated). */
+    private static void setFrameRate(Surface target, int fps) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                target.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
+                        Surface.CHANGE_FRAME_RATE_ALWAYS);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                target.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void show(List<CodecBenchmark.Result> results, PreferenceConfiguration config,
+                      DeviceAdvice.Device device, DeviceAdvice.Advice advice) {
         if (isFinishing()) {
             return;
         }
-        CodecBenchmark.Result best = CodecBenchmark.best(results);
-        CodecBenchmark.Codec inUse = codecInUse(config);
-        CodecBenchmark.Advice advice = CodecBenchmark.advice(results, inUse);
-        boolean keep = advice == CodecBenchmark.Advice.KEEP;
-        StringBuilder sb = new StringBuilder();
+        StringBuilder rows = new StringBuilder();
         for (CodecBenchmark.Result r : results) {
-            if (sb.length() > 0) {
-                sb.append('\n');
+            if (rows.length() > 0) {
+                rows.append('\n');
             }
-            if (!r.supported) {
-                sb.append(getString(R.string.codec_test_row_none, r.codec.label));
-            } else if (r.failed) {
-                sb.append(getString(R.string.codec_test_row_failed, r.codec.label));
+            if (!r.supported || r.failed) {
+                rows.append(getString(R.string.codec_test_row_failed, r.codec.label, r.size.label, r.fps));
+            } else if (r.holds()) {
+                rows.append(getString(R.string.codec_test_row_ok, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
             } else {
-                sb.append(getString(R.string.codec_test_row, r.codec.label, number(r.avgMs), number(r.p95Ms),
-                        r.shownFps > 0 ? number(r.shownFps) : "?", number(r.lostPercent())));
+                rows.append(getString(R.string.codec_test_row_short, r.codec.label, r.size.label, r.fps,
+                        r.decodedFps > 0 ? number(r.decodedFps) : "?", number(r.lostPercent())));
             }
         }
-        details.setText(sb);
-        details.setVisibility(View.VISIBLE);
+        details.setText(rows);
+        details.setVisibility(rows.length() > 0 ? View.VISIBLE : View.GONE);
 
-        StringBuilder text = new StringBuilder();
-        if (best == null) {
-            title.setText(R.string.codec_test_none_title);
-            text.append(getString(R.string.codec_test_none));
-        } else {
-            if (keep && best.lostPercent() <= CodecBenchmark.MAX_LOST_PERCENT) {
-                title.setText(getString(R.string.codec_test_keep_title, inUse.label));
-            } else {
-                title.setText(getString(R.string.codec_test_best, best.codec.label));
-            }
-            if (!keep) {
-                text.append(reason(advice, find(results, inUse), best, inUse)).append("\n\n");
-            }
-            text.append(getString(best.lostPercent() > CodecBenchmark.MAX_LOST_PERCENT
-                    ? R.string.codec_test_none_keeps_up : R.string.codec_test_explain, fps));
-            if (!keep && best.codec == CodecBenchmark.Codec.AV1) {
-                text.append(' ').append(getString(R.string.codec_test_av1_pc));
-            }
-            if (config.height > CodecBenchmark.HEIGHT || config.width > CodecBenchmark.WIDTH) {
-                text.append(' ').append(getString(R.string.codec_test_resolution));
-            }
+        List<String> text = new ArrayList<>();
+        boolean change = advice.verdict == DeviceAdvice.Verdict.CHANGE;
+        boolean worked = false;
+        for (CodecBenchmark.Result r : results) {
+            worked |= r.supported && !r.failed;
         }
-        message.setText(text);
+        if (!worked) {
+            title.setText(R.string.codec_test_none_title);
+            text.add(getString(R.string.codec_test_none));
+        } else {
+            switch (advice.verdict) {
+                case CHANGE:
+                    title.setText(R.string.codec_test_change_title);
+                    text.add(changes(config, advice));
+                    String why = reasons(device, advice);
+                    if (!why.isEmpty()) {
+                        text.add(why);
+                    }
+                    break;
+                case NOTHING_HOLDS:
+                    title.setText(R.string.codec_test_nothing_holds_title);
+                    text.add(getString(R.string.codec_test_nothing_holds));
+                    break;
+                case NOT_MEASURABLE:
+                    title.setText(R.string.codec_test_keep_title);
+                    text.add(getString(R.string.codec_test_not_measurable, device.codec.label));
+                    break;
+                default:
+                    title.setText(R.string.codec_test_keep_title);
+                    break;
+            }
+            if (advice.screenStayedAt > 0) {
+                text.add(advice.goodFps > DeviceAdvice.BASE_FPS && advice.goodFps < advice.screenTestedFps ?
+                        getString(R.string.codec_test_screen_other, advice.screenTestedFps,
+                                advice.screenStayedAt, Math.round(device.screenHz), advice.goodFps) :
+                        getString(R.string.codec_test_screen_lower, advice.screenTestedFps,
+                                advice.screenStayedAt, Math.round(device.screenHz)));
+            }
+            if (advice.extra120) {
+                text.add(getString(R.string.codec_test_extra_120_info));
+            }
+            text.add(getString(R.string.codec_test_explain));
+        }
+        message.setText(TextUtils.join("\n\n", text));
         message.setVisibility(View.VISIBLE);
 
-        if (best != null && keep) {
-            action.setText(R.string.codec_test_keep);
-            action.setOnClickListener(v -> finish());
+        if (change) {
+            action.setText(R.string.codec_test_use);
+            action.setOnClickListener(v -> finishWith(newValues(advice)));
             action.setVisibility(View.VISIBLE);
-        } else if (best != null) {
-            action.setText(getString(R.string.codec_test_use, best.codec.label));
-            action.setOnClickListener(v -> {
-                setResult(RESULT_OK, new Intent().putExtra(EXTRA_CODEC, best.codec.prefValue));
-                finish();
-            });
-            action.setVisibility(View.VISIBLE);
+        }
+        if (advice.extra120) {
+            extra.setOnClickListener(v -> finishWith(values120()));
+            extra.setVisibility(View.VISIBLE);
         }
         close.setText(R.string.codec_test_keep);
-        close.setVisibility(best != null && keep ? View.GONE : View.VISIBLE);
+        close.setVisibility(View.VISIBLE);
         panel.setVisibility(View.VISIBLE);
-        (best != null ? action : close).requestFocus();
+        (change ? action : close).requestFocus();
     }
 
-    private static CodecBenchmark.Result find(List<CodecBenchmark.Result> results, CodecBenchmark.Codec codec) {
-        for (CodecBenchmark.Result r : results) {
-            if (r.codec == codec) {
-                return r;
-            }
+    /** "now -> recommended", one line per setting that changes. */
+    private String changes(PreferenceConfiguration config, DeviceAdvice.Advice advice) {
+        StringBuilder sb = new StringBuilder();
+        if (advice.lower1080) {
+            sb.append(getString(R.string.codec_test_change, getString(R.string.title_resolution_list),
+                    DeviceSetup.resolutionLabel(config.width + "x" + config.height),
+                    CodecBenchmark.Size.P1080.label)).append('\n');
         }
-        return null;
+        if (advice.fps != 0) {
+            sb.append(getString(R.string.codec_test_change, getString(R.string.title_fps_list),
+                    config.fps == Math.round(config.fps) ? Integer.toString(Math.round(config.fps)) : number(config.fps),
+                    Integer.toString(advice.fps))).append('\n');
+        }
+        if (advice.codec != null) {
+            sb.append(getString(R.string.codec_test_change, getString(R.string.title_video_format),
+                    codecInUse(config).label, advice.codec.label)).append('\n');
+        }
+        if (advice.lower1080 || advice.fps != 0) {
+            sb.append(getString(bitrateIsManual(this) ? R.string.codec_test_bitrate_manual :
+                    R.string.codec_test_bitrate_auto));
+        }
+        return sb.toString().trim();
     }
 
-    /** Why changing is worth it, compared with the codec in use. */
-    private String reason(CodecBenchmark.Advice advice, CodecBenchmark.Result current,
-                          CodecBenchmark.Result best, CodecBenchmark.Codec inUse) {
+    private String reasons(DeviceAdvice.Device device, DeviceAdvice.Advice advice) {
+        List<String> why = new ArrayList<>();
+        if (advice.lower1080) {
+            why.add(getString(R.string.codec_test_why_resolution));
+        } else if (advice.fps > device.fps) {
+            why.add(getString(R.string.codec_test_why_more_fps, advice.fps));
+        } else if (advice.fps != 0) {
+            why.add(getString(advice.screenIsTheLimit ? R.string.codec_test_why_less_fps_screen :
+                    R.string.codec_test_why_less_fps, new DeviceAdvice(device).currentRate()));
+        }
+        if (advice.codec != null && !advice.lower1080) {
+            CodecBenchmark.Result best = CodecBenchmark.best(advice.results);
+            CodecBenchmark.Result current = DeviceAdvice.find(advice.results, device.codec, best.size, best.fps);
+            why.add(codecReason(advice.codecReason, current, best, device.codec));
+        }
+        if (advice.codec == CodecBenchmark.Codec.AV1) {
+            why.add(getString(R.string.codec_test_av1_pc));
+        }
+        return TextUtils.join(" ", why);
+    }
+
+    /** Why changing codec is worth it, compared with the one in use. */
+    private String codecReason(CodecBenchmark.Advice advice, CodecBenchmark.Result current,
+                               CodecBenchmark.Result best, CodecBenchmark.Codec inUse) {
         switch (advice) {
             case LOSES_FRAMES:
-                return getString(R.string.codec_test_why_loses, inUse.label, number(current.lostPercent()));
+                return getString(R.string.codec_test_why_loses, inUse.label, best.size.label, best.fps);
             case FEWER_FPS:
                 return getString(R.string.codec_test_why_fps, inUse.label, number(current.shownFps),
                         best.codec.label, number(best.shownFps));
@@ -288,24 +380,118 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         }
     }
 
+    // ---- Applying ----
+
+    private static Map<String, Object> newValues(DeviceAdvice.Advice advice) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        if (advice.lower1080) {
+            values.put(PreferenceConfiguration.RESOLUTION_PREF_STRING, OptimizedPresets.RES_1080P);
+        }
+        if (advice.fps != 0) {
+            values.put(PreferenceConfiguration.FPS_PREF_STRING, Integer.toString(advice.fps));
+        }
+        if (advice.codec != null) {
+            values.put(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING, advice.codec.prefValue);
+        }
+        return values;
+    }
+
+    private Map<String, Object> values120() {
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put(PreferenceConfiguration.RESOLUTION_PREF_STRING, OptimizedPresets.RES_1080P);
+        values.put(PreferenceConfiguration.FPS_PREF_STRING, "120");
+        values.put(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING, OptimizedPresets.HEVC);
+        values.put(PreferenceConfiguration.FRAME_PACING_PREF_STRING, OptimizedPresets.PACING_LATENCY);
+        if (PreferenceConfiguration.getMaxDisplayRefreshRate(this) < 118) {
+            // Without this, Settings goes back to 60 on a 60 Hz screen
+            values.put(PreferenceConfiguration.UNLOCK_FPS_STRING, true);
+        }
+        return values;
+    }
+
+    private void finishWith(Map<String, Object> values) {
+        apply(this, values);
+        Toast.makeText(this, R.string.codec_test_applied, Toast.LENGTH_LONG).show();
+        setResult(RESULT_OK);
+        finish();
+    }
+
+    /** Whether the user chose a bitrate, instead of the automatic one for the resolution and frame rate. */
+    private static boolean bitrateIsManual(Context context) {
+        SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
+        // Settings stores the automatic value when the resolution or the frame rate is changed there
+        return prefs.contains(PreferenceConfiguration.BITRATE_PREF_STRING) &&
+                prefs.getInt(PreferenceConfiguration.BITRATE_PREF_STRING, 0) !=
+                        PreferenceConfiguration.getDefaultBitrate(context);
+    }
+
+    /**
+     * Writes the values in the normal settings and, where the active profile has its own (they win
+     * over the normal ones), in the profile too. An automatic bitrate keeps being automatic.
+     */
+    private static void apply(Context context, Map<String, Object> values) {
+        boolean keepBitrate = bitrateIsManual(context);
+        SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(context).edit();
+        for (Map.Entry<String, Object> e : values.entrySet()) {
+            if (PreferenceConfiguration.FRAME_PACING_PREF_STRING.equals(e.getKey())) {
+                PreferenceConfiguration.putFramePacing(ed, (String) e.getValue());
+            } else if (e.getValue() instanceof Boolean) {
+                ed.putBoolean(e.getKey(), (Boolean) e.getValue());
+            } else {
+                ed.putString(e.getKey(), (String) e.getValue());
+            }
+        }
+        if (!keepBitrate) {
+            ed.remove(PreferenceConfiguration.BITRATE_PREF_STRING);
+        }
+        // commit(): Settings reloads right after and must read the new values
+        ed.commit();
+
+        ProfilesManager pm = ProfilesManager.getInstance();
+        SettingsProfile active = pm.getActive();
+        if (active != null && active.getOptions() != null) {
+            Map<String, Object> options = new LinkedHashMap<>(active.getOptions());
+            for (Map.Entry<String, Object> e : values.entrySet()) {
+                if (options.containsKey(e.getKey())) {
+                    options.put(e.getKey(), e.getValue());
+                }
+            }
+            if (!keepBitrate) {
+                options.remove(PreferenceConfiguration.BITRATE_PREF_STRING);
+            }
+            if (!options.equals(active.getOptions())) {
+                active.setOptions(options);
+                active.setModifiedUtc(System.currentTimeMillis());
+                pm.update(active);
+            }
+        }
+        LimeLog.info("CodecTest: applied " + values);
+    }
+
     private static String number(float v) {
         return String.format(Locale.getDefault(), v >= 100 ? "%.0f" : "%.1f", v);
     }
 
     // ---- For "Send a report" ----
 
-    private static void save(Context context, int fps, List<CodecBenchmark.Result> results,
-                             PreferenceConfiguration config) {
+    private static void save(Context context, List<CodecBenchmark.Result> results,
+                             PreferenceConfiguration config, DeviceAdvice.Advice advice) {
         StringBuilder sb = new StringBuilder("- ")
-                .append(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()))
-                .append(", 1080p at ").append(fps).append(" fps\n");
+                .append(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date())).append('\n');
         for (CodecBenchmark.Result r : results) {
             sb.append("- ").append(r.toLine()).append('\n');
         }
-        CodecBenchmark.Codec inUse = codecInUse(config);
-        sb.append("- In use: ").append(inUse.label)
+        sb.append("- In use: ").append(config.width).append('x').append(config.height)
+                .append(String.format(Locale.US, " @ %.0f fps, ", config.fps)).append(codecInUse(config).label)
                 .append(config.videoFormat == PreferenceConfiguration.FormatOption.AUTO ? " (automatic)" : "")
-                .append(", advice: ").append(CodecBenchmark.advice(results, inUse)).append('\n');
+                .append(". Advice: ").append(advice.verdict);
+        if (advice.verdict == DeviceAdvice.Verdict.CHANGE) {
+            sb.append(' ').append(newValues(advice));
+        }
+        if (advice.screenStayedAt > 0) {
+            sb.append(", the screen stayed at ").append(advice.screenStayedAt).append(" Hz");
+        }
+        sb.append('\n');
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit().putString(LAST_KEY, sb.toString()).apply();
     }

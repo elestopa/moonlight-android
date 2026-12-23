@@ -104,6 +104,7 @@
     <string name="title_checkbox_small_icon_mode">Usar iconos pequeños</string>
     <string name="summary_checkbox_small_icon_mode">Iconos más pequeños para que quepan más PCs y juegos en pantalla.</string>
     <string name="category_host_settings">Configuración de servidor</string>
+    <string name="category_my_sessions">Tus partidas</string>
     <string name="title_checkbox_enable_sops">Optimizar ajustes del juego (solo GFE)</string>
     <string name="summary_checkbox_enable_sops">Permite que GeForce Experience cambie los ajustes gráficos del juego para la transmisión. Apollo y Sunshine no lo usan.</string>
     <string name="title_checkbox_host_audio">Reproducir audio en PC</string>
@@ -668,7 +669,7 @@
     <string name="rename">Renombrar</string>
     <string name="save">Guardar</string>
     <string name="title_low_latency_frame_balance">LFR (experimental)</string>
-    <string name="summary_low_latency_frame_balance">Reduce el retardo descartando fotogramas en cola. Puede dar más tirones: en MediaTek Dimensity fue peor que solo Latencia ultrabaja.</string>
+    <string name="summary_low_latency_frame_balance">Reduce el retardo descartando fotogramas en cola. Pone el ritmo en Menor latencia aunque arriba tengas otro, y puede dar más tirones: en MediaTek Dimensity fue peor que solo Latencia ultrabaja.</string>
     <string name="category_perf_monitor_settings">Monitor de rendimiento</string>
     <string name="title_checkbox_enable_async_decoder">Decodificador asíncrono (experimental)</string>
     <string name="summary_checkbox_enable_async_decoder">Usa el modo callback de MediaCodec para bloquear menos el hilo de la app. Recomendado en Snapdragon recientes.</string>
