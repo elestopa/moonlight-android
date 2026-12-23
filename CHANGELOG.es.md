@@ -9,6 +9,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Estadísticas: te pregunta una vez
 - Tras la primera prueba, Lunimbo pregunta una sola vez si quieres enviar estadísticas anónimas. Es voluntario y, digas lo que digas, funciona igual. Son lo que más ayuda a que vaya mejor en tu aparato.
 
+### Vídeo: Menor latencia
+- **Fotogramas tirados de más:** con el ritmo en «Menor latencia», Lunimbo descartaba fotogramas que llegaban algo tarde aunque no hubiera otro más nuevo para mostrar. Ya no los descarta, sin añadir espera.
+
 ### Vídeo: ajustes de baja latencia por chip
 - **Cajas de TV con Amlogic y Android 14** (Xiaomi TV Stick 4K y TV Box S, onn 4K, Homatics y otras): en HEVC la imagen podía ir a saltos, a unos pocos fotogramas por segundo, aunque las estadísticas dijeran 60. Ahora no se usan ahí las opciones de baja latencia que lo provocan. Los Fire TV no cambian.
 - **Snapdragon con Latencia ultra baja:** se enviaba un ajuste al revés, que hacía esperar al decodificador y en algún chip podía dejar la pantalla sin imagen. También se quitan otros dos: uno que permitía descartar fotogramas sin avisar y otro que podía cerrar el vídeo en algunos modelos.

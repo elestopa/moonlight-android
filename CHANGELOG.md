@@ -9,6 +9,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Stats: asked once
 - After the first try, Lunimbo asks a single time whether you want to send anonymous stats. It’s optional and it works the same whatever you answer. They are what helps most to make it run better on your device.
 
+### Video: Lowest latency
+- **Too many dropped frames:** with frame pacing set to lowest latency, Lunimbo discarded frames that arrived a bit late even when there was no newer one to show. It no longer does, and no waiting was added.
+
 ### Video: low latency settings per chip
 - **Amlogic TV boxes with Android 14** (Xiaomi TV Stick 4K and TV Box S, onn 4K, Homatics and others): with HEVC the picture could stutter at a few frames per second even though the stats said 60. The low latency options that cause it are no longer used there. Fire TV doesn't change.
 - **Snapdragon with Ultra Low Latency:** one setting was sent the wrong way round, which made the decoder wait and could leave some chips with no picture. Two others are gone too: one let the decoder drop frames silently, and the other could crash video on some models.
