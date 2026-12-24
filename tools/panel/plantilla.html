@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Panel de Lunimbo</title>
+<style>
+:root { color-scheme: light dark; --bg:#f6f6f5; --card:#fff; --ink:#191919; --ink2:#666; --line:#e7e7e7; --bar:#257de0; }
+@media (prefers-color-scheme: dark) { :root { --bg:#101010; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --bar:#338ced; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
+h1 { font-size:26px; margin:0; } h2 { font-size:18px; margin:0 0 4px; }
+.sub { color:var(--ink2); margin:0 0 14px; font-size:14px; }
+section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-top:16px; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:18px; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.tile b { display:block; font-size:30px; line-height:1.2; font-weight:600; }
+.tile span { color:var(--ink2); font-size:13px; display:block; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th { text-align:left; color:var(--ink2); font-weight:500; }
+th, td { padding:6px 14px 6px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+.n { text-align:right; font-variant-numeric:tabular-nums; }
+svg { display:block; width:100%; height:auto; } svg text { fill:var(--ink2); font-size:12px; }
+svg .v { fill:var(--ink); }
+details { border-bottom:1px solid var(--line); padding:8px 0; } summary { cursor:pointer; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.45 Consolas, monospace; margin:10px 0; }
+.inf { margin-left:18px; } .aviso { border-left:4px solid #d9822b; } a { color:var(--bar); }
+</style>
+</head>
+<body><main id="m"></main>
+<script>
+const CRUDO = /*DATOS*/{};
+// Descargas acumuladas al final de cada día antes de que la rama estadisticas las guardase a diario
+const DIAS_ANTIGUOS = {"2026-12-17":41,"2026-12-18":59,"2026-12-21":120,"2026-12-22":184,"2026-12-23":240};
+const leer = k => { if (!(k in CRUDO)) return null;
+  try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(CRUDO[k]), c => c.charCodeAt(0)))); } catch { return null; } };
+const m = document.getElementById('m');
+// Todo el texto entra con textContent: lo que escribe la gente nunca se interpreta como HTML
+const el = (tag, txt, cls, padre) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; if (padre) padre.append(e); return e; };
+const seccion = (t, sub) => { const s = el('section', null, null, m); el('h2', t, null, s); if (sub) el('p', sub, 'sub', s); return s; };
+const num = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString('es-ES', { maximumFractionDigits: d, minimumFractionDigits: d });
+const dia = s => s ? s.slice(8, 10) + '-' + s.slice(5, 7) : '–';
+const local = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function tabla(padre, cab, filas, numericas = []) {
+  const t = el('table', null, null, el('div', null, 'scroll', padre)), h = el('tr', null, null, el('thead', null, null, t)), b = el('tbody', null, null, t);
+  cab.forEach((c, i) => el('th', c, numericas.includes(i) ? 'n' : '', h));
+  filas.forEach(f => { const r = el('tr', null, null, b); f.forEach((c, i) => el('td', c, numericas.includes(i) ? 'n' : '', r)); });
+}
+function barras(padre, puntos, nombre) {
+  const W = 1000, H = 190, base = 160, max = Math.max(1, ...puntos.map(p => p.v)), paso = W / puntos.length, ancho = Math.min(46, paso - 6);
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', nombre);
+  const p = (t, a, txt) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; s.append(e); return e; };
+  p('line', { x1: 0, x2: W, y1: base, y2: base, stroke: 'var(--line)' });
+  const cada = Math.ceil(puntos.length / 16);
+  puntos.forEach((q, i) => {
+    const cx = paso * i + paso / 2, h = q.v / max * 125, r = Math.min(4, h), x = cx - ancho / 2, y = base - h;
+    if (h) p('path', { d: `M${x} ${base}V${y + r}q0 ${-r} ${r} ${-r}H${x + ancho - r}q${r} 0 ${r} ${r}V${base}Z`, fill: 'var(--bar)' });
+    if (puntos.length <= 20) p('text', { x: cx, y: y - 7, 'text-anchor': 'middle', class: 'v' }, num(q.v));
+    if (i % cada === 0) p('text', { x: cx, y: base + 20, 'text-anchor': 'middle' }, q.t);
+    const zona = p('rect', { x: paso * i, y: 0, width: paso, height: H, fill: 'transparent' }), tt = document.createElementNS(ns, 'title');
+    tt.textContent = `${q.largo || q.t}: ${num(q.v)}`; zona.append(tt);
+  });
+  padre.append(s);
+}
+
+const releases = leer('releases') || [], repo = leer('repo'), prs = leer('prs'), guardado = leer('descargas') || {}, trafico = leer('trafico') || {},
+  resumen = leer('resumen'), visitas = leer('visitas'), informes = leer('informes'), errores = leer('errores') || [];
+const ahora = new Date(), hoy = local(ahora);
+
+// Descargas: lo guardado (incluye releases borradas) y lo que GitHub dice ahora; nunca bajan
+const rel = {};
+for (const [tag, r] of Object.entries(guardado.releases || {})) rel[tag] = { fecha: r.published_at, a: { ...r.assets } };
+for (const r of Array.isArray(releases) ? releases : []) {
+  const e = rel[r.tag_name] ||= { fecha: r.published_at, a: {} }; e.viva = r.prerelease ? 'Pruebas' : 'Estable';
+  for (const a of r.assets) e.a[a.name] = Math.max(a.download_count, e.a[a.name] || 0);
+}
+const suma = a => Object.values(a).reduce((x, y) => x + y, 0), n = t => +t.split('-').pop() || 0;
+const tags = Object.keys(rel).sort((a, b) => n(b) - n(a)), total = tags.reduce((t, k) => t + suma(rel[k].a), 0);
+const estable = tags.find(t => rel[t].viva === 'Estable');
+const dias = { ...DIAS_ANTIGUOS, ...(guardado.days || {}) }; dias[hoy] = Math.max(total, dias[hoy] || 0);
+const fechas = Object.keys(dias).sort(), activas = resumen?.active, semana = activas?.weeks?.at(-1), previa = activas?.weeks?.at(-2);
+const lista = informes?.lista?.reports, 
+  mio = i => i.tester || i.code === '8GSABV', ajenos = lista?.filter(i => !mio(i)), propias = leer('propias'); // 8GSABV: suyo, enviado sin la casilla
+
+el('h1', 'Panel de Lunimbo', null, m);
+el('p', 'Datos leídos el ' + ahora.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }) + '. Para actualizarlos, vuelve a abrir «Panel Lunimbo».', 'sub', m);
+if (errores.length) { const s = seccion('No se pudo leer todo', 'El resto del panel sí está al día.'); s.classList.add('aviso'); errores.forEach(e => el('div', e, null, s)); }
+
+const tiles = el('div', null, 'tiles', m), tile = (v, t, sub) => { const c = el('div', null, 'tile', tiles); el('span', t, null, c); el('b', v, null, c); el('span', sub, null, c); };
+tile(num(total), 'Descargas en total', 'con tus aparatos y las actualizaciones');
+if (estable) tile(num(suma(rel[estable].a)), 'Descargas de la Estable ' + n(estable), 'publicada el ' + dia(rel[estable].fecha));
+if (resumen) {
+  tile(semana ? num(semana.installs) : '0', 'Instalaciones activas', semana ? `semana del ${dia(semana.week_start)}` + (previa ? `; la anterior, ${previa.installs}` : '') : 'sin datos');
+  tile(num(resumen.total_sessions), 'Partidas de otras personas', `${resumen.total_models} modelos en ${resumen.days} días; tuyas, ${resumen.tester_sessions}`);
+}
+if (lista) tile(num(ajenos.length), 'Informes de otras personas', `de ${lista.length} recibidos en 90 días`);
+if (repo) tile(num(repo.stargazers_count), 'Estrellas en GitHub', `${num(repo.forks_count)} forks`);
+
+// Si faltan días en medio, la barra lo dice: junta las descargas de todos ellos
+const tramo = (a, b) => { const d = new Date(a + 'T12:00:00'); d.setDate(d.getDate() + 1); return local(d) === b ? dia(b) : dia(local(d)) + ' a ' + dia(b); };
+const sd = seccion('Descargas nuevas', 'Entre cada fecha y la anterior con datos. GitHub no distingue a una persona nueva de una actualización ni tus aparatos de los demás.');
+barras(sd, fechas.slice(1).map((f, i) => ({ t: tramo(fechas[i], f), largo: `del ${dia(fechas[i])} al ${dia(f)}`, v: Math.max(0, dias[f] - dias[fechas[i]]) })).slice(-30), 'Descargas nuevas por fecha');
+
+const sv = seccion('Descargas por versión', 'diana.apk y diana-tv.apk mantienen vivo el paso desde Diana y el código de Downloader.');
+const fila = t => { const a = rel[t].a, otros = suma(a) - (a['lunimbo.apk'] || 0) - (a['diana.apk'] || 0) - (a['diana-tv.apk'] || 0) - (a['diana-movil.apk'] || 0);
+  return [n(t), dia(rel[t].fecha), rel[t].viva || 'retirada', ...['lunimbo.apk', 'diana.apk', 'diana-tv.apk', 'diana-movil.apk'].map(k => num(a[k])), ...(otros ? [num(suma(a)) + ' *'] : [num(suma(a))])]; };
+const cabV = ['Versión', 'Publicada', 'Canal', 'lunimbo', 'diana', 'diana-tv', 'diana-movil', 'Total'];
+tabla(sv, cabV, tags.slice(0, 8).map(fila), [3, 4, 5, 6, 7]);
+if (tags.length > 8) { const d = el('details', null, null, sv); el('summary', `Ver las ${tags.length - 8} anteriores`, null, d); tabla(d, cabV, tags.slice(8).map(fila), [3, 4, 5, 6, 7]); }
+
+const TIPO = { phone: 'móvil', tablet: 'tablet', tv: 'TV', firetv: 'Fire TV' }, RED = { wifi: 'wifi', ethernet: 'cable', mobile: 'datos', other: 'otra' },
+  RITMO = { warp2: 'Warp 2', warp: 'Warp', latency: 'Menor latencia', balanced: 'Equilibrado', 'cap-fps': 'Equilibrado (alt.)', smoothness: 'Fluidez' }, TEMA = { good: 'va bien', stutter: 'tirones', latency: 'retardo', other: 'otro' };
+// Nombre legible de los modelos conocidos; el resto sale con el código que manda el aparato
+const NOMBRES = { 'Pixel XL': 'Poco X6 Pro', '2311DRK48G': 'Poco X6 Pro', '24095PCADG': 'Poco X7', 'Smart TV Pro': 'TCL G10', 'ELN2-W29': 'Honor Pad X9a',
+  'AFTKA': 'Fire TV 4K Max (1.ª gen.)', 'AFTKRT': 'Fire TV 4K Max (2.ª gen.)', 'TB132FU': 'Tablet Lenovo TB132FU' };
+const textos = Object.fromEntries((informes?.textos || []).map(t => [t.code, t]));
+const plural = (n, t) => `${n} ${t}${n === 1 ? '' : 's'}`;
+// Las partidas propias llegan una a una: medias por combinación de ajustes. -1 es «sin dato»
+const media = (f, c) => { const v = f.map(p => p[c]).filter(x => x != null && x >= 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+function agrupar(partidas) {
+  const g = {};
+  for (const p of partidas) (g[JSON.stringify([p.model, p.device_type, p.resolution, p.fps, p.codec, p.network, p.frame_pacing, p.perf_overlay])] ||= []).push(p);
+  return Object.values(g).map(f => ({ ...f[0], sessions: f.length, ...Object.fromEntries(['latency_ms', 'rx_fps', 'shown_fps', 'lost_pct'].map(c => [c, media(f, c)])) }));
+}
+// Un desplegable por aparato, con sus medidas por ajuste y sus informes
+function fichas(padre, grupos, inf, partidas = []) {
+  const ap = new Map(), de = m => ap.get(m) || ap.set(m, { g: [], i: [] }).get(m), n = a => a.g.reduce((t, x) => t + x.sessions, 0);
+  grupos.forEach(x => de(x.model).g.push(x)); inf.forEach(x => de(x.model).i.push(x));
+  [...ap].sort((a, b) => n(b[1]) - n(a[1]) || a[0].localeCompare(b[0])).forEach(([modelo, a]) => {
+    const d = el('details', null, null, padre), r = el('summary', null, null, d), nombre = NOMBRES[modelo], suyas = partidas.filter(p => p.model === modelo), tipo = (a.g[0] || a.i[0]).device_type;
+    el('b', nombre || modelo, null, r);
+    const datos = [TIPO[tipo] || tipo, n(a) ? plural(n(a), 'partida') : 'sin partidas en el resumen'];
+    if (a.i.length) datos.push(plural(a.i.length, 'informe'));
+    if (suyas.length) datos.push('última el ' + dia(suyas.map(p => p.day).sort().at(-1)), 'versión ' + Math.max(...suyas.map(p => p.app_build)));
+    r.append((nombre && !nombre.includes(modelo) ? ` (${modelo})` : '') + ' · ' + datos.join(' · '));
+    if (a.g.length) tabla(d, ['Vídeo', 'Códec', 'Ritmo', 'Red', 'Estad. en pantalla', 'Partidas', 'Latencia', 'FPS del PC', 'Mostrados', 'Perdidos'],
+      a.g.sort((x, y) => y.sessions - x.sessions).map(g => [`${g.resolution} a ${g.fps}`, g.codec, RITMO[g.frame_pacing] || g.frame_pacing, RED[g.network] || g.network, g.perf_overlay ? 'sí' : 'no',
+        num(g.sessions), g.latency_ms == null ? '–' : num(g.latency_ms, 1) + ' ms', num(g.rx_fps, 1), num(g.shown_fps, 1), num(g.lost_pct, 2) + ' %']), [5, 6, 7, 8, 9]);
+    a.i.forEach(i => { const f = el('details', null, 'inf', d); el('summary', `Informe ${i.code} · ${dia(i.day)} · versión ${i.app_build} · ${TEMA[i.topic] || i.topic}`, null, f);
+      el('pre', textos[i.code]?.text || 'Texto no descargado: solo se bajan los más recientes.', null, f); });
+  });
+  if (!ap.size) el('p', 'Sin datos.', null, padre);
+}
+const inf = lista || [];
+if (propias) {
+  const ps = propias.sessions.filter(p => p.model !== 'diag-claude'); // sondas de diagnóstico
+  fichas(seccion('Tus aparatos', `Los que tienen la casilla de pruebas: ${plural(ps.length, 'partida')} en ${propias.days} días. Pulsa uno para abrirlo.`), agrupar(ps), inf.filter(mio), ps);
+}
+if (resumen) {
+  const g = [...resumen.groups.map(x => ({ ...x, perf_overlay: 0 })), ...(resumen.groups_overlay || []).map(x => ({ ...x, perf_overlay: 1 }))];
+  fichas(seccion('Aparatos de otras personas', `Cubre ${g.reduce((t, x) => t + x.sessions, 0)} de ${resumen.total_sessions} partidas: solo combinaciones con 3 o más${resumen.groups_overlay ? '' : ' y sin las estadísticas en pantalla'}. Pocos fps mostrados puede ser una imagen quieta o un PC que manda menos.`), g, inf.filter(i => !mio(i)));
+}
+
+const vis = { ...(trafico.views || {}) }; (visitas?.views || []).forEach(v => vis[v.timestamp.slice(0, 10)] = v);
+const fv = Object.keys(vis).sort().slice(-14);
+if (fv.length) { const s = seccion('Visitas al repositorio', visitas ? 'Últimos días con datos de GitHub.' : `Guardadas hasta el ${dia(fv.at(-1))}: gh no está disponible.`);
+  barras(s, fv.map(f => ({ t: dia(f), v: vis[f].count })), 'Visitas por día'); }
+
+if (prs) { const s = seccion('Trabajo abierto', 'Cambios preparados que aún no están en una versión publicada.');
+  prs.forEach(p => { const d = el('div', null, null, s), a = el('a', `#${p.number} ${p.title}`, null, d); a.href = p.html_url; el('span', p.draft ? '  (borrador)' : '', null, d); });
+  if (!prs.length) el('p', 'No hay PR abiertos.', null, s); }
+</script></body></html>

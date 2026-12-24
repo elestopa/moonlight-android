@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Saves GitHub's download counts (and, with DIANA_TRAFFIC_TOKEN, the 14-day traffic) into the
 # "estadisticas" branch, merged with what was saved before (.github/scripts/github_stats.py).
-# Used by stats-summary.yml every Monday and by build-apk.yml before it deletes old releases.
+# Used by stats-summary.yml every day and by build-apk.yml before it deletes old releases.
 #
 # Needs: GH_TOKEN (the workflow's token, contents: write), GITHUB_REPOSITORY.
 # Optional: TRAFFIC_TOKEN, a token that can read the repo's traffic (Administration: read).
