@@ -56,6 +56,21 @@ def active(out, a):
         out.append("")
 
 
+def group_table(out, title, groups):
+    out.append(title)
+    out.append("")
+    out.append("| Modelo | Vídeo | Códec | Red | Ritmo | Partidas | Latencia | FPS del PC | FPS mostrados | Perdidos |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|")
+    for g in groups:
+        out.append(
+            f"| {g['model']} | {g['resolution']}@{g['fps']} | {g['codec']} "
+            f"| {NETWORK.get(g['network'], g['network'])} | {PACING.get(g['frame_pacing'], g['frame_pacing'])} "
+            f"| {g['sessions']} | {num(g['latency_ms'])} ms | {num(g.get('rx_fps'), '{:.1f}')} "
+            f"| {num(g['shown_fps'], '{:.1f}')} "
+            f"| {num(g['lost_pct'], '{:.2f}')} % |"
+        )
+
+
 def main(src, dst):
     with open(src, encoding="utf-8") as f:
         data = json.load(f)
@@ -69,7 +84,7 @@ def main(src, dst):
             best[key] = g
 
     out = []
-    out.append("# Estadísticas anónimas de Diana")
+    out.append("# Estadísticas anónimas de Lunimbo")
     out.append("")
     out.append(
         f"Resumen de los últimos {data.get('days', 90)} días, generado el {data.get('generated', '?')}: "
@@ -98,18 +113,7 @@ def main(src, dst):
                 f"| {num(g['shown_fps'], '{:.1f}')} | {num(g['lost_pct'], '{:.2f}')} % |"
             )
         out.append("")
-        out.append("## Todos los grupos")
-        out.append("")
-        out.append("| Modelo | Vídeo | Códec | Red | Ritmo | Partidas | Latencia | FPS del PC | FPS mostrados | Perdidos |")
-        out.append("|---|---|---|---|---|---|---|---|---|---|")
-        for g in groups:
-            out.append(
-                f"| {g['model']} | {g['resolution']}@{g['fps']} | {g['codec']} "
-                f"| {NETWORK.get(g['network'], g['network'])} | {PACING.get(g['frame_pacing'], g['frame_pacing'])} "
-                f"| {g['sessions']} | {num(g['latency_ms'])} ms | {num(g.get('rx_fps'), '{:.1f}')} "
-                f"| {num(g['shown_fps'], '{:.1f}')} "
-                f"| {num(g['lost_pct'], '{:.2f}')} % |"
-            )
+        group_table(out, "## Todos los grupos", groups)
         high = [g for g in groups if g["fps"] >= 90 and g.get("rx_fps")]
         if high:
             out.append("")
@@ -131,6 +135,10 @@ def main(src, dst):
                     f"| {num(g.get('display_hz_min'), '{:.0f}')} | {num(g.get('shown_rx_ratio'), '{:.2f}')} "
                     f"| {g.get('low_ratio_sessions', '-')} |"
                 )
+    overlay = data.get("groups_overlay")
+    if overlay:
+        out.append("")
+        group_table(out, "## Con las estadísticas en pantalla (suman algo de latencia)", overlay)
     out.append("")
     with open(dst, "w", encoding="utf-8") as f:
         f.write("\n".join(out))

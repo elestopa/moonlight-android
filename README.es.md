@@ -6,30 +6,34 @@ Lunimbo es una versión de Moonlight para Android centrada en dos cosas: **la me
 
 Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. Se instala aparte (paquete `com.limelight.lunimbo`), así que convive con Moonlight o Artemis.
 
-**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](https://github.com/elestopa/moonlight-android/issues/new/choose)
+**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](#fallos-informes-y-estadísticas)
 
 ## Índice
 
 1. [Instalar](#instalar)
 2. [Ajustes clave](#ajustes-clave)
-3. [120 fps en teles de 60 Hz](#120-fps-en-teles-de-60-hz)
-4. [En el PC: qué host usar](#en-el-pc-qué-host-usar)
-5. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
-6. [Jugar fuera de casa](#jugar-fuera-de-casa)
-7. [Atajos](#atajos)
-8. [Medido](#medido)
-9. [Novedades](#novedades)
-10. [Fallos o aparatos nuevos](#fallos-o-aparatos-nuevos)
-11. [Ayuda con los datos de tu aparato](#ayuda-con-los-datos-de-tu-aparato)
-12. [Estadísticas anónimas](#estadísticas-anónimas)
-13. [Créditos](#créditos)
-14. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
+3. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
+4. [Jugar fuera de casa](#jugar-fuera-de-casa)
+5. [120 fps en pantallas de 60 Hz](#120-fps-en-pantallas-de-60-hz)
+6. [Atajos](#atajos)
+7. [Medido](#medido)
+8. [Novedades](#novedades)
+9. [Fallos, informes y estadísticas](#fallos-informes-y-estadísticas)
+10. [Créditos](#créditos)
+11. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
 
-> **Lunimbo mejora con vuestros datos.** La hago por mi cuenta, sin ánimo de lucro, y solo puedo probarla en mis aparatos. Lo que de verdad necesito para seguir mejorándola son [estadísticas](#ayuda-con-los-datos-de-tu-aparato) de otros móviles y teles. Son voluntarias y anónimas, y [el resumen es público](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md). Si no quieres enviarlas, no pasa nada: Lunimbo funciona igual. Las donaciones van aparte: si cae alguna, gracias; si no, tan contento.
+> **Lunimbo mejora con vuestros datos.** La hago por mi cuenta, sin ánimo de lucro, y solo puedo probarla en mis aparatos. Si activas las [estadísticas anónimas](#fallos-informes-y-estadísticas) me ayudas a ajustarla para tu móvil o tu tele. Son voluntarias; sin ellas funciona igual.
 
 ---
 
 ## Instalar
+
+**Qué necesitas**
+
+- Android 5.0 o posterior.
+- En el PC, **[Apollo](https://github.com/ClassicOldSong/Apollo)** (recomendado): es con el que la pruebo, tiene pantalla virtual y gasta poca GPU. También funciona con [Sunshine](https://github.com/LizardByte/Sunshine), sin pantalla virtual, y con [Vibepollo](https://github.com/Nonary/Vibepollo), un fork de Apollo que en mi PC dio la misma latencia pero gastó más GPU.
+
+**Cómo instalarla**
 
 - **Una sola APK para todo:** `lunimbo.apk` vale para móvil, tablet, Android TV, Google TV y Fire TV (32 y 64 bits, también sistemas de 32 bits como el Fire TV 4K Max).
 - **TV, Google TV o Fire TV:** instala **Downloader**, permítele instalar apps y escribe el código **8141310**. Siempre baja la última versión.
@@ -39,10 +43,12 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 
   Escanéalo con la cámara del móvil para bajar la última versión.
 
-- **Actualizar:** Lunimbo avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Si vienes de Diana, mira la nota de abajo.
+- **Actualizar:** Lunimbo avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Deja el canal en **Estable** (viene así). El canal *Pruebas* es solo para quien quiera ayudar a probar arreglos antes de que salgan: puede fallar.
 - **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
 
 Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
+
+[↑ Índice](#índice)
 
 ---
 
@@ -51,49 +57,11 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
+- **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). No todos los aparatos pueden.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
 
 ¿Siguen los tirones? Casi siempre es el Wi‑Fi: mira [Red y router](#red-y-router-si-hay-tirones).
-
-[↑ Índice](#índice)
-
----
-
-## 120 fps en teles de 60 Hz
-
-Para PCs potentes. La tele sigue a 60 Hz, así que **no se ve más fluido: baja el retardo**, porque la imagen llega más reciente.
-
-| Dónde | Ajuste |
-|---|---|
-| Lunimbo | *Mostrar todas las opciones de fps* → **120 fps**, *Preferir la menor latencia posible* |
-| Apollo | *Virtual Desktop* (pantalla virtual) |
-| Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
-| Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
-
-- **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
-- **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
-- **El decodificador de la tele también tiene que poder.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz), a 1440p120 el decodificador no llega: el retardo sube a 230-300 ms. Ahí va bien 1440p a 60 en *Equilibrado*.
-- **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Lunimbo mantiene los fps con los que empezó.
-
-Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max con HEVC y *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
-
-| Lunimbo | Juego | Llegada → pantalla | GPU |
-|---|---|---|---|
-| 60 fps | límite 60 | ~60 ms | 82 % |
-| 60 fps | límite 120 | ~62 ms | 99 % |
-| **120 fps** | **límite 120 + FG 2x** | **~34 ms** | 97 % |
-
-En ese mismo Fire TV, con AV1 el retardo fue de 71 ms: usa HEVC. Es un solo equipo y un solo juego, y no incluye el retardo que añade FG. Pruébalo con el mando y quédate con lo que notes más directo.
-
-[↑ Índice](#índice)
-
----
-
-## En el PC: qué host usar
-
-- **Recomendado: [Apollo](https://github.com/ClassicOldSong/Apollo).** Es con el que uso y pruebo Lunimbo: tiene pantalla virtual y gasta poca GPU.
-- **Compatibles:** [Sunshine](https://github.com/LizardByte/Sunshine), sin pantalla virtual, y [Vibepollo](https://github.com/Nonary/Vibepollo), un fork de Apollo que en mi PC dio la misma latencia pero gastó más GPU.
 
 [↑ Índice](#índice)
 
@@ -128,7 +96,37 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 - **La latencia de Internet se suma** a la de casa: no esperes los mismos números que en el [salón](#medido).
 - **El Wi‑Fi de donde estés** puede tener el mismo problema de TWT que se explica en [Red y router](#red-y-router-si-hay-tirones), y no siempre podrás cambiarlo.
 - **VPN:** WireGuard añade 1-2 ms. Si hay cortes raros, revisa el MTU (prueba con 1280).
-- **Encender el PC desde fuera:** lo fiable es *Ajustes → Configuración de servidor → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `diana-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. También puede valer añadir el PC por DDNS o IP pública y reenviarle el puerto UDP 9 en el router, pero muchos routers olvidan el PC apagado a los pocos minutos.
+- **Encender el PC desde fuera:** lo fiable es *Ajustes → Configuración de servidor → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `lunimbo-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. También puede valer añadir el PC por DDNS o IP pública y reenviarle el puerto UDP 9 en el router, pero muchos routers olvidan el PC apagado a los pocos minutos.
+
+[↑ Índice](#índice)
+
+---
+
+## 120 fps en pantallas de 60 Hz
+
+Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue enseñando 60 imágenes por segundo, así que **no se ve más fluido: baja el retardo**, porque cada imagen llega más reciente. Hace falta un PC potente y un aparato que pueda decodificar 120 fps. **Pruébalo y, si aparecen tirones o sube el retardo, vuelve a 60.**
+
+| Dónde | Ajuste |
+|---|---|
+| Lunimbo | *Mostrar todas las opciones de fps* → **120 fps**, *Preferir la menor latencia posible* |
+| Apollo | *Virtual Desktop* (pantalla virtual) |
+| Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
+| Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
+
+- **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
+- **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
+- **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal tanto a 1080p120 como a 1440p120: el retardo sube a 230-300 ms y se pierden fotogramas. Ahí va bien 1440p a 60 en *Equilibrado*.
+- **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Lunimbo mantiene los fps con los que empezó.
+
+Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max con HEVC y *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
+
+| Lunimbo | Juego | Llegada → pantalla | GPU |
+|---|---|---|---|
+| 60 fps | límite 60 | ~60 ms | 82 % |
+| 60 fps | límite 120 | ~62 ms | 99 % |
+| **120 fps** | **límite 120 + FG 2x** | **~34 ms** | 97 % |
+
+En ese mismo Fire TV, con AV1 el retardo fue de 71 ms: usa HEVC. Es un solo equipo y un solo juego, y no incluye el retardo que añade FG. Pruébalo con el mando y quédate con lo que notes más directo.
 
 [↑ Índice](#índice)
 
@@ -159,20 +157,14 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 
 ## Medido
 
-| Aparato | Antes | Con Lunimbo |
-|---|---|---|
-| Fire TV 4K Max | ~105 ms | ~60 ms (menor latencia); [~34 ms a 120 fps](#120-fps-en-teles-de-60-hz) |
-| TV TCL (Realtek) | ~77 ms | ~54 ms (Equilibrado + sincronización) |
-| Móvil Dimensity | ~19 ms | ~8 ms |
-
-Los ajustes que dan estos números están en [Ajustes clave](#ajustes-clave).
+Latencias desde que llega la imagen hasta que sale en pantalla, sin contar el PC ni la red.
 
 ### Probados por el desarrollador
 
 | Aparato | Lo que mejor va | Resultado |
 |---|---|---|
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120 fps, menor latencia, latencia ultra baja | ~117 fps, 6-7 ms de decodificación |
-| Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120 fps, menor latencia, 28 Mbps | ~34 ms llegada → pantalla (con FG 2x) |
+| Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120 fps, menor latencia, 28 Mbps | [~34 ms llegada → pantalla](#120-fps-en-pantallas-de-60-hz) (con FG 2x) |
 | TV TCL G10 (Realtek) | HEVC 1440p a 60 fps, Equilibrado, 51 Mbps | ~55 ms llegada → pantalla |
 | Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms llegada → pantalla |
 
@@ -180,11 +172,11 @@ En la Honor, *menor latencia* baja a ~12 ms, pero con la pantalla a 60 Hz se sal
 
 ### Con datos de otras personas
 
-Sacados de las [estadísticas anónimas](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md), a 23 de diciembre de 2026. Son pocas partidas: tómalos como orientación.
+Sacados de las [estadísticas anónimas](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md), a 24 de diciembre de 2026 (el resumen de ese enlace se actualiza los lunes). Son pocas partidas: tómalos como orientación.
 
 | Aparato | Ajustes usados | Partidas | Llegada → pantalla |
 |---|---|---|---|
-| Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 y 120 fps, menor latencia | 17 | ~11 ms |
+| Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 y 120 fps, menor latencia | 19 | ~11 ms |
 | Lenovo Tab P11 Pro 2.ª gen. (Kompanio 1300T) | HEVC 1080p a 120 fps, menor latencia | 3 | ~6 ms |
 
 [↑ Índice](#índice)
@@ -199,12 +191,14 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 - Informes en dos pulsaciones desde la pantalla principal, sin cuenta y viendo el texto antes de enviarlo.
 - Latencia ultra baja activada en todos los aparatos cuyo decodificador la aprovecha, no solo en Dimensity.
 - Un solo bitrate en casa y fuera (ver [Jugar fuera de casa](#jugar-fuera-de-casa)).
-- Una sola APK para móvil, tablet, Android TV, Google TV y Fire TV.
+- La primera vez que juegas, al salir te dice si va bien o de dónde viene el problema (red, PC, pantalla o aparato).
+- Aviso si el PC envía menos fps de los que pide Lunimbo.
 
 **Para jugar**
 - Ajustes por juego: mantén pulsado un juego para cambiar su resolución, fps, bitrate, códec y ritmo de fotogramas.
 - Recomendar ajustes: mide lo que aguanta tu aparato y ves lo que cambia antes de aplicarlo.
 - Lunimbo aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
+- Prueba de códecs en 1 minuto, sin necesitar el PC: te dice si tu códec va bien o cuál va mejor.
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
 - Estadísticas en una sola línea y más ligeras.
@@ -214,9 +208,7 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 - Tus últimos 5 juegos en la pantalla de inicio, para abrirlos con un clic.
 - Menos tirones en TVs Realtek y prueba visual de rango completo.
 - El elemento seleccionado se marca en violeta, más fácil de ver.
-
-**Actualizaciones**
-- Desde la propia app, también con el mando de la TV, con canal *Estable* o *Pruebas*.
+- Actualizaciones desde la propia app, también con el mando.
 
 Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
@@ -224,27 +216,22 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 ---
 
-## Fallos o aparatos nuevos
+## Fallos, informes y estadísticas
 
-*Ajustes → Tus partidas → Enviar un informe* (o el botón del bocadillo en la pantalla principal) envía un informe en dos pulsaciones, sin cuenta: ves el texto entero antes de enviarlo. También puedes abrirlo en [Issues](https://github.com/elestopa/moonlight-android/issues/new/choose). Si solo quieres contar qué tal te va, usa [Discussions → Works on my device](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
+**¿Algo va mal?** *Ajustes → Tus partidas → Enviar un informe* (o el botón del bocadillo en la pantalla principal). Son dos pulsaciones, sin cuenta: ves el texto entero antes de enviarlo y al final te da un código.
 
-## Ayuda con los datos de tu aparato
+**¿Quieres contar qué tal te va o preguntar algo?** Usa [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device) (con cuenta de GitHub).
 
-Con datos reales de cada modelo se pueden mejorar los ajustes recomendados. Es **siempre opcional** y no necesitas cuenta de GitHub ni de nada.
+**¿Quieres ayudar a mejorarla?** Activa *Ajustes → Tus partidas → Enviar estadísticas anónimas para mejorar Lunimbo* y juega como siempre, a ser posible 10 minutos o más.
 
-1. **Activa las estadísticas:** *Ajustes → Tus partidas → Enviar estadísticas anónimas para mejorar Lunimbo*.
-2. **Juega como siempre**, a ser posible 10 minutos o más.
-3. **Si algo va mal, envía un informe:** *Ajustes → Tus partidas → Enviar un informe*, o el botón del bocadillo en la pantalla principal. Verás el texto entero antes de enviarlo y al final te da un código, por si quieres citarlo.
+Qué se envía en cada caso:
 
-Debajo tienes [qué se envía y qué no](#estadísticas-anónimas) en cada caso.
+- **Estadísticas** (voluntarias y desmarcadas por defecto): modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactivan en *Ajustes → Tus partidas*. El [resumen es público](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y el código del receptor está en [`stats-server/`](stats-server/README.md).
+- **Informes** (solo si pulsas *Enviar*): modelo, ajustes, medidas de tus últimas partidas, el código corto del envío y, si algo falla, los errores de la app. Lunimbo quita IPs, nombres y direcciones de tus PC, correos y claves. No son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Lunimbo, y se borran a los 90 días.
 
 [↑ Índice](#índice)
 
-## Estadísticas anónimas
-
-**Voluntarias y desmarcadas por defecto, y muy importantes para mejorar Lunimbo:** enseñan qué va bien y qué falla en cada modelo. Si marcas la casilla, se envían modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactiva en *Ajustes → Tus partidas*. Resumen público en la rama [`estadisticas`](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y código del receptor en [`stats-server/`](stats-server/README.md).
-
-**Los informes van aparte.** Solo se envían si pulsas *Enviar* después de ver el texto: modelo, ajustes, medidas de tus últimas partidas, el código corto del envío y, si algo falla, los errores de la app. Lunimbo quita IPs, nombres y direcciones de tus PC, correos y claves. No son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Lunimbo, y se borran a los 90 días.
+---
 
 ## Créditos
 
@@ -264,6 +251,8 @@ En el PC, Lunimbo funciona con [Apollo](https://github.com/ClassicOldSong/Apollo
 
 [↑ Índice](#índice)
 
+---
+
 ## Apoyar a Lunimbo
 
 ¡Hola! Soy elestopa. Empecé Lunimbo porque quería jugar desde mi PC en el móvil y en las teles con el menor retardo posible. Muchísimas gracias por usarla 💙
@@ -271,9 +260,9 @@ En el PC, Lunimbo funciona con [Apollo](https://github.com/ClassicOldSong/Apollo
 Lunimbo es gratis y **lo seguirá siendo siempre, con el código abierto (GPL v3)**: sin anuncios, sin funciones de pago, sin nada bloqueado. Si te apetece invitarme a un café, puedes hacerlo por [PayPal](https://paypal.me/elestopa). Es totalmente voluntario, y usarla y contarme qué tal te va ya ayuda un montón. Si las donaciones llegan a cubrir la cuenta de desarrollador de Google, subiré Lunimbo a Play Store.
 
 Con total transparencia:
-- **Cómo se hace Lunimbo:** no soy desarrollador de Android. La hago con ayuda de IA (Claude) y la pruebo en mis propios aparatos. Si ves algo mal en el código, [dímelo](https://github.com/elestopa/moonlight-android/issues/new/choose) y lo corrijo.
+- **Cómo se hace Lunimbo:** no soy desarrollador de Android. La hago con ayuda de IA (Claude) y la pruebo en mis propios aparatos. Si ves algo mal en el código, [dímelo](https://github.com/elestopa/moonlight-android/discussions) y lo corrijo.
 - **El dinero me llega a mí, elestopa, como persona.** Me ayuda a dedicarle más tiempo y a comprar aparatos de prueba. No va a los proyectos originales.
-- **Donar no te da nada extra:** ni funciones, ni prioridad, ni ventajas. Tampoco se cruza con las [estadísticas anónimas](#estadísticas-anónimas).
+- **Donar no te da nada extra:** ni funciones, ni prioridad, ni ventajas. Tampoco se cruza con las [estadísticas anónimas](#fallos-informes-y-estadísticas).
 
 **El mérito de la base es de otros.** Lunimbo es un fork no oficial y no existiría sin [Moonlight](https://github.com/moonlight-stream/moonlight-android), [Artemis](https://github.com/ClassicOldSong/moonlight-android), [Artemide](https://github.com/derflacco/moonlight-android), [Apollo](https://github.com/ClassicOldSong/Apollo) y [Sunshine](https://github.com/LizardByte/Sunshine). Apóyalos también: una estrella, un buen aviso de fallo o algo de código. En sus repos solo he visto que pida donaciones Sunshine, por [GitHub Sponsors](https://github.com/sponsors/LizardByte) y [Patreon](https://www.patreon.com/LizardByte).
 
