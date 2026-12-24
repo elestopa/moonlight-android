@@ -114,11 +114,12 @@ const TIPO = { phone: 'móvil', tablet: 'tablet', tv: 'TV', firetv: 'Fire TV' },
   RITMO = { warp2: 'Warp 2', warp: 'Warp', latency: 'Menor latencia', balanced: 'Equilibrado', 'cap-fps': 'Equilibrado (alt.)', smoothness: 'Fluidez' };
 if (resumen) {
   const s = seccion('Rendimiento en aparatos de otras personas', 'Medias de quien activó las estadísticas; solo grupos de 3 partidas o más. Pocos fps mostrados puede ser una imagen quieta o un PC que manda menos: compáralo con «FPS del PC».');
-  tabla(s, ['Aparato', 'Tipo', 'Vídeo', 'Códec', 'Red', 'Ritmo', 'Partidas', 'Latencia', 'FPS del PC', 'Mostrados', 'Perdidos'],
-    resumen.groups.map(g => [g.model, TIPO[g.device_type] || g.device_type, `${g.resolution}@${g.fps}`, g.codec, RED[g.network] || g.network, RITMO[g.frame_pacing] || g.frame_pacing,
-      num(g.sessions), num(g.latency_ms, 1) + ' ms', num(g.rx_fps, 1), num(g.shown_fps, 1), num(g.lost_pct, 2) + ' %']), [6, 7, 8, 9, 10]);
-  const en = resumen.groups.reduce((t, g) => t + g.sessions, 0);
-  el('p', `Esta tabla cubre ${en} de las ${resumen.total_sessions} partidas; el resto son combinaciones con menos de 3 o con las estadísticas en pantalla.`, 'sub', s);
+  const conPanel = resumen.groups_overlay || [], grupos = [...resumen.groups.map(g => ({ ...g, ov: 'no' })), ...conPanel.map(g => ({ ...g, ov: 'sí' }))].sort((a, b) => a.model.localeCompare(b.model) || b.sessions - a.sessions);
+  tabla(s, ['Aparato', 'Tipo', 'Vídeo', 'Códec', 'Red', 'Ritmo', 'Estadísticas en pantalla', 'Partidas', 'Latencia', 'FPS del PC', 'Mostrados', 'Perdidos'],
+    grupos.map(g => [g.model, TIPO[g.device_type] || g.device_type, `${g.resolution}@${g.fps}`, g.codec, RED[g.network] || g.network, RITMO[g.frame_pacing] || g.frame_pacing,
+      g.ov, num(g.sessions), num(g.latency_ms, 1) + ' ms', num(g.rx_fps, 1), num(g.shown_fps, 1), num(g.lost_pct, 2) + ' %']), [7, 8, 9, 10, 11]);
+  const en = grupos.reduce((t, g) => t + g.sessions, 0);
+  el('p', `Esta tabla cubre ${en} de las ${resumen.total_sessions} partidas; el resto son combinaciones con menos de 3` + (resumen.groups_overlay ? '.' : ' o con las estadísticas en pantalla.') + ' Dibujar las estadísticas suma algo de latencia: compara filas del mismo tipo.', 'sub', s);
 }
 
 if (lista) {

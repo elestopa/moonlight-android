@@ -295,8 +295,9 @@ async function activeInstalls(env) {
 }
 
 async function summary(env) {
-  // Only sessions without the on-screen stats: drawing them adds latency
-  const { results } = await env.DB.prepare(
+  // "groups" son las partidas sin las estadísticas en pantalla, porque dibujarlas suma latencia.
+  // Casi todo el mundo las lleva puestas, así que esas van aparte en "groups_overlay".
+  const groupsQuery = (overlay) => env.DB.prepare(
     `SELECT model, soc, device_type, resolution, fps, codec, network, frame_pacing,
             COUNT(*) AS sessions,
             ROUND(AVG(latency_ms), 1) AS latency_ms,
@@ -312,11 +313,13 @@ async function summary(env) {
             SUM(CASE WHEN rx_fps > 0 AND shown_fps > 0 AND shown_fps <= rx_fps * 0.8 THEN 1 ELSE 0 END) AS low_ratio_sessions,
             ROUND(AVG(lost_pct), 2) AS lost_pct
        FROM sessions
-      WHERE day >= date('now', '-90 days') AND perf_overlay = 0 AND tester = 0
+      WHERE day >= date('now', '-90 days') AND perf_overlay = ? AND tester = 0
       GROUP BY model, soc, device_type, resolution, fps, codec, network, frame_pacing
      HAVING COUNT(*) >= 3
       ORDER BY model, resolution, fps, codec, network, latency_ms`
-  ).all();
+  ).bind(overlay).all();
+  const { results } = await groupsQuery(0);
+  const { results: withOverlay } = await groupsQuery(1);
   const total = await env.DB.prepare(
     `SELECT COUNT(*) AS sessions, COUNT(DISTINCT model) AS models
        FROM sessions WHERE day >= date('now', '-90 days') AND tester = 0`
@@ -358,6 +361,7 @@ async function summary(env) {
     total_models: total ? total.models : 0,
     tester_sessions: testerSessions ? testerSessions.sessions : 0,
     groups: results,
+    groups_overlay: withOverlay,
     by_settings: bySettings,
     active,
   });
