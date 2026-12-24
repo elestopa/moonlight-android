@@ -172,7 +172,7 @@ Invoke-RestMethod -Method Post -Uri "$base/v1/session" -ContentType "application
 Invoke-RestMethod "$base/v1/summary"
 npx --yes wrangler@4 d1 execute diana-stats --remote --yes --command "DELETE FROM sessions WHERE app_version='prueba'"
 
-# 6. Decirle a Diana y al resumen semanal dónde está el receptor (variable del repo, no secreto)
+# 6. Decirle a Diana y al resumen diario dónde está el receptor (variable del repo, no secreto)
 gh variable set DIANA_STATS_URL --repo elestopa/moonlight-android --body "$base/v1/session"
 ```
 
@@ -185,12 +185,12 @@ Después:
   ajustes recomendados y en *Ajustes → Otros*. Las versiones anteriores no envían nada.
 - El primer resumen se puede lanzar a mano sin esperar a la noche:
   `gh workflow run stats-summary.yml --repo elestopa/moonlight-android` (o *Actions → Resumen
-  semanal de estadísticas → Run workflow*). Funciona una vez fusionado en `moonlight-noir`.
+  diario de estadísticas → Run workflow*). Funciona una vez fusionado en `moonlight-noir`.
 - Para compilar en el PC con la dirección: `gradlew assembleNonRoot_gameRelease -PdianaStatsUrl=https://.../v1/session`.
 
 ## Ver los datos
 
-- **Resumen semanal:** rama `estadisticas`, archivo `stats/resumen.md`.
+- **Resumen diario:** rama `estadisticas`, archivo `stats/resumen.md`.
 - **Resumen al momento** (medias por modelo y ajuste de los últimos 90 días, solo grupos con 3 partidas o más):
   abre `https://diana-stats.TU-SUBDOMINIO.workers.dev/v1/summary` en el navegador.
 - **Consultas a mano:**
