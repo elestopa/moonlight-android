@@ -1,4 +1,7 @@
 {
+ "days": {
+  "2026-12-24": 279
+ },
  "releases": {
   "diana-135": {
    "assets": {
@@ -249,10 +252,10 @@
   },
   "diana-293": {
    "assets": {
-    "diana-movil.apk": 0,
+    "diana-movil.apk": 1,
     "diana-tv.apk": 0,
     "diana.apk": 0,
-    "lunimbo.apk": 0
+    "lunimbo.apk": 1
    },
    "published_at": "2026-12-24T20:44:03Z",
    "seen": "2026-12-24"

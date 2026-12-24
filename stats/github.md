@@ -1,16 +1,16 @@
-# Diana en GitHub
+# Lunimbo en GitHub
 
-Descargas y visitas según GitHub, guardadas cada semana porque GitHub solo guarda 14 días de tráfico y borra los contadores al borrar una release. Incluye los aparatos del desarrollador y las actualizaciones desde la app. Sin datos personales: solo totales.
+Descargas y visitas según GitHub, guardadas cada día porque GitHub solo guarda 14 días de tráfico y borra los contadores al borrar una release. Incluye los aparatos del desarrollador y las actualizaciones desde la app. Sin datos personales: solo totales.
 
 Actualizado el 2026-12-24.
 
 ## Descargas
 
-**Total: 277** (84 de móvil, 93 de TV, 100 otras).
+**Total: 279** (85 de móvil, 93 de TV, 101 otras).
 
 | Versión | Publicada | Móvil | TV | Total |
 |---|---|---|---|---|
-| diana-293 | 2026-12-24 | 0 | 0 | 0 |
+| diana-293 | 2026-12-24 | 1 | 0 | 2 |
 | diana-267 | 2026-12-23 | 0 | 1 | 3 |
 | diana-263 | 2026-12-23 | 3 | 9 | 50 |
 | diana-260 | 2026-12-23 | 0 | 0 | 3 |
@@ -48,6 +48,7 @@ Los «únicos» son la suma de los únicos de cada día (una persona que vuelve 
 
 | Semana (lunes) | Visitas | Únicos | Clones |
 |---|---|---|---|
+| 2026-12-21 | 38 | 22 | 321 |
 | 2026-12-14 | 109 | 52 | 1829 |
 | 2026-12-07 | 45 | 35 | 557 |
 
@@ -55,7 +56,7 @@ Los «únicos» son la suma de los únicos de cada día (una persona que vuelve 
 
 | Origen | Visitas | Únicos |
 |---|---|---|
-| github.com | 30 | 20 |
+| github.com | 41 | 30 |
 | reddit.com | 11 | 9 |
+| xdaforums.com | 9 | 7 |
 | com.reddit.frontpage | 8 | 6 |
-| xdaforums.com | 5 | 4 |

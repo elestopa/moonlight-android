@@ -55,15 +55,29 @@
   "2026-12-20": {
    "count": 24,
    "uniques": 15
+  },
+  "2026-12-21": {
+   "count": 87,
+   "uniques": 26
+  },
+  "2026-12-22": {
+   "count": 234,
+   "uniques": 55
   }
  },
  "paths": {
   "2026-12-21": [
    {
-    "count": 75,
+    "count": 84,
     "path": "/elestopa/moonlight-android",
     "title": "Overview",
-    "uniques": 56
+    "uniques": 64
+   },
+   {
+    "count": 17,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-163",
+    "title": "/releases/tag/diana-163",
+    "uniques": 15
    },
    {
     "count": 14,
@@ -72,27 +86,27 @@
     "uniques": 9
    },
    {
-    "count": 13,
-    "path": "/elestopa/moonlight-android/releases/tag/diana-163",
-    "title": "/releases/tag/diana-163",
+    "count": 11,
+    "path": "/elestopa/moonlight-android/blob/moonlight-noir/README.es.md",
+    "title": "/blob/moonlight-noir/README.es.md",
     "uniques": 11
    },
    {
-    "count": 10,
-    "path": "/elestopa/moonlight-android/blob/moonlight-noir/README.es.md",
-    "title": "/blob/moonlight-noir/README.es.md",
-    "uniques": 10
-   },
-   {
-    "count": 7,
+    "count": 8,
     "path": "/elestopa/moonlight-android/releases",
     "title": "/releases",
-    "uniques": 6
+    "uniques": 7
    },
    {
     "count": 6,
     "path": "/elestopa/moonlight-android/releases/tag/diana-56",
     "title": "/releases/tag/diana-56",
+    "uniques": 4
+   },
+   {
+    "count": 4,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-193",
+    "title": "/releases/tag/diana-193",
     "uniques": 4
    },
    {
@@ -108,25 +122,19 @@
     "uniques": 2
    },
    {
-    "count": 2,
+    "count": 3,
     "path": "/elestopa/moonlight-android/discussions",
     "title": "/discussions",
-    "uniques": 2
-   },
-   {
-    "count": 2,
-    "path": "/elestopa/moonlight-android/pulls",
-    "title": "/pulls",
-    "uniques": 2
+    "uniques": 3
    }
   ]
  },
  "referrers": {
   "2026-12-21": [
    {
-    "count": 30,
+    "count": 41,
     "referrer": "github.com",
-    "uniques": 20
+    "uniques": 30
    },
    {
     "count": 11,
@@ -134,18 +142,18 @@
     "uniques": 9
    },
    {
+    "count": 9,
+    "referrer": "xdaforums.com",
+    "uniques": 7
+   },
+   {
     "count": 8,
     "referrer": "com.reddit.frontpage",
     "uniques": 6
-   },
-   {
-    "count": 5,
-    "referrer": "xdaforums.com",
-    "uniques": 4
    }
   ]
  },
- "updated": "2026-12-21",
+ "updated": "2026-12-24",
  "views": {
   "2026-12-07": {
    "count": 0,
@@ -202,6 +210,14 @@
   "2026-12-20": {
    "count": 14,
    "uniques": 7
+  },
+  "2026-12-21": {
+   "count": 20,
+   "uniques": 9
+  },
+  "2026-12-22": {
+   "count": 18,
+   "uniques": 13
   }
  }
 }
