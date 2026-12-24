@@ -1,9 +1,9 @@
 {
  "days": 90,
- "generated": "2026-12-21",
- "total_sessions": 40,
- "total_models": 5,
- "tester_sessions": 2,
+ "generated": "2026-12-24",
+ "total_sessions": 196,
+ "total_models": 12,
+ "tester_sessions": 98,
  "groups": [
   {
    "model": "24095PCADG",
@@ -25,6 +25,27 @@
    "shown_rx_ratio": null,
    "low_ratio_sessions": 0,
    "lost_pct": 1.46
+  },
+  {
+   "model": "24095PCADG",
+   "soc": "Mediatek MT6878",
+   "device_type": "phone",
+   "resolution": "2712x1220",
+   "fps": 60,
+   "codec": "HEVC",
+   "network": "wifi",
+   "frame_pacing": "latency",
+   "sessions": 8,
+   "latency_ms": 10.2,
+   "shown_fps": 27.7,
+   "rx_fps": null,
+   "decode_ms": 8.1,
+   "peak_rx_fps": null,
+   "peak_shown_fps": null,
+   "display_hz_min": null,
+   "shown_rx_ratio": null,
+   "low_ratio_sessions": 0,
+   "lost_pct": 0.35
   },
   {
    "model": "24095PCADG",
@@ -67,9 +88,52 @@
    "shown_rx_ratio": null,
    "low_ratio_sessions": 0,
    "lost_pct": 0.65
+  },
+  {
+   "model": "TB132FU",
+   "soc": "Mediatek MT8797Z/CNZA",
+   "device_type": "tablet",
+   "resolution": "1920x1080",
+   "fps": 120,
+   "codec": "HEVC",
+   "network": "wifi",
+   "frame_pacing": "latency",
+   "sessions": 3,
+   "latency_ms": 6.4,
+   "shown_fps": 118.3,
+   "rx_fps": 118.4,
+   "decode_ms": 5,
+   "peak_rx_fps": 120,
+   "peak_shown_fps": 120.3,
+   "display_hz_min": 120,
+   "shown_rx_ratio": 0.999,
+   "low_ratio_sessions": 0,
+   "lost_pct": 0
   }
  ],
- "by_settings": [],
+ "by_settings": [
+  {
+   "model": "TB132FU",
+   "soc": "Mediatek MT8797Z/CNZA",
+   "device_type": "tablet",
+   "codec": "HEVC",
+   "fps": 120,
+   "ull": 0,
+   "mtk_game": 0,
+   "tight": 0,
+   "lfr": 0,
+   "async_dec": 0,
+   "vsync_present": "auto",
+   "decoder": "c2.mtk.hevc.decoder",
+   "sessions": 3,
+   "latency_ms": 6.4,
+   "decode_ms": 5,
+   "shown_fps": 118.3,
+   "rx_fps": 118.4,
+   "shown_rx_ratio": 0.999,
+   "lost_pct": 0
+  }
+ ],
  "active": {
   "weeks": [
    {
@@ -79,14 +143,14 @@
    },
    {
     "week_start": "2026-12-21",
-    "installs": 1,
-    "daily_pings": 1
+    "installs": 16,
+    "daily_pings": 22
    }
   ],
   "months": [
    {
     "month": "2026-12",
-    "installs": 5
+    "installs": 18
    }
   ],
   "last_week": [
@@ -101,6 +165,6 @@
     "installs": 2
    }
   ],
-  "tester_pings_90_days": 9
+  "tester_pings_90_days": 22
  }
 }
