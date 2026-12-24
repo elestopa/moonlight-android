@@ -27,7 +27,7 @@ svg { display:block; width:100%; height:auto; } svg text { fill:var(--ink2); fon
 svg .v { fill:var(--ink); }
 details { border-bottom:1px solid var(--line); padding:8px 0; } summary { cursor:pointer; }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.45 Consolas, monospace; margin:10px 0; }
-.aviso { border-left:4px solid #d9822b; } a { color:var(--bar); }
+.inf { margin-left:18px; } .aviso { border-left:4px solid #d9822b; } a { color:var(--bar); }
 </style>
 </head>
 <body><main id="m"></main>
@@ -82,7 +82,8 @@ const tags = Object.keys(rel).sort((a, b) => n(b) - n(a)), total = tags.reduce((
 const estable = tags.find(t => rel[t].viva === 'Estable');
 const dias = { ...DIAS_ANTIGUOS, ...(guardado.days || {}) }; dias[hoy] = Math.max(total, dias[hoy] || 0);
 const fechas = Object.keys(dias).sort(), activas = resumen?.active, semana = activas?.weeks?.at(-1), previa = activas?.weeks?.at(-2);
-const lista = informes?.lista?.reports, ajenos = lista?.filter(i => !i.tester);
+const lista = informes?.lista?.reports, 
+  mio = i => i.tester || i.code === '8GSABV', ajenos = lista?.filter(i => !mio(i)), propias = leer('propias'); // 8GSABV: suyo, enviado sin la casilla
 
 el('h1', 'Panel de Lunimbo', null, m);
 el('p', 'Datos leídos el ' + ahora.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }) + '. Para actualizarlos, vuelve a abrir «Panel Lunimbo».', 'sub', m);
@@ -95,7 +96,7 @@ if (resumen) {
   tile(semana ? num(semana.installs) : '0', 'Instalaciones activas', semana ? `semana del ${dia(semana.week_start)}` + (previa ? `; la anterior, ${previa.installs}` : '') : 'sin datos');
   tile(num(resumen.total_sessions), 'Partidas de otras personas', `${resumen.total_models} modelos en ${resumen.days} días; tuyas, ${resumen.tester_sessions}`);
 }
-if (lista) tile(num(ajenos.length), 'Informes sin marca de pruebas', `de ${lista.length} recibidos en 90 días`);
+if (lista) tile(num(ajenos.length), 'Informes de otras personas', `de ${lista.length} recibidos en 90 días`);
 if (repo) tile(num(repo.stargazers_count), 'Estrellas en GitHub', `${num(repo.forks_count)} forks`);
 
 // Si faltan días en medio, la barra lo dice: junta las descargas de todos ellos
@@ -111,24 +112,46 @@ tabla(sv, cabV, tags.slice(0, 8).map(fila), [3, 4, 5, 6, 7]);
 if (tags.length > 8) { const d = el('details', null, null, sv); el('summary', `Ver las ${tags.length - 8} anteriores`, null, d); tabla(d, cabV, tags.slice(8).map(fila), [3, 4, 5, 6, 7]); }
 
 const TIPO = { phone: 'móvil', tablet: 'tablet', tv: 'TV', firetv: 'Fire TV' }, RED = { wifi: 'wifi', ethernet: 'cable', mobile: 'datos', other: 'otra' },
-  RITMO = { warp2: 'Warp 2', warp: 'Warp', latency: 'Menor latencia', balanced: 'Equilibrado', 'cap-fps': 'Equilibrado (alt.)', smoothness: 'Fluidez' };
-if (resumen) {
-  const s = seccion('Rendimiento en aparatos de otras personas', 'Medias de quien activó las estadísticas; solo grupos de 3 partidas o más. Pocos fps mostrados puede ser una imagen quieta o un PC que manda menos: compáralo con «FPS del PC».');
-  const conPanel = resumen.groups_overlay || [], grupos = [...resumen.groups.map(g => ({ ...g, ov: 'no' })), ...conPanel.map(g => ({ ...g, ov: 'sí' }))].sort((a, b) => a.model.localeCompare(b.model) || b.sessions - a.sessions);
-  tabla(s, ['Aparato', 'Tipo', 'Vídeo', 'Códec', 'Red', 'Ritmo', 'Estadísticas en pantalla', 'Partidas', 'Latencia', 'FPS del PC', 'Mostrados', 'Perdidos'],
-    grupos.map(g => [g.model, TIPO[g.device_type] || g.device_type, `${g.resolution}@${g.fps}`, g.codec, RED[g.network] || g.network, RITMO[g.frame_pacing] || g.frame_pacing,
-      g.ov, num(g.sessions), num(g.latency_ms, 1) + ' ms', num(g.rx_fps, 1), num(g.shown_fps, 1), num(g.lost_pct, 2) + ' %']), [7, 8, 9, 10, 11]);
-  const en = grupos.reduce((t, g) => t + g.sessions, 0);
-  el('p', `Esta tabla cubre ${en} de las ${resumen.total_sessions} partidas; el resto son combinaciones con menos de 3` + (resumen.groups_overlay ? '.' : ' o con las estadísticas en pantalla.') + ' Dibujar las estadísticas suma algo de latencia: compara filas del mismo tipo.', 'sub', s);
+  RITMO = { warp2: 'Warp 2', warp: 'Warp', latency: 'Menor latencia', balanced: 'Equilibrado', 'cap-fps': 'Equilibrado (alt.)', smoothness: 'Fluidez' }, TEMA = { good: 'va bien', stutter: 'tirones', latency: 'retardo', other: 'otro' };
+// Nombre legible de los modelos conocidos; el resto sale con el código que manda el aparato
+const NOMBRES = { 'Pixel XL': 'Poco X6 Pro', '2311DRK48G': 'Poco X6 Pro', '24095PCADG': 'Poco X7', 'Smart TV Pro': 'TCL G10', 'ELN2-W29': 'Honor Pad X9a',
+  'AFTKA': 'Fire TV 4K Max (1.ª gen.)', 'AFTKRT': 'Fire TV 4K Max (2.ª gen.)', 'TB132FU': 'Tablet Lenovo TB132FU' };
+const textos = Object.fromEntries((informes?.textos || []).map(t => [t.code, t]));
+const plural = (n, t) => `${n} ${t}${n === 1 ? '' : 's'}`;
+// Las partidas propias llegan una a una: medias por combinación de ajustes. -1 es «sin dato»
+const media = (f, c) => { const v = f.map(p => p[c]).filter(x => x != null && x >= 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+function agrupar(partidas) {
+  const g = {};
+  for (const p of partidas) (g[JSON.stringify([p.model, p.device_type, p.resolution, p.fps, p.codec, p.network, p.frame_pacing, p.perf_overlay])] ||= []).push(p);
+  return Object.values(g).map(f => ({ ...f[0], sessions: f.length, ...Object.fromEntries(['latency_ms', 'rx_fps', 'shown_fps', 'lost_pct'].map(c => [c, media(f, c)])) }));
 }
-
-if (lista) {
-  const s = seccion('Informes', '«Pruebas» son los aparatos con tu casilla marcada. Un informe sin marca puede ser tuyo si la casilla no estaba puesta. Pulsa uno para leerlo.');
-  const textos = Object.fromEntries((informes.textos || []).map(t => [t.code, t]));
-  lista.forEach(i => { const d = el('details', null, null, s);
-    el('summary', `${dia(i.day)} · ${i.code} · ${i.tester ? 'Pruebas' : 'Otra persona'} · ${i.model} · versión ${i.app_build} · ${i.topic}`, null, d);
-    el('pre', textos[i.code]?.text || 'Texto no descargado: solo se bajan los más recientes.', null, d); });
-  if (!lista.length) el('p', 'No hay informes.', null, s);
+// Un desplegable por aparato, con sus medidas por ajuste y sus informes
+function fichas(padre, grupos, inf, partidas = []) {
+  const ap = new Map(), de = m => ap.get(m) || ap.set(m, { g: [], i: [] }).get(m), n = a => a.g.reduce((t, x) => t + x.sessions, 0);
+  grupos.forEach(x => de(x.model).g.push(x)); inf.forEach(x => de(x.model).i.push(x));
+  [...ap].sort((a, b) => n(b[1]) - n(a[1]) || a[0].localeCompare(b[0])).forEach(([modelo, a]) => {
+    const d = el('details', null, null, padre), r = el('summary', null, null, d), nombre = NOMBRES[modelo], suyas = partidas.filter(p => p.model === modelo), tipo = (a.g[0] || a.i[0]).device_type;
+    el('b', nombre || modelo, null, r);
+    const datos = [TIPO[tipo] || tipo, n(a) ? plural(n(a), 'partida') : 'sin partidas en el resumen'];
+    if (a.i.length) datos.push(plural(a.i.length, 'informe'));
+    if (suyas.length) datos.push('última el ' + dia(suyas.map(p => p.day).sort().at(-1)), 'versión ' + Math.max(...suyas.map(p => p.app_build)));
+    r.append((nombre && !nombre.includes(modelo) ? ` (${modelo})` : '') + ' · ' + datos.join(' · '));
+    if (a.g.length) tabla(d, ['Vídeo', 'Códec', 'Ritmo', 'Red', 'Estad. en pantalla', 'Partidas', 'Latencia', 'FPS del PC', 'Mostrados', 'Perdidos'],
+      a.g.sort((x, y) => y.sessions - x.sessions).map(g => [`${g.resolution} a ${g.fps}`, g.codec, RITMO[g.frame_pacing] || g.frame_pacing, RED[g.network] || g.network, g.perf_overlay ? 'sí' : 'no',
+        num(g.sessions), g.latency_ms == null ? '–' : num(g.latency_ms, 1) + ' ms', num(g.rx_fps, 1), num(g.shown_fps, 1), num(g.lost_pct, 2) + ' %']), [5, 6, 7, 8, 9]);
+    a.i.forEach(i => { const f = el('details', null, 'inf', d); el('summary', `Informe ${i.code} · ${dia(i.day)} · versión ${i.app_build} · ${TEMA[i.topic] || i.topic}`, null, f);
+      el('pre', textos[i.code]?.text || 'Texto no descargado: solo se bajan los más recientes.', null, f); });
+  });
+  if (!ap.size) el('p', 'Sin datos.', null, padre);
+}
+const inf = lista || [];
+if (propias) {
+  const ps = propias.sessions.filter(p => p.model !== 'diag-claude'); // sondas de diagnóstico
+  fichas(seccion('Tus aparatos', `Los que tienen la casilla de pruebas: ${plural(ps.length, 'partida')} en ${propias.days} días. Pulsa uno para abrirlo.`), agrupar(ps), inf.filter(mio), ps);
+}
+if (resumen) {
+  const g = [...resumen.groups.map(x => ({ ...x, perf_overlay: 0 })), ...(resumen.groups_overlay || []).map(x => ({ ...x, perf_overlay: 1 }))];
+  fichas(seccion('Aparatos de otras personas', `Cubre ${g.reduce((t, x) => t + x.sessions, 0)} de ${resumen.total_sessions} partidas: solo combinaciones con 3 o más${resumen.groups_overlay ? '' : ' y sin las estadísticas en pantalla'}. Pocos fps mostrados puede ser una imagen quieta o un PC que manda menos.`), g, inf.filter(i => !mio(i)));
 }
 
 const vis = { ...(trafico.views || {}) }; (visitas?.views || []).forEach(v => vis[v.timestamp.slice(0, 10)] = v);

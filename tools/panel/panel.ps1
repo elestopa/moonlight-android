@@ -61,6 +61,8 @@ if (Get-Command gh -ErrorAction SilentlyContinue) {
     }
 }
 
+Guardar 'propias' { Leer "$worker/v1/tester" @{ Authorization = "Bearer $(LeerToken)" } }
+
 Guardar 'informes' {
     $cabeceras = @{ Authorization = "Bearer $(LeerToken)" }
     $lista = Leer "$worker/v1/reports" $cabeceras
