@@ -111,7 +111,7 @@ El orden importa: el Worker nuevo consulta la columna `tester` y fallaría en un
 GitHub solo guarda 14 días de visitas y borra los contadores de descargas al borrar una release
 (la CI solo deja las 3 últimas). `.github/scripts/archive_github_stats.sh` los guarda en la rama
 `estadisticas` (`stats/github.md`, `stats/descargas.json`, `stats/trafico.json`), sumando a lo de
-antes: cada lunes desde `stats-summary.yml` y en cada release justo antes de borrar las viejas (si
+antes: cada día desde `stats-summary.yml` y en cada release justo antes de borrar las viejas (si
 no puede guardar, no borra). Las descargas se leen con el token de la propia CI. Las visitas
 necesitan un token aparte, porque el de la CI no puede leer el tráfico:
 
@@ -129,7 +129,7 @@ actualizaciones desde la app; los clones son casi todos de la CI y no miden uso.
 1. Diana envía cada partida (solo si la casilla está marcada) a `POST /v1/session`.
 2. El Worker valida los campos y los guarda en D1. Funciona en los servidores de Cloudflare, así que
    el PC puede estar apagado.
-3. Cada lunes a las 6:00 UTC, el workflow `.github/workflows/stats-summary.yml` lee
+3. Cada día a las 22:10 UTC, el workflow `.github/workflows/stats-summary.yml` lee
    `GET /v1/summary` (solo medias de grupos con 3 partidas o más, nunca filas sueltas) y publica
    `stats/resumen.md` y `stats/resumen.json` en la rama **`estadisticas`** del repo. Usa el
    `GITHUB_TOKEN` del propio workflow: en Cloudflare no hay ninguna clave de GitHub. Va en una
@@ -183,7 +183,7 @@ del paso 4 terminada en `/v1/session`.
 Después:
 - La siguiente compilación de la CI ya incluye la dirección, y la casilla aparece en la ventana de
   ajustes recomendados y en *Ajustes → Otros*. Las versiones anteriores no envían nada.
-- El primer resumen se puede lanzar a mano sin esperar al lunes:
+- El primer resumen se puede lanzar a mano sin esperar a la noche:
   `gh workflow run stats-summary.yml --repo elestopa/moonlight-android` (o *Actions → Resumen
   semanal de estadísticas → Run workflow*). Funciona una vez fusionado en `moonlight-noir`.
 - Para compilar en el PC con la dirección: `gradlew assembleNonRoot_gameRelease -PdianaStatsUrl=https://.../v1/session`.

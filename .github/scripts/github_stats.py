@@ -4,7 +4,8 @@
 GitHub only keeps 14 days of traffic, and a release's download counts vanish when the release is
 deleted. This merges what GitHub says now into what was saved before, so nothing is lost:
 
-  stats/descargas.json  downloads per release and file (deleted releases stay)
+  stats/descargas.json  downloads per release and file (deleted releases stay), and the
+                        running total at the end of each day ("days")
   stats/trafico.json    visits and clones per day, and the top referrers and pages per week
   stats/github.md       the same, readable
 
@@ -61,6 +62,8 @@ def merge_downloads(saved, releases, today):
             # A count never goes down: keep the highest seen (the release may be gone later)
             entry["assets"][name] = max(count, entry["assets"].get(name, 0))
         entry["seen"] = today
+    saved.setdefault("days", {})[today] = sum(
+        c for r in rel.values() for c in r.get("assets", {}).values())
     saved["updated"] = today
     return saved
 
@@ -89,9 +92,9 @@ def week_of(day):
 
 
 def markdown(downloads, traffic):
-    out = ["# Diana en GitHub", ""]
+    out = ["# Lunimbo en GitHub", ""]
     out.append(
-        "Descargas y visitas según GitHub, guardadas cada semana porque GitHub solo guarda 14 días "
+        "Descargas y visitas según GitHub, guardadas cada día porque GitHub solo guarda 14 días "
         "de tráfico y borra los contadores al borrar una release. Incluye los aparatos del "
         "desarrollador y las actualizaciones desde la app. Sin datos personales: solo totales."
     )

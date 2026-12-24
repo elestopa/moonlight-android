@@ -69,7 +69,7 @@ def main(src, dst):
             best[key] = g
 
     out = []
-    out.append("# Estadísticas anónimas de Diana")
+    out.append("# Estadísticas anónimas de Lunimbo")
     out.append("")
     out.append(
         f"Resumen de los últimos {data.get('days', 90)} días, generado el {data.get('generated', '?')}: "

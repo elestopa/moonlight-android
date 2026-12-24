@@ -4,7 +4,7 @@
 // POST /v1/ping     -> "esta instalación se usó hoy": como mucho uno al día por aparato, sin ID
 // GET  /v1/summary  -> medias por modelo y ajuste, solo grupos con 3 o más partidas, y los
 //                      totales de instalaciones activas (público: nunca devuelve filas sueltas;
-//                      lo lee cada semana .github/workflows/stats-summary.yml)
+//                      lo lee cada día .github/workflows/stats-summary.yml)
 // POST /v1/report   -> un informe que el usuario ha visto y ha decidido enviar; devuelve su código
 // GET  /v1/reports  -> los últimos informes, sin el texto (con TESTER_TOKEN)
 // GET  /v1/reports/CODIGO -> un informe entero (con TESTER_TOKEN)
