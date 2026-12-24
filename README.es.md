@@ -14,7 +14,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 2. [Ajustes clave](#ajustes-clave)
 3. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
 4. [Jugar fuera de casa](#jugar-fuera-de-casa)
-5. [120 fps en teles de 60 Hz](#120-fps-en-teles-de-60-hz)
+5. [120 fps en pantallas de 60 Hz](#120-fps-en-pantallas-de-60-hz)
 6. [Atajos](#atajos)
 7. [Medido](#medido)
 8. [Novedades](#novedades)
@@ -57,6 +57,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
+- **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). No todos los aparatos pueden.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
 
@@ -101,9 +102,9 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 
 ---
 
-## 120 fps en teles de 60 Hz
+## 120 fps en pantallas de 60 Hz
 
-Para PCs potentes. La tele sigue a 60 Hz, así que **no se ve más fluido: baja el retardo**, porque la imagen llega más reciente.
+Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue enseñando 60 imágenes por segundo, así que **no se ve más fluido: baja el retardo**, porque cada imagen llega más reciente. Hace falta un PC potente y un aparato que pueda decodificar 120 fps. **Pruébalo y, si aparecen tirones o sube el retardo, vuelve a 60.**
 
 | Dónde | Ajuste |
 |---|---|
@@ -114,7 +115,7 @@ Para PCs potentes. La tele sigue a 60 Hz, así que **no se ve más fluido: baja 
 
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
-- **El decodificador de la tele también tiene que poder.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz), a 1440p120 el decodificador no llega: el retardo sube a 230-300 ms. Ahí va bien 1440p a 60 en *Equilibrado*.
+- **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal tanto a 1080p120 como a 1440p120: el retardo sube a 230-300 ms y se pierden fotogramas. Ahí va bien 1440p a 60 en *Equilibrado*.
 - **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Lunimbo mantiene los fps con los que empezó.
 
 Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max con HEVC y *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
@@ -163,7 +164,7 @@ Latencias desde que llega la imagen hasta que sale en pantalla, sin contar el PC
 | Aparato | Lo que mejor va | Resultado |
 |---|---|---|
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120 fps, menor latencia, latencia ultra baja | ~117 fps, 6-7 ms de decodificación |
-| Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120 fps, menor latencia, 28 Mbps | [~34 ms llegada → pantalla](#120-fps-en-teles-de-60-hz) (con FG 2x) |
+| Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120 fps, menor latencia, 28 Mbps | [~34 ms llegada → pantalla](#120-fps-en-pantallas-de-60-hz) (con FG 2x) |
 | TV TCL G10 (Realtek) | HEVC 1440p a 60 fps, Equilibrado, 51 Mbps | ~55 ms llegada → pantalla |
 | Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms llegada → pantalla |
 

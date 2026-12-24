@@ -14,7 +14,7 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 2. [Key settings](#key-settings)
 3. [Network and router: if it stutters](#network-and-router-if-it-stutters)
 4. [Playing away from home](#playing-away-from-home)
-5. [120 fps on 60 Hz TVs](#120-fps-on-60-hz-tvs)
+5. [120 fps on 60 Hz screens](#120-fps-on-60-hz-screens)
 6. [Shortcuts](#shortcuts)
 7. [Measured](#measured)
 8. [What's new](#whats-new)
@@ -57,6 +57,7 @@ Then have a look at the [key settings](#key-settings).
 - **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
 - **Recommended settings.** On first launch Lunimbo detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
 - **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* on Realtek TVs like TCL, where it works better with display sync, or if you see stutter with lowest latency.
+- **Is your TV or monitor 60 Hz? Try asking for [120 fps](#120-fps-on-60-hz-screens).** It won't look smoother, but it can cut latency a lot (on a Fire TV 4K Max, from ~60 to ~34 ms). Not every device can.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Lunimbo warns you and takes you to *Force stop*.
 
@@ -101,9 +102,9 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 
 ---
 
-## 120 fps on 60 Hz TVs
+## 120 fps on 60 Hz screens
 
-For powerful PCs. The TV stays at 60 Hz, so **it doesn't look smoother: it lowers the latency**, because the picture arrives fresher.
+You can ask for 120 fps even if your TV or monitor is 60 Hz. The screen still shows 60 pictures per second, so **it doesn't look smoother: it lowers the latency**, because each picture arrives fresher. You need a powerful PC and a device that can decode 120 fps. **Try it, and if you get stutter or the latency goes up, go back to 60.**
 
 | Where | Setting |
 |---|---|
@@ -114,7 +115,7 @@ For powerful PCs. The TV stays at 60 Hz, so **it doesn't look smoother: it lower
 
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
 - **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
-- **The TV's decoder has to keep up too.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) the decoder can't keep up at 1440p120: latency goes up to 230-300 ms. 1440p at 60 in *Balanced* works well there.
+- **It doesn't work on every device.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) it runs badly at both 1080p120 and 1440p120: latency goes up to 230-300 ms and frames are lost. 1440p at 60 in *Balanced* works well there.
 - **Change the fps with the game and the session closed.** With a game open, Lunimbo keeps the fps it started with.
 
 Measured at the developer's home, on a single device of each kind: a Fire TV 4K Max with HEVC and *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):
@@ -163,7 +164,7 @@ Latencies from the moment the picture arrives until it is on screen, not countin
 | Device | What works best | Result |
 |---|---|---|
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 at 120 fps, lowest latency, ultra low latency | ~117 fps, 6-7 ms decoding |
-| Fire TV 4K Max (1080p TV) | HEVC 1080p at 120 fps, lowest latency, 28 Mbps | [~34 ms arrival → screen](#120-fps-on-60-hz-tvs) (with FG 2x) |
+| Fire TV 4K Max (1080p TV) | HEVC 1080p at 120 fps, lowest latency, 28 Mbps | [~34 ms arrival → screen](#120-fps-on-60-hz-screens) (with FG 2x) |
 | TCL G10 TV (Realtek) | HEVC 1440p at 60 fps, Balanced, 51 Mbps | ~55 ms arrival → screen |
 | Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60 fps, Balanced, 50 Mbps | 42-48 ms arrival → screen |
 
