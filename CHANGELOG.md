@@ -2,9 +2,46 @@
 
 [Español](CHANGELOG.es.md) · **English** · [Back to the README](README.md)
 
-Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `diana-N`. On a TV, Downloader code **8141310** always gets the latest one.
+Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
 ## Next version
+
+### A guide to get started
+- **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, keep going for a bit even if it runs badly so it can tell you what fails when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
+- **To see it whenever you want:** the book button on the main screen, which replaces the "?". *More help* opens the PC guide the "?" used to open, the settings picked for your device, the measurement and the shortcuts. It is now on Fire TV too.
+
+### Is 120 fps worth it for you? The app now tells you
+- **Asking for 120 fps can lower the latency even if your TV is 60 Hz.** It doesn't look smoother, but each picture arrives fresher. On a Fire TV 4K Max it went from about 60 ms to about 34.
+- **On other devices it gets worse.** On a TCL with a Realtek chip it went up to about 246 ms at 120 fps; at 60 fps (1440p) it stays at about 51.
+- **See which one is yours:** *Settings → Recommend settings → Measure this device*. It tries 60 and 120 fps without using the PC and tells you whether it's worth it and why.
+
+### A delay figure that doesn't mislead
+- **On many phones and tablets, Android doesn't say when each picture is seen,** only when it was handed over. Lunimbo used to show that as "arrival to screen", so it looked lower than it is. It now says "delay without the screen". Your delay doesn't change, only the figure.
+- **Those measurements aren't mixed** with the ones that do count the screen when it suggests another frame pacing or 120 fps.
+
+### Steadier 120 fps on 60 Hz screens (experimental)
+- **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
+- **If you leave it off, nothing changes.**
+
+### Why a session went badly
+- **When you leave, Lunimbo tells you what failed:** the network, the PC, this device or the screen, and what you can do. With half a minute of moving picture it looks at everything; with less, only at the network and this device. If a setting fixes it, one press changes it.
+- **Whenever you want:** the speech-bubble button on the main screen shows how the last session went, and you can send the report from there. It is also in *Settings → Your sessions*.
+- **Without blaming the wrong thing:** if the numbers aren't enough, it says it isn't clear. And a few cuts in a long session no longer count as a network failure.
+- **No nagging:** a clear fault of the network, the device or the screen is told even if you already saw another notice that day, but each one once a day at most. The rest keep the limit of one notice a day.
+- **If the PC sends few fps** and it looks fine to you, press *It's fine like this* and it won't tell you again at that frame rate. It only suggests going down to 60 if the game never went above that. And if it was slower while you opened the game or changed its settings, but the closing stretch went well, it doesn't blame the PC.
+- **If the network loses frames in several sessions,** it offers a lower bitrate. It doesn't if you already tried one that low and it lost just as many.
+
+### If the decoder hangs
+- **Now it tells you.** Lunimbo used to restart it over and over with a frozen picture and no message. Now it also tries a deeper restart and, if the picture doesn't come back, explains what you can do, without ending the session.
+
+### What has been tested and what hasn't
+- **Tested by playing:** on a Poco X6 Pro and a TCL with a Realtek chip; on the Honor Pad X9a, with Lunimbo 120. On a Fire TV 4K Max, only earlier builds with part of these changes.
+- **Not seen on a real device:** the guide showing up by itself on a fresh install, a decoder that really hangs, a real network failure in the notice when you leave, and "Reconnecting…" on a TV. They pass the automated tests, and reconnecting has been seen working on a phone. If something fails there, send a report.
+- **"Even motion at 120 fps"** has only been measured on a Fire TV 4K Max.
+- **One option stays out:** "One frame per refresh", which shipped in the test channel (412), caused stutter and a lot of delay on a Poco X6 Pro. It is hidden and does nothing until its fix is tested.
+- **Whose work it is:** everything new in this version is Lunimbo's own; it brings no fixes from other projects. The base is still Moonlight, Artemis and Artemide.
+
+## Lunimbo 353 (December 25, 2026)
 
 ### Notices when you leave a session
 - **If the network is uneven** and you play with *Lowest latency*, Lunimbo suggests *Balanced*, which spaces the frames out better. You decide, and it changes with one press.

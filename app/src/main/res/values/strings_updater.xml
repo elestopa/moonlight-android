@@ -43,7 +43,7 @@
     <string name="updater_reinstall_title">Reinstall Lunimbo once</string>
     <string name="updater_reinstall_message">%1$s is available, but this copy of Lunimbo was installed from an older build signed with a different key, and Android won\'t install the update on top of it. You need to uninstall it and install the new one once. Paired PCs and settings are lost, so you\'ll pair again with the PIN. From then on Lunimbo updates itself.</string>
     <string name="updater_reinstall_how_tv">After uninstalling, open Downloader and enter the code 8141310.</string>
-    <string name="updater_reinstall_how_phone">After uninstalling, download diana.apk from github.com/elestopa/moonlight-android/releases.</string>
+    <string name="updater_reinstall_how_phone">After uninstalling, download lunimbo.apk from github.com/elestopa/moonlight-android/releases.</string>
     <string name="updater_reinstall_uninstall">Uninstall</string>
     <!-- Phones: daily check with a notification, and the button on the PC list -->
     <string name="updater_button">Update to %1$s</string>

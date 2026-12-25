@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="first_steps_title">Primeros pasos</string>
+    <string name="first_steps_welcome">Te damos la bienvenida a Lunimbo: primeros pasos</string>
+    <string name="first_steps_pc_title">Prepara el PC</string>
+    <string name="first_steps_pc">Instala en él Apollo (recomendado) o Sunshine, en la misma red que este aparato. Cuando el PC salga aquí, elígelo y escribe en la página web de Apollo el PIN que verás. ¿No sale? Añádelo con el botón +.</string>
+    <string name="first_steps_play_title">Juega sin tocar nada</string>
+    <string name="first_steps_play">Lunimbo ya ha elegido los ajustes para este aparato%1$s: %2$s.</string>
+    <string name="first_steps_result_title">Juega un poco, aunque vaya mal</string>
+    <string name="first_steps_result">Con medio minuto ya puedo decirte algo al salir; con un par de minutos, mucho mejor. Si algo falla, te digo qué puede ser y qué probar.</string>
+    <string name="first_steps_measure_title">¿Va mal, o quieres sacarle más?</string>
+    <string name="first_steps_measure">Ajustes &gt; Recomendar ajustes &gt; Medir este aparato. Lo prueba sin usar el PC, tarda 2 minutos como mucho y te recomienda resolución, fps y códec.</string>
+    <string name="first_steps_again">Puedes volver a esta guía con el botón del libro.</string>
+    <string name="first_steps_start">Empezar</string>
+    <string name="first_steps_close">Cerrar</string>
+    <string name="first_steps_more">Más ayuda</string>
+    <string name="first_steps_pc_guide">Cómo preparar el PC (página web, en inglés)</string>
+    <string name="first_steps_settings">Ajustes que ha elegido Lunimbo para este aparato</string>
+</resources>

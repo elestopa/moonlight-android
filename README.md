@@ -14,6 +14,15 @@ Lunimbo is a Moonlight build for Android focused on two things: **the lowest pos
 
 Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. It installs separately (package `com.limelight.lunimbo`), so it can live alongside Moonlight or Artemis.
 
+## Get started in 4 steps
+
+1. **Get your PC ready.** Install [Apollo](https://github.com/ClassicOldSong/Apollo) (recommended) or [Sunshine](https://github.com/LizardByte/Sunshine) on it, and [Lunimbo](#install) on your phone or TV, on the same network. When the PC shows up in Lunimbo, choose it and type the PIN you see into Apollo's web page. If it doesn't show up, add it with the **+** button.
+2. **Play without changing anything.** Lunimbo already picks the settings for your device.
+3. **Play for a bit, even if it runs badly.** Half a minute is enough for Lunimbo to tell you something when you leave; a couple of minutes is much better. If something fails, it tells you what it may be and what to try.
+4. **Running badly, or want more out of it?** *Settings → Recommend settings → Measure this device*. It tests your device without using the PC, takes 2 minutes at most and suggests a resolution, frame rate and codec.
+
+This guide is also in the app, under the book button.
+
 ## Contents
 
 1. [Install](#install)
@@ -51,7 +60,7 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
   Scan it with your phone's camera to download the latest version.
 
 - **Updating:** Lunimbo tells you when there's a new version and updates from inside the app (**Update** button), keeping settings and pairing. Leave the channel on **Stable** (the default). The *Testing* channel is only for those who want to help try fixes before they're released: it may break.
-- **Coming from Diana?** Lunimbo is its new name. It installs as a separate app (package `com.limelight.lunimbo`) and, when you open it, brings over your paired PCs and settings; then you can uninstall Diana. If your Diana was too old to hand them over, pair again.
+- **Coming from Diana?** Lunimbo is its new name. It installs as a separate app (package `com.limelight.lunimbo`) and, when you open it, brings over your paired PCs and settings; then you can uninstall Diana. If the *Update* button in your Diana doesn't install it, download it as explained above. If your Diana was too old to hand them over, pair again.
 
 Then have a look at the [key settings](#key-settings).
 
@@ -62,11 +71,12 @@ Then have a look at the [key settings](#key-settings).
 ## Key settings
 
 - **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
-- **Recommended settings.** On first launch Lunimbo detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
+- **Recommended settings.** On first launch Lunimbo detects the device and picks the settings (resolution, codec, bitrate, frame pacing). You can see them with the book button on the main screen, under *More help*. Anything you change by hand is kept.
 - **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* on Realtek TVs like TCL, where it works better with display sync, or if you see stutter with lowest latency.
 - **Is your TV or monitor 60 Hz? Try asking for [120 fps](#120-fps-on-60-hz-screens).** It won't look smoother, but it can cut latency a lot (on a Fire TV 4K Max, from ~60 to ~34 ms). On other devices it goes up: on a TCL G10, from ~51 to ~246 ms. If that's yours, stay at 60.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Lunimbo warns you and takes you to *Force stop*.
+- **Is the sound too quiet?** Set *Steam Streaming Speakers* to 100% in Windows: with a game streaming, turn the PC's volume all the way up. The sound gets here with that volume already applied. Windows usually remembers it, so from then on change the volume on your phone or TV, not on the PC.
 
 Still stuttering? It's almost always the Wi‑Fi: see [Network and router](#network-and-router-if-it-stutters).
 
@@ -120,10 +130,11 @@ You can ask for 120 fps even if your TV or monitor is 60 Hz. The screen still sh
 | Game | 120 fps cap, Reflex on and the GPU below 95 % |
 | If it can't reach 120 | Lower the graphics or DLSS, or try 2x frame generation (FG) |
 
+- **Occasional small jumps at 120 fps, on any screen?** Cap the game at 120 fps on the PC, for example with RTSS. On a Honor tablet at 120 Hz they went away.
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
 - **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
+- **Can your device do it? Measure it:** *Settings → Recommend settings → Measure this device*. Without using the PC, it compares 60 and 120 fps and tells you whether 120 is worth it and why. The final word is playing for a while: if your TV does worse at 120, Lunimbo tells you when you leave.
 - **It doesn't work on every device.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) it runs badly: at 1080p120 latency goes up to ~246 ms and frames are lost, because the decoder can't keep up; the same happens at 1440p120. HEVC 1440p at 60 in *Balanced* works well there: ~51 ms.
-- **How to tell if yours does badly:** if asking for 120 fps brings stutter, slower controls or *Slow connection to PC* while your network is fine, go back to 60.
 - **Change the fps with the game and the session closed.** With a game open, Lunimbo keeps the fps it started with.
 
 Measured at the developer's home, on a single device of each kind: a Fire TV 4K Max with HEVC and *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):
@@ -246,9 +257,8 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 
 **For playing**
 - Per-game settings: long-press a game to change its resolution, fps, bitrate, codec and frame pacing.
-- Recommend settings: measures what your device can do, and you see what changes before applying it.
+- Recommend settings: measures what your device can do, no PC needed, and you see what changes before applying it.
 - Lunimbo learns from your sessions and suggests the fastest frame pacing.
-- 1-minute codec test, no PC needed: it tells you if your codec is fine or which one is better.
 - Automatic reconnect after a short network drop, without going back to the menu.
 - Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
 - Lighter one-line stats.
@@ -270,7 +280,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 **Lunimbo is free and non-profit, and it gets better with help from the people who use it.** A report shows what went wrong on your device so it can be fixed, for you and for everyone else. You decide what is sent.
 
-**Something wrong?** *Settings → Your sessions → Send a report* (or the speech-bubble button on the main screen). Two presses, no account: you see the whole text before sending it, and you get a code.
+**Something wrong?** *Settings → Your sessions → Send a report* (or the speech-bubble button on the main screen, which first tells you how your last session went). A few presses, no account: you see the whole text before sending it, and you get a code.
 
 **Want to say how it runs or ask something?** Use [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device) (needs a GitHub account).
 

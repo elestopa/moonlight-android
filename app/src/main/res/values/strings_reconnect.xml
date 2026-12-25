@@ -7,4 +7,5 @@
     <string name="conn_reconnecting_title">Reconnecting</string>
     <string name="conn_reconnecting_msg">The connection dropped for a moment. Reconnecting…</string>
     <string name="conn_reconnect_gave_up">Couldn\'t reconnect after the drop. Check that this device has a network connection and the PC is still on, then try again.</string>
+    <string name="decoder_not_responding">The decoder on this device isn\'t responding. If the picture doesn\'t come back, leave the game and enter again, or choose another video codec in Settings.</string>
 </resources>

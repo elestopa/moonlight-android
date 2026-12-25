@@ -1,0 +1,360 @@
+package com.limelight.lunimbo.stats;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.text.format.DateUtils;
+
+import androidx.preference.PreferenceManager;
+
+import com.limelight.LimeLog;
+import com.limelight.R;
+import com.limelight.lunimbo.setup.DeviceSetup;
+import com.limelight.lunimbo.stats.SessionDiagnosis.Cause;
+import com.limelight.lunimbo.ui.TvFocus;
+import com.limelight.preferences.CodecTestActivity;
+import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.preferences.StreamSettings;
+import com.limelight.profiles.ProfilesManager;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Tells what held a stream back and what to do about it ({@link SessionDiagnosis}): after the first
+ * try, after a stream that went badly, and whenever the person asks with the reports button.
+ * Nothing changes unless they accept.
+ */
+public final class SessionDiagnosisDialog {
+    private SessionDiagnosisDialog() {}
+
+    /** Called when the message closes. left: it opened something else, so don't show more on top. */
+    interface OnClosed {
+        void closed(boolean left);
+    }
+
+    /** A change that gets rid of the problem with one press. */
+    private static final class Fix {
+        final Map<String, ?> values;
+        final String button;
+
+        Fix(Map<String, ?> values, String button) {
+            this.values = values;
+            this.button = button;
+        }
+    }
+
+    // ---- When ----
+
+    /** The answer to the first try: always something, good or bad. */
+    static void showFirstTry(Activity activity, SessionStats.Session s, Cause cause, OnClosed onClosed) {
+        Fix fix = fix(activity, s, cause);
+        snooze(activity, s, cause, topic(s, cause, fix));
+        show(activity, s, cause, fix, false, onClosed, null);
+    }
+
+    /** After a stream that went badly, without repeating the same cause every time. True if it showed. */
+    static boolean maybeShowFault(Activity activity, SessionStats.Session s) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        Cause cause = SessionDiagnosis.of(s);
+        if (!prefs.getBoolean(SessionStats.ADVICE_PREF_STRING, true) || !SessionDiagnosis.isFault(cause) ||
+                cause == Cause.PC && prefs.getBoolean(SessionStats.PC_FPS_NEVER_PREF, false)) {
+            return false;
+        }
+        Fix fix = fix(activity, s, cause);
+        if (cause == Cause.UNEVEN_NETWORK && fix == null) {
+            // The frame pacing was already changed
+            return false;
+        }
+        if (!SessionVerdict.quietOver(SessionStats.readSnooze(prefs, dayKey(cause)), System.currentTimeMillis())) {
+            LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told today");
+            return false;
+        }
+        String topic = topic(s, cause, fix);
+        if (!SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, topic))) {
+            LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told recently");
+            return false;
+        }
+        // This one mostly asks for a report, so it keeps the same pace as those questions
+        if (cause == Cause.UNCLEAR && !DeviceReport.takeTurnAfterBadSession(activity)) {
+            return false;
+        }
+        snooze(activity, s, cause, topic);
+        show(activity, s, cause, fix, false, null, null);
+        return true;
+    }
+
+    /** The reports button: how the last stream went, whatever it was, and from there the report. */
+    public static void showLast(Activity activity) {
+        showLast(activity, null);
+    }
+
+    /** @param onApplied for Settings, which has to show the new values; null elsewhere */
+    public static void showLast(Activity activity, Runnable onApplied) {
+        SessionStats.Session s = SessionStats.last(activity);
+        if (s == null) {
+            DeviceReport.show(activity);
+            return;
+        }
+        Cause cause = SessionDiagnosis.of(s);
+        show(activity, s, cause, fix(activity, s, cause), true, null, onApplied);
+    }
+
+    /**
+     * Lower bitrate and Balanced are offers of their own, so having
+     * seen the plain message doesn't hide them.
+     */
+    private static String topic(SessionStats.Session s, Cause cause, Fix fix) {
+        String name;
+        switch (cause) {
+            case PC: name = "pcfps:" + s.fps; break;
+            // The same offer as SessionNotices makes for a TV
+            case OVERLOADED: name = "tvfps:" + s.fps; break;
+            case UNEVEN_NETWORK: name = "uneven"; break;
+            case NETWORK: name = fix != null ? "bitrate" : "cause:NETWORK"; break;
+            default: name = "cause:" + cause; break;
+        }
+        return SessionStats.SNOOZE_PREF_PREFIX + name;
+    }
+
+    /** Counts as answered from now on, also if it is closed with Back. */
+    private static void snooze(Context context, SessionStats.Session s, Cause cause, String topic) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit().putLong(topic, s.when)
+                .putLong(dayKey(cause), System.currentTimeMillis()).apply();
+    }
+
+    /** When a cause was last told, whatever was offered with it. */
+    private static String dayKey(Cause cause) {
+        return SessionStats.SNOOZE_PREF_PREFIX + "day:" + cause;
+    }
+
+    // ---- What to change ----
+
+    /** Null if there is nothing to change with one press, or the settings are no longer those of that stream. */
+    private static Fix fix(Context context, SessionStats.Session s, Cause cause) {
+        switch (cause) {
+            case OVERLOADED:
+            case MIXED:
+                if (s.fps <= 60 || !SessionNotices.inUse(context, PreferenceConfiguration.FPS_PREF_STRING,
+                        PreferenceConfiguration.DEFAULT_FPS, Integer.toString(s.fps))) {
+                    return null;
+                }
+                Map<String, String> back = SessionNotices.backTo60(context, s);
+                return new Fix(back, context.getString(back.size() > 1 ?
+                        R.string.first_try_use_1440_60 : R.string.first_try_use_60));
+            case NETWORK:
+                List<SessionStats.Session> history =
+                        SessionStats.load(PreferenceManager.getDefaultSharedPreferences(context));
+                int bitrate = SessionVerdict.lowerBitrate(history, s);
+                // Not if that stream used another one: the game's own, or the one for metered networks
+                if (bitrate <= 0 || s.bitrateKbps != ProfilesManager.getInstance().getOverlayingSharedPreferences(context)
+                        .getInt(PreferenceConfiguration.BITRATE_PREF_STRING, PreferenceConfiguration.getDefaultBitrate(context))) {
+                    return null;
+                }
+                return new Fix(Collections.singletonMap(PreferenceConfiguration.BITRATE_PREF_STRING, bitrate),
+                        context.getString(R.string.diagnosis_use_bitrate, bitrate / 1000));
+            case UNEVEN_NETWORK:
+                if (!s.pacing.equals(PreferenceConfiguration.getSelectedFramePacingName(context))) {
+                    return null;
+                }
+                return new Fix(Collections.singletonMap(PreferenceConfiguration.FRAME_PACING_PREF_STRING, "balanced"),
+                        context.getString(R.string.session_advice_switch));
+            default:
+                return null;
+        }
+    }
+
+    // ---- What it says ----
+
+    private static String title(Context c, SessionStats.Session s, Cause cause, Fix fix) {
+        switch (cause) {
+            case EARLY:
+            case TOO_SHORT: return c.getString(R.string.diagnosis_short_title);
+            case OVERLOADED: return c.getString(R.string.diagnosis_overloaded_title,
+                    DeviceSetup.resolutionLabel(s.resolution), s.fps);
+            case MIXED: return c.getString(R.string.diagnosis_mixed_title);
+            case NETWORK: return c.getString(fix != null ?
+                    R.string.diagnosis_network_again_title : R.string.diagnosis_network_title);
+            case PC: return c.getString(R.string.diagnosis_pc_title, s.flow.sentFps, s.fps);
+            case SCREEN: return c.getString(R.string.diagnosis_screen_title, Math.round(s.displayHz));
+            case DEVICE: return c.getString(R.string.diagnosis_device_title);
+            case UNEVEN_NETWORK: return c.getString(R.string.diagnosis_uneven_title);
+            case UNCLEAR: return c.getString(R.string.diagnosis_unclear_title);
+            case ENDED_WELL: return c.getString(R.string.diagnosis_ended_well_title);
+            case DIPS: return c.getString(R.string.diagnosis_dips_title);
+            case ALMOST: return c.getString(R.string.diagnosis_almost_title);
+            case SLOW: return c.getString(R.string.diagnosis_slow_title);
+            default: return c.getString(R.string.diagnosis_good_title);
+        }
+    }
+
+    private static String message(Context c, SessionStats.Session s, Cause cause, Fix fix) {
+        int shown = Math.min(s.fps, s.flow.shownFps > 0 ? s.flow.shownFps : s.flow.receivedFps);
+        int slowest = Math.round(Math.max(s.latencyMs, s.decodeMs));
+        switch (cause) {
+            case TOO_SHORT:
+                return c.getString(R.string.diagnosis_short);
+            case EARLY:
+                return c.getString(R.string.diagnosis_early, s.flow.sentFps, s.fps);
+            case OVERLOADED:
+                return c.getString(SessionDiagnosis.losesFrames(s) ?
+                        R.string.diagnosis_overloaded_lost : R.string.diagnosis_overloaded, slowest) + "\n\n" +
+                        c.getString(fix == null ? R.string.first_try_overloaded_lower : fix.values.size() > 1 ?
+                                R.string.first_try_overloaded_1440 : R.string.first_try_overloaded_60);
+            case MIXED:
+                return lost(c, s) + " " + c.getString(R.string.diagnosis_mixed, slowest) + "\n\n" +
+                        c.getString(fix != null ? R.string.diagnosis_mixed_60 : R.string.first_try_overloaded_lower);
+            case NETWORK:
+                if (fix != null) {
+                    return c.getString(R.string.diagnosis_network_again, s.lostPercent, Math.round(s.bitrateKbps / 1000f),
+                            (Integer) fix.values.get(PreferenceConfiguration.BITRATE_PREF_STRING) / 1000);
+                }
+                return lost(c, s) + "\n\n" + c.getString(s.remote || "mobile".equals(s.network) ?
+                        R.string.diagnosis_network_away : "ethernet".equals(s.network) ?
+                        R.string.diagnosis_network_cable : R.string.diagnosis_network_wifi);
+            case PC:
+                return c.getString(R.string.diagnosis_pc) + "\n\n" + (SessionDiagnosis.pcSendsMoreAtTimes(s) ?
+                        c.getString(R.string.diagnosis_pc_at_times, Math.min(s.fps, s.flow.sentHighFps)) :
+                        c.getString(SessionVerdict.worthTrying60(s) ?
+                                R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps));
+            case SCREEN:
+                return c.getString(R.string.diagnosis_screen, s.flow.receivedFps, shown);
+            case DEVICE:
+                return c.getString(R.string.diagnosis_device, s.flow.receivedFps, shown);
+            case UNEVEN_NETWORK:
+                return c.getString(R.string.diagnosis_uneven, Math.round(s.rttVarMs),
+                        SessionStats.pacingName(c, "latency"), SessionStats.pacingName(c, "balanced")) +
+                        (fix != null ? " " + c.getString(R.string.diagnosis_uneven_switch) : "");
+            case UNCLEAR:
+                return c.getString(R.string.diagnosis_unclear, s.flow.pauses, s.flow.longestPauseMs / 1000f);
+            case ENDED_WELL:
+                return c.getString(R.string.diagnosis_ended_well, Math.min(s.fps, s.flow.endingFps()), s.fps);
+            case DIPS:
+                return c.getString(R.string.diagnosis_dips, s.flow.receivedLowFps, s.flow.sentFps);
+            case ALMOST:
+                return c.getString(R.string.diagnosis_almost, s.flow.sentFps, s.fps);
+            case SLOW:
+                return c.getString(R.string.diagnosis_slow, Math.round(s.latencyMs));
+            default:
+                if (SessionVerdict.highFpsFineOnTv(s)) {
+                    return c.getString(R.string.diagnosis_good_tv, Math.round(s.displayHz), s.fps, Math.round(s.latencyMs));
+                }
+                return c.getString(s.toScreen == 0 ? R.string.diagnosis_good_unseen : R.string.diagnosis_good,
+                        shown, s.fps, Math.round(s.latencyMs));
+        }
+    }
+
+    /** What went missing. A small percentage sounds harmless when it came in cuts, so then only the cuts. */
+    private static String lost(Context c, SessionStats.Session s) {
+        int cuts = s.flow.pausesWithLoss;
+        if (cuts < 2) {
+            return c.getString(R.string.diagnosis_lost, s.lostPercent);
+        }
+        return s.lostPercent < 1 ? c.getString(R.string.diagnosis_cuts, cuts) :
+                c.getString(R.string.diagnosis_cuts_lost, cuts, s.lostPercent);
+    }
+
+    /** Whether Settings is where the advice is followed. */
+    private static boolean settingsHelp(SessionStats.Session s, Cause cause) {
+        switch (cause) {
+            case OVERLOADED:
+            case MIXED:
+            case SCREEN:
+            case DEVICE:
+            case SLOW:
+                return true;
+            case NETWORK:
+                return s.remote || "mobile".equals(s.network);
+            default:
+                return false;
+        }
+    }
+
+    // ---- How ----
+
+    private static void show(Activity activity, SessionStats.Session s, Cause cause, Fix fix, boolean asked,
+                             OnClosed onClosed, Runnable onApplied) {
+        LimeLog.info("SessionDiagnosis: " + cause + (fix != null ? ", offering " + fix.values : "") + ", " + s.flow.text());
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        String message = message(activity, s, cause, fix);
+        if (asked) {
+            // It may be from another day
+            CharSequence when = System.currentTimeMillis() - s.when < DateUtils.MINUTE_IN_MILLIS ?
+                    activity.getString(R.string.diagnosis_now) : DateUtils.getRelativeTimeSpanString(s.when);
+            message = activity.getString(R.string.diagnosis_which, when,
+                    DeviceSetup.resolutionLabel(s.resolution), s.fps) + "\n\n" + message;
+        }
+        final boolean[] left = {false};
+        AlertDialog.Builder b = new AlertDialog.Builder(activity)
+                .setTitle(title(activity, s, cause, fix))
+                .setMessage(message);
+        if (fix != null) {
+            b.setPositiveButton(fix.button, (d, w) -> {
+                CodecTestActivity.apply(activity, fix.values);
+                if (onApplied != null) {
+                    onApplied.run();
+                }
+            }).setNegativeButton(R.string.diagnosis_close, null);
+        } else if (cause == Cause.UNCLEAR && !asked) {
+            b.setPositiveButton(R.string.title_device_report, (d, w) -> {
+                left[0] = true;
+                DeviceReport.showStutter(activity);
+            }).setNegativeButton(R.string.diagnosis_close, null);
+        } else if (cause == Cause.PC && !asked) {
+            b.setPositiveButton(R.string.diagnosis_close, null)
+                    .setNegativeButton(R.string.diagnosis_pc_fine, (d, w) ->
+                            prefs.edit().putLong(topic(s, cause, null), SessionStats.SNOOZE_FOREVER).apply());
+        } else if (cause == Cause.TOO_SHORT && onApplied == null) {
+            // It needs neither the PC nor the network, so it helps whoever gave up at once
+            b.setPositiveButton(R.string.presets_measure, (d, w) -> {
+                left[0] = true;
+                activity.startActivity(new Intent(activity, CodecTestActivity.class));
+            }).setNegativeButton(R.string.diagnosis_close, null);
+        } else if (settingsHelp(s, cause) && onApplied == null) {
+            b.setPositiveButton(R.string.first_try_settings, (d, w) -> {
+                left[0] = true;
+                activity.startActivity(new Intent(activity, StreamSettings.class));
+            }).setNegativeButton(R.string.diagnosis_close, null);
+        } else {
+            b.setPositiveButton(R.string.diagnosis_close, null);
+        }
+        if (asked) {
+            b.setNeutralButton(R.string.title_device_report, (d, w) -> DeviceReport.show(activity));
+        } else {
+            b.setNeutralButton(R.string.report_more, (d, w) -> {
+                left[0] = true;
+                more(activity, prefs);
+            });
+        }
+        AlertDialog dialog = b.create();
+        // Seen closing by itself seconds after leaving a stream, with the app and the screen still alive: a
+        // stray touch around it is the likely reason. Back still closes it, and says so in the log as a
+        // warning because the report only carries those.
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.setOnCancelListener(d -> LimeLog.warning("SessionDiagnosis: closed with Back"));
+        dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
+        dialog.setOnDismissListener(d -> {
+            if (onClosed != null) {
+                onClosed.closed(left[0]);
+            }
+        });
+        dialog.show();
+        TvFocus.style(dialog);
+    }
+
+    private static void more(Activity activity, SharedPreferences prefs) {
+        String[] options = {activity.getString(R.string.title_device_report), activity.getString(R.string.session_advice_never)};
+        TvFocus.style(new AlertDialog.Builder(activity)
+                .setItems(options, (d, which) -> {
+                    if (which == 0) {
+                        DeviceReport.show(activity);
+                    } else {
+                        prefs.edit().putBoolean(SessionStats.ADVICE_PREF_STRING, false).apply();
+                    }
+                })
+                .show());
+    }
+}

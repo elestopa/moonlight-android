@@ -1982,6 +1982,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
                 float shownLat = decoderRenderer.getSessionArrivalToDisplayMs();
                 s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
+                s.toScreen = decoderRenderer.isSessionTimeToScreen() ? 1 : 0;
                 s.decodeMs = averageDecoderLat;
                 s.shownFps = decoderRenderer.getSessionDisplayedFps();
                 s.rxFps = decoderRenderer.getSessionReceivedFps();
@@ -2010,6 +2011,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.lfr = PreferenceConfiguration.getPreferLowerDelays(this);
                 s.asyncDecoder = prefConfig.enableAsyncDecoder;
                 s.vsyncPresent = prefConfig.vsyncPresentMode;
+                s.evenMotion = decoderRenderer.usedEvenMotion();
+                s.onePerRefresh = decoderRenderer.usedOneFramePerRefresh();
                 String decoderName = decoderRenderer.getActiveDecoderName();
                 s.decoder = decoderName != null ? decoderName : "";
                 s.when = System.currentTimeMillis();

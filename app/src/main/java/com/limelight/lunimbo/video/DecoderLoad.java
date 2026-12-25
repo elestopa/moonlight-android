@@ -22,12 +22,17 @@ public final class DecoderLoad {
         return rttVarMs >= 0 && fps > 0 && rttVarMs >= 1000f / fps * UNEVEN_SHARE;
     }
 
+    /** The delay alone, whatever the network does. */
+    public static boolean slow(float delayMs, float fps) {
+        return fps > 0 && delayMs >= Math.max(BEHIND_MS, 1000f / fps * BEHIND_FRAMES);
+    }
+
     /**
      * @param delayMs  arrival to screen or decode time, the higher one
      * @param rttVarMs variation of the round trip, -1 if unknown: then the network isn't ruled out
      */
     public static boolean fallingBehind(float delayMs, float fps, float rttVarMs) {
-        return fps > 0 && delayMs >= Math.max(BEHIND_MS, 1000f / fps * BEHIND_FRAMES) &&
+        return slow(delayMs, fps) &&
                 rttVarMs >= 0 && !networkUneven(rttVarMs, fps);
     }
 }

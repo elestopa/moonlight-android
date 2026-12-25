@@ -2,9 +2,46 @@
 
 **Español** · [English](CHANGELOG.md) · [Volver al README](README.es.md)
 
-Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `diana-N`. En TV, el código **8141310** de Downloader siempre baja la última.
+Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
 ## Próxima versión
+
+### Una guía para empezar
+- **Al instalar Lunimbo por primera vez, sale una guía corta de 4 pasos:** preparar el PC, jugar sin tocar nada, seguir un poco aunque vaya mal para que al salir te diga qué falla y, si va mal, medir el aparato. Si solo actualizas, no te sale.
+- **Para verla cuando quieras:** el botón del libro de la pantalla principal, que sustituye al «?». Desde *Más ayuda* se abren la guía del PC que abría el «?», los ajustes elegidos para tu aparato, la medida y los atajos. Ahora también está en el Fire TV.
+
+### ¿Te convienen los 120 fps? Ahora te lo dice la app
+- **Pedir 120 fps puede bajar el retardo aunque tu tele sea de 60 Hz.** No se ve más fluido, pero cada imagen llega más reciente. En un Fire TV 4K Max pasó de unos 60 ms a unos 34.
+- **En otros aparatos va peor.** En una TCL con chip Realtek, a 120 fps subió a unos 246 ms; a 60 fps (1440p) se queda en unos 51.
+- **Mira cuál es tu caso:** *Ajustes → Recomendar ajustes → Medir este aparato*. Prueba 60 y 120 fps sin usar el PC y te dice si te merece la pena y por qué.
+
+### Un retardo que no engaña
+- **En muchos móviles y tabletas, Android no dice cuándo se ve cada imagen,** solo cuándo se le entregó. Antes Lunimbo lo mostraba como «llegada a pantalla» y parecía menor de lo que es. Ahora pone «retardo sin contar la pantalla». Tu retardo no cambia, solo la cifra.
+- **No se mezclan esas medidas** con las que sí cuentan la pantalla al aconsejarte otro ritmo de fotogramas o los 120 fps.
+
+### 120 fps más parejos en pantallas de 60 Hz (experimental)
+- **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
+- **Si no la activas, nada cambia.**
+
+### Por qué ha ido mal una partida
+- **Al salir, Lunimbo te dice qué falló:** la red, el PC, este aparato o la pantalla, y qué puedes hacer. Con medio minuto de imagen en movimiento lo mira todo; con menos, solo la red y este aparato. Si se arregla con un ajuste, lo cambia con un toque.
+- **Cuando quieras:** el botón del bocadillo de la pantalla principal enseña cómo fue la última partida, y desde ahí puedes enviar el informe. También está en *Ajustes → Tus partidas*.
+- **Sin culpar a lo que no es:** si los datos no bastan, dice que no está claro. Y unos pocos cortes en una partida larga ya no cuentan como fallo de la red.
+- **Sin insistir:** un fallo claro de la red, el aparato o la pantalla sale aunque ese día ya hayas visto otro aviso, pero cada uno como mucho una vez al día. Los demás siguen con el límite de un aviso al día.
+- **Si el PC envía pocos fps** y tú lo ves bien, pulsa *Así está bien* y no vuelve a avisar con esos fps. Solo aconseja bajar a 60 si el juego no pasó de ahí. Y si al abrir el juego o cambiar sus ajustes iba a menos, pero el tramo final fue bien, no culpa al PC.
+- **Si la red pierde fotogramas en varias partidas,** te propone un bitrate más bajo. No lo hace si ya probaste uno así de bajo y se perdían igual.
+
+### Si el decodificador se cuelga
+- **Ahora te lo dice.** Antes Lunimbo lo reiniciaba una y otra vez con la imagen parada y sin avisar. Ahora prueba también un reinicio más a fondo y, si la imagen no vuelve, te explica qué puedes hacer, sin cortar la partida.
+
+### Lo que está probado y lo que no
+- **Probado jugando:** en un Poco X6 Pro y en una TCL con chip Realtek; en la Honor Pad X9a, con Lunimbo 120. En un Fire TV 4K Max, solo compilaciones anteriores con parte de estos cambios.
+- **Sin ver en un aparato real:** que la guía salga sola en una instalación nueva, un decodificador colgado de verdad, un fallo de red de verdad en el aviso al salir y «Reconectando…» en una tele. Pasan las pruebas automáticas, y en un móvil la reconexión sí se ha visto funcionar. Si algo falla ahí, envía un informe.
+- **«Movimiento parejo a 120 fps»** solo se ha medido en un Fire TV 4K Max.
+- **Una opción se queda fuera:** «Un fotograma por refresco», que salió en Pruebas (412), dio tirones y mucho retardo en un Poco X6 Pro. Está oculta y sin efecto hasta probar su arreglo.
+- **De quién es:** todo lo nuevo de esta versión es de Lunimbo, no trae arreglos de otros proyectos. La base sigue siendo de Moonlight, Artemis y Artemide.
+
+## Lunimbo 353 (25 de diciembre de 2026)
 
 ### Avisos al salir de una partida
 - **Si la red llega a golpes** y juegas con *Menor latencia*, Lunimbo te propone *Equilibrado*, que reparte mejor los fotogramas. Tú decides y se cambia con un toque.

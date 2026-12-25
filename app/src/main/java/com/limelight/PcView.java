@@ -78,6 +78,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private ShortcutHelper shortcutHelper;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
     private boolean freezeUpdates, runningPolling, inForeground, completeOnCreateCalled;
+    // Something was shown on its own for the first start: leave the other questions for later
+    private boolean firstRunShown;
     private ComputerDetails.AddressTuple pendingPairingAddress;
     private String pendingPairingPin, pendingPairingPassphrase;
     private final ServiceConnection serviceConnection = new ServiceConnection() {
@@ -161,7 +163,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Setup the list view
         ImageButton settingsButton = findViewById(R.id.settingsButton);
         ImageButton addComputerButton = findViewById(R.id.manuallyAddPc);
-        ImageButton helpButton = findViewById(R.id.helpButton);
         ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
 
         settingsButton.setOnClickListener(new OnClickListener() {
@@ -177,27 +178,17 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 startActivity(i);
             }
         });
-        helpButton.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                HelpLauncher.launchSetupGuide(PcView.this);
-            }
-        });
+        // The first steps, and from there the setup guide this button used to open
+        findViewById(R.id.guideButton).setOnClickListener(v ->
+                com.limelight.lunimbo.setup.FirstSteps.show(PcView.this));
         findViewById(R.id.reportButton).setOnClickListener(v ->
-                com.limelight.lunimbo.stats.DeviceReport.show(PcView.this));
+                com.limelight.lunimbo.stats.SessionDiagnosisDialog.showLast(PcView.this));
         profilesButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(PcView.this, ProfilesActivity.class));
             }
         });
-
-        // Amazon review didn't like the help button because the wiki was not entirely
-        // navigable via the Fire TV remote (though the relevant parts were). Let's hide
-        // it on Fire TV.
-        if (getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")) {
-            helpButton.setVisibility(View.GONE);
-        }
 
         getFragmentManager().beginTransaction()
             .replace(R.id.pcFragmentContainer, new AdapterFragment())
@@ -240,6 +231,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                         @Override
                         public void run() {
                             completeOnCreate();
+                            // onResume() came before the settings for this device were written
+                            if (inForeground) {
+                                firstRunShown = com.limelight.lunimbo.setup.DeviceSetup.maybeShowFirstRun(PcView.this);
+                            }
                         }
                     });
                 }
@@ -398,8 +393,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         com.limelight.utils.UpdateCheckJob.sync(this);
 
         // Android 13+: without this OK the daily check can't show its notification. Asked once;
-        // after that only from Settings > Others > "Notify new versions".
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        // after that only from Settings > Others > "Notify new versions". Not on top of the guide:
+        // the next time this screen comes back.
+        if (completeOnCreateCalled && !firstRunShown && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 com.limelight.utils.UpdateCheckJob.isEnabled(this) &&
                 !com.limelight.utils.UpdateCheckJob.canNotify(this)) {
             android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
@@ -445,8 +441,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
 
-        // First start: one screen with what was detected and the settings chosen for it
-        com.limelight.lunimbo.setup.DeviceSetup.maybeShowFirstRun(this);
+        // First start: the guide on a new install, or the settings chosen for this device. Those
+        // must be written already, so the very first time completeOnCreate() has to come before.
+        firstRunShown = completeOnCreateCalled &&
+                com.limelight.lunimbo.setup.DeviceSetup.maybeShowFirstRun(this);
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
         com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
 

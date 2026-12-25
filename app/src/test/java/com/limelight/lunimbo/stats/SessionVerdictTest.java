@@ -106,12 +106,12 @@ public class SessionVerdictTest {
         for (float lost : new float[]{0, 21.97f, 25.8f}) {
             assertTrue(SessionVerdict.deviceOverloaded(tcl(lost)));
             assertTrue(SessionVerdict.highFpsHurts(tcl(lost), true));
-            assertEquals(SessionStats.FirstTry.OVERLOADED, SessionStats.firstTry(tcl(lost)));
+            assertEquals(SessionDiagnosis.Cause.OVERLOADED, SessionDiagnosis.of(tcl(lost)));
         }
         // 4K60 that the decoder can't handle: also the device, though going to 60 fps isn't the way out
         SessionStats.Session s = tcl(12);
         s.fps = 60;
-        assertEquals(SessionStats.FirstTry.OVERLOADED, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.OVERLOADED, SessionDiagnosis.of(s));
     }
 
     @Test
@@ -132,26 +132,29 @@ public class SessionVerdictTest {
         s.fps = 60;
         s.latencyMs = 66;
         s.decodeMs = 13;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
         s = tcl(25);
         s.latencyMs = 34;
         s.decodeMs = 9;
         s.rttVarMs = 40;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
         assertFalse(SessionVerdict.highFpsHurts(s, true));
-        // Frames that arrive in bunches also wait: with an uneven or unknown network, don't blame the device
+        // Frames that arrive in bunches also wait: with an uneven or unknown network, there is no telling which came first
         s = tcl(25);
         s.rttVarMs = 40;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.MIXED, SessionDiagnosis.of(s));
         assertFalse(SessionVerdict.highFpsHurts(s, true));
         s.rttVarMs = -1;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.MIXED, SessionDiagnosis.of(s));
     }
 
     @Test
     public void offers120OnlyOnASlowFireTv() {
         assertTrue(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 2), true));
+        SessionStats.Session unseen = s("latency", 60, 60, 61);
+        unseen.toScreen = 0;
+        assertFalse(SessionVerdict.worthTrying120(times(unseen, 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 30), 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), false));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 120, 60, 61), 3), true));
@@ -177,23 +180,51 @@ public class SessionVerdictTest {
         assertNull(enough("native", 1220, 3));
     }
 
+    private static SessionStats.Session lost(int mbps, float lost, boolean remote, long when) {
+        SessionStats.Session s = s("balanced", 120, 120, 24);
+        s.bitrateKbps = mbps * 1000;
+        s.lostPercent = lost;
+        s.remote = remote;
+        s.when = when;
+        return s;
+    }
+
+    private static int offered(SessionStats.Session... all) {
+        return SessionVerdict.lowerBitrate(java.util.Arrays.asList(all), all[all.length - 1]);
+    }
+
     @Test
-    public void asksForAReportOnlyAfterARealProblem() {
-        SessionStats.Session s = s("balanced", 60, 60, 20);
-        assertFalse(SessionVerdict.wentBadly(s));
-        // Three loading screens in 10 minutes, or five stops
-        s.flow.pauses = 3;
-        assertFalse(SessionVerdict.wentBadly(s));
-        s.flow.pauses = 5;
-        assertTrue(SessionVerdict.wentBadly(s));
-        s.flow.pauses = 0;
-        s.lostPercent = 4;
-        assertTrue(SessionVerdict.wentBadly(s));
-        s.lostPercent = 0;
-        s.flow.shownFps = 40;
-        assertTrue(SessionVerdict.wentBadly(s));
-        s.flow.movingSec = 5;
-        assertFalse(SessionVerdict.wentBadly(s));
+    public void repeatedLossSuggestsLessBitrate() {
+        // Poco X6 Pro on someone else's Wi-Fi
+        assertEquals(21_000, offered(lost(57, 0.9f, true, 1), lost(57, 9.6f, true, 2), lost(36, 14.1f, true, 3)));
+        assertEquals(10_000, offered(lost(15, 8, true, 1), lost(15, 8, true, 2)));
+        // Once, or long ago
+        assertEquals(0, offered(lost(57, 0.9f, true, 1), lost(57, 9.6f, true, 2)));
+        assertEquals(0, offered(lost(57, 9.6f, true, 1), lost(57, 1, true, 2), lost(57, 1, true, 3), lost(57, 9, true, 4)));
+        // The earlier one was at home
+        assertEquals(0, offered(lost(57, 9.6f, false, 1), lost(57, 9.6f, true, 2)));
+        // This one went well
+        assertEquals(0, offered(lost(57, 9.6f, true, 1), lost(57, 9.6f, true, 2), lost(57, 1, true, 3)));
+    }
+
+    @Test
+    public void noLessBitrateWhereItWouldNotHelp() {
+        // Already lost as much at 30
+        assertEquals(0, offered(lost(30, 12, true, 1), lost(57, 9.6f, true, 2), lost(57, 9.6f, true, 3)));
+        // Nothing left to lower
+        assertEquals(0, offered(lost(10, 12, true, 1), lost(10, 12, true, 2)));
+        // The device drops them, not the network
+        SessionStats.Session a = lost(57, 9.6f, true, 1), b = lost(57, 9.6f, true, 2);
+        a.latencyMs = b.latencyMs = 240;
+        a.rttVarMs = b.rttVarMs = 1;
+        assertEquals(0, offered(a, b));
+    }
+
+    @Test
+    public void shortStreamOutsideTheHistoryCounts() {
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(lost(57, 9.6f, true, 1));
+        assertEquals(34_000, SessionVerdict.lowerBitrate(h, lost(57, 22.6f, true, 2)));
     }
 
     @Test

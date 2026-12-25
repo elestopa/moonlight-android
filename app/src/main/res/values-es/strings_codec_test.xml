@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="codec_test_intro">Verás el mismo vídeo varias veces, unos 10 segundos cada una: entre medio minuto y 2 minutos en total. No toques nada hasta que salga el resultado.\n\nNo se cambia nada si no lo aceptas al final.</string>
+    <string name="codec_test_intro">Verás el mismo vídeo varias veces, unos 10 segundos cada una: entre medio minuto y 2 minutos en total. No toques nada hasta que salga el resultado. El vídeo puede dar saltos: se enseña nada más decodificarse, para medir el tiempo, y no es como se verá al jugar.\n\nNo se cambia nada si no lo aceptas al final.</string>
     <string name="codec_test_start">Empezar</string>
     <string name="codec_test_running">Prueba %1$d: %2$s, %3$s a %4$d fps</string>
     <string name="codec_test_row_ok">%1$s, %2$s a %3$d fps: aguanta, tarda %4$s ms en decodificar</string>
@@ -9,6 +9,8 @@
     <string name="codec_test_row_failed">%1$s, %2$s a %3$d fps: el decodificador ha fallado</string>
     <string name="codec_test_change_title">Recomendado para este aparato</string>
     <string name="codec_test_keep_title">Tus ajustes ya van bien aquí: déjalos como están</string>
+    <string name="codec_test_keep_still_bad">Si al jugar te va mal, lo más probable es que sea la red o el PC. Juega un par de minutos y, al salir, te digo qué puede ser.</string>
+    <string name="codec_test_change_still_bad">Si después de cambiarlo te sigue yendo mal, lo más probable es que sea la red o el PC. Juega un par de minutos y, al salir, te digo qué puede ser.</string>
     <string name="codec_test_nothing_holds_title">Este aparato no aguanta 1080p a 60 fps</string>
     <string name="codec_test_nothing_holds">Ningún códec ha decodificado todos los fotogramas. Prueba con 720p o con 30 fps y mira cómo va al jugar. No se ha cambiado nada.</string>
     <string name="codec_test_not_measurable">No hay vídeo de prueba en %1$s a esta resolución, así que no se puede comparar con los demás.</string>
@@ -35,4 +37,11 @@
     <string name="codec_test_keep">Dejarlo como está</string>
     <string name="codec_test_applied">Ajustes cambiados</string>
     <string name="codec_test_extra_120_lower">Ese cambio baja la resolución a 1080p: menos nitidez a cambio de menos retardo.</string>
+    <string name="codec_test_120_yes">¿120 fps en este aparato? Sí: a %1$s la pantalla va de verdad a 120 Hz.</string>
+    <string name="codec_test_120_less_delay">¿120 fps en este aparato? Sí, para tener menos retardo. La pantalla se queda a %2$d Hz, así que no verás más imágenes, pero a %1$s cada una llega antes: %3$s ms, frente a %4$s a 60 fps. Úsalo con «Menor latencia» y con el juego a 120 fps en el PC.</string>
+    <string name="codec_test_120_no_gain">¿120 fps en este aparato? No merece la pena: la pantalla se queda a %1$d Hz.</string>
+    <string name="codec_test_120_more_delay">¿120 fps en este aparato? No: aguanta a decodificarlos, pero a %1$s tardan más en llegar a la pantalla, %2$s ms frente a %3$s a 60 fps. Mejor 60.</string>
+    <string name="codec_test_120_more_decoding">¿120 fps en este aparato? No: con %1$s a %2$s cada imagen tarda %3$s ms en decodificarse, frente a %4$s a 60 fps. Tendrías más retardo, no menos. Mejor 60.</string>
+    <string name="codec_test_120_too_much">¿120 fps en este aparato? No: ni a %1$s le da tiempo a decodificarlos todos.</string>
+    <string name="codec_test_120_unknown">¿120 fps en este aparato? No se puede asegurar aquí, porque el sistema no da todos los datos. Si juegas un rato a 120, Lunimbo te avisa al salir si va peor.</string>
 </resources>

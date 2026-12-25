@@ -14,6 +14,15 @@ Lunimbo es una versión de Moonlight para Android centrada en dos cosas: **la me
 
 Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. Se instala aparte (paquete `com.limelight.lunimbo`), así que convive con Moonlight o Artemis.
 
+## Empieza en 4 pasos
+
+1. **Prepara el PC.** Instala en él [Apollo](https://github.com/ClassicOldSong/Apollo) (recomendado) o [Sunshine](https://github.com/LizardByte/Sunshine), y [Lunimbo](#instalar) en el móvil o la tele, en la misma red. Cuando el PC salga en Lunimbo, elígelo y escribe en la página web de Apollo el PIN que verás. Si no sale, añádelo con el botón **+**.
+2. **Juega sin tocar nada.** Lunimbo ya elige los ajustes para tu aparato.
+3. **Juega un poco, aunque vaya mal.** Con medio minuto, Lunimbo ya puede decirte algo al salir; con un par de minutos, mucho mejor. Si algo falla, te dice qué puede ser y qué probar.
+4. **¿Va mal, o quieres sacarle más?** *Ajustes → Recomendar ajustes → Medir este aparato*. Lo prueba sin usar el PC, tarda 2 minutos como mucho y te recomienda resolución, fps y códec.
+
+Esta guía también está en la app, en el botón del libro.
+
 ## Índice
 
 1. [Instalar](#instalar)
@@ -51,7 +60,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
   Escanéalo con la cámara del móvil para bajar la última versión.
 
 - **Actualizar:** Lunimbo avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Deja el canal en **Estable** (viene así). El canal *Pruebas* es solo para quien quiera ayudar a probar arreglos antes de que salgan: puede fallar.
-- **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
+- **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si el botón *Actualizar* de tu Diana no la instala, descárgala como se explica arriba. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
 
 Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 
@@ -62,11 +71,12 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 ## Ajustes clave
 
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
-- **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
+- **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y elige los ajustes (resolución, códec, bitrate, ritmo de fotogramas). Puedes verlos en el botón del libro de la pantalla principal, en *Más ayuda*. Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
 - **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). En otros aparatos sube: en una TCL G10, de ~51 a ~246 ms. Si es tu caso, quédate en 60.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
+- **¿Se oye bajo?** Pon *Steam Streaming Speakers* al 100 % en Windows: con una partida abierta, sube del todo el volumen del PC. El sonido llega aquí con ese volumen ya aplicado. Windows suele recordarlo, así que después ajusta el volumen en el móvil o la tele, no en el PC.
 
 ¿Siguen los tirones? Casi siempre es el Wi‑Fi: mira [Red y router](#red-y-router-si-hay-tirones).
 
@@ -120,10 +130,11 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 | Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
 | Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
 
+- **¿Saltitos sueltos a 120 fps, en cualquier pantalla?** Limita el juego a 120 fps en el PC, por ejemplo con RTSS. En una tablet Honor a 120 Hz desaparecieron.
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
+- **¿Tu aparato puede? Mídelo:** *Ajustes → Recomendar ajustes → Medir este aparato*. Sin usar el PC, compara 60 y 120 fps y te dice si los 120 merecen la pena y por qué. Lo definitivo es jugar un rato: si tu tele va peor a 120, Lunimbo te lo dice al salir.
 - **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal: a 1080p120 el retardo sube a ~246 ms y se pierden fotogramas, porque el decodificador no da abasto; a 1440p120 pasa lo mismo. Ahí va bien HEVC 1440p a 60 en *Equilibrado*: ~51 ms.
-- **Cómo saber si en el tuyo va mal:** si al pedir 120 fps ves tirones, notas los mandos más lentos o sale *Conexión lenta al PC* aunque la red vaya bien, vuelve a 60.
 - **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Lunimbo mantiene los fps con los que empezó.
 
 Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max con HEVC y *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
@@ -246,9 +257,8 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 
 **Para jugar**
 - Ajustes por juego: mantén pulsado un juego para cambiar su resolución, fps, bitrate, códec y ritmo de fotogramas.
-- Recomendar ajustes: mide lo que aguanta tu aparato y ves lo que cambia antes de aplicarlo.
+- Recomendar ajustes: mide lo que aguanta tu aparato, sin necesitar el PC, y ves lo que cambia antes de aplicarlo.
 - Lunimbo aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
-- Prueba de códecs en 1 minuto, sin necesitar el PC: te dice si tu códec va bien o cuál va mejor.
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
 - Estadísticas en una sola línea y más ligeras.
@@ -270,7 +280,7 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 **Lunimbo es gratuita y sin ánimo de lucro, y mejora con la ayuda de quienes la usan.** Un informe enseña qué ha fallado en tu aparato para poder arreglarlo, a ti y a los demás. Tú decides qué se envía.
 
-**¿Algo va mal?** *Ajustes → Tus partidas → Enviar un informe* (o el botón del bocadillo en la pantalla principal). Son dos pulsaciones, sin cuenta: ves el texto entero antes de enviarlo y al final te da un código.
+**¿Algo va mal?** *Ajustes → Tus partidas → Enviar un informe* (o el botón del bocadillo en la pantalla principal, que antes te dice cómo fue tu última partida). Son unas pocas pulsaciones, sin cuenta: ves el texto entero antes de enviarlo y al final te da un código.
 
 **¿Quieres contar qué tal te va o preguntar algo?** Usa [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device) (con cuenta de GitHub).
 

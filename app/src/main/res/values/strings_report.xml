@@ -32,8 +32,5 @@
     <string name="report_ask_title">How did it go?</string>
     <string name="report_ask_message">It is optional, but your report is a great help to improve Lunimbo on devices like yours, even if it runs well. It takes two presses and you see it all before it is sent.</string>
     <string name="report_ask_yes">See the report</string>
-    <string name="report_bad_title">This session stuttered</string>
-    <string name="report_bad_message">Lunimbo is a free, non-profit project, and it gets better with help from the people who use it. Your report shows us what went wrong on your device so we can fix it, for you and for everyone else.\n\nYou decide: you will see everything that is sent before sending it.</string>
-    <string name="report_bad_yes">See and send</string>
     <string name="report_ask_never">Don\'t ask again</string>
 </resources>

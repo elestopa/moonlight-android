@@ -38,6 +38,25 @@ public class SessionStatsTest {
     }
 
     @Test
+    public void differentMeasuresAreNotCompared() {
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(s("latency", 8, 60));
+        h.add(s("latency", 8, 60));
+        h.add(s("balanced", 40, 60));
+        h.add(s("balanced", 40, 60));
+        assertNotNull(SessionStats.decide(h, "balanced", "latency"));
+        // With and without the wait for the screen
+        for (int i = 0; i < 4; i++) h.get(i).toScreen = i < 2 ? 0 : 1;
+        assertNull(SessionStats.decide(h, "balanced", "latency"));
+        // Aimed at a refresh or not. Older builds left the default empty
+        for (int i = 0; i < 4; i++) h.get(i).toScreen = 0;
+        h.get(2).vsyncPresent = h.get(3).vsyncPresent = "on";
+        assertNull(SessionStats.decide(h, "balanced", "latency"));
+        h.get(2).vsyncPresent = h.get(3).vsyncPresent = "auto";
+        assertNotNull(SessionStats.decide(h, "balanced", "latency"));
+    }
+
+    @Test
     public void noAdviceWhenAlreadyBest() {
         List<SessionStats.Session> h = new ArrayList<>();
         h.add(s("balanced", 105, 60));
@@ -147,7 +166,9 @@ public class SessionStatsTest {
 
     @Test
     public void pcFallsShortInOneShortSession() {
-        assertTrue(pcShort(120, 58, 61, 12, 0));
+        assertTrue(pcShort(120, 58, 61, 30, 0));
+        // Still opening the game
+        assertFalse(pcShort(120, 58, 61, 29, 0));
         assertTrue(pcShort(60, 32, 33, 45, 0));
         // Less clear: only with enough video
         assertFalse(pcShort(120, 84, 88, 60, 0));
@@ -180,25 +201,31 @@ public class SessionStatsTest {
         return s;
     }
 
+    /** On its own screen, not a TV or an external one. */
+    private static SessionStats.Session phone(SessionStats.Session s) {
+        s.panelLines = 1220;
+        return s;
+    }
+
     @Test
     public void firstTryAlwaysHasAnAnswer() {
-        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 117, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 117, 120, 7)));
         // A 60 Hz TV that takes every frame, and a system that doesn't report what it shows
-        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 118, 60, 34)));
-        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 0, 120, 7)));
-        assertEquals(SessionStats.FirstTry.SLOW, SessionStats.firstTry(first(118, 118, 117, 120, 105)));
-        assertEquals(SessionStats.FirstTry.PC, SessionStats.firstTry(first(58, 58, 58, 120, 7)));
-        assertEquals(SessionStats.FirstTry.UNEVEN, SessionStats.firstTry(first(90, 90, 90, 120, 7)));
-        assertEquals(SessionStats.FirstTry.SCREEN, SessionStats.firstTry(first(118, 118, 60, 60, 11)));
-        assertEquals(SessionStats.FirstTry.DEVICE, SessionStats.firstTry(first(118, 116, 46, 120, 11)));
+        assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 118, 60, 34)));
+        assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 0, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.SLOW, SessionDiagnosis.of(first(118, 118, 117, 120, 105)));
+        assertEquals(SessionDiagnosis.Cause.EARLY, SessionDiagnosis.of(first(58, 58, 58, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.ALMOST, SessionDiagnosis.of(first(90, 90, 90, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.SCREEN, SessionDiagnosis.of(phone(first(118, 118, 60, 60, 11))));
+        assertEquals(SessionDiagnosis.Cause.DEVICE, SessionDiagnosis.of(first(118, 116, 46, 120, 11)));
         SessionStats.Session s = first(118, 110, 110, 120, 7);
         s.flow.pauses = 3;
-        assertEquals(SessionStats.FirstTry.PAUSES, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.UNCLEAR, SessionDiagnosis.of(s));
         s.flow.pausesWithLoss = 3;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
         s.flow.movingSec = 11;
-        assertEquals(SessionStats.FirstTry.TOO_SHORT, SessionStats.firstTry(s));
-        assertEquals(SessionStats.FirstTry.TOO_SHORT, SessionStats.firstTry(new SessionStats.Session()));
+        assertEquals(SessionDiagnosis.Cause.TOO_SHORT, SessionDiagnosis.of(s));
+        assertEquals(SessionDiagnosis.Cause.TOO_SHORT, SessionDiagnosis.of(new SessionStats.Session()));
     }
 
     private static SessionStats.Session hfr(float rx, float shown) {
@@ -293,7 +320,7 @@ public class SessionStatsTest {
         // HyperOS kept the panel at 60 Hz: 115 arrive, ~59 shown (ratio 0.51)
         List<SessionStats.Session> h = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
-            SessionStats.Session x = hfr(115, 59);
+            SessionStats.Session x = phone(hfr(115, 59));
             x.peakRxFps = 119;
             x.peakShownFps = 60;
             x.displayHz = 60;
@@ -324,6 +351,20 @@ public class SessionStatsTest {
     }
 
     @Test
+    public void noFpsAdviceWhenATvOnlyCountsWhatComesOut() {
+        // The same Fire TV on a system that reports the 60 frames that come out, not the 120 it takes
+        List<SessionStats.Session> h = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            SessionStats.Session x = hfr(118, 59);
+            x.peakRxFps = 120;
+            x.displayHz = 60;
+            x.latencyMs = 35;
+            h.add(x);
+        }
+        assertNull(SessionStats.decideFps(h));
+    }
+
+    @Test
     public void fpsAdviceWhenSixtyHzTvDecoderCantKeepUp() {
         // TCL G10 (60 Hz) at 1440p120: the decoder only manages 75-87 fps
         List<SessionStats.Session> h = new ArrayList<>();
@@ -332,6 +373,7 @@ public class SessionStatsTest {
             x.resolution = "2560x1440";
             x.peakRxFps = 120;
             x.peakShownFps = 87;
+            x.latencyMs = 250;
             x.displayHz = 60;
             h.add(x);
         }

@@ -79,6 +79,18 @@
             android:summary="@string/summary_vsync_present"
             android:title="@string/title_vsync_present"
             app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_even_motion"
+            android:summary="@string/summary_even_motion"
+            android:title="@string/title_even_motion"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_one_frame_per_refresh"
+            android:summary="@string/summary_one_frame_per_refresh"
+            android:title="@string/title_one_frame_per_refresh"
+            app:iconSpaceReserved="false" />
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="pref_low_latency_frame_balance"
@@ -1043,6 +1055,12 @@
             android:defaultValue="false"
             android:summary="@string/summary_anonymous_stats"
             android:title="@string/title_anonymous_stats"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="pref_last_session"
+            android:summary="@string/summary_last_session"
+            android:title="@string/title_last_session"
             app:iconSpaceReserved="false" />
 
         <Preference

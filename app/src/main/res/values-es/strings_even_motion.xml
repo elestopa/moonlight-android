@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_even_motion">Movimiento parejo a 120 fps (experimental)</string>
+    <string name="summary_even_motion">Para 120 fps en una pantalla de 60 Hz, solo con Menor latencia. La imagen avanza lo mismo en cada refresco, con menos saltitos, a cambio de unos ms más de retardo. No hace nada en los demás casos, ni si Android no dice cuándo se ve de verdad cada fotograma.</string>
+</resources>

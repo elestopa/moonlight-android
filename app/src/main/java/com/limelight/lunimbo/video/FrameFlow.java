@@ -18,7 +18,7 @@ import java.util.Locale;
  * What the PC sends comes from the frame numbers, so frames lost on the way still count as sent.
  * With a still picture the PC repeats few, almost empty frames on purpose (Apollo and Sunshine:
  * half the requested fps by default, so ~60 at 120 may be just a menu). That's why the per-second
- * numbers only use seconds whose frames are big enough to be a moving picture.
+ * numbers only use seconds with a moving picture, told by the size of the frames and how many come.
  *
  * No Android calls, so it can be unit tested. onFrame() runs for every frame on the video thread
  * and only adds a few numbers; the lock is only taken once a second and on a pause.
@@ -33,8 +33,26 @@ public final class FrameFlow {
      * seconds at 21 fps, the host's minimum for a still picture, still counted as moving.
      */
     static final float MOVING_SIZE_RATIO = 0.2f;
+    /**
+     * From this share of the requested fps, small frames count too: hosts only send that many when the
+     * picture changes. A simple animation at 60 of 60 fps didn't reach the size above in 166 s.
+     */
+    static final float FULL_RATE = 0.9f;
+    /**
+     * Below this share it is what hosts send for a still picture, so the frames have to be clearly big: a
+     * desktop at 11 of 60 fps, at 51 Mbps, passed the size above and looked like a PC that can't keep up.
+     */
+    static final float STILL_RATE = 0.25f;
+    static final float MOVING_SIZE_RATIO_AT_STILL_RATE = 0.5f;
     /** Moving seconds that tell how the session ended up. */
     private static final int RECENT_SECONDS = 30;
+    /**
+     * The closing stretch: the last tenth of the moving seconds, never fewer than RECENT_SECONDS so that a
+     * fast menu while leaving isn't taken for the game, nor more than this.
+     */
+    private static final int ENDING_MAX_SECONDS = 600;
+    /** Up to these moving seconds, the closing stretch is the same as the last RECENT_SECONDS. */
+    static final int ENDING_IS_RECENT_SEC = RECENT_SECONDS * 10;
     /** A gap this long between two frames is a visible stop. Hosts repeat a still picture more often. */
     static final int PAUSE_MS = 100;
     /** Longer than this is not a hitch: the app was left or the connection dropped. */
@@ -42,7 +60,9 @@ public final class FrameFlow {
     /** The longest ones are kept with their time, to compare them with what the PC was doing. */
     static final int PAUSES_KEPT = 8;
 
-    private final float movingBytesPerFrame;
+    private final float fps;
+    /** Bytes of each frame if the whole bitrate went to all the fps. */
+    private final float bytesPerFrame;
 
     // Video thread only
     private int winReceived, winSent;
@@ -55,7 +75,7 @@ public final class FrameFlow {
     private final int[] sentHist = new int[FPS_MAX + 1];
     private final int[] receivedHist = new int[FPS_MAX + 1];
     private final int[] shownHist = new int[FPS_MAX + 1];
-    private final int[] recentSent = new int[RECENT_SECONDS];
+    private final int[] recentSent = new int[ENDING_MAX_SECONDS];
     private int movingWindows;
     private long movingReceived, movingShown;
     private float movingSec, totalSec;
@@ -63,7 +83,18 @@ public final class FrameFlow {
     private final List<Pause> longestPauses = new ArrayList<>();
 
     public FrameFlow(int bitrateKbps, float fps) {
-        movingBytesPerFrame = fps > 0 ? bitrateKbps * 1000f / 8f / fps * MOVING_SIZE_RATIO : Float.MAX_VALUE;
+        this.fps = fps;
+        bytesPerFrame = fps > 0 ? bitrateKbps * 1000f / 8f / fps : Float.MAX_VALUE;
+    }
+
+    /** Whether the picture moved in the second that ends. */
+    private boolean moving(float secs) {
+        float rate = winSent / secs;
+        if (fps > 0 && rate >= fps * FULL_RATE) {
+            return true;
+        }
+        return winBytes >= bytesPerFrame * winReceived *
+                (rate < fps * STILL_RATE ? MOVING_SIZE_RATIO_AT_STILL_RATE : MOVING_SIZE_RATIO);
     }
 
     /** A new frame number. lost: frame numbers skipped since the previous one. */
@@ -128,10 +159,10 @@ public final class FrameFlow {
             totalSec += secs;
         }
         // Longer windows hold a pause, which is counted on its own
-        if (secs > 0 && secs <= 2f && winReceived > 0 && winBytes >= movingBytesPerFrame * winReceived) {
+        if (secs > 0 && secs <= 2f && winReceived > 0 && moving(secs)) {
             synchronized (this) {
                 sentHist[bin(winSent / secs)]++;
-                recentSent[movingWindows++ % RECENT_SECONDS] = bin(winSent / secs);
+                recentSent[movingWindows++ % ENDING_MAX_SECONDS] = bin(winSent / secs);
                 receivedHist[bin(winReceived / secs)]++;
                 shownHist[bin((shown + prevShown) / (secs + prevShownSecs))]++;
                 movingReceived += winReceived;
@@ -151,6 +182,16 @@ public final class FrameFlow {
         return Math.min(FPS_MAX, Math.round(fps));
     }
 
+    /** Median of the last moving seconds, under the lock. */
+    private int lastSent(int seconds) {
+        int[] last = new int[Math.min(movingWindows, seconds)];
+        for (int i = 0; i < last.length; i++) {
+            last[i] = recentSent[(movingWindows - 1 - i) % ENDING_MAX_SECONDS];
+        }
+        Arrays.sort(last);
+        return last[last.length / 2];
+    }
+
     public synchronized Summary summary() {
         Summary s = new Summary();
         s.movingSec = Math.round(movingSec);
@@ -158,9 +199,8 @@ public final class FrameFlow {
         s.sentFps = Math.round(SessionStats.histPercentile(sentHist, 0.5f, MIN_SECONDS));
         s.sentHighFps = Math.round(SessionStats.histPercentile(sentHist, 0.9f, MIN_SECONDS));
         if (movingWindows >= MIN_SECONDS) {
-            int[] recent = Arrays.copyOf(recentSent, Math.min(movingWindows, RECENT_SECONDS));
-            Arrays.sort(recent);
-            s.recentSentFps = recent[recent.length / 2];
+            s.recentSentFps = lastSent(RECENT_SECONDS);
+            s.endingSentFps = lastSent(Math.min(ENDING_MAX_SECONDS, Math.max(RECENT_SECONDS, movingWindows / 10)));
         }
         s.receivedFps = Math.round(SessionStats.histPercentile(receivedHist, 0.5f, MIN_SECONDS));
         if (s.receivedFps >= 0 && movingReceived > 0) {
@@ -192,6 +232,8 @@ public final class FrameFlow {
         public int sentFps = -1, sentHighFps = -1;
         /** Median of the last 30 moving seconds: the game itself, after menus and loading. */
         public int recentSentFps = -1;
+        /** The same for the closing stretch, which grows with the session. See {@link #endingFps()}. */
+        int endingSentFps = -1;
         /** Received per second (median), and the share of it that was shown (0 when the system doesn't report it). */
         public int receivedFps = -1, shownFps = -1;
         /** Received: the worst second, and the limit of the worst 10 % of them. */
@@ -203,9 +245,14 @@ public final class FrameFlow {
         /** The longest pauses in the order they happened. Only for the report of the last stream. */
         List<Pause> longestPauses = new ArrayList<>();
 
+        /** What the PC sent in the closing stretch; -1 if unknown (a long session saved by an older version). */
+        public int endingFps() {
+            return endingSentFps < 0 && movingSec <= ENDING_IS_RECENT_SEC ? recentSentFps : endingSentFps;
+        }
+
         public JSONObject toJson() throws JSONException {
             return new JSONObject().put("sec", movingSec).put("total", totalSec).put("sent", sentFps).put("senthigh", sentHighFps)
-                    .put("sentlast", recentSentFps)
+                    .put("sentlast", recentSentFps).put("sentend", endingSentFps)
                     .put("rx", receivedFps).put("sh", shownFps)
                     .put("rxmin", receivedMinFps).put("rxlow", receivedLowFps).put("shlow", shownLowFps)
                     .put("pauses", pauses).put("ploss", pausesWithLoss).put("pmax", longestPauseMs);
@@ -228,6 +275,7 @@ public final class FrameFlow {
                 s.sentFps = j.optInt("sent", -1);
                 s.sentHighFps = j.optInt("senthigh", -1);
                 s.recentSentFps = j.optInt("sentlast", -1);
+                s.endingSentFps = j.optInt("sentend", -1);
                 s.receivedFps = j.optInt("rx", -1);
                 s.shownFps = j.optInt("sh", -1);
                 s.receivedMinFps = j.optInt("rxmin", -1);
@@ -267,6 +315,9 @@ public final class FrameFlow {
                         movingSec, totalSec, sentFps, sentHighFps, recentSentFps, receivedLowFps, receivedMinFps));
                 if (shownLowFps > 0) {
                     sb.append(", shown ").append(shownLowFps).append(" in the worst 10%");
+                }
+                if (movingSec > ENDING_IS_RECENT_SEC && endingSentFps >= 0) {
+                    sb.append(", PC sent ").append(endingSentFps).append(" in the last tenth");
                 }
                 sb.append("; ");
             } else if (totalSec > 0) {
