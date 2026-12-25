@@ -71,6 +71,7 @@ public final class SessionDiagnosisDialog {
         }
         String topic = topic(s, cause, fix);
         if (!SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, topic))) {
+            LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told recently");
             return false;
         }
         // This one mostly asks for a report, so it keeps the same pace as those questions
@@ -171,6 +172,7 @@ public final class SessionDiagnosisDialog {
             case DEVICE: return c.getString(R.string.diagnosis_device_title);
             case UNEVEN_NETWORK: return c.getString(R.string.diagnosis_uneven_title);
             case UNCLEAR: return c.getString(R.string.diagnosis_unclear_title);
+            case DIPS: return c.getString(R.string.diagnosis_dips_title);
             case ALMOST: return c.getString(R.string.diagnosis_almost_title);
             case SLOW: return c.getString(R.string.diagnosis_slow_title);
             default: return c.getString(R.string.diagnosis_good_title);
@@ -200,7 +202,9 @@ public final class SessionDiagnosisDialog {
                         R.string.diagnosis_network_away : "ethernet".equals(s.network) ?
                         R.string.diagnosis_network_cable : R.string.diagnosis_network_wifi);
             case PC:
-                return c.getString(R.string.diagnosis_pc);
+                return c.getString(R.string.diagnosis_pc) + "\n\n" + c.getString(SessionDiagnosis.pcReachesAtTimes(s) ?
+                        R.string.diagnosis_pc_at_times : SessionVerdict.worthTrying60(s) ?
+                        R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps);
             case SCREEN:
                 return c.getString(R.string.diagnosis_screen, s.flow.receivedFps, shown);
             case DEVICE:
@@ -211,6 +215,8 @@ public final class SessionDiagnosisDialog {
                         (fix != null ? " " + c.getString(R.string.diagnosis_uneven_switch) : "");
             case UNCLEAR:
                 return c.getString(R.string.diagnosis_unclear, s.flow.pauses, s.flow.longestPauseMs / 1000f);
+            case DIPS:
+                return c.getString(R.string.diagnosis_dips, s.flow.receivedLowFps, s.flow.sentFps);
             case ALMOST:
                 return c.getString(R.string.diagnosis_almost, s.flow.sentFps, s.fps);
             case SLOW:
@@ -259,7 +265,9 @@ public final class SessionDiagnosisDialog {
         String message = message(activity, s, cause, fix);
         if (asked) {
             // It may be from another day
-            message = activity.getString(R.string.diagnosis_which, DateUtils.getRelativeTimeSpanString(s.when),
+            CharSequence when = System.currentTimeMillis() - s.when < DateUtils.MINUTE_IN_MILLIS ?
+                    activity.getString(R.string.diagnosis_now) : DateUtils.getRelativeTimeSpanString(s.when);
+            message = activity.getString(R.string.diagnosis_which, when,
                     DeviceSetup.resolutionLabel(s.resolution), s.fps) + "\n\n" + message;
         }
         final boolean[] left = {false};
