@@ -58,7 +58,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
-- **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). No todos los aparatos pueden.
+- **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). En otros aparatos sube: en una TCL G10, de ~51 a ~246 ms. Si es tu caso, quédate en 60.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
 
@@ -78,7 +78,7 @@ Si la imagen se para a ratos (huecos de 100 ms o más sin fotogramas) aunque el 
   |---|---|---|
   | Huecos de más de 30 ms | ~16/min | ~3/min |
   | Ping máximo al router | 45 ms | 6 ms |
-  | Llegada → pantalla | 8,3 ms | 5,1 ms |
+  | Retardo que mide Lunimbo | 8,3 ms | 5,1 ms |
 
 - **Canal de 5 GHz fijo** (no automático), para que el router no cambie de canal en mitad de la partida.
 - **WMM activado** (da prioridad al tráfico de juego y vídeo).
@@ -116,7 +116,8 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
-- **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal tanto a 1080p120 como a 1440p120: el retardo sube a 230-300 ms y se pierden fotogramas. Ahí va bien 1440p a 60 en *Equilibrado*.
+- **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal: a 1080p120 el retardo sube a ~246 ms y se pierden fotogramas, porque el decodificador no da abasto; a 1440p120 pasa lo mismo. Ahí va bien HEVC 1440p a 60 en *Equilibrado*: ~51 ms.
+- **Cómo saber si en el tuyo va mal:** si al pedir 120 fps ves tirones, notas los mandos más lentos o sale *Conexión lenta al PC* aunque la red vaya bien, vuelve a 60.
 - **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Lunimbo mantiene los fps con los que empezó.
 
 Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max con HEVC y *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
@@ -172,7 +173,9 @@ En la Honor Pad X9a, Honor decide con una lista propia qué apps pueden pasar de
 
 ## Medido
 
-Latencias desde que llega la imagen hasta que sale en pantalla, sin contar el PC ni la red.
+Latencias desde que llega la imagen al aparato, sin contar el PC ni la red.
+
+> **No compares los móviles y tabletas con las teles.** En las teles probadas la cifra incluye la espera a la pantalla. En muchos móviles y tabletas, Android solo dice cuándo se le entregó el fotograma, así que el retardo real es mayor. En el Poco X6 Pro a 120 Hz, a los ~8 ms que enseña Lunimbo hay que sumarles unos 30 ms más, según lo que registra Android (sin comprobar con cámara).
 
 ### Probados por el desarrollador
 
@@ -181,15 +184,15 @@ Latencias desde que llega la imagen hasta que sale en pantalla, sin contar el PC
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120 fps, menor latencia, latencia ultra baja | ~117 fps, 6-7 ms de decodificación |
 | Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120 fps, menor latencia, 28 Mbps | [~34 ms llegada → pantalla](#120-fps-en-pantallas-de-60-hz) (con FG 2x) |
 | TV TCL G10 (Realtek) | HEVC 1440p a 60 fps, Equilibrado, 51 Mbps | ~55 ms llegada → pantalla |
-| Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms llegada → pantalla |
+| Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms, sin la espera a la pantalla |
 
-En la Honor, *menor latencia* baja a ~12 ms, pero con la pantalla a 60 Hz se salta fotogramas por rachas. Medido en una sola tablet.
+En la Honor, *menor latencia* baja a ~12 ms, medidos igual, pero con la pantalla a 60 Hz se salta fotogramas por rachas. Medido en una sola tablet.
 
 ### Con datos de otras personas
 
 Sacados de las [estadísticas anónimas](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md), a 24 de diciembre de 2026 (el resumen de ese enlace se actualiza los lunes). Son pocas partidas: tómalos como orientación.
 
-| Aparato | Ajustes usados | Partidas | Llegada → pantalla |
+| Aparato | Ajustes usados | Partidas | Retardo, sin la espera a la pantalla |
 |---|---|---|---|
 | Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 y 120 fps, menor latencia | 19 | ~11 ms |
 | Lenovo Tab P11 Pro 2.ª gen. (Kompanio 1300T) | HEVC 1080p a 120 fps, menor latencia | 3 | ~6 ms |
@@ -203,8 +206,11 @@ Sacados de las [estadísticas anónimas](https://github.com/elestopa/moonlight-a
 Todo esto está en la [última versión estable](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Lo último**
-- Al salir de una partida, si la red llegaba a golpes, la tele iba peor a 120 fps o el móvil jugaba en 4K sin necesidad, te lo dice y lo cambias con un toque. Un aviso al día como mucho.
+- Si el aparato no puede con los fps elegidos, te lo dice en vez de culpar a la red, y te ofrece volver a 60 con un toque.
+- Al salir de una partida te avisa si la red llegaba a golpes o si un móvil juega en 4K sin necesidad. Un aviso al día como mucho.
 - Si una partida ha tenido tirones, te ofrece enviar un informe. Nunca se envía solo.
+- Los Hz de la pantalla se miden durante la partida: las estadísticas ya no dicen 120 fps en una pantalla a 60 Hz.
+- Menos imágenes congeladas tras un fallo de red y menos cierres al salir pronto.
 - Informes en dos pulsaciones desde la pantalla principal, sin cuenta y viendo el texto antes de enviarlo.
 - Latencia ultra baja activada en todos los aparatos cuyo decodificador la aprovecha, no solo en Dimensity.
 - Un solo bitrate en casa y fuera (ver [Jugar fuera de casa](#jugar-fuera-de-casa)).
