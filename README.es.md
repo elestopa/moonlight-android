@@ -12,7 +12,7 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 
 1. **Prepara el PC.** Instala en él [Apollo](https://github.com/ClassicOldSong/Apollo) (recomendado) o [Sunshine](https://github.com/LizardByte/Sunshine), y [Lunimbo](#instalar) en el móvil o la tele, en la misma red. Cuando el PC salga en Lunimbo, elígelo y escribe en la página web de Apollo el PIN que verás. Si no sale, añádelo con el botón **+**.
 2. **Juega sin tocar nada.** Lunimbo ya elige los ajustes para tu aparato.
-3. **Al salir, lee el mensaje.** Juega al menos medio minuto y te dice cómo ha ido. Después, si algo falla, te dice qué es y qué hacer.
+3. **Juega un poco, aunque vaya mal.** Con medio minuto, Lunimbo ya puede decirte algo al salir; con un par de minutos, mucho mejor. Si algo falla, te dice qué puede ser y qué probar.
 4. **¿Va mal, o quieres sacarle más?** *Ajustes → Recomendar ajustes → Medir este aparato*. Lo prueba sin usar el PC, tarda 2 minutos como mucho y te recomienda resolución, fps y códec.
 
 Esta guía también está en la app, en el botón del libro.
