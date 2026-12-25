@@ -1,0 +1,42 @@
+name: Pruebas automáticas
+
+# Unit tests (app/src/test) on every PR. Apart from build-apk.yml on purpose: they run in parallel,
+# and nothing here signs or publishes.
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Instalar JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle (con caché)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Ejecutar las pruebas
+        run: ./gradlew --no-daemon :app:testNonRoot_gameDebugUnitTest
+
+      - name: Guardar el informe si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: informe-pruebas-${{ github.sha }}
+          path: app/build/reports/tests/
+          if-no-files-found: ignore

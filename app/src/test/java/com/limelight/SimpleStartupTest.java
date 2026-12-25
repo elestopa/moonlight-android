@@ -56,8 +56,8 @@ public class SimpleStartupTest {
         // Test application onCreate which initializes ProfilesManager
         // After the fix, this should no longer crash
         try {
-            ArtemisApplication app = new ArtemisApplication();
-            app.onCreate();
+            // The one Android created: a bare "new" has no context and could never start
+            ((ArtemisApplication) context).onCreate();
 
             // Should now work without crashing
             ProfilesManager manager = ProfilesManager.getInstance();

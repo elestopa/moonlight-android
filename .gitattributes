@@ -1,0 +1,4 @@
+# Los ficheros se guardan byte a byte, sin convertir finales de línea. Moonlight y Artemis mezclan
+# CRLF y LF; si un fichero heredado cambia de uno a otro, git lo ve modificado entero y cada cambio
+# que se traiga de ellos choca.
+* -text
