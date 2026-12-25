@@ -3175,8 +3175,16 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
         }
         final int base = ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG;
         final int buttons = context.inputMap;
+        if (buttons == 0) {
+            context.shortcutCancelled = false;
+        }
+        if (context.shortcutCancelled) {
+            return;
+        }
         if (buttons == (base | ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
-            // The quit combo: leave it alone, the PC sees it as before
+            // The quit combo: leave it alone, the PC sees it as before. Until everything is up,
+            // letting go of one bumper before the other isn't a shortcut either
+            context.shortcutCancelled = true;
             context.pendingShortcut = SHORTCUT_NONE;
             context.shortcutSuppressMask = 0;
             return;
@@ -3372,6 +3380,7 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
         public boolean hasJoystickAxes;
         public boolean pendingExit;
         public int pendingShortcut = SHORTCUT_NONE;
+        public boolean shortcutCancelled;
         public int shortcutButtons = 0;
         public int shortcutLastReleased = 0;
         public long shortcutLastReleasedAt = 0;

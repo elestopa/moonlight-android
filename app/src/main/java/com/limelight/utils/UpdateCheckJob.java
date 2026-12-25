@@ -177,6 +177,7 @@ public class UpdateCheckJob extends JobService {
         }
         try {
             nm.notify(NOTIFICATION_ID, builder.build());
+            UpdateChecker.markNotified(context, release);
         } catch (SecurityException e) {
             LimeLog.warning("UpdateCheckJob: can't notify: " + e);
         }
