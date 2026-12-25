@@ -194,16 +194,17 @@ jobs:
           #   .../releases/latest/download/diana.apk always serves the newest stable build.
           #   lunimbo.apk: same file under the current name, the one the README links to.
           # Old names, as byte-identical copies of diana.apk (same file, same sha256):
-          #   diana-tv.apk:    the Downloader code 8141310 points to it, and Dianas up to diana-169
-          #                    look for it on TVs. Keep it while Downloader points there.
-          #   diana-movil.apk: Dianas up to diana-169 look for it on phones. Remove it once the
-          #                    stats pings show (almost) every phone on a build that looks for diana.apk.
+          #   diana-tv.apk: the Downloader code 8141310 points to it. Keep it while it does.
+          #   diana.apk:    Dianas 175 to 217 look for it first (diana-tv.apk is their fallback),
+          #                 and old links point to it.
+          # diana-movil.apk is no longer published. Only Dianas up to diana-169 look for it, and they
+          # can't install Lunimbo from the app anyway (they lock the install to the old package, as
+          # every Diana before 198 does). Without it their update button opens the release page.
           N=$(ls "$APK_DIR"/*.apk | wc -l)
           if [ "$N" -ne 1 ]; then echo "Se esperaba 1 APK y hay $N"; ls "$APK_DIR"; exit 1; fi
           cp "$APK_DIR"/*.apk release/diana.apk
           cp release/diana.apk release/lunimbo.apk
           cp release/diana.apk release/diana-tv.apk
-          cp release/diana.apk release/diana-movil.apk
 
           # What's new since the latest stable release, in Spanish. The app shows the
           # "## Novedades" section inside its update notice.
@@ -243,7 +244,7 @@ jobs:
               echo '- **En la tele:** en la app *Downloader* escribe **8141310** (baja siempre la última estable).'
             fi
             echo '- Los `diana*.apk` son el mismo archivo con el nombre antiguo, para que las Diana instaladas se actualicen solas. No hace falta bajarlos.'
-            echo '- **¿Vienes de Diana?** Lunimbo se trae tus PCs y ajustes al abrirlo; después puedes desinstalar Diana.'
+            echo '- **¿Vienes de Diana?** Lunimbo se trae tus PCs y ajustes al abrirlo; después puedes desinstalar Diana. Si su botón *Actualizar* falla, instala `lunimbo.apk` a mano (en la tele, con el código **8141310**), sin desinstalar Diana antes.'
             echo
             echo "<sub>Lunimbo ${BUILD} · rama ${GITHUB_REF_NAME} · commit ${GITHUB_SHA::7}</sub>"
             echo
@@ -264,7 +265,6 @@ jobs:
             "release/lunimbo.apk#⬇ lunimbo.apk (descarga este)" \
             "release/diana.apk#diana.apk ${COPIA}" \
             "release/diana-tv.apk#diana-tv.apk ${COPIA}" \
-            "release/diana-movil.apk#diana-movil.apk ${COPIA}" \
             --target "${GITHUB_SHA}" \
             --title "$TITLE" \
             --notes-file release/notes.md \
