@@ -17,7 +17,10 @@ import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.video.DecoderLoad;
+import com.limelight.lunimbo.stats.AnonymousStats;
+import com.limelight.lunimbo.video.ArrivalLog;
 import com.limelight.lunimbo.video.DeliveryStats;
+import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.lunimbo.video.RttVariation;
 import com.limelight.lunimbo.video.ScreenHz;
@@ -392,6 +395,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private Object vsyncCallback; // Choreographer.VsyncCallback, API 33+
     private volatile VsyncPresentPolicy vsyncPolicy = new VsyncPresentPolicy(false);
     private volatile int vsyncFallbacks;
+    // "Prefer lowest latency" with two frames per refresh, like 120 fps on a 60 Hz TV: measures how
+    // even the steps are and, with the experimental option, evens them out. Null in any other case
+    private volatile EvenSteps evenSteps;
+    // When each frame was ready, for the log. Only on testers' devices, null on the rest
+    private volatile ArrivalLog arrivalLog;
 
     // SurfaceFlinger predicts the refreshes from a few samples of the real vsync. On TVs whose
     // display driver gives no present fences it never corrects that estimate while somebody keeps
@@ -414,6 +422,25 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         VsyncSnapshot(long presentNs, long deadlineNs, long periodNs, long capturedNs) {
             this.presentNs = presentNs; this.deadlineNs = deadlineNs;
             this.periodNs = periodNs; this.capturedNs = capturedNs;
+        }
+    }
+
+    private EvenSteps newEvenSteps() {
+        if (prefs == null || prefs.framePacing != PreferenceConfiguration.FRAME_PACING_MIN_LATENCY ||
+                prefs.framePacingWarpFactor > 1 || prefs.preferLowerDelays || Build.VERSION.SDK_INT < 23) {
+            return null;
+        }
+        float hz = activity.getWindowManager().getDefaultDisplay().getRefreshRate();
+        return EvenSteps.fits(prefs.fps, hz) ? new EvenSteps(prefs.evenMotion, hz) : null;
+    }
+
+    // Hands over the frames that don't have to wait for the next refresh. Renderer thread only.
+    private void releaseEvenSteps(EvenSteps steps) {
+        int index;
+        long nowNs;
+        while ((index = steps.poll(nowNs = System.nanoTime())) >= 0) {
+            noteRelease(steps.polledPtsUs(), nowNs, nowNs);
+            releaseWithPolicy(index, nowNs);
         }
     }
 
@@ -574,6 +601,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             shownFps.onShown(shownNs);
             // PTS is the monotonic time (ms) the frame was fully received, same clock as nanoTime
             long reachedNs = screenTime.reached(ptsUs, shownNs);
+            EvenSteps steps = evenSteps;
+            if (steps != null && reachedNs == shownNs && !screenTimeUnknown) {
+                steps.onShown(ptsUs, shownNs);
+            }
             long arrival = reachedNs - ptsUs * 1000L;
             if (arrival > 0 && arrival < 1_000_000_000L) {
                 dispArrivalSumNs += arrival;
@@ -638,12 +669,30 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
                         counters[0], counters[1], vsyncFallbacks,
                         snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6,
-                        screenTimeUnknown ? "unknown" : "real"));
+                        screenTimeUnknown ? "unknown" : "real") + evenStepsLog());
+                ArrivalLog arrivals = arrivalLog;
+                if (arrivals != null) {
+                    for (String line : arrivals.takeLines()) {
+                        LimeLog.info(line);
+                    }
+                }
                 delivery.onWindow(secs, logReceived, logReleased, logAppDrops);
                 logStartNs = now;
                 clearLogWindow();
             }
         }
+    }
+
+    private String evenStepsLog() {
+        EvenSteps steps = evenSteps;
+        if (steps == null) {
+            return "";
+        }
+        EvenSteps.Counters c = steps.takeWindow();
+        return String.format(java.util.Locale.US,
+                " evenMotion=%s steps2=%d fewer=%d more=%d uneven=%.1f%% held=%d/%d screen=%.3fHz shortestWait=%.2fms",
+                steps.holds() ? "on" : "off", c.even, c.shorter, c.longer, c.unevenPercent(), c.held, c.frames,
+                steps.measuredHz(), steps.shortestWaitNs() / 1e6);
     }
 
     private void clearLogWindow() {
@@ -684,6 +733,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             sb.append(" pacing=").append(prefs.framePacing);
             sb.append(" vsyncPresentPref=").append(prefs.vsyncPresentMode);
             sb.append(" vsyncTarget=").append(vsyncTargetedPresent);
+            EvenSteps steps = evenSteps;
+            sb.append(" evenMotion=").append(steps == null ? "no" : steps.holds() ? "on" : "off");
             LimeLog.info(sb.toString());
         } catch (Throwable ignored) {}
     }
@@ -1486,6 +1537,10 @@ this.initialWidth = invertResolution ? height : width;
                 nextInputBufferIndex = -1;
                 outputBufferQueue.clear();
                 vsyncPolicy.reset();
+                EvenSteps steps = evenSteps;
+                if (steps != null) {
+                    steps.reset();
+                }
 
                 // If we just need a flush, do so now with all threads quiesced.
                 if (codecRecoveryType.get() == CR_RECOVERY_TYPE_FLUSH) {
@@ -2095,6 +2150,11 @@ if (preferLowerDelays) {
 }
 /* /LATEST_ONLY_LOW_LATENCY */
 
+                    final EvenSteps evenSteps = MediaCodecDecoderRenderer.this.evenSteps;
+                    if (evenSteps != null) {
+                        releaseEvenSteps(evenSteps);
+                    }
+
                     try {
                         // Try to output a frame
                         int outIndex = nextOutputIndex(info, getOutputDequeueTimeoutUs());
@@ -2128,6 +2188,11 @@ if (preferLowerDelays) {
                             }
                             lastDecoderPtsUs = presentationTimeUs;
 
+                            final ArrivalLog arrivals = arrivalLog;
+                            if (arrivals != null) {
+                                arrivals.add(presentationTimeUs, System.nanoTime());
+                            }
+
                             // Render the latest frame now if frame pacing isn't in balanced mode
                             if (prefs.framePacing != PreferenceConfiguration.FRAME_PACING_BALANCED) {
                                 // Get the last output buffer in the queue (conditional coalesce ≤1)
@@ -2139,15 +2204,22 @@ if (preferLowerDelays) {
                                     long dropThresholdNs = (long)(__spNs * 1.35);
                                     // ensure at least one vsync worth when available (fallback: period + 1 ms)
                                     dropThresholdNs = Math.max(dropThresholdNs, (vsyncPeriodNs > 0 ? vsyncPeriodNs : (__spNs + 1_000_000L)));
-                                    if (lastAgeNs >= dropThresholdNs) {
+                                    // EvenSteps, when working, decides by itself which frame goes out
+                                    if (lastAgeNs >= dropThresholdNs && (evenSteps == null || !evenSteps.active(nowNs))) {
                                         int __idxOnce = nextOutputIndex(info, 0);
                                         if (__idxOnce >= 0) {
                                             videoDecoder.releaseOutputBuffer(lastIndex, false);
                                             frameDropped = true; // coalesce one older frame only (justified)
                                             noteAppDrop();
+                                            if (evenSteps != null) {
+                                                evenSteps.skip(presentationTimeUs, nowNs);
+                                            }
                                             numFramesOut++;
                                             lastIndex = __idxOnce;
                                             presentationTimeUs = info.presentationTimeUs;
+                                            if (arrivals != null) {
+                                                arrivals.add(presentationTimeUs, nowNs);
+                                            }
                                         }
                                     }
                                 }
@@ -2218,8 +2290,13 @@ if (preferLowerDelays) {
                                         // (that case is handled above), so the screen would just repeat the previous
                                         // image. After a network hiccup that lost several of 120 fps. With a
                                         // timestamp of now, the system already shows only the newest frame per vsync.
-                                        noteRelease(presentationTimeUs, nowNs, nowNs);
-                                        releaseWithPolicy(lastIndex, nowNs);
+                                        if (evenSteps != null) {
+                                            evenSteps.offer(lastIndex, presentationTimeUs, nowNs);
+                                            releaseEvenSteps(evenSteps);
+                                        } else {
+                                            noteRelease(presentationTimeUs, nowNs, nowNs);
+                                            releaseWithPolicy(lastIndex, nowNs);
+                                        }
                                         lastPresentNs = nowNs;
 
                                         // [STATS] update subito dopo il present
@@ -2421,6 +2498,8 @@ if (preferLowerDelays) {
         vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
         // Automatic and "Always" keep the smoothest behaviour; "Intermediate" waits less
         vsyncPolicy = new VsyncPresentPolicy(prefs != null && PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(prefs.vsyncPresentMode));
+        evenSteps = newEvenSteps();
+        arrivalLog = evenSteps != null && AnonymousStats.isTester(activity) ? new ArrivalLog() : null;
         logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();
@@ -3275,9 +3354,24 @@ if (preferLowerDelays) {
 
     /** Frames handed to the screen of those received, and the worst stretch. Empty if too short. */
     public String getSessionDelivery() {
+        String text;
         synchronized (displayStatsLock) {
-            return delivery.text();
+            text = delivery.text();
         }
+        EvenSteps steps = evenSteps;
+        if (text.isEmpty() || steps == null) {
+            return text;
+        }
+        EvenSteps.Counters c = steps.total();
+        return text + String.format(java.util.Locale.US,
+                "; two frames per refresh, even motion %s: %.1f%% uneven, %d held",
+                steps.holds() ? "on" : "off", c.unevenPercent(), c.held);
+    }
+
+    /** The experimental "even motion" was working in this stream. */
+    public boolean usedEvenMotion() {
+        EvenSteps steps = evenSteps;
+        return steps != null && steps.holds();
     }
 
     /** This device can't keep up with the video and the network is fine. */

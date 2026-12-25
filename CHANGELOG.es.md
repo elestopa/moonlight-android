@@ -15,6 +15,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **En muchos móviles y tabletas, Android no dice cuándo se ve cada imagen,** solo cuándo se le entregó. Antes Lunimbo lo mostraba como «llegada a pantalla» y parecía menor de lo que es. Ahora pone «retardo sin contar la pantalla». Tu retardo no cambia, solo la cifra.
 - **No se mezclan esas medidas** con las que sí cuentan la pantalla al aconsejarte otro ritmo de fotogramas o los 120 fps.
 
+### 120 fps más parejos en pantallas de 60 Hz (experimental)
+- **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
+- **Si no la activas, nada cambia.**
+
 ## Versión anterior a esa (poner su número al publicarla)
 
 ### Avisos al salir de una partida

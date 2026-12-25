@@ -56,6 +56,8 @@ public class PreferenceConfiguration {
     // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (smoothest on Realtek TV
     // decoders, off elsewhere), fast (intermediate: less delay), on (smoothest), off
     public static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
+    // Experimental: in "Prefer lowest latency", even steps with 120 fps on a 60 Hz screen
+    private static final String EVEN_MOTION_PREF_STRING = "checkbox_even_motion";
     public static final String VSYNC_PRESENT_AUTO = "auto";
     public static final String VSYNC_PRESENT_ON = "on";
     public static final String VSYNC_PRESENT_FAST = "fast";
@@ -389,6 +391,7 @@ public class PreferenceConfiguration {
     public boolean unlockFps;
     public boolean preferBigCores;
     public String vsyncPresentMode = VSYNC_PRESENT_AUTO;
+    public boolean evenMotion;
     public boolean preferLowerDelays;
 
     public boolean vibrateOsc;
@@ -1261,6 +1264,7 @@ private static int getFramePacingValue(Context context) {
         // Big cores preference (non-root)
         config.preferBigCores = prefs.getBoolean(PREFER_BIG_CORES_PREF_STRING, false);
         config.vsyncPresentMode = prefs.getString(VSYNC_PRESENT_PREF_STRING, VSYNC_PRESENT_AUTO);
+        config.evenMotion = prefs.getBoolean(EVEN_MOTION_PREF_STRING, false);
 
 
         String warpFactorStr = prefs.getString(FRAME_PACING_PREF_STRING, "");

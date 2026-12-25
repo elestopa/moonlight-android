@@ -15,6 +15,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **On many phones and tablets, Android doesn't say when each picture is seen,** only when it was handed over. Lunimbo used to show that as "arrival to screen", so it looked lower than it is. It now says "delay without the screen". Your delay doesn't change, only the figure.
 - **Those measurements aren't mixed** with the ones that do count the screen when it suggests another frame pacing or 120 fps.
 
+### Steadier 120 fps on 60 Hz screens (experimental)
+- **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
+- **If you leave it off, nothing changes.**
+
 ## Version before that one (put its number once published)
 
 ### Notices when you leave a session
