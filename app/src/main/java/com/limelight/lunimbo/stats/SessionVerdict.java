@@ -95,11 +95,21 @@ final class SessionVerdict {
      * own screen is another matter: it can often go up to 120 Hz.
      */
     static boolean highFpsFineOnTv(SessionStats.Session s) {
-        return s.panelLines == 0 && s.fps >= 90 && s.displayHz >= 48 &&
-                s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
-                s.latencyMs > 0 && s.latencyMs < HIGH_FPS_BAD_MS &&
+        return highFpsMayHelpOnTv(s) &&
                 // Fewer than the screen could show: something else is dropping them
                 (s.flow.shownFps <= 0 || s.flow.shownFps >= s.displayHz * SessionStats.SCREEN_BELOW_FPS);
+    }
+
+    /** The same, however many frames are shown. */
+    private static boolean highFpsMayHelpOnTv(SessionStats.Session s) {
+        return s.panelLines == 0 && s.fps >= 90 && s.displayHz >= 48 &&
+                s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
+                s.latencyMs > 0 && s.latencyMs < HIGH_FPS_BAD_MS;
+    }
+
+    /** A game that doesn't go over 60 fps: asking for 60 is worth a try, except where more lowers the delay. */
+    static boolean worthTrying60(SessionStats.Session s) {
+        return s.fps > 60 && s.flow.sentFps > 0 && s.flow.sentFps <= 62 && !highFpsMayHelpOnTv(s);
     }
 
     /** HEVC below 1440p: on Realtek TVs it smears colours, so 60 fps alone isn't a good way back. */

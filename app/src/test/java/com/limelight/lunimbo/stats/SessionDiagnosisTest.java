@@ -118,6 +118,27 @@ public class SessionDiagnosisTest {
     }
 
     @Test
+    public void sixtyFpsIsOnlySuggestedForAGameThatStaysThere() {
+        // A game capped at 60 with 120 requested, on a phone at 120 Hz
+        SessionStats.Session s = good(60);
+        s.panelLines = 1220;
+        s.flow.sentFps = 60;
+        assertTrue(SessionVerdict.worthTrying60(s));
+        s.flow.sentFps = 80;
+        assertFalse(SessionVerdict.worthTrying60(s));
+        // A 60 Hz TV where 120 may lower the delay, also if the game gives fewer than 60
+        s.panelLines = 0;
+        s.displayHz = 60;
+        s.latencyMs = 35;
+        s.flow.sentFps = s.flow.shownFps = 45;
+        assertFalse(SessionVerdict.worthTrying60(s));
+        s.latencyMs = 230;
+        assertTrue(SessionVerdict.worthTrying60(s));
+        s.fps = 60;
+        assertFalse(SessionVerdict.worthTrying60(s));
+    }
+
+    @Test
     public void staysQuietWhenThereIsNothingToFix() {
         for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
             assertFalse(SessionDiagnosis.isFault(c));

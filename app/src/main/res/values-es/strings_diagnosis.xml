@@ -3,6 +3,7 @@
     <string name="title_last_session">Cómo fue tu última partida</string>
     <string name="summary_last_session">Te dice si el límite fue la red, el PC, este aparato o la pantalla, y qué puedes hacer.</string>
     <string name="diagnosis_close">Cerrar</string>
+    <string name="diagnosis_now">Ahora mismo</string>
     <string name="diagnosis_which">%1$s · %2$s a %3$d fps</string>
     <string name="diagnosis_short_title">Faltó tiempo para medir</string>
     <string name="diagnosis_short">Juega unos 20 segundos con la imagen en movimiento y vuelve a mirar. Los menús y las pantallas quietas no cuentan.</string>
@@ -20,7 +21,9 @@
     <string name="diagnosis_uneven">Su retardo variaba unos %1$d ms, y con \"%2$s\" eso se ve como saltitos.\n\n\"%3$s\" los suaviza, con algo más de retardo.</string>
     <string name="diagnosis_uneven_switch">¿Cambio? Puedes volver al otro en Ajustes.</string>
     <string name="diagnosis_pc_title">El PC envió %1$d de %2$d fps</string>
-    <string name="diagnosis_pc">Los que faltan no salieron del PC.\n\nSi lo viste fluido, no toques nada: muchos juegos y vídeos van así a propósito.\n\nSi notaste tirones, mira en el PC el límite de fps, el V-Sync y los Hz de la pantalla, o baja la calidad del juego.</string>
+    <string name="diagnosis_pc">Los que faltan no salieron del PC.\n\nSi lo viste fluido, no toques nada.</string>
+    <string name="diagnosis_pc_try_60">Si notaste tirones, prueba a poner Lunimbo a 60 fps. O quita el límite de fps del juego o baja su calidad, para acercarte a %1$d.</string>
+    <string name="diagnosis_pc_game">Si notaste tirones, quita el límite de fps y el V-Sync del juego o baja su calidad, para acercarte a %1$d.</string>
     <string name="diagnosis_pc_fine">Así está bien</string>
     <string name="diagnosis_overloaded_title">Este aparato no puede con %1$s a %2$d fps</string>
     <string name="diagnosis_overloaded">La imagen tardaba unos %1$d ms en verse. La red iba estable.</string>
@@ -36,10 +39,10 @@
     <string name="diagnosis_unclear">La imagen se paró %1$d veces, hasta %2$.1f segundos, sin perder datos. Puede ser una carga del juego, el PC o el wifi.\n\nPrueba con cable o más cerca del router: si sigue igual, mira el PC. Tu informe ayuda a encontrarlo.</string>
     <string name="diagnosis_almost_title">Fue casi bien</string>
     <string name="diagnosis_almost">El PC envió %1$d de %2$d fps. Si lo viste fluido, no toques nada.</string>
-    <string name="diagnosis_slow_title">Fue fluido, pero con retardo</string>
+    <string name="diagnosis_slow_title">Fue bien, pero con retardo</string>
     <string name="diagnosis_slow">La imagen tardaba unos %1$d ms en este aparato, sin contar la red ni el PC.\n\nPara bajarlo, prueba otra opción de Ritmo de fotogramas en Ajustes.</string>
     <string name="diagnosis_good_title">Esta partida fue bien</string>
-    <string name="diagnosis_good">Se vieron unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la red ni el PC).\n\nSi notaste algo raro, envía un informe.</string>
-    <string name="diagnosis_good_tv">La pantalla va a %1$d Hz, así que no se ven más de %1$d fps. Aun así, pedir %2$d puede bajar el retardo: en esta partida la imagen tardaba unos %3$d ms en este aparato (sin contar la red ni el PC).\n\nSi notaste algo raro, envía un informe.</string>
-    <string name="diagnosis_good_unseen">Se entregaron a la pantalla unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la pantalla, la red ni el PC).\n\nSi notaste algo raro, envía un informe.</string>
+    <string name="diagnosis_good">Se vieron unos %1$d de %2$d fps. Este aparato añadió unos %3$d ms de retardo.\n\nSi notaste algo raro, envía un informe.</string>
+    <string name="diagnosis_good_tv">La pantalla va a %1$d Hz, así que no se ven más de %1$d fps. Aun así, pedir %2$d puede bajar el retardo: este aparato añadió unos %3$d ms.\n\nSi notaste algo raro, envía un informe.</string>
+    <string name="diagnosis_good_unseen">Llegaron bien unos %1$d de %2$d fps. Este aparato añadió unos %3$d ms de retardo, más lo que tarde la pantalla.\n\nSi notaste algo raro, envía un informe.</string>
 </resources>

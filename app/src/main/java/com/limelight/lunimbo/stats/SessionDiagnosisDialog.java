@@ -200,7 +200,8 @@ public final class SessionDiagnosisDialog {
                         R.string.diagnosis_network_away : "ethernet".equals(s.network) ?
                         R.string.diagnosis_network_cable : R.string.diagnosis_network_wifi);
             case PC:
-                return c.getString(R.string.diagnosis_pc);
+                return c.getString(R.string.diagnosis_pc) + "\n\n" + c.getString(SessionVerdict.worthTrying60(s) ?
+                        R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps);
             case SCREEN:
                 return c.getString(R.string.diagnosis_screen, s.flow.receivedFps, shown);
             case DEVICE:
@@ -259,7 +260,9 @@ public final class SessionDiagnosisDialog {
         String message = message(activity, s, cause, fix);
         if (asked) {
             // It may be from another day
-            message = activity.getString(R.string.diagnosis_which, DateUtils.getRelativeTimeSpanString(s.when),
+            CharSequence when = System.currentTimeMillis() - s.when < DateUtils.MINUTE_IN_MILLIS ?
+                    activity.getString(R.string.diagnosis_now) : DateUtils.getRelativeTimeSpanString(s.when);
+            message = activity.getString(R.string.diagnosis_which, when,
                     DeviceSetup.resolutionLabel(s.resolution), s.fps) + "\n\n" + message;
         }
         final boolean[] left = {false};
