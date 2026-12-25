@@ -3,10 +3,16 @@ package com.limelight.lunimbo.stats;
 import static org.junit.Assert.*;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
 import java.util.List;
 
+// Robolectric only for org.json, which the plain unit tests don't have
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {33}, application = android.app.Application.class)
 public class SessionVerdictTest {
     private static SessionStats.Session s(String pacing, int fps, float hz, float latency) {
         SessionStats.Session s = new SessionStats.Session();

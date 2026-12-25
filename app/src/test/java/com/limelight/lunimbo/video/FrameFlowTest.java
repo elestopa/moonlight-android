@@ -4,7 +4,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
+// Robolectric only for org.json, which the plain unit tests don't have
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {33}, application = android.app.Application.class)
 public class FrameFlowTest {
     // 48 Mbps at 120 fps: 50,000 bytes per frame, moving from 10,000
     private final FrameFlow flow = new FrameFlow(48000, 120);
