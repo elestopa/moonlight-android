@@ -1,12 +1,18 @@
-# Lunimbo
+<div align="center">
+
+<img src="store-assets/banner.svg" width="100%" alt="Lunimbo. Streaming time. Your PC games on your phone and TV, with the lowest latency">
+
+<a href="https://github.com/elestopa/moonlight-android/releases/latest"><img src="store-assets/btn-download.svg" height="40" alt="Download the latest version"></a>
+<a href="CHANGELOG.md"><img src="store-assets/btn-changelog.svg" height="40" alt="Changelog"></a>
+<a href="#bugs-reports-and-stats"><img src="store-assets/btn-report.svg" height="40" alt="Report a bug"></a>
 
 [Español](README.es.md) · **English**
+
+</div>
 
 Lunimbo is a Moonlight build for Android focused on two things: **the lowest possible latency** and **coming already tuned for your device**. It is tested on MediaTek Dimensity phones, Android TV, Google TV and Fire TV, with **Apollo** on the PC.
 
 Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. It installs separately (package `com.limelight.lunimbo`), so it can live alongside Moonlight or Artemis.
-
-**[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](#bugs-reports-and-stats)
 
 ## Get started in 4 steps
 
@@ -163,18 +169,39 @@ On the Honor Pad X9a, Honor keeps its own list of apps allowed above 60-90 Hz. L
 
 **Gamepad**
 - **L1 + R1 + Select + Start:** disconnect (the game stays open on the PC).
+- **L1 + Select + Start** opens a shortcuts menu (stats, keyboard, gamepad as mouse, full menu, help, disconnect, quit the game). Hold L1, then Select, press Start and let go of all three.
+- **R1 + Select + Start:** show or hide the stats.
 - **Select + Start:** Guide button (Xbox/PS) if your gamepad has none.
-- **Hold Start 1 s:** gamepad as mouse, if *Mouse emulation via gamepad* is on.
-- **L1 + Select + Start** opens a shortcuts menu (stats, keyboard, mouse, full menu, help, disconnect, quit the game) and **R1 + Select + Start** shows or hides the stats. The PC doesn't receive these combos. They can be turned off in the gamepad settings.
+- **Hold Start 1 s:** gamepad as mouse, if *Gamepad mouse emulation* is on. Stick moves, A clicks, B right-clicks.
+- **Double-tap Start, holding the second press:** full menu, if the Back menu is on.
+- **Gamepads without Select:** Start + L1 is Select and Start + R1 is Guide.
+- **Gamepad emulated as PlayStation:** Select + L1 is the touchpad click.
 
-**Keyboard**
-- **Ctrl + Alt + Shift + Q:** disconnect.
-- **Ctrl + Alt + Shift + Z:** release or recapture the mouse.
-- **Ctrl + Alt + Shift + C:** show or hide the cursor.
-- **Ctrl + Alt + Shift + S:** stats, like Moonlight for PC.
+The PC doesn't receive the two shortcut combos with L1 or R1 + Select + Start. They can be turned off in the gamepad settings.
+
+**TV remote**
+- **Back:** full menu, if the Back menu is on. Otherwise it leaves the game.
+
+**Physical keyboard**
+
+Handled by Lunimbo:
+
+| Keys | Action |
+|---|---|
+| **Ctrl + Alt + Shift + Q** | Disconnect |
+| **Ctrl + Alt + Shift + S** | Show or hide the stats |
+| **Ctrl + Alt + Shift + Z** | Release or recapture the mouse |
+| **Ctrl + Alt + Shift + C** | Show or hide the local cursor |
+
+The other keys and combos go to the PC, for example **Ctrl + Alt + Shift + F1…F12** to switch monitor (the PC handles it). If Android keeps some of them (Windows key, Alt + Tab), turn on Lunimbo's accessibility service in Android's settings.
+
+**No keyboard? Send them from the menu** (*Advanced menu → Send special keys*): Esc, F11, Alt + F4, Alt + Enter, Ctrl + V, Win, Win + D, Win + G (Game Bar), Win + Alt + B (HDR), Ctrl + Alt + Tab, Shift + Tab (Steam overlay), Win + Shift + Left (move the window to another screen) and Ctrl + Alt + Shift + F1 / F12 (monitor). The advanced menu also opens the Windows Task Manager.
 
 **Touchscreen**
-- 2 fingers: right click. 3 fingers: system keyboard. 4 fingers: full on-screen keyboard.
+- **2-finger tap:** right click (mouse and trackpad modes).
+- **3 fingers:** system keyboard. **4 fingers:** full on-screen keyboard. **5 fingers:** full menu, if the Back menu is on.
+- In the default *multi-touch* mode your touches go to the PC as they are: turn on *Enable multi-touch gestures* to use the 3, 4 and 5-finger taps.
+- **Floating button:** opens the menu (turn it on in the interface settings).
 
 *Settings → Help: shortcuts and settings* lists them all, with one line for each important setting.
 
