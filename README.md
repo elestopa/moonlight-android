@@ -33,10 +33,11 @@ This guide is also in the app, under the book button.
 6. [Honor tablets at 120 Hz (experimental)](#honor-tablets-at-120-hz-experimental)
 7. [Shortcuts](#shortcuts)
 8. [Measured](#measured)
-9. [What's new](#whats-new)
-10. [Bugs, reports and stats](#bugs-reports-and-stats)
-11. [Credits](#credits)
-12. [Support Lunimbo](#support-lunimbo)
+9. [MediaTek and TCL TVs](#mediatek-and-tcl-tvs)
+10. [What's new](#whats-new)
+11. [Bugs, reports and stats](#bugs-reports-and-stats)
+12. [Credits](#credits)
+13. [Support Lunimbo](#support-lunimbo)
 
 > **Lunimbo gets better with your data.** I make it on my own, not for profit, and I can only test it on my own devices. Turning on the [anonymous stats](#bugs-reports-and-stats) helps me tune it for your phone or TV. They are optional; it works the same without them.
 
@@ -239,6 +240,50 @@ Taken from the [anonymous statistics](https://github.com/elestopa/moonlight-andr
 
 ---
 
+## MediaTek and TCL TVs
+
+What Lunimbo does, where it comes from and how far it has been checked. Latency figures are under [Measured](#measured).
+
+### MediaTek (Dimensity, Kompanio, Fire TV 4K Max)
+
+| What it does | Where it comes from |
+|---|---|
+| Asks the decoder for MediaTek's own low-latency mode (`vdec-lowlatency`) | [Moonlight](https://github.com/moonlight-stream/moonlight-android) |
+| Vendor keys so it decodes sooner and the chip doesn't lower its clocks. Lunimbo fixes the names of several that did nothing on the Dimensity 8300 | [alonsojr1980](https://github.com/alonsojr1980/moonlight-android-turbo) and [DerFlacco](https://github.com/derflacco/moonlight-android), via Artemis |
+| *Ultra low latency* decoder mode, on by default on Dimensity | The setting is from [Artemis](https://github.com/ClassicOldSong/moonlight-android); turning it on by default is Lunimbo's |
+| Tells the system how long each frame takes so it raises the CPU clocks (ADPF, Android 12 or later). Pinning to the fast cores is optional and off by default | DerFlacco; Lunimbo fixed bugs |
+| After packet loss, recovers the video without asking for a full frame (RFI) | Moonlight and DerFlacco |
+| No HEVC RFI with a PowerVR GE8xxx GPU (Helio P22 to G35), because it hangs the decoder | Found by Moonlight |
+| On Fire TV with AV1, doesn't send the queue keys, which give wrong colors | Seen by [Nightjar](https://github.com/RamazanKara/nightjar) |
+| MediaTek TVs: *decoder game mode*, off by default, only for those showing half the frame rate | Lunimbo |
+
+**Checked:**
+- **Poco X6 Pro (Dimensity 8300), AV1:** decoding went from 11.9 to 7.0 ms and stutter from 27% to 2%. That was the first version, with several of these changes at once: I don't know how much each one adds.
+- **Fire TV 4K Max:** tested with HEVC.
+- **Not tested:** TVs with a MediaTek chip (such as the TCL C6K to C8K), the PowerVR rule, the Fire TV AV1 rule and the decoder game mode.
+
+### TCL TVs
+
+The ones I have tested use a **Realtek** chip, not MediaTek. The Realtek work is Lunimbo's:
+
+- On the TCL G10 it doesn't ask for low latency: with it, HEVC got stuck at the start.
+- *Balanced* schedules each frame for its own refresh. On the G10, repeated frames went from 11% to under 3% and latency from about 77 to 54 ms.
+- It doesn't recommend HEVC below 1440p, because it smears colors.
+
+### In progress (not in the stable version)
+
+For the next version, as a [draft](https://github.com/elestopa/moonlight-android/pull/119) and **not tested on any device**. The code is Lunimbo's; the ideas are from others:
+
+| What | Idea from |
+|---|---|
+| A huge frame no longer ends the session | [Moonlight TCL](https://github.com/pabragin/moonlight-tcl) (Pavel Bragin) and [Moonlight V+](https://github.com/qiin2333/moonlight-vplus) (qiin2333) |
+| On Realtek G15 TCLs without the update, don't ask for game mode above 1080p (it corrupts the picture) | Bug found by [Moonlight TCL](https://github.com/pabragin/moonlight-tcl/issues/2) |
+| The report says whether a hitch starts on the PC or later | [Nova](https://github.com/papi-ux/nova) (papi), building on [Nonary](https://github.com/Nonary/moonlight-qt)'s work |
+
+[↑ Contents](#contents)
+
+---
+
 ## What's new
 
 All of this is in the [latest stable version](https://github.com/elestopa/moonlight-android/releases/latest).
@@ -303,7 +348,7 @@ Lunimbo exists thanks to the work of many people. Its code comes, in this order,
 |---|---|---|
 | [Moonlight for Android](https://github.com/moonlight-stream/moonlight-android) (originally *Limelight*) | Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy and the [Moonlight contributors](https://github.com/moonlight-stream/moonlight-android/graphs/contributors) | The foundation: streaming protocol, decoding, controllers, pairing |
 | [Artemis](https://github.com/ClassicOldSong/moonlight-android) (`noir` branch) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), with contributions from [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) and others | Virtual display, OTP pairing, keyboard and trackpad, profiles, Apollo integration |
-| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR and CPU affinity. **Lunimbo is a direct fork of this repo** |
+| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR, CPU affinity and ADPF. **Lunimbo is a direct fork of this repo** |
 
 On the PC, Lunimbo works with [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong), [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
 
