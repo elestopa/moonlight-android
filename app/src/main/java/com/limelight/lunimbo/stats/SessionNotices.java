@@ -92,7 +92,7 @@ final class SessionNotices {
     }
 
     /** The settings may have changed since that stream. */
-    private static boolean inUse(Context context, String key, String byDefault, String value) {
+    static boolean inUse(Context context, String key, String byDefault, String value) {
         return value.equals(ProfilesManager.getInstance().getOverlayingSharedPreferences(context).getString(key, byDefault));
     }
 

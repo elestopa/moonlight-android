@@ -16,6 +16,7 @@ import org.jcodec.codecs.h264.io.model.VUIParameters;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.video.DeliveryStats;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.lunimbo.video.ScreenHz;
@@ -514,6 +515,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int logFrames, logRelCount, logReleased, logAppDrops, logReceived;
     private long logArrivalSumNs, logReleaseSumNs, logStartNs;
     private volatile float lastDisplayedFps = -1f, lastArrivalToDisplayMs = -1f;
+    /** In the last second the decoder was behind on a steady network: what looks lost is this device's. */
+    private volatile boolean fallingBehind;
     private long dispWindowStartNs;
     // The overlay's "shown" fps. Guarded by displayStatsLock
     private final ShownFps shownFps = new ShownFps();
@@ -2706,7 +2709,7 @@ if (preferLowerDelays) {
             sb.append(context.getString(R.string.perf_overlay_decoder, decoder)).append('\n');
             sb.append(context.getString(R.string.perf_overlay_incomingfps, fps.receivedFps)).append('\n');
             sb.append(context.getString(R.string.perf_overlay_renderingfps, fps.renderedFps)).append('\n');
-            sb.append(context.getString(R.string.perf_overlay_netdrops,
+            sb.append(context.getString(fallingBehind ? R.string.perf_overlay_devicedrops : R.string.perf_overlay_netdrops,
                     (float)lastTwo.framesLost / lastTwo.totalFrames * 100)).append('\n');
             if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
                 long netData=TrafficStatsHelper.getPackageRxBytes(Process.myUid())+TrafficStatsHelper.getPackageTxBytes(Process.myUid());
@@ -2806,6 +2809,11 @@ if (preferLowerDelays) {
             }
             // Before the overlay reads it, so its "shown" fps cover the same seconds as the other lines
             flipDisplayStatsWindow();
+            if (activeWindowVideoStats.totalFramesReceived > 0) {
+                float decodeMs = (float) activeWindowVideoStats.decoderTimeMs / activeWindowVideoStats.totalFramesReceived;
+                fallingBehind = DecoderLoad.fallingBehind(Math.max(decodeMs, lastArrivalToDisplayMs), refreshRate,
+                        rttInfo != -1 ? (int) rttInfo : -1);
+            }
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
                 // Only copy the numbers here: this is the video thread. Text formatting, the
                 // traffic counters and the overlay update run on a low-priority thread.
@@ -3254,6 +3262,11 @@ if (preferLowerDelays) {
         synchronized (displayStatsLock) {
             return delivery.text();
         }
+    }
+
+    /** This device can't keep up with the video and the network is fine. */
+    public boolean isFallingBehind() {
+        return fallingBehind;
     }
 
     public float getFramesLostPercent() {

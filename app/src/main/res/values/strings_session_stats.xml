@@ -23,6 +23,14 @@
     <string name="first_try_good">About %1$d of %2$d fps were shown, with about %3$d ms of latency on this device (network and PC not included).\n\nNothing needs changing.</string>
     <string name="first_try_slow">About %1$d of %2$d fps were shown, but with about %3$d ms of latency on this device.\n\nTo lower it, try another Frame pacing option in Settings.</string>
     <string name="first_try_network">The network is failing: %1$.1f%% of the frames were lost, which shows as stutter.\n\nTry 5 GHz Wi-Fi, moving closer to the router or a cable. If it stays the same, lower the bitrate in Settings.</string>
+    <string name="first_try_overloaded">This device can\'t keep up with %1$d fps: the picture took about %2$d ms to be shown and frames were dropped. Your network is fine.</string>
+    <string name="first_try_overloaded_60">Switch to 60 fps? You can change it back in Settings.</string>
+    <string name="first_try_overloaded_lower">Lower the resolution or the fps in Settings.</string>
+    <string name="first_try_use_60">Use 60 fps</string>
+    <string name="first_try_network_cable">The network is failing: %1$.1f%% of the frames were lost, which shows as stutter.\n\nYou are already on a cable: lower the bitrate in Settings. If it stays the same, try another cable or router port, and check how the PC is connected.</string>
+    <string name="device_behind_fps_msg">This device can\'t keep up with %1$d fps\nTry 60 fps</string>
+    <string name="device_behind_msg">This device can\'t keep up\nLower the resolution</string>
+    <string name="perf_overlay_devicedrops">Frames dropped because this device can\'t keep up: %1$.2f%%</string>
     <string name="first_try_device">This device can\'t keep up: about %2$d fps arrived from the PC and only %1$d were shown.\n\nTry lowering the resolution or the fps in Settings.</string>
     <string name="first_try_screen">The screen was running at %1$d Hz: about %3$d fps arrived from the PC and only %2$d were shown.\n\nRaise the refresh rate in the device\'s display settings, if it has the option, or lower the fps in Settings.</string>
     <string name="first_try_pauses">There were %1$d pauses, the longest of %2$d ms, with hardly any network loss.\n\nThey usually come from the game loading, the PC or patchy Wi-Fi. If they keep happening, lower the game\'s quality or try a cable.</string>

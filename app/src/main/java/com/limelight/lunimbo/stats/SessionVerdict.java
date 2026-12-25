@@ -1,5 +1,7 @@
 package com.limelight.lunimbo.stats;
 
+import com.limelight.lunimbo.video.DecoderLoad;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -12,21 +14,24 @@ final class SessionVerdict {
     private SessionVerdict() {}
 
     /**
-     * Share of the time between frames that the network delay has to move for frames to arrive in
-     * bunches. "Lowest latency" shows them as they come, so they look like stutter. Measured on a
+     * The network delay moves enough for frames to arrive in bunches. "Lowest latency" shows them as they
+     * come, so they look like stutter. Measured on a
      * Poco X6 Pro at 120 fps: smooth with 0 ms (home Wi-Fi), stutter with 6-7 ms (mobile data)
      * and with 59 ms (someone else's Wi-Fi); there Balanced looked smoother.
      */
-    static final float UNEVEN_SHARE = 0.6f;
-
     static boolean networkUneven(SessionStats.Session s) {
-        return s.rttVarMs >= 0 && s.fps > 0 && s.rttVarMs >= 1000f / s.fps * UNEVEN_SHARE;
+        return DecoderLoad.networkUneven(s.rttVarMs, s.fps);
     }
 
     /** Lowest latency on an uneven network. With real loss, or with LFR (it sets the pacing), it wouldn't help. */
     static boolean balancedWouldHelp(SessionStats.Session s) {
         return "latency".equals(s.pacing) && !s.lfr && moved(s) && networkUneven(s) &&
                 s.lostPercent <= SessionStats.PC_FPS_MAX_LOST;
+    }
+
+    /** This device can't keep up, and the frames that count as lost are its own ({@link DecoderLoad}). */
+    static boolean deviceOverloaded(SessionStats.Session s) {
+        return moved(s) && DecoderLoad.fallingBehind(Math.max(s.latencyMs, s.decodeMs), s.fps, s.rttVarMs);
     }
 
     /** Arrival to screen from which more fps than the TV shows is clearly doing harm. */
@@ -39,7 +44,8 @@ final class SessionVerdict {
      */
     static boolean highFpsHurts(SessionStats.Session s, boolean tv) {
         return tv && s.fps >= 90 && s.displayHz >= 48 && s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
-                moved(s) && s.latencyMs >= HIGH_FPS_BAD_MS && s.lostPercent <= SessionStats.PC_FPS_MAX_LOST;
+                moved(s) && s.latencyMs >= HIGH_FPS_BAD_MS &&
+                (s.lostPercent <= SessionStats.PC_FPS_MAX_LOST || deviceOverloaded(s));
     }
 
     static final int SAME_SESSIONS = 3;
