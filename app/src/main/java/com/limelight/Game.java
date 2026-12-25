@@ -8,7 +8,7 @@ import static com.limelight.utils.ExternalDisplayControlActivity.closeExternalDi
 import static com.limelight.utils.ServerHelper.getActiveDisplay;
 import static com.limelight.utils.ServerHelper.getSecondaryDisplay;
 
-import com.limelight.utils.TvFocus;
+import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.audio.AndroidAudioRenderer;
 import com.limelight.binding.audio.AudioOutputCapabilities;
@@ -45,21 +45,21 @@ import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.ExternalControllerView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
-import com.limelight.utils.DeviceClass;
-import com.limelight.utils.ConnectionErrorText;
+import com.limelight.lunimbo.setup.DeviceClass;
+import com.limelight.lunimbo.session.ConnectionErrorText;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
-import com.limelight.utils.MiracastNotice;
+import com.limelight.lunimbo.ui.MiracastNotice;
 import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
-import com.limelight.utils.DeviceReport;
+import com.limelight.lunimbo.stats.DeviceReport;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
-import com.limelight.utils.IdleDisconnect;
+import com.limelight.lunimbo.session.IdleDisconnect;
 import com.limelight.utils.ShortcutHelper;
-import com.limelight.utils.ReconnectPolicy;
+import com.limelight.lunimbo.session.ReconnectPolicy;
 import com.limelight.utils.SpinnerDialog;
-import com.limelight.utils.Uhd4kMode;
+import com.limelight.lunimbo.video.Uhd4kMode;
 import com.limelight.utils.UiHelper;
 
 import android.annotation.SuppressLint;
@@ -421,8 +421,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
         String gameProfile = getIntent().getStringExtra(EXTRA_GAME_PROFILE);
-        com.limelight.profiles.GameProfiles.applyTo(prefConfig, gameProfile);
-        gameFramePacing = com.limelight.profiles.GameProfiles.framePacingOf(gameProfile);
+        com.limelight.lunimbo.session.GameProfiles.applyTo(prefConfig, gameProfile);
+        gameFramePacing = com.limelight.lunimbo.session.GameProfiles.framePacingOf(gameProfile);
         int overrideWidth = getIntent().getIntExtra(EXTRA_OVERRIDE_WIDTH, 0);
         int overrideHeight = getIntent().getIntExtra(EXTRA_OVERRIDE_HEIGHT, 0);
         int overrideFps = getIntent().getIntExtra(EXTRA_OVERRIDE_FPS, 0);
@@ -1529,7 +1529,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private boolean isRefreshRateGoodMatch(float refreshRate) {
-        return com.limelight.utils.SurfaceFrameRate.isGoodMatch(refreshRate, prefConfig.fps);
+        return com.limelight.lunimbo.video.SurfaceFrameRate.isGoodMatch(refreshRate, prefConfig.fps);
     }
 
     private boolean shouldIgnoreInsetsForResolution(int width, int height) {
@@ -1979,7 +1979,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
                         streamBitrate, wasRemoteStream, averageDecoderLat, averageEndToEndLat,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
-                        framePacingName(), com.limelight.preferences.SessionStats.networkType(this),
+                        framePacingName(), com.limelight.lunimbo.stats.SessionStats.networkType(this),
                         decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
                         decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
                         decoderRenderer.getSessionFrameFlow(), decoderRenderer.getSessionDelivery());
@@ -1988,14 +1988,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
             // anonymously only if the user ticked "Send anonymous stats" (AnonymousStats)
             if (averageEndToEndLat > 0 || decoderRenderer.getSessionArrivalToDisplayMs() > 0) {
-                com.limelight.preferences.SessionStats.Session s = new com.limelight.preferences.SessionStats.Session();
+                com.limelight.lunimbo.stats.SessionStats.Session s = new com.limelight.lunimbo.stats.SessionStats.Session();
                 s.pacing = framePacingName();
                 s.resolution = prefConfig.width + "x" + prefConfig.height;
                 s.fps = Math.round(prefConfig.fps);
                 s.codec = selectedVideoFormat.replace("[", "").replace("]", "").trim();
                 s.bitrateKbps = streamBitrate;
                 s.remote = wasRemoteStream;
-                s.network = com.limelight.preferences.SessionStats.networkType(this);
+                s.network = com.limelight.lunimbo.stats.SessionStats.networkType(this);
                 s.rttMs = decoderRenderer.getSessionRttMs();
                 s.rttMaxMs = decoderRenderer.getSessionMaxRttMs();
                 s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
@@ -2023,7 +2023,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 String decoderName = decoderRenderer.getActiveDecoderName();
                 s.decoder = decoderName != null ? decoderName : "";
                 s.when = System.currentTimeMillis();
-                com.limelight.preferences.SessionStats.record(this, s);
+                com.limelight.lunimbo.stats.SessionStats.record(this, s);
             }
 
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
@@ -4039,7 +4039,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (getIntent().hasExtra(EXTRA_AUTO_RECONNECT_AT)) {
             return;
         }
-        String hint = com.limelight.preferences.SessionStats.announceFirstTry(this);
+        String hint = com.limelight.lunimbo.stats.SessionStats.announceFirstTry(this);
         if (hint != null) {
             final TextView view = findViewById(R.id.firstTryHint);
             view.setText(hint);
@@ -4220,9 +4220,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         surfaceCreated = true;
 
-        desiredFrameRate = com.limelight.utils.SurfaceFrameRate.choose(prefConfig.fps, desiredRefreshRate,
+        desiredFrameRate = com.limelight.lunimbo.video.SurfaceFrameRate.choose(prefConfig.fps, desiredRefreshRate,
                 getWindowManager().getDefaultDisplay().getRefreshRate(), mayReduceRefreshRate(),
-                com.limelight.utils.DeviceClass.isTv(this));
+                com.limelight.lunimbo.setup.DeviceClass.isTv(this));
 
         // Tell the OS about our frame rate to allow it to adapt the display refresh rate appropriately.
         // This must be the only setFrameRate() call on this surface: a later one replaces it.

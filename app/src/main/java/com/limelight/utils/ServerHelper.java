@@ -1,6 +1,6 @@
 package com.limelight.utils;
 
-import com.limelight.profiles.GameProfiles;
+import com.limelight.lunimbo.session.GameProfiles;
 
 import android.app.Activity;
 import android.content.Context;
@@ -19,6 +19,7 @@ import com.limelight.R;
 import com.limelight.ShortcutTrampoline;
 import com.limelight.binding.PlatformBinding;
 import com.limelight.computers.ComputerManagerService;
+import com.limelight.lunimbo.session.StreamModeGuard;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.HostHttpResponseException;
 import com.limelight.nvstream.http.NvApp;

@@ -14,7 +14,7 @@ import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
 import com.limelight.preferences.PreferenceConfiguration;
-import com.limelight.profiles.GameProfiles;
+import com.limelight.lunimbo.session.GameProfiles;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
@@ -23,7 +23,7 @@ import com.limelight.utils.Dialog;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
-import com.limelight.utils.TvFocus;
+import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.utils.UiHelper;
 
 import android.app.Activity;
@@ -398,7 +398,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
-        com.limelight.preferences.SessionStats.maybeShowAdvice(this);
+        com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
 
         inForeground = true;
         startComputerUpdates();
@@ -421,7 +421,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     @Override
     protected void onPause() {
         super.onPause();
-        com.limelight.preferences.SessionStats.onScreenPaused(this);
+        com.limelight.lunimbo.stats.SessionStats.onScreenPaused(this);
 
         inForeground = false;
         stopComputerUpdates();

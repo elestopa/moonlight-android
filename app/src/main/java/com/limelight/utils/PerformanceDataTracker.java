@@ -135,7 +135,7 @@ public class PerformanceDataTracker {
     }
 
     /** The saved log as plain text for the report: the last entries, one block each. */
-    static String lines(String log, int max) {
+    public static String lines(String log, int max) {
         StringBuilder sb = new StringBuilder();
         if (log == null || log.trim().isEmpty()) {
             return "";

@@ -16,6 +16,10 @@ import org.jcodec.codecs.h264.io.model.VUIParameters;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.video.DeliveryStats;
+import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.ShownFps;
+import com.limelight.lunimbo.video.VsyncPresentPolicy;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -339,7 +343,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile float minDecodeTime = Float.MAX_VALUE;
     private volatile String minDecodeTimeFullLog = "";
 
-    private final com.limelight.utils.NetRate netRate = new com.limelight.utils.NetRate();
+    private final com.limelight.lunimbo.video.NetRate netRate = new com.limelight.lunimbo.video.NetRate();
     private LinkedBlockingQueue<Integer> outputBufferQueue = new LinkedBlockingQueue<>();
     private static final int OUTPUT_BUFFER_QUEUE_LIMIT = 3;
     private static final int BUFFER_INFO_SLOTS = 128;
@@ -427,7 +431,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     @TargetApi(33)
     private final class VsyncTracker implements Choreographer.VsyncCallback {
         private int callbacks, attempts;
-        private boolean measured = !com.limelight.utils.DeviceClass.isTv(activity);
+        private boolean measured = !com.limelight.lunimbo.setup.DeviceClass.isTv(activity);
 
         // True if the next callback has been put off so that the system measures the vsync again
         private boolean remeasureIfWrong(Choreographer.FrameData frameData) {
@@ -833,7 +837,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
 
         MediaCodecInfo decoderInfo = MediaCodecHelper.findProbableSafeDecoder("video/av01", -1);
-        if (decoderInfo != null && context != null && com.limelight.utils.DeviceClass.isFireTv(context)) {
+        if (decoderInfo != null && context != null && com.limelight.lunimbo.setup.DeviceClass.isFireTv(context)) {
             // Fire TV 4K Max decodes AV1 in ~20 ms per frame vs 2-4 ms for HEVC, and the Cube 3
             // shows a black screen (moonlight-android#1263). Keep it only because it was forced.
             LimeLog.warning("AV1 forced on Fire TV: HEVC usually has much lower decode latency here");
@@ -938,7 +942,7 @@ this.prefs = prefs;
         if (hevcDecoder != null) {
             refFrameInvalidationHevc = MediaCodecHelper.decoderSupportsRefFrameInvalidationHevc(hevcDecoder);
             if (refFrameInvalidationHevc && requestedHdr && MediaCodecHelper.isMediaTekDecoder(hevcDecoder.getName()) &&
-                    com.limelight.utils.DeviceClass.isTv(activity) && !com.limelight.utils.DeviceClass.isFireTv(activity)) {
+                    com.limelight.lunimbo.setup.DeviceClass.isTv(activity) && !com.limelight.lunimbo.setup.DeviceClass.isFireTv(activity)) {
                 // Precaution, not reproduced: an unknown TCL TV smeared colours in HDR over the Internet.
                 // Recover from packet loss with a full IDR frame there instead of reference invalidation.
                 LimeLog.info("Not using reference frame invalidation for HDR on this MediaTek TV");
@@ -3202,14 +3206,14 @@ if (preferLowerDelays) {
     /** 90th percentile of the per-second received fps while video flows; -1 if too few windows. */
     public float getSessionPeakReceivedFps() {
         synchronized (displayStatsLock) {
-            return com.limelight.preferences.SessionStats.histPercentile(sessRxHist, 0.9f);
+            return com.limelight.lunimbo.stats.SessionStats.histPercentile(sessRxHist, 0.9f);
         }
     }
 
     /** 90th percentile of the per-second shown fps, same windows; -1 if too few. */
     public float getSessionPeakDisplayedFps() {
         synchronized (displayStatsLock) {
-            return com.limelight.preferences.SessionStats.histPercentile(sessShownHist, 0.9f);
+            return com.limelight.lunimbo.stats.SessionStats.histPercentile(sessShownHist, 0.9f);
         }
     }
 

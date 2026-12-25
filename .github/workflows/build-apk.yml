@@ -244,7 +244,7 @@ jobs:
             echo "<sub>Lunimbo ${BUILD} · rama ${GITHUB_REF_NAME} · commit ${GITHUB_SHA::7}</sub>"
             echo
             # The updater of the old com.limelight.noirdebug builds reads this marker
-            # (utils.PackageMigration) and installs the release as the new app instead of failing.
+            # (lunimbo.update.PackageMigration) and installs the release as the new app instead of failing.
             echo '<!-- diana-package: com.limelight.lunimbo -->'
             echo
             echo "## Novedades"
