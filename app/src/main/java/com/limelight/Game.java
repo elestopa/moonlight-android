@@ -59,7 +59,7 @@ import com.limelight.utils.IdleDisconnect;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.ReconnectPolicy;
 import com.limelight.utils.SpinnerDialog;
-import com.limelight.utils.Uhd4kMode;
+import com.limelight.lunimbo.video.Uhd4kMode;
 import com.limelight.utils.UiHelper;
 
 import android.annotation.SuppressLint;
@@ -1529,7 +1529,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private boolean isRefreshRateGoodMatch(float refreshRate) {
-        return com.limelight.utils.SurfaceFrameRate.isGoodMatch(refreshRate, prefConfig.fps);
+        return com.limelight.lunimbo.video.SurfaceFrameRate.isGoodMatch(refreshRate, prefConfig.fps);
     }
 
     private boolean shouldIgnoreInsetsForResolution(int width, int height) {
@@ -4220,7 +4220,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         surfaceCreated = true;
 
-        desiredFrameRate = com.limelight.utils.SurfaceFrameRate.choose(prefConfig.fps, desiredRefreshRate,
+        desiredFrameRate = com.limelight.lunimbo.video.SurfaceFrameRate.choose(prefConfig.fps, desiredRefreshRate,
                 getWindowManager().getDefaultDisplay().getRefreshRate(), mayReduceRefreshRate(),
                 com.limelight.utils.DeviceClass.isTv(this));
 

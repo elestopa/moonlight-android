@@ -1,4 +1,4 @@
-package com.limelight.binding.video;
+package com.limelight.lunimbo.video;
 
 import java.util.Locale;
 
@@ -7,7 +7,7 @@ import java.util.Locale;
  * missing frames were lost here or never arrived. The worst stretch is kept apart because a problem
  * that comes and goes disappears in the average. Not thread safe: the caller locks.
  */
-class DeliveryStats {
+public class DeliveryStats {
     /** Below this the PC is sending a still picture or a paused game, which says nothing. */
     private static final int MIN_RECEIVED_FPS = 10;
 
@@ -15,7 +15,7 @@ class DeliveryStats {
     private long totalReceived, totalReleased, totalDropped;
     private float worstReceivedFps, worstReleasedFps, worstSecs;
 
-    void onWindow(float secs, int received, int released, int dropped) {
+    public void onWindow(float secs, int received, int released, int dropped) {
         if (secs <= 0f || received < MIN_RECEIVED_FPS * secs) {
             return;
         }
@@ -32,7 +32,7 @@ class DeliveryStats {
     }
 
     /** Empty if the stream was too short to measure. */
-    String text() {
+    public String text() {
         if (totalSecs <= 0f) {
             return "";
         }

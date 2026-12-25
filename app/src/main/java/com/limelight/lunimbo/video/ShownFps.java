@@ -1,4 +1,4 @@
-package com.limelight.binding.video;
+package com.limelight.lunimbo.video;
 
 /**
  * Frames per second shown, for the overlay. Android tells which frames it showed in batches, so
@@ -7,7 +7,7 @@ package com.limelight.binding.video;
  * instead. Every moment is counted exactly once, so a real drop still lowers the figure. Like the
  * other overlay lines, it covers the last two windows. Not thread safe: the caller locks.
  */
-class ShownFps {
+public class ShownFps {
     /** With no news for longer than this, the frames are missing and not just told late. */
     static final long MAX_BATCH_DELAY_NS = 500_000_000L;
 
@@ -15,13 +15,13 @@ class ShownFps {
     private long lastShownNs, prevNs;
     private long coveredUntilNs;
 
-    void onShown(long shownNs) {
+    public void onShown(long shownNs) {
         frames++;
         lastShownNs = Math.max(lastShownNs, shownNs);
     }
 
     /** About once a second. Returns -1 until there is a whole window. */
-    float onWindow(long nowNs) {
+    public float onWindow(long nowNs) {
         // Never past now, in case a device tells times in the future or in another clock
         long untilNs = Math.min(nowNs, Math.max(lastShownNs, nowNs - MAX_BATCH_DELAY_NS));
         float fps = -1f;

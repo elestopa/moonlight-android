@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.video;
 
 /** The frame rate to report to Surface.setFrameRate(), which decides the screen's refresh rate. */
 public final class SurfaceFrameRate {

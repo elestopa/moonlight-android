@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.video;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;

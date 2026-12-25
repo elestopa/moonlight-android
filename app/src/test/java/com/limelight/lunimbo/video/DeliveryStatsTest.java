@@ -1,4 +1,4 @@
-package com.limelight.binding.video;
+package com.limelight.lunimbo.video;
 
 import static org.junit.Assert.assertEquals;
 

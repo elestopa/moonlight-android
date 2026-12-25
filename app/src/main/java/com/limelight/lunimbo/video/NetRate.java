@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.video;
 
 /**
  * Bytes per second out of a counter that may lag. Recent Android versions keep the TrafficStats

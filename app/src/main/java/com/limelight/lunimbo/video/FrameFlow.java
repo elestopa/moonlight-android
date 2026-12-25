@@ -1,4 +1,4 @@
-package com.limelight.binding.video;
+package com.limelight.lunimbo.video;
 
 import com.limelight.preferences.SessionStats;
 
@@ -61,7 +61,7 @@ public final class FrameFlow {
     }
 
     /** A new frame number. lost: frame numbers skipped since the previous one. */
-    void onFrame(int lost, long arrivalMs) {
+    public void onFrame(int lost, long arrivalMs) {
         lost = Math.max(0, lost);
         winReceived++;
         winSent += 1 + lost;
@@ -81,7 +81,7 @@ public final class FrameFlow {
     }
 
     /** Every piece of video, also when one frame comes in several. */
-    void onData(int bytes) {
+    public void onData(int bytes) {
         winBytes += bytes;
     }
 
@@ -90,7 +90,7 @@ public final class FrameFlow {
      * it in batches, so one second can say 79 and the next 45 with a steady 62 (Poco X6 Pro): each
      * value is averaged with the previous second, and the session's figure uses the totals.
      */
-    void onWindow(float secs, int shown) {
+    public void onWindow(float secs, int shown) {
         synchronized (this) {
             totalSec += secs;
         }
@@ -118,7 +118,7 @@ public final class FrameFlow {
         return Math.min(FPS_MAX, Math.round(fps));
     }
 
-    synchronized Summary summary() {
+    public synchronized Summary summary() {
         Summary s = new Summary();
         s.movingSec = Math.round(movingSec);
         s.totalSec = Math.round(totalSec);

@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.video;
 
 /**
  * Keeps 4K streams on 3840x2160. Many TVs also offer 4096x2160 (cinema 4K), and since it's larger

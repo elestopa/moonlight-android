@@ -25,7 +25,7 @@ import android.widget.Toast;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
-import com.limelight.binding.video.FrameFlow;
+import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.SessionStats;

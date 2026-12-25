@@ -16,6 +16,10 @@ import org.jcodec.codecs.h264.io.model.VUIParameters;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.video.DeliveryStats;
+import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.ShownFps;
+import com.limelight.lunimbo.video.VsyncPresentPolicy;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -339,7 +343,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile float minDecodeTime = Float.MAX_VALUE;
     private volatile String minDecodeTimeFullLog = "";
 
-    private final com.limelight.utils.NetRate netRate = new com.limelight.utils.NetRate();
+    private final com.limelight.lunimbo.video.NetRate netRate = new com.limelight.lunimbo.video.NetRate();
     private LinkedBlockingQueue<Integer> outputBufferQueue = new LinkedBlockingQueue<>();
     private static final int OUTPUT_BUFFER_QUEUE_LIMIT = 3;
     private static final int BUFFER_INFO_SLOTS = 128;

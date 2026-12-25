@@ -20,7 +20,7 @@ import com.limelight.utils.DeviceReport;
 import com.limelight.utils.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
-import com.limelight.binding.video.FrameFlow;
+import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
 

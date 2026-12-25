@@ -1,4 +1,4 @@
-package com.limelight.binding.video;
+package com.limelight.lunimbo.video;
 
 /**
  * Picks the screen refresh each decoded frame is aimed at (Balanced pacing, Android 13+). Pure
@@ -21,7 +21,7 @@ package com.limelight.binding.video;
  *
  * pick() runs on the renderer thread and onShown() on the listener's, hence synchronized.
  */
-final class VsyncPresentPolicy {
+public final class VsyncPresentPolicy {
     static final long SMOOTH_MARGIN_NS = 2_000_000L;
     /** How many frames are remembered to decide whether the extra wait is needed. 20 s at 60 fps. */
     private static final int SMOOTH_HISTORY = 1200;
@@ -67,12 +67,12 @@ final class VsyncPresentPolicy {
     private double offsetNs;
     private int offsetFrames;
 
-    VsyncPresentPolicy(boolean fast) {
+    public VsyncPresentPolicy(boolean fast) {
         this.fast = fast;
     }
 
     /** The decoder was flushed: nothing is queued any more. What was learned about the screen stays. */
-    synchronized void reset() {
+    public synchronized void reset() {
         lastTargetNs = 0;
         neededCount = neededNext = 0;
         behindStreak = 0;
@@ -80,12 +80,12 @@ final class VsyncPresentPolicy {
         watchedPtsUs = -1;
     }
 
-    boolean isFast() {
+    public boolean isFast() {
         return fast;
     }
 
     /** Time the frame should be on screen. */
-    synchronized long pick(long ptsUs, long nowNs, long presentNs, long deadlineNs, long periodNs) {
+    public synchronized long pick(long ptsUs, long nowNs, long presentNs, long deadlineNs, long periodNs) {
         final long minDeadline = nowNs + marginNs;
         long k = 0;
         if (deadlineNs < minDeadline) {
@@ -196,7 +196,7 @@ final class VsyncPresentPolicy {
     }
 
     /** A frame was on screen at shownNs. Frames the system drops are never reported. */
-    synchronized void onShown(long ptsUs, long shownNs) {
+    public synchronized void onShown(long ptsUs, long shownNs) {
         if (watchedPtsUs < 0 || ptsUs < watchedPtsUs) {
             return;
         }
@@ -216,12 +216,12 @@ final class VsyncPresentPolicy {
         watchedPtsUs = -1;
     }
 
-    synchronized long getMarginNs() {
+    public synchronized long getMarginNs() {
         return marginNs;
     }
 
     /** {deferred, catch-ups} since the last call, for the log. */
-    synchronized int[] takeCounters() {
+    public synchronized int[] takeCounters() {
         int[] c = {deferred, catchups};
         deferred = 0;
         catchups = 0;
