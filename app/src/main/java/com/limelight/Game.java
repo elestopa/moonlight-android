@@ -56,6 +56,7 @@ import com.limelight.lunimbo.stats.DeviceReport;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
+import com.limelight.lunimbo.session.StreamWindow;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.lunimbo.session.AutoReconnect;
 import com.limelight.utils.SpinnerDialog;
@@ -208,7 +209,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private String appName;
     private NvApp app;
     private float desiredRefreshRate;
-    private boolean isTvDevice;
 
     private InputCaptureProvider inputCaptureProvider;
     private int modifierFlags = 0;
@@ -453,9 +453,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             currentDisplay = getWindowManager().getDefaultDisplay();
         }
 
-        isTvDevice = DeviceClass.isTv(this);
         DeviceClass.log(this);
-        requestMinimalPostProcessing(currentDisplay);
+        StreamWindow.requestMinimalPostProcessing(this, currentDisplay, DeviceClass.isTv(this));
 
         onExternelDisplay = currentDisplay.getDisplayId() != Display.DEFAULT_DISPLAY;
 
@@ -1423,27 +1422,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         return true;
     }
 
-    // Desconectar si no se usa: any input seen here counts as use (menus included).
-    // While the countdown is showing, the key that cancels it isn't passed on to the game.
+    // Desconectar si no se usa: any input seen here counts as use (menus included)
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (idleDisconnect != null) {
-            boolean wasWarning = idleDisconnect.isWarningShown();
-            idleDisconnect.onUserActivity();
-            if (wasWarning && event.getAction() == KeyEvent.ACTION_DOWN) {
-                return true;
-            }
+        if (idleDisconnect != null && idleDisconnect.onKey(event)) {
+            return true;
         }
         return super.dispatchKeyEvent(event);
     }
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        // Sticks are left to NvConnection, which only counts them after the deadzone: a resting
-        // stick that drifts a little sends motion events nonstop and would never let it disconnect
-        if (idleDisconnect != null && event.getActionMasked() != MotionEvent.ACTION_HOVER_MOVE &&
-                !event.isFromSource(InputDevice.SOURCE_CLASS_JOYSTICK)) {
-            idleDisconnect.onUserActivity();
+        if (idleDisconnect != null) {
+            idleDisconnect.onGenericMotion(event);
         }
         return super.dispatchGenericMotionEvent(event);
     }
@@ -1500,32 +1491,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // With Android native pointer capture, capture is lost when focus is lost,
         // so it must be requested again when focus is regained.
         inputCaptureProvider.onWindowFocusChanged(hasFocus);
-    }
-
-    // Asks the TV for ALLM / HDMI game content type (Android 11+, e.g. Fire OS 8, Google TV).
-    // The manifest already sets preferMinimalPostProcessing, but some TV ROMs only react to the
-    // runtime call, and logging support helps tell why a TV doesn't enter game mode.
-    private void requestMinimalPostProcessing(Display display) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            if (isTvDevice) {
-                LimeLog.info("ALLM: needs Android 11+ (Fire OS 8); enable the TV's game mode by hand");
-            }
-            return;
-        }
-        try {
-            getWindow().setPreferMinimalPostProcessing(true);
-            LimeLog.info("ALLM: requested; display supports minimal post-processing: " +
-                    (display != null && display.isMinimalPostProcessingSupported()));
-        } catch (Throwable t) {
-            LimeLog.info("ALLM: request failed: " + t);
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isTvDevice) {
-            try {
-                int pref = getSystemService(DisplayManager.class).getMatchContentFrameRateUserPreference();
-                LimeLog.info("Match content frame rate user preference: " + pref +
-                        " (0=never, 1=seamless only, 2=always)");
-            } catch (Throwable ignored) {}
-        }
     }
 
     private boolean isRefreshRateEqualMatch(float refreshRate) {
@@ -4193,52 +4158,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
         }
 
-        updateSustainedPerformanceMode(true);
-    }
-
-    // Sustained performance mode keeps CPU/GPU clocks at a level the device can hold indefinitely
-    // instead of letting them ramp down between frames. It used to be enabled only on Android 11,
-    // so Android 7-10 TV boxes (Fire TV Stick 4K / 4K Max on Fire OS 6/7) and Android 12+ phones
-    // never got it.
-    //
-    // On Android 12+ the decoder renderer uses an ADPF performance hint session instead, which can
-    // also boost above the sustained level when decoding falls behind. Sustained mode caps peak
-    // clocks, so we only fall back to it there if the device has no ADPF support.
-    private void updateSustainedPerformanceMode(boolean enable) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            return;
-        }
-
-        try {
-            if (enable) {
-                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
-                if (pm == null || !pm.isSustainedPerformanceModeSupported()) {
-                    LimeLog.info("Sustained performance mode not supported");
-                    return;
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && deviceSupportsPerformanceHints()) {
-                    LimeLog.info("Sustained performance mode skipped: using ADPF performance hints");
-                    return;
-                }
-                LimeLog.info("Enabling sustained performance mode");
-            }
-            getWindow().setSustainedPerformanceMode(enable);
-        } catch (Throwable ignored) {}
-    }
-
-    @TargetApi(Build.VERSION_CODES.S)
-    private boolean deviceSupportsPerformanceHints() {
-        try {
-            android.os.PerformanceHintManager phm = getSystemService(android.os.PerformanceHintManager.class);
-            return phm != null && phm.getPreferredUpdateRateNanos() > 0;
-        } catch (Throwable t) {
-            return false;
-        }
+        StreamWindow.setSustainedPerformance(this, true);
     }
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
-        updateSustainedPerformanceMode(false);
+        StreamWindow.setSustainedPerformance(this, false);
 
         if (!surfaceCreated) {
             throw new IllegalStateException("Surface destroyed before creation!");
