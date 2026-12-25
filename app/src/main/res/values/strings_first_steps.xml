@@ -6,8 +6,8 @@
     <string name="first_steps_pc">Install Apollo (recommended) or Sunshine on it, on the same network as this device. When the PC shows up here, choose it and type the PIN you see into Apollo\'s web page. Not showing up? Add it with the + button.</string>
     <string name="first_steps_play_title">Play without changing anything</string>
     <string name="first_steps_play">Lunimbo has already picked the settings for this device%1$s: %2$s.</string>
-    <string name="first_steps_result_title">When you leave, read the message</string>
-    <string name="first_steps_result">Play for at least half a minute and I\'ll tell you how it went. After that, if something fails, I\'ll tell you what it is and what to do.</string>
+    <string name="first_steps_result_title">Play for a bit, even if it runs badly</string>
+    <string name="first_steps_result">Half a minute is enough for me to tell you something when you leave; a couple of minutes is much better. If something fails, I\'ll tell you what it may be and what to try.</string>
     <string name="first_steps_measure_title">Running badly, or want more out of it?</string>
     <string name="first_steps_measure">Settings &gt; Recommend settings &gt; Measure this device. It tests this device without using the PC, takes 2 minutes at most and suggests a resolution, frame rate and codec.</string>
     <string name="first_steps_again">You can come back to this guide with the book button.</string>

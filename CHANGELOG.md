@@ -7,7 +7,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### A guide to get started
-- **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, read the message when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
+- **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, keep going for a bit even if it runs badly so it can tell you what fails when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
 - **To see it whenever you want:** the book button on the main screen, which replaces the "?". *More help* opens the PC guide the "?" used to open, the settings picked for your device, the measurement and the shortcuts. It is now on Fire TV too.
 
 ### Is 120 fps worth it for you? The app now tells you
