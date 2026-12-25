@@ -2,7 +2,7 @@
 
 [Español](CHANGELOG.es.md) · **English** · [Back to the README](README.md)
 
-Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `diana-N`. On a TV, Downloader code **8141310** always gets the latest one.
+Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
 ## Next version
 
@@ -11,6 +11,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **The fps don't change,** everything stays the same on Wi‑Fi and TVs are left alone. When you connect it tells you the resolution and the data per hour. If you had set a bitrate for metered networks, it is kept.
 - **If the game was already open,** it keeps the resolution it was opened with until you quit it, also when going from mobile data to Wi‑Fi. That now includes opening it from a shortcut.
 - **To turn it off:** *Settings → Resolution by PPI (mobile data)*.
+
+## Lunimbo 434 (December 26, 2026)
 
 ### A guide to get started
 - **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, keep going for a bit even if it runs badly so it can tell you what fails when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
@@ -29,10 +31,6 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
 - **If you leave it off, nothing changes.**
 
-### One frame per refresh (experimental)
-- **New option,** off by default, next to *Frame pacing*. It needs Android 13 or later, *Lowest latency* and the same fps as your screen has Hz. If two frames arrive for the same refresh, the second waits for the next one and Android throws none away. On a Poco X6 Pro it went from dropping 7% to 0.1%, for about 3 ms more delay. If the decoder ends up waiting because of it, it steps aside for a while so the delay does not grow.
-- **If you leave it off, nothing changes.**
-
 ### Why a session went badly
 - **When you leave, Lunimbo tells you what failed:** the network, the PC, this device or the screen, and what you can do. With half a minute of moving picture it looks at everything; with less, only at the network and this device. If a setting fixes it, one press changes it.
 - **Whenever you want:** the speech-bubble button on the main screen shows how the last session went, and you can send the report from there. It is also in *Settings → Your sessions*.
@@ -43,6 +41,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### If the decoder hangs
 - **Now it tells you.** Lunimbo used to restart it over and over with a frozen picture and no message. Now it also tries a deeper restart and, if the picture doesn't come back, explains what you can do, without ending the session.
+
+### What has been tested and what hasn't
+- **Tested by playing:** on a Poco X6 Pro and a TCL with a Realtek chip; on the Honor Pad X9a, with Lunimbo 120. On a Fire TV 4K Max, only earlier builds with part of these changes.
+- **Not seen on a real device:** the guide showing up by itself on a fresh install, a decoder that really hangs, a real network failure in the notice when you leave, and "Reconnecting…" on a TV. They pass the automated tests, and reconnecting has been seen working on a phone. If something fails there, send a report.
+- **"Even motion at 120 fps"** has only been measured on a Fire TV 4K Max.
+- **One option stays out:** "One frame per refresh", which shipped in the test channel (412), caused stutter and a lot of delay on a Poco X6 Pro. It is hidden and does nothing until its fix is tested.
+- **Whose work it is:** everything new in this version is Lunimbo's own; it brings no fixes from other projects. The base is still Moonlight, Artemis and Artemide.
 
 ## Lunimbo 353 (December 25, 2026)
 

@@ -23,6 +23,8 @@ Medido en la Honor Pad X9a: la pantalla se queda en 60 Hz con Lunimbo normal pid
 
 1080p a 120 fps, HEVC, ritmo *Equilibrado*. En *Menor latencia* se saltaba más fotogramas en la tablet de prueba. No la añadas al Gestor de juegos de Honor.
 
+**¿Saltitos sueltos?** Limita el juego a 120 fps en el PC, por ejemplo con RTSS. En la tablet de prueba desaparecieron.
+
 ## Actualizar y quitar
 
 - **Actualizar:** avisa y se actualiza desde la propia app, con esta misma descarga. No recibe las versiones de Lunimbo normal, ni Lunimbo normal recibe estas. Puede ir por detrás.
@@ -40,6 +42,7 @@ Medido en la Honor Pad X9a: la pantalla se queda en 60 Hz con Lunimbo normal pid
 - **Google Play Protect may ask when you install or update:** on the test tablet it said it didn't recognise the app and recommended scanning it. You can choose to scan it. There the first try to update failed and the next one worked; if that happens, press *Update* again.
 - **It may stop working** if Honor changes its list.
 - **Settings that work well:** 1080p at 120 fps, HEVC, *Balanced* frame pacing.
+- **Occasional small jumps?** Cap the game at 120 fps on the PC, for example with RTSS. On the test tablet they went away.
 - **Updates** come from inside the app, from this same page. **To remove it**, uninstall it like any app; your normal Lunimbo isn't touched.
 
 </details>

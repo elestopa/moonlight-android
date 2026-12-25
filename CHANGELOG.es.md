@@ -2,7 +2,7 @@
 
 **Español** · [English](CHANGELOG.md) · [Volver al README](README.es.md)
 
-Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `diana-N`. En TV, el código **8141310** de Downloader siempre baja la última.
+Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
 ## Próxima versión
 
@@ -11,6 +11,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Los fps no cambian,** con Wi‑Fi todo sigue igual y en las teles no actúa. Al conectar te dice la resolución y los datos por hora. Si ya tenías puesto un bitrate para redes limitadas, se respeta.
 - **Si el juego ya estaba abierto,** conserva la resolución con la que se abrió hasta que lo cierres, también al pasar de datos a Wi‑Fi. Ahora también al abrirlo desde un acceso directo.
 - **Para apagarlo:** *Ajustes → Resolución según los PPP (datos móviles)*.
+
+## Lunimbo 434 (26 de diciembre de 2026)
 
 ### Una guía para empezar
 - **Al instalar Lunimbo por primera vez, sale una guía corta de 4 pasos:** preparar el PC, jugar sin tocar nada, seguir un poco aunque vaya mal para que al salir te diga qué falla y, si va mal, medir el aparato. Si solo actualizas, no te sale.
@@ -29,10 +31,6 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
 - **Si no la activas, nada cambia.**
 
-### Un fotograma por refresco (experimental)
-- **Nueva opción,** apagada de serie, junto a *Ritmo de fotogramas*. Necesita Android 13 o superior, *Menor latencia* y los mismos fps que Hz tiene la pantalla. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente y Android no tira ninguno. En un Poco X6 Pro pasó de tirar un 7 % a un 0,1 %, a cambio de unos 3 ms más de retardo. Si el decodificador se queda esperando por su culpa, se aparta un rato para que el retardo no crezca.
-- **Si no la activas, nada cambia.**
-
 ### Por qué ha ido mal una partida
 - **Al salir, Lunimbo te dice qué falló:** la red, el PC, este aparato o la pantalla, y qué puedes hacer. Con medio minuto de imagen en movimiento lo mira todo; con menos, solo la red y este aparato. Si se arregla con un ajuste, lo cambia con un toque.
 - **Cuando quieras:** el botón del bocadillo de la pantalla principal enseña cómo fue la última partida, y desde ahí puedes enviar el informe. También está en *Ajustes → Tus partidas*.
@@ -43,6 +41,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Si el decodificador se cuelga
 - **Ahora te lo dice.** Antes Lunimbo lo reiniciaba una y otra vez con la imagen parada y sin avisar. Ahora prueba también un reinicio más a fondo y, si la imagen no vuelve, te explica qué puedes hacer, sin cortar la partida.
+
+### Lo que está probado y lo que no
+- **Probado jugando:** en un Poco X6 Pro y en una TCL con chip Realtek; en la Honor Pad X9a, con Lunimbo 120. En un Fire TV 4K Max, solo compilaciones anteriores con parte de estos cambios.
+- **Sin ver en un aparato real:** que la guía salga sola en una instalación nueva, un decodificador colgado de verdad, un fallo de red de verdad en el aviso al salir y «Reconectando…» en una tele. Pasan las pruebas automáticas, y en un móvil la reconexión sí se ha visto funcionar. Si algo falla ahí, envía un informe.
+- **«Movimiento parejo a 120 fps»** solo se ha medido en un Fire TV 4K Max.
+- **Una opción se queda fuera:** «Un fotograma por refresco», que salió en Pruebas (412), dio tirones y mucho retardo en un Poco X6 Pro. Está oculta y sin efecto hasta probar su arreglo.
+- **De quién es:** todo lo nuevo de esta versión es de Lunimbo, no trae arreglos de otros proyectos. La base sigue siendo de Moonlight, Artemis y Artemide.
 
 ## Lunimbo 353 (25 de diciembre de 2026)
 
