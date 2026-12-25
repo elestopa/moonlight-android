@@ -515,27 +515,20 @@ public final class DeviceReport {
         return !never && (nowMs < lastAskedMs || nowMs - lastAskedMs >= ASK_BAD_EVERY_MS);
     }
 
-    /**
-     * Back from a stream that stuttered: offers a report about it. Pressing "See and send" only
-     * opens the text; it's sent if the person presses Send there. True if it asked.
-     */
-    public static boolean maybeAskAfterBadSession(final Activity activity) {
-        final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    /** Whether a message that asks for a report about a bad stream can be shown now; if so, it counts as asked. */
+    static boolean takeTurnAfterBadSession(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
-        if (!ReportSender.canUpload() ||
-                !shouldAskAfterBad(prefs.getBoolean(ASK_NEVER_KEY, false), prefs.getLong(ASK_LAST_KEY, 0), now)) {
+        if (!shouldAskAfterBad(prefs.getBoolean(ASK_NEVER_KEY, false), prefs.getLong(ASK_LAST_KEY, 0), now)) {
             return false;
         }
         prefs.edit().putLong(ASK_LAST_KEY, now).apply();
-        TvFocus.style(new AlertDialog.Builder(activity)
-                .setTitle(R.string.report_bad_title)
-                .setMessage(R.string.report_bad_message)
-                .setPositiveButton(R.string.report_bad_yes, (d, w) -> showPreview(activity, "stutter"))
-                .setNegativeButton(R.string.session_advice_later, null)
-                .setNeutralButton(R.string.report_ask_never, (d, w) ->
-                        prefs.edit().putBoolean(ASK_NEVER_KEY, true).apply())
-                .show());
         return true;
+    }
+
+    /** The report about stutter, to read before sending it. */
+    static void showStutter(Activity activity) {
+        showPreview(activity, "stutter");
     }
 
     /** Back from a stream: offers to send a report, at most once every two weeks. True if it asked. */

@@ -15,8 +15,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **En muchos móviles y tabletas, Android no dice cuándo se ve cada imagen,** solo cuándo se le entregó. Antes Lunimbo lo mostraba como «llegada a pantalla» y parecía menor de lo que es. Ahora pone «retardo sin contar la pantalla». Tu retardo no cambia, solo la cifra.
 - **No se mezclan esas medidas** con las que sí cuentan la pantalla al aconsejarte otro ritmo de fotogramas o los 120 fps.
 
-### Tirones por la red
-- **Si la red pierde fotogramas en varias partidas,** Lunimbo te propone al salir un bitrate más bajo y lo cambia con un toque. No lo propone si ya probaste uno así de bajo y se perdían igual.
+### Por qué ha ido mal una partida
+- **Al salir, Lunimbo te dice qué falló:** la red, el PC, este aparato o la pantalla, y qué puedes hacer. Basta con unos 20 segundos de imagen en movimiento. Si se arregla con un ajuste, lo cambia con un toque.
+- **Cuando quieras:** el botón del bocadillo de la pantalla principal enseña cómo fue la última partida, y desde ahí puedes enviar el informe. También está en *Ajustes → Tus partidas*.
+- **Sin culpar a lo que no es:** si los datos no bastan, dice que no está claro. Y unos pocos cortes en una partida larga ya no cuentan como fallo de la red.
+- **Si el PC envía pocos fps** y tú lo ves bien, pulsa *Así está bien* y no vuelve a avisar con esos fps.
+- **Si la red pierde fotogramas en varias partidas,** te propone un bitrate más bajo. No lo hace si ya probaste uno así de bajo y se perdían igual.
 
 ## Lunimbo 353 (25 de diciembre de 2026)
 

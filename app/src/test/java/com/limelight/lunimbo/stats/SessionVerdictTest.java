@@ -106,12 +106,12 @@ public class SessionVerdictTest {
         for (float lost : new float[]{0, 21.97f, 25.8f}) {
             assertTrue(SessionVerdict.deviceOverloaded(tcl(lost)));
             assertTrue(SessionVerdict.highFpsHurts(tcl(lost), true));
-            assertEquals(SessionStats.FirstTry.OVERLOADED, SessionStats.firstTry(tcl(lost)));
+            assertEquals(SessionDiagnosis.Cause.OVERLOADED, SessionDiagnosis.of(tcl(lost)));
         }
         // 4K60 that the decoder can't handle: also the device, though going to 60 fps isn't the way out
         SessionStats.Session s = tcl(12);
         s.fps = 60;
-        assertEquals(SessionStats.FirstTry.OVERLOADED, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.OVERLOADED, SessionDiagnosis.of(s));
     }
 
     @Test
@@ -132,20 +132,20 @@ public class SessionVerdictTest {
         s.fps = 60;
         s.latencyMs = 66;
         s.decodeMs = 13;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
         s = tcl(25);
         s.latencyMs = 34;
         s.decodeMs = 9;
         s.rttVarMs = 40;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
         assertFalse(SessionVerdict.highFpsHurts(s, true));
-        // Frames that arrive in bunches also wait: with an uneven or unknown network, don't blame the device
+        // Frames that arrive in bunches also wait: with an uneven or unknown network, there is no telling which came first
         s = tcl(25);
         s.rttVarMs = 40;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.MIXED, SessionDiagnosis.of(s));
         assertFalse(SessionVerdict.highFpsHurts(s, true));
         s.rttVarMs = -1;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.MIXED, SessionDiagnosis.of(s));
     }
 
     @Test
@@ -178,25 +178,6 @@ public class SessionVerdictTest {
         assertNull(enough("2592x1220", 1220, 3));
         assertNull(enough("3840x2160", 1220, 2));
         assertNull(enough("native", 1220, 3));
-    }
-
-    @Test
-    public void asksForAReportOnlyAfterARealProblem() {
-        SessionStats.Session s = s("balanced", 60, 60, 20);
-        assertFalse(SessionVerdict.wentBadly(s));
-        // Three loading screens in 10 minutes, or five stops
-        s.flow.pauses = 3;
-        assertFalse(SessionVerdict.wentBadly(s));
-        s.flow.pauses = 5;
-        assertTrue(SessionVerdict.wentBadly(s));
-        s.flow.pauses = 0;
-        s.lostPercent = 4;
-        assertTrue(SessionVerdict.wentBadly(s));
-        s.lostPercent = 0;
-        s.flow.shownFps = 40;
-        assertTrue(SessionVerdict.wentBadly(s));
-        s.flow.movingSec = 5;
-        assertFalse(SessionVerdict.wentBadly(s));
     }
 
     private static SessionStats.Session lost(int mbps, float lost, boolean remote, long when) {

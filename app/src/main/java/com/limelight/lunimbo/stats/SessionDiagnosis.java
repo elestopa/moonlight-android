@@ -1,0 +1,95 @@
+package com.limelight.lunimbo.stats;
+
+import com.limelight.lunimbo.video.DecoderLoad;
+import com.limelight.lunimbo.video.FrameFlow;
+
+/**
+ * What held a finished stream back: the network, the PC, this device or its screen. One answer for
+ * the first try, the message after a bad stream and the button that shows the last one
+ * ({@link SessionDiagnosisDialog}). When the numbers don't tell, it says so instead of guessing.
+ * No Android calls, so it can be unit tested.
+ */
+final class SessionDiagnosis {
+    private SessionDiagnosis() {}
+
+    enum Cause {
+        /** Too little moving picture to say anything. */
+        TOO_SHORT,
+        /** This device falls behind, on a steady network ({@link DecoderLoad}). */
+        OVERLOADED,
+        /** Frames lost and a slow device, and nothing tells which came first. */
+        MIXED,
+        NETWORK, PC, SCREEN, DEVICE,
+        /** Nothing lost, but frames arrive in bunches and the frame pacing in use shows it. */
+        UNEVEN_NETWORK,
+        /** Pauses without lost frames: the game, the PC or the Wi-Fi. */
+        UNCLEAR,
+        /** A little below the fps requested. */
+        ALMOST,
+        SLOW, GOOD
+    }
+
+    /** Pauses that nobody would call going well... */
+    static final int MIN_PAUSES = 3;
+    /** ...if there is one this often: a few loading screens in a long stream are normal. */
+    static final int SECONDS_PER_PAUSE = 120;
+    /** Latency from which it's worth trying another "Frame pacing" (same limit as SessionStats.decide()). */
+    static final float SLOW_LATENCY_MS = 70;
+
+    /** The first one that fits, from the clearest to the least clear. */
+    static Cause of(SessionStats.Session s) {
+        FrameFlow.Summary f = s.flow;
+        if (f.sentFps <= 0 || f.movingSec < SessionStats.PC_FPS_MIN_MOVING_SEC) {
+            return Cause.TOO_SHORT;
+        }
+        boolean lost = losesFrames(s);
+        boolean aboveScreen = s.fps >= 90 && s.displayHz >= 48 && s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS;
+        if ((lost || aboveScreen) && SessionVerdict.deviceOverloaded(s)) {
+            return Cause.OVERLOADED;
+        }
+        if (lost) {
+            return DecoderLoad.slow(Math.max(s.latencyMs, s.decodeMs), s.fps) ? Cause.MIXED : Cause.NETWORK;
+        }
+        if (SessionStats.pcFallsShort(s)) {
+            return Cause.PC;
+        }
+        if (f.shownFps > 0 && f.shownFps <= f.receivedFps * SessionStats.DEVICE_DROPS_RATIO) {
+            return s.displayHz >= 50 && s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS ? Cause.SCREEN : Cause.DEVICE;
+        }
+        if (SessionVerdict.balancedWouldHelp(s)) {
+            return Cause.UNEVEN_NETWORK;
+        }
+        if (often(f.pauses, f.totalSec)) {
+            return Cause.UNCLEAR;
+        }
+        if (f.sentFps < s.fps * 0.9f) {
+            return Cause.ALMOST;
+        }
+        return s.latencyMs >= SLOW_LATENCY_MS ? Cause.SLOW : Cause.GOOD;
+    }
+
+    /**
+     * Many frames, or few but in cuts that show: on someone else's Wi-Fi a stream with 0.8 % lost
+     * stopped 47 times in half an hour.
+     */
+    static boolean losesFrames(SessionStats.Session s) {
+        return s.lostPercent > SessionStats.PC_FPS_MAX_LOST || often(s.flow.pausesWithLoss, s.flow.totalSec);
+    }
+
+    private static boolean often(int pauses, int totalSec) {
+        return pauses >= MIN_PAUSES && (long) pauses * SECONDS_PER_PAUSE >= totalSec;
+    }
+
+    /** Worth a message without being asked. The rest is only told on the first try or with the button. */
+    static boolean isFault(Cause cause) {
+        switch (cause) {
+            case TOO_SHORT:
+            case ALMOST:
+            case SLOW:
+            case GOOD:
+                return false;
+            default:
+                return true;
+        }
+    }
+}

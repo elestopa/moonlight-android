@@ -15,8 +15,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **On many phones and tablets, Android doesn't say when each picture is seen,** only when it was handed over. Lunimbo used to show that as "arrival to screen", so it looked lower than it is. It now says "delay without the screen". Your delay doesn't change, only the figure.
 - **Those measurements aren't mixed** with the ones that do count the screen when it suggests another frame pacing or 120 fps.
 
-### Stutter caused by the network
-- **If the network loses frames in several sessions,** Lunimbo offers a lower bitrate when you leave, and changes it with one press. It doesn't if you already tried one that low and it lost just as many.
+### Why a session went badly
+- **When you leave, Lunimbo tells you what failed:** the network, the PC, this device or the screen, and what you can do. About 20 seconds with the picture moving are enough. If a setting fixes it, one press changes it.
+- **Whenever you want:** the speech-bubble button on the main screen shows how the last session went, and you can send the report from there. It is also in *Settings → Your sessions*.
+- **Without blaming the wrong thing:** if the numbers aren't enough, it says it isn't clear. And a few cuts in a long session no longer count as a network failure.
+- **If the PC sends few fps** and it looks fine to you, press *It's fine like this* and it won't tell you again at that frame rate.
+- **If the network loses frames in several sessions,** it offers a lower bitrate. It doesn't if you already tried one that low and it lost just as many.
 
 ## Lunimbo 353 (December 25, 2026)
 

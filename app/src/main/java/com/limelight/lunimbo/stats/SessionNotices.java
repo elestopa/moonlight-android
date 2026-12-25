@@ -23,8 +23,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Messages after a stream about something this device or network does badly, each with a one-press
- * way out. {@link SessionStats#maybeShowAdvice} decides when; {@link SessionVerdict}, whether.
+ * Suggestions after a stream that could run better on this device, each with a one-press way. What went
+ * wrong is told first, by {@link SessionDiagnosisDialog}. {@link SessionStats#maybeShowAdvice} decides
+ * when; {@link SessionVerdict}, whether.
  * Nothing changes unless the person accepts.
  */
 final class SessionNotices {
@@ -52,14 +53,6 @@ final class SessionNotices {
         List<SessionStats.Session> history = SessionStats.load(prefs);
         boolean tv = DeviceClass.isTv(activity);
 
-        if (SessionVerdict.balancedWouldHelp(ended) &&
-                ended.pacing.equals(PreferenceConfiguration.getSelectedFramePacingName(activity))) {
-            return ask(activity, prefs, history, "uneven", ended.when,
-                    activity.getString(R.string.session_uneven_title),
-                    activity.getString(R.string.session_uneven, Math.round(ended.rttVarMs),
-                            SessionStats.pacingName(activity, "latency"), SessionStats.pacingName(activity, "balanced")),
-                    PreferenceConfiguration.FRAME_PACING_PREF_STRING, "balanced");
-        }
         if (SessionVerdict.highFpsHurts(ended, tv) &&
                 inUse(activity, PreferenceConfiguration.FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS,
                         Integer.toString(ended.fps))) {
@@ -69,16 +62,6 @@ final class SessionNotices {
                     activity.getString(R.string.session_tv_fps, ended.fps, Math.round(ended.displayHz),
                             Math.round(ended.latencyMs)) + "\n\n" + activity.getString(back.size() > 1 ?
                             R.string.first_try_overloaded_1440 : R.string.first_try_overloaded_60), back);
-        }
-        int bitrate = SessionVerdict.lowerBitrate(history, ended);
-        // Not if that stream used another one: the game's own, or the one for metered networks
-        if (bitrate > 0 && ended.bitrateKbps == ProfilesManager.getInstance().getOverlayingSharedPreferences(activity)
-                .getInt(PreferenceConfiguration.BITRATE_PREF_STRING, PreferenceConfiguration.getDefaultBitrate(activity))) {
-            return ask(activity, prefs, history, "bitrate", ended.when,
-                    activity.getString(R.string.session_lost_title),
-                    activity.getString(R.string.session_lost, ended.lostPercent,
-                            Math.round(ended.bitrateKbps / 1000f), bitrate / 1000),
-                    Collections.singletonMap(PreferenceConfiguration.BITRATE_PREF_STRING, bitrate));
         }
         String smaller = tv ? null : SessionVerdict.enoughResolution(history);
         if (smaller != null && ended.panelLines > 0 &&

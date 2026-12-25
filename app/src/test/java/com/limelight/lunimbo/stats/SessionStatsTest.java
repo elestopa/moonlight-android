@@ -201,23 +201,23 @@ public class SessionStatsTest {
 
     @Test
     public void firstTryAlwaysHasAnAnswer() {
-        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 117, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 117, 120, 7)));
         // A 60 Hz TV that takes every frame, and a system that doesn't report what it shows
-        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 118, 60, 34)));
-        assertEquals(SessionStats.FirstTry.GOOD, SessionStats.firstTry(first(118, 118, 0, 120, 7)));
-        assertEquals(SessionStats.FirstTry.SLOW, SessionStats.firstTry(first(118, 118, 117, 120, 105)));
-        assertEquals(SessionStats.FirstTry.PC, SessionStats.firstTry(first(58, 58, 58, 120, 7)));
-        assertEquals(SessionStats.FirstTry.UNEVEN, SessionStats.firstTry(first(90, 90, 90, 120, 7)));
-        assertEquals(SessionStats.FirstTry.SCREEN, SessionStats.firstTry(first(118, 118, 60, 60, 11)));
-        assertEquals(SessionStats.FirstTry.DEVICE, SessionStats.firstTry(first(118, 116, 46, 120, 11)));
+        assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 118, 60, 34)));
+        assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 0, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.SLOW, SessionDiagnosis.of(first(118, 118, 117, 120, 105)));
+        assertEquals(SessionDiagnosis.Cause.PC, SessionDiagnosis.of(first(58, 58, 58, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.ALMOST, SessionDiagnosis.of(first(90, 90, 90, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.SCREEN, SessionDiagnosis.of(first(118, 118, 60, 60, 11)));
+        assertEquals(SessionDiagnosis.Cause.DEVICE, SessionDiagnosis.of(first(118, 116, 46, 120, 11)));
         SessionStats.Session s = first(118, 110, 110, 120, 7);
         s.flow.pauses = 3;
-        assertEquals(SessionStats.FirstTry.PAUSES, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.UNCLEAR, SessionDiagnosis.of(s));
         s.flow.pausesWithLoss = 3;
-        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
         s.flow.movingSec = 11;
-        assertEquals(SessionStats.FirstTry.TOO_SHORT, SessionStats.firstTry(s));
-        assertEquals(SessionStats.FirstTry.TOO_SHORT, SessionStats.firstTry(new SessionStats.Session()));
+        assertEquals(SessionDiagnosis.Cause.TOO_SHORT, SessionDiagnosis.of(s));
+        assertEquals(SessionDiagnosis.Cause.TOO_SHORT, SessionDiagnosis.of(new SessionStats.Session()));
     }
 
     private static SessionStats.Session hfr(float rx, float shown) {

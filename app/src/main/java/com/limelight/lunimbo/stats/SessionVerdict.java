@@ -154,23 +154,6 @@ final class SessionVerdict {
         }
     }
 
-    /** A pause every this many seconds, or more often, is a bad session and not one loading screen. */
-    static final int SECONDS_PER_PAUSE = 120;
-
-    /**
-     * Stutter that nobody would call normal and that a report helps to explain. Not when the PC
-     * sends few frames (it has its own notice) or when only the delay is high.
-     */
-    static boolean wentBadly(SessionStats.Session s) {
-        if (!moved(s)) {
-            return false;
-        }
-        boolean pauses = s.flow.pauses >= SessionStats.FIRST_TRY_PAUSES &&
-                (long) s.flow.pauses * SECONDS_PER_PAUSE >= s.flow.totalSec;
-        return pauses || s.lostPercent > SessionStats.PC_FPS_MAX_LOST ||
-                SessionStats.firstTry(s) == SessionStats.FirstTry.DEVICE;
-    }
-
     /** Enough moving picture to say anything. */
     private static boolean moved(SessionStats.Session s) {
         return s.flow.movingSec >= SessionStats.PC_FPS_MIN_MOVING_SEC;
