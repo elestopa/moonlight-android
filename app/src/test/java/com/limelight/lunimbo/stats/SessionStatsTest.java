@@ -199,6 +199,12 @@ public class SessionStatsTest {
         return s;
     }
 
+    /** On its own screen, not a TV or an external one. */
+    private static SessionStats.Session phone(SessionStats.Session s) {
+        s.panelLines = 1220;
+        return s;
+    }
+
     @Test
     public void firstTryAlwaysHasAnAnswer() {
         assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 117, 120, 7)));
@@ -208,7 +214,7 @@ public class SessionStatsTest {
         assertEquals(SessionDiagnosis.Cause.SLOW, SessionDiagnosis.of(first(118, 118, 117, 120, 105)));
         assertEquals(SessionDiagnosis.Cause.PC, SessionDiagnosis.of(first(58, 58, 58, 120, 7)));
         assertEquals(SessionDiagnosis.Cause.ALMOST, SessionDiagnosis.of(first(90, 90, 90, 120, 7)));
-        assertEquals(SessionDiagnosis.Cause.SCREEN, SessionDiagnosis.of(first(118, 118, 60, 60, 11)));
+        assertEquals(SessionDiagnosis.Cause.SCREEN, SessionDiagnosis.of(phone(first(118, 118, 60, 60, 11))));
         assertEquals(SessionDiagnosis.Cause.DEVICE, SessionDiagnosis.of(first(118, 116, 46, 120, 11)));
         SessionStats.Session s = first(118, 110, 110, 120, 7);
         s.flow.pauses = 3;
@@ -312,7 +318,7 @@ public class SessionStatsTest {
         // HyperOS kept the panel at 60 Hz: 115 arrive, ~59 shown (ratio 0.51)
         List<SessionStats.Session> h = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
-            SessionStats.Session x = hfr(115, 59);
+            SessionStats.Session x = phone(hfr(115, 59));
             x.peakRxFps = 119;
             x.peakShownFps = 60;
             x.displayHz = 60;
@@ -343,6 +349,20 @@ public class SessionStatsTest {
     }
 
     @Test
+    public void noFpsAdviceWhenATvOnlyCountsWhatComesOut() {
+        // The same Fire TV on a system that reports the 60 frames that come out, not the 120 it takes
+        List<SessionStats.Session> h = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            SessionStats.Session x = hfr(118, 59);
+            x.peakRxFps = 120;
+            x.displayHz = 60;
+            x.latencyMs = 35;
+            h.add(x);
+        }
+        assertNull(SessionStats.decideFps(h));
+    }
+
+    @Test
     public void fpsAdviceWhenSixtyHzTvDecoderCantKeepUp() {
         // TCL G10 (60 Hz) at 1440p120: the decoder only manages 75-87 fps
         List<SessionStats.Session> h = new ArrayList<>();
@@ -351,6 +371,7 @@ public class SessionStatsTest {
             x.resolution = "2560x1440";
             x.peakRxFps = 120;
             x.peakShownFps = 87;
+            x.latencyMs = 250;
             x.displayHz = 60;
             h.add(x);
         }

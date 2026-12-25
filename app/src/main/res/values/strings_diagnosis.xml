@@ -40,5 +40,6 @@
     <string name="diagnosis_slow">The picture took about %1$d ms on this device, network and PC not included.\n\nTo lower it, try another Frame pacing option in Settings.</string>
     <string name="diagnosis_good_title">This session went well</string>
     <string name="diagnosis_good">About %1$d of %2$d fps were shown, with about %3$d ms of latency on this device (network and PC not included).\n\nIf something felt wrong, send a report.</string>
+    <string name="diagnosis_good_tv">The screen runs at %1$d Hz, so no more than %1$d fps can be seen. Even so, asking for %2$d can lower the delay: in this session the picture took about %3$d ms on this device (network and PC not included).\n\nIf something felt wrong, send a report.</string>
     <string name="diagnosis_good_unseen">About %1$d of %2$d fps were handed to the screen, with about %3$d ms of latency on this device (screen, network and PC not included).\n\nIf something felt wrong, send a report.</string>
 </resources>

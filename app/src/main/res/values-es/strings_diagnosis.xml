@@ -40,5 +40,6 @@
     <string name="diagnosis_slow">La imagen tardaba unos %1$d ms en este aparato, sin contar la red ni el PC.\n\nPara bajarlo, prueba otra opción de Ritmo de fotogramas en Ajustes.</string>
     <string name="diagnosis_good_title">Esta partida fue bien</string>
     <string name="diagnosis_good">Se vieron unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la red ni el PC).\n\nSi notaste algo raro, envía un informe.</string>
+    <string name="diagnosis_good_tv">La pantalla va a %1$d Hz, así que no se ven más de %1$d fps. Aun así, pedir %2$d puede bajar el retardo: en esta partida la imagen tardaba unos %3$d ms en este aparato (sin contar la red ni el PC).\n\nSi notaste algo raro, envía un informe.</string>
     <string name="diagnosis_good_unseen">Se entregaron a la pantalla unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la pantalla, la red ni el PC).\n\nSi notaste algo raro, envía un informe.</string>
 </resources>

@@ -88,6 +88,20 @@ final class SessionVerdict {
                 (s.lostPercent <= SessionStats.PC_FPS_MAX_LOST || deviceOverloaded(s));
     }
 
+    /**
+     * More fps than the TV shows, without the harm of {@link #highFpsHurts}: some systems count only
+     * the frames that really come out, so about 60 of 120 is what a 60 Hz TV gives, not a fault, and
+     * asking for 120 can lower the delay (Fire TV Stick 4K Max: about 35 ms, and 63 at 60). A phone's
+     * own screen is another matter: it can often go up to 120 Hz.
+     */
+    static boolean highFpsFineOnTv(SessionStats.Session s) {
+        return s.panelLines == 0 && s.fps >= 90 && s.displayHz >= 48 &&
+                s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
+                s.latencyMs > 0 && s.latencyMs < HIGH_FPS_BAD_MS &&
+                // Fewer than the screen could show: something else is dropping them
+                (s.flow.shownFps <= 0 || s.flow.shownFps >= s.displayHz * SessionStats.SCREEN_BELOW_FPS);
+    }
+
     /** HEVC below 1440p: on Realtek TVs it smears colours, so 60 fps alone isn't a good way back. */
     static boolean hevcBelow1440(SessionStats.Session s) {
         int[] size = parse(s.resolution);

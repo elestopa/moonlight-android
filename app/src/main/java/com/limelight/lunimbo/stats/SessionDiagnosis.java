@@ -53,7 +53,7 @@ final class SessionDiagnosis {
         if (SessionStats.pcFallsShort(s)) {
             return Cause.PC;
         }
-        if (f.shownFps > 0 && f.shownFps <= f.receivedFps * SessionStats.DEVICE_DROPS_RATIO) {
+        if (!SessionVerdict.highFpsFineOnTv(s) && f.shownFps > 0 && f.shownFps <= f.receivedFps * SessionStats.DEVICE_DROPS_RATIO) {
             return s.displayHz >= 50 && s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS ? Cause.SCREEN : Cause.DEVICE;
         }
         if (SessionVerdict.balancedWouldHelp(s)) {
