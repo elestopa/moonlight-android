@@ -10,7 +10,6 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Looper;
 import android.view.ContextThemeWrapper;
 
 import androidx.preference.ListPreference;
@@ -32,8 +31,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
-import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -185,7 +184,7 @@ public class SettingsOrderTest {
     public void optionsThatCannotActAreHidden() {
         prefs.edit().putString("frame_pacing", "balanced").putBoolean("frame_pacing_effective_v1", true).commit();
         StreamSettings activity = Robolectric.buildActivity(StreamSettings.class).setup().get();
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        ShadowLooper.idleMainLooper();
         activity.getSupportFragmentManager().executePendingTransactions();
         PreferenceFragmentCompat fragment = (PreferenceFragmentCompat)
                 activity.getSupportFragmentManager().findFragmentById(R.id.stream_settings);
