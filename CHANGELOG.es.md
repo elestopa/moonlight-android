@@ -13,7 +13,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Reúne en un solo sitio las configuraciones ya preparadas (menos retardo, más fluidez, wifi flojo…), los ajustes recomendados y la prueba de códecs.
 
 ### Vídeo
-- **Menor latencia:** ya no descarta fotogramas que aún servían. Puede reducir los tirones, sobre todo a 120 fps, sin añadir retardo.
+- **Menor latencia:** ya no descarta un fotograma que llega algo tarde si no hay otro más nuevo. En algunos casos puede reducir los tirones; con una buena red no notarás diferencia.
 
 ### Ajustes
 - **Más ordenados:** las sugerencias, las estadísticas y los informes están juntos en una sección nueva, *Tus partidas*. *Seguir jugando* y la dirección web para encender el PC por Internet también cambian de sitio. Las opciones que ya venían de Moonlight y Artemis siguen donde estaban.

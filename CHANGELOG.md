@@ -13,7 +13,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - It brings the ready-made configurations (less delay, smoother, weak Wi-Fi…), the recommended settings and the codec test together in one place.
 
 ### Video
-- **Lowest latency:** it no longer discards frames that were still useful. This can reduce stutter, especially at 120 fps, without adding delay.
+- **Lowest latency:** it no longer discards a frame that arrives a bit late when there is no newer one. In some cases this can reduce stutter; on a good network you won't notice a difference.
 
 ### Settings
 - **Tidier:** suggestions, statistics and reports are together in a new section, *Your sessions*. *Continue playing* and the web address for waking the PC over the Internet have moved too. The options that came from Moonlight and Artemis stay where they were.
