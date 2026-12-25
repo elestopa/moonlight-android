@@ -23,10 +23,6 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
 - **If you leave it off, nothing changes.**
 
-### One frame per refresh (experimental)
-- **New option,** off by default, next to *Frame pacing*. It needs Android 13 or later, *Lowest latency* and the same fps as your screen has Hz. If two frames arrive for the same refresh, the second waits for the next one and Android throws none away. On a Poco X6 Pro it went from dropping 7% to 0.1%, for about 3 ms more delay.
-- **If you leave it off, nothing changes.**
-
 ### Why a session went badly
 - **When you leave, Lunimbo tells you what failed:** the network, the PC, this device or the screen, and what you can do. With half a minute of moving picture it looks at everything; with less, only at the network and this device. If a setting fixes it, one press changes it.
 - **Whenever you want:** the speech-bubble button on the main screen shows how the last session went, and you can send the report from there. It is also in *Settings → Your sessions*.

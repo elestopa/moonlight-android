@@ -900,6 +900,12 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            // Stuttered on a real phone and its fix is not tested yet: PreferenceConfiguration ignores it too
+            _pref = findPreference("checkbox_one_frame_per_refresh");
+            if (_pref != null) {
+                _pref.setVisible(AnonymousStats.isTesterOptionVisible(requireContext()));
+            }
+
             // Stats: suggestions from this device's own sessions, and opt-in anonymous sending
             _pref = findPreference(AnonymousStats.PREF_STRING);
             if (_pref != null) {

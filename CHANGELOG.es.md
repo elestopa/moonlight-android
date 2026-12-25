@@ -23,10 +23,6 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
 - **Si no la activas, nada cambia.**
 
-### Un fotograma por refresco (experimental)
-- **Nueva opción,** apagada de serie, junto a *Ritmo de fotogramas*. Necesita Android 13 o superior, *Menor latencia* y los mismos fps que Hz tiene la pantalla. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente y Android no tira ninguno. En un Poco X6 Pro pasó de tirar un 7 % a un 0,1 %, a cambio de unos 3 ms más de retardo.
-- **Si no la activas, nada cambia.**
-
 ### Por qué ha ido mal una partida
 - **Al salir, Lunimbo te dice qué falló:** la red, el PC, este aparato o la pantalla, y qué puedes hacer. Con medio minuto de imagen en movimiento lo mira todo; con menos, solo la red y este aparato. Si se arregla con un ajuste, lo cambia con un toque.
 - **Cuando quieras:** el botón del bocadillo de la pantalla principal enseña cómo fue la última partida, y desde ahí puedes enviar el informe. También está en *Ajustes → Tus partidas*.

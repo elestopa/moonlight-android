@@ -1268,7 +1268,9 @@ private static int getFramePacingValue(Context context) {
         config.preferBigCores = prefs.getBoolean(PREFER_BIG_CORES_PREF_STRING, false);
         config.vsyncPresentMode = prefs.getString(VSYNC_PRESENT_PREF_STRING, VSYNC_PRESENT_AUTO);
         config.evenMotion = prefs.getBoolean(EVEN_MOTION_PREF_STRING, false);
-        config.oneFramePerRefresh = prefs.getBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, false);
+        // Hidden until its fix is tested: whoever turned it on before must not be stuck with it
+        config.oneFramePerRefresh = prefs.getBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, false) &&
+                com.limelight.lunimbo.stats.AnonymousStats.isTesterOptionVisible(context);
 
 
         String warpFactorStr = prefs.getString(FRAME_PACING_PREF_STRING, "");
