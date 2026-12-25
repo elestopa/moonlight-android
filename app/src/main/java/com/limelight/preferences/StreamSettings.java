@@ -53,7 +53,7 @@ import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.binding.video.MediaCodecHelper;
-import com.limelight.utils.HomeScreenGames;
+import com.limelight.lunimbo.ui.HomeScreenGames;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
 import com.limelight.utils.FilePicker;
@@ -878,7 +878,7 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_shortcuts_help");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    com.limelight.utils.ShortcutsHelp.show(requireActivity());
+                    com.limelight.lunimbo.ui.ShortcutsHelp.show(requireActivity());
                     return true;
                 });
             }
@@ -966,7 +966,7 @@ public class StreamSettings extends AppCompatActivity {
             // TCL TVs: start the Miracast receiver again after a force stop (experimental)
             _pref = findPreference("pref_miracast_reactivate");
             if (_pref != null) {
-                final Intent miracast = com.limelight.utils.MiracastNotice.reactivateIntent(requireContext());
+                final Intent miracast = com.limelight.lunimbo.ui.MiracastNotice.reactivateIntent(requireContext());
                 if (miracast == null) {
                     if (_pref.getParent() != null) {
                         _pref.getParent().removePreference(_pref);

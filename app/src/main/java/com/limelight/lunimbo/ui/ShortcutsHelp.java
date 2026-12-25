@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.ui;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -14,6 +14,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.limelight.R;
+import com.limelight.utils.DeviceClass;
 
 /**
  * "Help: shortcuts and settings": every gamepad, TV remote, keyboard and touch shortcut, plus a

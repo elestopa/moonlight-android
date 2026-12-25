@@ -16,7 +16,7 @@ import androidx.preference.PreferenceManager;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.utils.DeviceClass;
-import com.limelight.utils.TvFocus;
+import com.limelight.lunimbo.ui.TvFocus;
 
 import java.util.List;
 import java.util.Locale;

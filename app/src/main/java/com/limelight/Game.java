@@ -8,7 +8,7 @@ import static com.limelight.utils.ExternalDisplayControlActivity.closeExternalDi
 import static com.limelight.utils.ServerHelper.getActiveDisplay;
 import static com.limelight.utils.ServerHelper.getSecondaryDisplay;
 
-import com.limelight.utils.TvFocus;
+import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.binding.PlatformBinding;
 import com.limelight.binding.audio.AndroidAudioRenderer;
 import com.limelight.binding.audio.AudioOutputCapabilities;
@@ -49,7 +49,7 @@ import com.limelight.utils.DeviceClass;
 import com.limelight.lunimbo.session.ConnectionErrorText;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
-import com.limelight.utils.MiracastNotice;
+import com.limelight.lunimbo.ui.MiracastNotice;
 import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
 import com.limelight.utils.DeviceReport;

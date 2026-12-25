@@ -14,7 +14,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.utils.DeviceClass;
 import com.limelight.utils.DeviceReport;
-import com.limelight.utils.TvFocus;
+import com.limelight.lunimbo.ui.TvFocus;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

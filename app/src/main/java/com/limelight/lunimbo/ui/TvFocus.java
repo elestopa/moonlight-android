@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.ui;
 
 import android.app.Dialog;
 import android.content.res.ColorStateList;

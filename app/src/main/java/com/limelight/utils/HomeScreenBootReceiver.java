@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
+import com.limelight.lunimbo.ui.HomeScreenGames;
+
 /**
  * Fire TV forgets recommendations when it restarts: put the recent games back
  * on the home screen.

@@ -98,7 +98,7 @@
             android:authorities="${applicationId}.migration"
             android:exported="true" />
         <receiver android:name=".StartExternalDisplayControlReceiver" />
-        <!-- "Seguir jugando" on the Fire TV home screen (utils.HomeScreenGames) -->
+        <!-- "Seguir jugando" on the Fire TV home screen (lunimbo.ui.HomeScreenGames) -->
         <receiver
             android:name=".utils.HomeScreenBootReceiver"
             android:exported="false">

@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.ui;
 
 import android.annotation.TargetApi;
 import android.app.Notification;
@@ -40,6 +40,7 @@ import com.limelight.ShortcutTrampoline;
 import com.limelight.grid.assets.DiskAssetLoader;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.NvApp;
+import com.limelight.utils.DeviceClass;
 
 import java.io.File;
 import java.util.ArrayList;

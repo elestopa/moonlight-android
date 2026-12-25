@@ -10,7 +10,7 @@ import android.widget.Toast;
 import com.limelight.R;
 import com.limelight.nvstream.http.NvApp;
 import com.limelight.preferences.PreferenceConfiguration;
-import com.limelight.utils.TvFocus;
+import com.limelight.lunimbo.ui.TvFocus;
 
 import org.json.JSONException;
 import org.json.JSONObject;
