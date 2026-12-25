@@ -16,10 +16,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
-import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowPackageManager;
 
 import static org.junit.Assert.*;
 
@@ -36,14 +37,19 @@ public class FirstStepsTest {
     }
 
     private void installed(long first, long lastUpdate) {
-        PackageInfo info = Shadows.shadowOf(activity.getPackageManager())
-                .getInternalMutablePackageInfo(activity.getPackageName());
+        ShadowPackageManager packages = Shadow.extract(activity.getPackageManager());
+        PackageInfo info = packages.getInternalMutablePackageInfo(activity.getPackageName());
         info.firstInstallTime = first;
         info.lastUpdateTime = lastUpdate;
     }
 
+    // Not Shadows.shadowOf(): its overloads need Android classes the compile SDK no longer has
+    private static ShadowAlertDialog shadow(AlertDialog dialog) {
+        return Shadow.extract(dialog);
+    }
+
     private static CharSequence title() {
-        return Shadows.shadowOf(ShadowAlertDialog.getLatestAlertDialog()).getTitle();
+        return shadow(ShadowAlertDialog.getLatestAlertDialog()).getTitle();
     }
 
     @Test
@@ -87,7 +93,7 @@ public class FirstStepsTest {
                 .putString("list_resolution", "2560x1440").putString("list_fps", "90").commit();
         FirstSteps.show(activity);
         AlertDialog guide = ShadowAlertDialog.getLatestAlertDialog();
-        ScrollView scroll = (ScrollView) Shadows.shadowOf(guide).getView();
+        ScrollView scroll = (ScrollView) shadow(guide).getView();
         String text = ((TextView) scroll.getChildAt(0)).getText().toString();
         assertTrue(text, text.contains("1440p, 90 fps"));
         assertFalse(text, text.contains("%"));
