@@ -44,6 +44,8 @@ public final class PackageMigration {
 
     public static final String LEGACY_PACKAGE = "com.limelight.noirdebug";
     public static final String NEW_PACKAGE = "com.limelight.lunimbo";
+    /** "Lunimbo 120", the separate experimental app for Honor (honor120 flavor in build.gradle) */
+    public static final String PACKAGE_120 = "com.example.android.apis";
 
     // Marker and settings names keep "diana": installed builds already read them
     static final String MARKER = "diana-package:";
@@ -55,6 +57,15 @@ public final class PackageMigration {
     private static final String STATE_IMPORTED = "imported";
     private static final String STATE_NOT_IMPORTED = "not_imported";
     private static final String STATE_SHOWN = "shown";
+
+    static boolean isLunimbo120(Context context) {
+        return PACKAGE_120.equals(context.getPackageName());
+    }
+
+    /** App whose data is copied on the first start: Lunimbo 120 takes it from the normal Lunimbo. */
+    static String importSource(Context context) {
+        return isLunimbo120(context) ? NEW_PACKAGE : LEGACY_PACKAGE;
+    }
 
     /** Package a release is installed as: our own, or the new name when we are the old app. */
     static String installTarget(Context context, String releasePackage) {
@@ -97,7 +108,7 @@ public final class PackageMigration {
      * SharedPreferences or database of this process is opened.
      */
     public static void importFromLegacyIfNeeded(Context context) {
-        if (!context.getPackageName().startsWith(NEW_PACKAGE)) {
+        if (!context.getPackageName().startsWith(NEW_PACKAGE) && !isLunimbo120(context)) {
             return;
         }
         File done = new File(noBackupDir(context), DONE_FILE);
@@ -107,7 +118,11 @@ public final class PackageMigration {
             return;
         }
         String state = null;
-        if (isInstalled(context, LEGACY_PACKAGE)) {
+        // Lunimbo 120 shares the device with the app it copies from. Without the marker (a restored
+        // backup doesn't bring it) its own settings must not be replaced by the other app's.
+        boolean keepOwn = isLunimbo120(context) &&
+                hasSettings(new File(context.getApplicationInfo().dataDir), context.getPackageName());
+        if (!keepOwn && isInstalled(context, importSource(context))) {
             state = importBundle(context) ? STATE_IMPORTED : STATE_NOT_IMPORTED;
             restoreLegacySettings(context);
         }
@@ -117,10 +132,16 @@ public final class PackageMigration {
         } catch (Exception e) {
             LimeLog.warning("PackageMigration: can't write marker: " + e);
         }
-        if (state != null) {
+        // Lunimbo 120 doesn't replace the normal app: no notice offering to uninstall it
+        if (state != null && !isLunimbo120(context)) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putString(KEY_STATE, state).commit();
         }
+    }
+
+    /** True once the app has saved any setting; false on its very first start. */
+    static boolean hasSettings(File dataDir, String pkg) {
+        return new File(new File(dataDir, "shared_prefs"), defaultPrefsName(pkg) + ".xml").exists();
     }
 
     /** Name Android gives to the file behind PreferenceManager.getDefaultSharedPreferences(). */
@@ -133,7 +154,7 @@ public final class PackageMigration {
      * the package, so one that comes from Diana (or from a debug build) goes to our own.
      */
     static String ownPrefsName(Context context, String name) {
-        return name.startsWith("com.limelight") && name.endsWith("_preferences") ?
+        return (name.startsWith("com.limelight") || name.startsWith(PACKAGE_120)) && name.endsWith("_preferences") ?
                 defaultPrefsName(context.getPackageName()) : name;
     }
 
@@ -144,7 +165,7 @@ public final class PackageMigration {
     private static void restoreLegacySettings(Context context) {
         try {
             File file = new File(new File(context.getApplicationInfo().dataDir, "shared_prefs"),
-                    defaultPrefsName(LEGACY_PACKAGE) + ".xml");
+                    defaultPrefsName(importSource(context)) + ".xml");
             if (!file.exists()) {
                 return;
             }
@@ -153,7 +174,7 @@ public final class PackageMigration {
             // Only needed when this app has already been used without the old settings
             Map<String, Set<String>> automatic = ours.getAll().isEmpty() ?
                     new HashMap<>() : automaticValues(context);
-            if (moveSettings(context.getSharedPreferences(defaultPrefsName(LEGACY_PACKAGE),
+            if (moveSettings(context.getSharedPreferences(defaultPrefsName(importSource(context)),
                     Context.MODE_PRIVATE), ours, automatic)) {
                 //noinspection ResultOfMethodCallIgnored
                 file.delete();
@@ -238,7 +259,8 @@ public final class PackageMigration {
     }
 
     private static boolean importBundle(Context context) {
-        Uri uri = Uri.parse("content://" + LEGACY_PACKAGE + MigrationProvider.AUTHORITY_SUFFIX + "/" +
+        String source = importSource(context);
+        Uri uri = Uri.parse("content://" + source + MigrationProvider.AUTHORITY_SUFFIX + "/" +
                 MigrationProvider.PATH_BUNDLE);
         File dataDir = new File(context.getApplicationInfo().dataDir);
         int count = 0;
@@ -273,7 +295,7 @@ public final class PackageMigration {
                     count++;
                 }
             }
-            LimeLog.info("PackageMigration: imported " + count + " files from " + LEGACY_PACKAGE);
+            LimeLog.info("PackageMigration: imported " + count + " files from " + source);
             return count > 0;
         } catch (Exception e) {
             // Old app without the exporter, or signed with another key
@@ -284,6 +306,10 @@ public final class PackageMigration {
 
     /** PcView: once, after the import, say what happened and offer to remove the old app. */
     public static void showNoticeIfNeeded(final Activity activity) {
+        if (isLunimbo120(activity)) {
+            // The pending notice is the normal app's, copied with its data: it is about Diana
+            return;
+        }
         final SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String state = prefs.getString(KEY_STATE, null);
         if (state == null || STATE_SHOWN.equals(state)) {

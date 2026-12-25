@@ -32,7 +32,8 @@ public class SettingsBackup {
 
     // Device-specific or internal state that shouldn't travel to another device
     private static final List<String> EXCLUDED = Arrays.asList(
-            "DecoderTombstone", "GlPreferences", "diana_update_checker", "diana_stream_mode");
+            "DecoderTombstone", "GlPreferences", "diana_update_checker",
+            "diana_update_checker_120", "diana_stream_mode");
 
     public static final String FILE_NAME = "diana-ajustes.json";
 

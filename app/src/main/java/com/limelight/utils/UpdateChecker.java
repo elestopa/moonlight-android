@@ -22,6 +22,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * "New version available" notice for Diana builds published by CI.
@@ -43,11 +45,17 @@ import java.net.URL;
  *    get them. Going back to Stable keeps the installed test build until a stable one with a
  *    higher number comes out.
  *
+ * Lunimbo 120 (honor120 flavor, another package) has no channels: it only looks at its own release,
+ * whose fixed tag "lunimbo-120" the normal app ignores because it isn't a diana-N.
+ *
  * The notice shows the "## Novedades" section of the release notes (Spanish, written by CI
  * from CHANGELOG.es.md).
  */
 public class UpdateChecker {
-    private static final String PREFS = "diana_update_checker";
+    // Lunimbo 120 copies the normal app's data on its first start: its own file keeps the other
+    // app's skipped and pending versions out
+    private static final String PREFS = PackageMigration.PACKAGE_120.equals(BuildConfig.APPLICATION_ID) ?
+            "diana_update_checker_120" : "diana_update_checker";
     private static final String KEY_LAST_CHECK_MS = "last_check_ms";
     private static final String KEY_SKIPPED_BUILD = "skipped_build";
     // Newest build seen by any check (in-app or the phones' daily job), for the PC list button
@@ -65,6 +73,10 @@ public class UpdateChecker {
     }
     private static final long CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000; // at most every 6 hours
     private static final String TAG_PREFIX = "diana-";
+    // Lunimbo 120: one release, replaced in place, with its build number in a marker in the notes
+    private static final String TAG_120 = "lunimbo-120";
+    private static final String APK_120 = "lunimbo-120.apk";
+    private static final Pattern BUILD_120 = Pattern.compile("<!-- lunimbo-120-build: (\\d{1,9}) -->");
 
     /** ListPreference in Settings > Others; values from @array/update_channel_values */
     public static final String PREF_CHANNEL = "list_update_channel";
@@ -225,7 +237,7 @@ public class UpdateChecker {
     }
 
     static boolean isTestingChannel(Context context) {
-        return CHANNEL_TESTING.equals(PreferenceManager.getDefaultSharedPreferences(context)
+        return !PackageMigration.isLunimbo120(context) && CHANNEL_TESTING.equals(PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(PREF_CHANNEL, CHANNEL_STABLE));
     }
 
@@ -246,6 +258,15 @@ public class UpdateChecker {
 
     private static Release fetchLatestRelease(Context context) throws Exception {
         String api = "https://api.github.com/repos/" + BuildConfig.UPDATE_REPO + "/releases";
+        if (PackageMigration.isLunimbo120(context)) {
+            String body = httpGet(api + "/tags/" + TAG_120);
+            if (body == null) {
+                return null;
+            }
+            JSONObject json = new JSONObject(body);
+            int build = build120Of(json.optString("body", ""));
+            return build >= 0 ? parseRelease(context, json, build) : null;
+        }
         if (!isTestingChannel(context)) {
             // "latest" never returns a prerelease or a draft
             String body = httpGet(api + "/latest");
@@ -288,15 +309,23 @@ public class UpdateChecker {
         }
     }
 
+    /** N in "<!-- lunimbo-120-build: N -->" of the release notes, or -1 */
+    static int build120Of(String body) {
+        Matcher m = BUILD_120.matcher(body);
+        return m.find() ? Integer.parseInt(m.group(1)) : -1;
+    }
+
     private static Release parseRelease(Context context, JSONObject json) {
         int build = buildOf(json.optString("tag_name", ""));
-        if (build < 0) {
-            return null;
-        }
+        return build >= 0 ? parseRelease(context, json, build) : null;
+    }
+
+    private static Release parseRelease(Context context, JSONObject json, int build) {
         Release release = new Release();
         release.build = build;
         release.name = json.optString("name", TAG_PREFIX + build);
-        release.prerelease = json.optBoolean("prerelease", false);
+        // Lunimbo 120 is always a prerelease on GitHub, but there is no testing channel to warn about
+        release.prerelease = json.optBoolean("prerelease", false) && !PackageMigration.isLunimbo120(context);
         release.pageUrl = json.optString("html_url", null);
         release.notes = extractNotes(json.optString("body", ""));
         release.packageName = PackageMigration.packageFromNotes(json.optString("body", null));
@@ -406,6 +435,9 @@ public class UpdateChecker {
     // Asset names to look for, best first. diana-movil.apk (arm64 only, in old releases) is last
     // and only for devices that can run arm64 code.
     static String[] apkNamesForThisDevice(Context context) {
+        if (PackageMigration.isLunimbo120(context)) {
+            return new String[] {APK_120};
+        }
         boolean has64BitArm = false;
         if (Build.VERSION.SDK_INT >= 21) {
             for (String abi : Build.SUPPORTED_64_BIT_ABIS) {

@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       canal:
-        description: 'Publicar: "no" solo compila; "pruebas" llega solo a quien lo elige en Ajustes > Canal de actualizaciones; "estable" llega a todos y solo se puede en moonlight-noir'
+        description: 'Publicar: "no" solo compila; "pruebas" llega solo a quien lo elige en Ajustes > Canal de actualizaciones; "estable" llega a todos y solo se puede en moonlight-noir; "lunimbo-120" compila la edición experimental para Honor y solo la publica desde moonlight-noir'
         type: choice
-        options: ['no', pruebas, estable]
+        options: ['no', pruebas, estable, lunimbo-120]
         default: 'no'
       notas:
         description: 'Novedades en español para el aviso (separa con ";"). Vacío: se sacan de CHANGELOG.es.md o de los commits'
@@ -19,7 +19,8 @@ on:
         required: false
 
 concurrency:
-  group: build-${{ github.ref }}
+  # Lunimbo 120 has its own group, so it never cancels a build of the normal app (or the reverse)
+  group: build-${{ github.ref }}${{ inputs.canal == 'lunimbo-120' && '-lunimbo-120' || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -73,8 +74,60 @@ jobs:
             echo "::warning::Sin secreto DIANA_KEYSTORE_B64: el APK no se podrá instalar encima de Diana"
           fi
 
+      # Lunimbo 120 (honor120 flavor in app/build.gradle): instead of the normal APK, and only when
+      # asked by hand with canal=lunimbo-120
+      - name: Compilar Lunimbo 120
+        if: inputs.canal == 'lunimbo-120'
+        env:
+          DIANA_KEYSTORE_PASSWORD: ${{ secrets.DIANA_KEYSTORE_PASSWORD }}
+          DIANA_STATS_URL: ${{ vars.DIANA_STATS_URL }}
+        run: |
+          ./gradlew --no-daemon assembleHonor120Release -PdianaBuild=${{ github.run_number }}
+          mkdir -p lunimbo-120
+          cp app/build/outputs/apk/honor120/release/*.apk lunimbo-120/lunimbo-120.apk
+          # It must carry the package name on Honor's list and not declare itself a game
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT" dump badging lunimbo-120/lunimbo-120.apk | head -3
+          "$AAPT" dump badging lunimbo-120/lunimbo-120.apk | grep -q "^package: name='com.example.android.apis' "
+          "$AAPT" dump xmltree --file AndroidManifest.xml lunimbo-120/lunimbo-120.apk > "$RUNNER_TEMP/manifest.txt"
+          if grep -E 'isGame|appCategory|game_mode_config' "$RUNNER_TEMP/manifest.txt"; then exit 1; fi
+
+      - name: Subir Lunimbo 120
+        if: inputs.canal == 'lunimbo-120'
+        uses: actions/upload-artifact@v5
+        with:
+          name: lunimbo-120-${{ github.run_number }}-${{ github.sha }}
+          path: lunimbo-120/lunimbo-120.apk
+          if-no-files-found: error
+
+      # One prerelease with a fixed tag, replaced in place, so its link never changes. Never
+      # "latest" (Downloader and releases/latest keep serving the normal app), and not a diana-N,
+      # so the normal app's updater and the cleanup below ignore it. The APK goes up before the
+      # notes: Lunimbo 120 reads its build number from them.
+      - name: Publicar Lunimbo 120
+        if: env.DIANA_KEYSTORE != '' && inputs.canal == 'lunimbo-120' && github.ref == 'refs/heads/moonlight-noir'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
+          NOTAS: ${{ inputs.notas }}
+        run: |
+          TITLE="Lunimbo 120 (experimental, solo Honor)"
+          sed -e "s/@BUILD@/${BUILD}/g" -e "s/@COMMIT@/${GITHUB_SHA::7}/g" .github/lunimbo-120.md > notes-120.md
+          printf '%s\n' "${NOTAS:-Al día con los últimos cambios de Lunimbo.}" | tr ';' '\n' | sed -e 's/^ */- /' >> notes-120.md
+          cat notes-120.md
+          if gh release view lunimbo-120 > /dev/null 2>&1; then
+            gh release upload lunimbo-120 lunimbo-120/lunimbo-120.apk --clobber
+            gh release edit lunimbo-120 --title "$TITLE" --notes-file notes-120.md --prerelease
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/lunimbo-120" \
+              -f sha="$GITHUB_SHA" -F force=true > /dev/null || echo "::warning::La etiqueta lunimbo-120 sigue en el commit anterior"
+          else
+            gh release create lunimbo-120 lunimbo-120/lunimbo-120.apk --target "$GITHUB_SHA" \
+              --title "$TITLE" --notes-file notes-120.md --prerelease --latest=false
+          fi
+
       # Release build: optimized with R8 and not debuggable (faster and smaller than debug)
       - name: Compilar APK release (nonRoot_game)
+        if: inputs.canal != 'lunimbo-120'
         env:
           DIANA_KEYSTORE_PASSWORD: ${{ secrets.DIANA_KEYSTORE_PASSWORD }}
           # Anonymous stats receiver (stats-server/README.md). Not a secret: it ends up in the APK.
@@ -82,6 +135,7 @@ jobs:
         run: ./gradlew --no-daemon assembleNonRoot_gameRelease -PdianaBuild=${{ github.run_number }}
 
       - name: Subir APKs
+        if: inputs.canal != 'lunimbo-120'
         uses: actions/upload-artifact@v5
         with:
           name: diana-${{ github.run_number }}-${{ github.sha }}

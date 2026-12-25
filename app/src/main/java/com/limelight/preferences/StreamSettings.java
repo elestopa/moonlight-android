@@ -1011,7 +1011,11 @@ public class StreamSettings extends AppCompatActivity {
             }
 
             _pref = findPreference(com.limelight.utils.UpdateChecker.PREF_CHANNEL);
-            if (_pref != null) {
+            if (_pref != null && com.limelight.BuildConfig.APPLICATION_ID.equals(
+                    com.limelight.utils.PackageMigration.PACKAGE_120)) {
+                // Lunimbo 120 has a single release of its own, without channels
+                _pref.setVisible(false);
+            } else if (_pref != null) {
                 // Look right away on the new channel, once the choice is saved
                 _pref.setOnPreferenceChangeListener((preference, newValue) -> {
                     new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
