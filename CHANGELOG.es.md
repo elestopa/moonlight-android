@@ -4,7 +4,14 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
-## Lunimbo 434 (26 de diciembre de 2026)
+## Próxima versión
+
+### Ajustes ordenados
+- ***Ajustes de vídeo* pasa de 28 opciones a 9:** las que de verdad se usan, con el *Códec de vídeo* entre ellas. El resto está en *Imagen en la pantalla*, *PC y pantalla virtual* (antes *Configuración de servidor*) y *Configuración avanzada*, con lo experimental al final. Nadie pierde sus ajustes.
+- **Si una opción no puede hacer nada en tu aparato, no sale.** Por ejemplo, *Movimiento parejo a 120 fps* solo aparece en pantallas de 60 Hz, y *Sincronizar fotogramas con la pantalla*, solo con *Equilibrado*.
+- **Textos más cortos:** qué hace cada una, a quién le sirve y si conviene tocarla.
+- **Se quitan tres:** *VSync ajustado*, que no hacía nada; *Entrada ágil*, que solo tocaba los clics del ratón con el mando, y *LFR*, que no bajaba el retardo. Quien usaba *LFR* pasa a *Menor latencia*, que es el ritmo que ya ponía.
+- **Arreglos:** la casilla de los Joy-Con de Switch no se tenía en cuenta, y *Recordar modo de ratón* se quedaba en gris sin motivo.
 
 ### Menos datos fuera de casa
 - **Con datos móviles, la resolución se ajusta a los PPP de tu pantalla:** en una pantalla pequeña no se distinguen todos los píxeles, así que pide al PC solo los que aprovechas, según su tamaño y sus píxeles por pulgada. En un móvil de 6,7 pulgadas a 2592x1220 y 120 fps pasa a 1872x880, y el gasto máximo baja de unos 5,3 a 3,8 GB por hora.
@@ -225,7 +232,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Ajustes por juego
 - Mantén pulsado un juego y elige *Ajustes de este juego*: resolución, fps, bitrate, códec y ritmo de fotogramas solo para ese juego de ese PC. Lo que no toques sale de los ajustes normales (los optimizados de tu aparato). Al lanzarlo, un aviso corto dice qué se aplica.
-- *Proteger la partida abierta* (activado): si reanudas un juego que sigue abierto en el PC y has cambiado resolución o fps, Diana reanuda con los de antes y te lo dice, sin preguntar. Así Apollo no cambia la pantalla virtual con el juego abierto.
+- *Proteger la partida abierta* (activado): si reanudas un juego que sigue abierto en el PC y has cambiado resolución o fps, Diana reanuda con los de antes y te lo dice, sin preguntar. Así Apollo no cambia la pantalla virtual con el juego abierto (pantallazo azul con NVIDIA).
 
 ### Aviso de 60 fps más fino
 - A 90 fps o más, Diana mide los fps por segundo mientras juegas (sin contar menús ni pantallas de carga) y los Hz reales de la pantalla. Si la pantalla iba a 60 Hz (pasa en algunos móviles Xiaomi/HyperOS), el aviso lo dice y recuerda activar 120 Hz en Ajustes de pantalla.

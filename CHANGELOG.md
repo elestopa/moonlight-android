@@ -4,7 +4,14 @@
 
 Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
-## Lunimbo 434 (December 26, 2026)
+## Next version
+
+### Settings put in order
+- ***Video Settings* goes from 28 options to 9:** the ones people really use, *Video codec* included. The rest is in *Picture on the screen*, *PC and virtual display* (it was *Host Settings*) and *Advanced Settings*, with the experiments last. Nobody loses their settings.
+- **If an option can't do anything on your device, it isn't shown.** For example, *Even motion at 120 fps* only appears on 60 Hz screens, and *Sync frames to the screen* only with *Balanced*.
+- **Shorter texts:** what each one does, who it helps and whether to touch it.
+- **Three are gone:** *Tight Vsync*, which did nothing; *Snappy Input*, which only affected mouse clicks made with the gamepad, and *LFR*, which didn't lower the delay. If you used *LFR* you now get *Prefer lowest latency*, the pacing it already set.
+- **Fixes:** the Switch Joy-Con checkbox was ignored, and *Remember mouse mode* was greyed out for no reason.
 
 ### Less data away from home
 - **On mobile data, the resolution follows your screen's PPI:** on a small screen you can't make out every pixel, so it asks the PC only for the ones you can use, going by its size and pixels per inch. A 6.7-inch phone at 2592x1220 and 120 fps goes to 1872x880, and the most it can use drops from about 5.3 to 3.8 GB per hour.
@@ -215,7 +222,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Per-game settings
 - Long-press a game and pick *Settings for this game*: resolution, fps, bitrate, codec and frame pacing for that game on that PC only. Anything you leave alone comes from the normal settings (your device's optimized ones). A short message on launch says what is applied.
-- *Protect the open game* (on): if you resume a game that is still open on the PC after changing resolution or fps, Diana resumes with the old ones and tells you, without asking. That way Apollo doesn't resize its virtual display with the game open.
+- *Protect the open game* (on): if you resume a game that is still open on the PC after changing resolution or fps, Diana resumes with the old ones and tells you, without asking. That way Apollo doesn't resize its virtual display with the game open (blue screen with NVIDIA).
 
 ### Smoother on TVs
 - On the TCL, from 3 or 4 micro-stutters every 10 seconds to about 3 to 5 a minute: video is received at high priority and Diana re-measures the TV's refresh rate when connecting.
@@ -294,7 +301,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - README in English and Spanish, and missing app texts translated.
 
 ## diana-52
-- Warning when you're about to resume a game with a different resolution or fps.
+- Warning when you're about to resume a game with a different resolution or fps (changing it with the game open can crash the PC).
 - Automatic profile per PC: one for home and one for away, applied when connecting.
 - Export and import settings, profiles, on-screen controls and key mappings.
 - Adaptive Internet bitrate: starts at 20 Mbps and learns from each session with each PC.
