@@ -32,8 +32,8 @@ Lo propio está en `com.limelight.lunimbo`, por temas. Lo nuevo va ahí.
 | `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
 | `lunimbo.video`: ritmo y medida del vídeo | `FrameFlow`, `DecoderLoad`, `RttVariation`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `VsyncPresentPolicy`, `OneFramePerRefresh`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
 | `lunimbo.setup`: tipo de aparato, primeros ajustes y copias | `DeviceSetup`, `DeviceClass`, `OptimizedPresets`, `OptimizedPresetsDialog`, `SettingsBackup`, `FilePicker` |
-| `lunimbo.session`: durante la partida | `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `ConnectionErrorText`, `GameProfiles` |
-| `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `HomeScreenGames` |
+| `lunimbo.session`: durante la partida | `AutoReconnect`, `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `StreamWindow`, `ConnectionErrorText`, `GameProfiles` |
+| `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `PerfOverlayText`, `HomeScreenGames` |
 
 Estas también son nuestras, pero se quedan donde estaban:
 
