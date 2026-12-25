@@ -19,6 +19,7 @@ import com.limelight.R;
 import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.video.DeliveryStats;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.RttVariation;
 import com.limelight.lunimbo.video.ScreenHz;
 import com.limelight.lunimbo.video.ShownFps;
 import com.limelight.lunimbo.video.VsyncPresentPolicy;
@@ -531,7 +532,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // Network round trip, sampled about once a second on the video thread
     private volatile long sessRttSumMs;
     private volatile int sessRttSamples, sessRttMaxMs;
-    private volatile long sessRttVarSumMs;
+    // Guarded by itself
+    private final RttVariation sessRttVariation = new RttVariation();
     // Real refresh rate of the screen during the stream
     private final ScreenHz screenHz = new ScreenHz();
     // Per-second histograms (1 fps bins) of the frames received and shown, whole stream. The
@@ -2804,7 +2806,9 @@ if (preferLowerDelays) {
                 int rttMs = (int) (rttInfo >> 32);
                 sessRttSumMs += rttMs;
                 sessRttMaxMs = Math.max(sessRttMaxMs, rttMs);
-                sessRttVarSumMs += (int) rttInfo;
+                synchronized (sessRttVariation) {
+                    sessRttVariation.add((int) rttInfo);
+                }
                 sessRttSamples++;
             }
             // Before the overlay reads it, so its "shown" fps cover the same seconds as the other lines
@@ -3222,10 +3226,11 @@ if (preferLowerDelays) {
         return sessRttSamples > 0 ? sessRttMaxMs : -1;
     }
 
-    /** Average variation of that round trip; -1 if unknown. */
+    /** Usual variation of that round trip; -1 if unknown. A few bad seconds don't change it. */
     public float getSessionRttVarMs() {
-        int n = sessRttSamples;
-        return n > 0 ? (float) sessRttVarSumMs / n : -1f;
+        synchronized (sessRttVariation) {
+            return sessRttVariation.usualMs();
+        }
     }
 
     /** Refresh rate the screen had for most of the stream; -1 if it was too short to measure. */

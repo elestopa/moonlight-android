@@ -97,7 +97,7 @@ public final class SessionStats {
         public int panelLines;
         /** Network round trip to the PC, average and highest of the samples; -1 if unknown. */
         public int rttMs = -1, rttMaxMs = -1;
-        /** How much that round trip varied, average; -1 if unknown. */
+        /** How much that round trip usually varied (median of the seconds); -1 if unknown. */
         public float rttVarMs = -1;
         public float lostPercent;
         public long durationSec;
