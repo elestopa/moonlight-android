@@ -280,6 +280,8 @@ public final class AnonymousStats {
                 .put("peak_rx_fps", num(s.peakRxFps, -1, 480, 10))
                 .put("peak_shown_fps", num(s.peakShownFps, -1, 480, 10))
                 .put("display_hz", num(s.displayHz, -1, 480, 10))
+                // How many stops of 100 ms or more, not when they happened; -1 if unknown
+                .put("pauses", clamp(s.flow.pauses, -1, 100_000))
                 .put("lost_pct", num(s.lostPercent, 0, 100, 100))
                 .put("duration_min", clamp(Math.round(s.durationSec / 60f), 1, 24 * 60))
                 // Decoder settings of the session (optional for the receiver, like tester)

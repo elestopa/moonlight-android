@@ -60,6 +60,7 @@ const FIELDS = {
   async_dec:     { type: "bool", optional: true, missing: null }, // decodificador asíncrono
   vsync_present: { type: "enum", values: ["auto", "fast", "on", "off"], optional: true, missing: null },
   decoder:       { type: "text", maxLen: 64, pattern: /^[A-Za-z0-9._-]+$/, optional: true, missing: null },
+  pauses:        { type: "int", min: -1, max: 1e5, optional: true, missing: null }, // parones de 100 ms o más (migración 006)
 };
 const COLUMNS = Object.keys(FIELDS);
 
@@ -154,7 +155,7 @@ async function listTesterSessions(request, env) {
     `SELECT day, app_build, model, soc, device_type, android_sdk, resolution, fps, codec, bitrate_kbps,
             frame_pacing, network, remote, perf_overlay, latency_ms, decode_ms, shown_fps, rx_fps,
             peak_rx_fps, peak_shown_fps, display_hz, lost_pct, duration_min,
-            ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder
+            ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder, pauses
        FROM sessions
       WHERE tester = 1 AND day >= date('now', '-30 days')
       ORDER BY rowid DESC
@@ -348,6 +349,31 @@ async function summary(env) {
   } catch {
     // Base de datos sin la migración 004
   }
+  // Las mismas partidas separadas por versión y por si se jugó fuera de casa: con una red de por
+  // medio o con otra versión, las medias de "groups" mezclan cosas distintas. Van aparte para que
+  // "groups" no pierda los grupos que así se quedarían con menos de 3.
+  const splitBy = async (column) => (await env.DB.prepare(
+    `SELECT ${column}, model, device_type, resolution, fps, codec, frame_pacing, perf_overlay,
+            COUNT(*) AS sessions,
+            ROUND(AVG(latency_ms), 1) AS latency_ms,
+            ROUND(AVG(CASE WHEN shown_fps > 0 THEN shown_fps END), 1) AS shown_fps,
+            ROUND(AVG(CASE WHEN rx_fps > 0 THEN rx_fps END), 1) AS rx_fps,
+            ROUND(AVG(lost_pct), 2) AS lost_pct,
+            ROUND(SUM(CASE WHEN pauses >= 0 THEN pauses END) * 10.0 /
+                  SUM(CASE WHEN pauses >= 0 THEN duration_min END), 1) AS pauses_10_min
+       FROM sessions
+      WHERE day >= date('now', '-90 days') AND tester = 0
+      GROUP BY ${column}, model, device_type, resolution, fps, codec, frame_pacing, perf_overlay
+     HAVING COUNT(*) >= 3
+      ORDER BY model, resolution, fps, codec, frame_pacing, perf_overlay, ${column}`
+  ).all()).results;
+  let byVersion = [], byRemote = [];
+  try {
+    byVersion = await splitBy("app_build");
+    byRemote = await splitBy("remote");
+  } catch {
+    // Base de datos sin la migración 006
+  }
   let active = null;
   try {
     active = await activeInstalls(env);
@@ -363,6 +389,8 @@ async function summary(env) {
     groups: results,
     groups_overlay: withOverlay,
     by_settings: bySettings,
+    by_version: byVersion,
+    by_remote: byRemote,
     active,
   });
 }

@@ -33,4 +33,5 @@
     <string name="codec_test_use">Usar estos</string>
     <string name="codec_test_keep">Dejarlo como está</string>
     <string name="codec_test_applied">Ajustes cambiados</string>
+    <string name="codec_test_extra_120_lower">Ese cambio baja la resolución a 1080p: menos nitidez a cambio de menos retardo.</string>
 </resources>

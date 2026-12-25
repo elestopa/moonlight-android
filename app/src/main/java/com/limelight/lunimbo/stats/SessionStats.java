@@ -61,7 +61,7 @@ public final class SessionStats {
     private static final String FIRST_TRY_PREF = "diana_first_try";
     private static final int FIRST_TRY_DONE = -1;
     private static final int FIRST_TRY_MAX = 3;
-    private static final String SNOOZE_PREF_PREFIX = "diana_session_advice_snooze:";
+    static final String SNOOZE_PREF_PREFIX = "diana_session_advice_snooze:";
 
     private static final String PC_FPS_SNOOZE_PREFIX = SNOOZE_PREF_PREFIX + "pcfps:";
 
@@ -90,10 +90,14 @@ public final class SessionStats {
         public float rxFps = -1;
         /** 90th percentile of the per-second fps while video flows; -1 if unknown (older builds). */
         public float peakRxFps = -1, peakShownFps = -1;
-        /** Refresh rate the screen reported at the end of the stream; -1 if unknown. */
-        public float displayHz = -1;
+        /** Refresh rate the screen had for most of the stream, and the lowest it went to; -1 if unknown. */
+        public float displayHz = -1, displayHzLow = -1;
+        /** Short side of the phone's or tablet's own screen, in pixels; 0 on a TV or an external screen. */
+        public int panelLines;
         /** Network round trip to the PC, average and highest of the samples; -1 if unknown. */
         public int rttMs = -1, rttMaxMs = -1;
+        /** How much that round trip varied, average; -1 if unknown. */
+        public float rttVarMs = -1;
         public float lostPercent;
         public long durationSec;
         public long when;
@@ -117,7 +121,8 @@ public final class SessionStats {
                     .put("kbps", bitrateKbps).put("remote", remote).put("net", network).put("overlay", overlay)
                     .put("lat", latencyMs).put("dec", decodeMs).put("shown", shownFps)
                     .put("rx", rxFps).put("prx", peakRxFps).put("pshown", peakShownFps).put("hz", displayHz)
-                    .put("rtt", rttMs).put("rttmax", rttMaxMs)
+                    .put("rtt", rttMs).put("rttmax", rttMaxMs).put("rttvar", rttVarMs)
+                    .put("hzlow", displayHzLow).put("panel", panelLines)
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when)
                     .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
                     .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder)
@@ -143,6 +148,9 @@ public final class SessionStats {
             s.displayHz = (float) j.optDouble("hz", -1);
             s.rttMs = j.optInt("rtt", -1);
             s.rttMaxMs = j.optInt("rttmax", -1);
+            s.rttVarMs = (float) j.optDouble("rttvar", -1);
+            s.displayHzLow = (float) j.optDouble("hzlow", -1);
+            s.panelLines = j.optInt("panel");
             s.lostPercent = (float) j.optDouble("lost", 0);
             s.durationSec = j.optLong("dur");
             s.when = j.optLong("when");
@@ -284,11 +292,12 @@ public final class SessionStats {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor ed = prefs.edit();
         for (String key : prefs.getAll().keySet()) {
-            if (key.startsWith(PC_FPS_SNOOZE_PREFIX)) {
+            if (key.startsWith(SNOOZE_PREF_PREFIX)) {
                 ed.remove(key);
             }
         }
-        ed.remove(HISTORY_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).remove(FIRST_TRY_PREF).apply();
+        ed.remove(HISTORY_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).remove(FIRST_TRY_PREF)
+                .remove(SessionNotices.LAST_PREF).remove(SessionNotices.OFFERED_120_PREF).apply();
     }
 
     /** For "Send a report": the latest sessions, one line each, newest first. Only the date, not the time. */
@@ -302,7 +311,18 @@ public final class SessionStats {
     }
 
     public static String rttText(int avgMs, int maxMs) {
-        return avgMs < 0 ? "unknown" : avgMs + " ms (highest " + maxMs + " ms)";
+        return rttText(avgMs, maxMs, -1);
+    }
+
+    public static String rttText(int avgMs, int maxMs, float varMs) {
+        return avgMs < 0 ? "unknown" : avgMs + " ms (highest " + maxMs + " ms" +
+                (varMs >= 0 ? String.format(Locale.US, ", varies %.1f ms", varMs) : "") + ")";
+    }
+
+    /** "120 Hz", or "120 Hz (down to 60)" if it changed during the stream. */
+    public static String hzText(float hz, float low) {
+        return String.format(Locale.US, "%.0f Hz", hz) +
+                (low > 0 && low < hz * SCREEN_BELOW_FPS ? String.format(Locale.US, " (down to %.0f)", low) : "");
     }
 
     static String line(Session s) {
@@ -314,10 +334,10 @@ public final class SessionStats {
         String flow = s.flow.text();
         return String.format(Locale.US,
                 "- %tF %s@%d %s %s, %.0f Mbps, %s%s, pacing %s: %.0f ms (decode %d), %.1f fps shown / %.1f received, " +
-                        "%.2f%% lost, screen %.0f Hz, network round trip %s, %d min [%s%s]%s",
+                        "%.2f%% lost, screen %s, network round trip %s, %d min [%s%s]%s",
                 s.when, s.resolution, s.fps, s.codec, s.decoder, s.bitrateKbps / 1000f, s.network,
                 s.remote ? " (remote)" : "", s.pacing, s.latencyMs, s.decodeMs, s.shownFps, s.rxFps,
-                s.lostPercent, s.displayHz, rttText(s.rttMs, s.rttMaxMs), Math.round(s.durationSec / 60f),
+                s.lostPercent, hzText(s.displayHz, s.displayHzLow), rttText(s.rttMs, s.rttMaxMs, s.rttVarMs), Math.round(s.durationSec / 60f),
                 settings, s.overlay ? " overlay" : "", flow.isEmpty() ? "" : "; " + flow);
     }
 
@@ -366,6 +386,11 @@ public final class SessionStats {
             float lat = medianLatency(other);
             float fps = median(other, true);
             // Clearly faster (at least 15 ms and 20 %), about as smooth, no more frames lost
+            // On an uneven network "Lowest latency" measures less delay and stutters: that is why
+            // Balanced is suggested there, so don't suggest going back
+            if ("latency".equals(e.getKey()) && (SessionVerdict.networkUneven(last) || mostlyUneven(other))) {
+                continue;
+            }
             boolean faster = lat <= myLat - 15 && lat <= myLat * 0.8f;
             boolean smooth = myFps <= 0 || fps <= 0 || fps >= myFps * 0.95f;
             boolean clean = medianLost(other) <= myLost + 1f;
@@ -377,11 +402,20 @@ public final class SessionStats {
             return best;
         }
         // Never tried the recommended option here and it's slow as is: suggest trying it once
-        if (recommended != null && !recommended.equals(current) && !byPacing.containsKey(recommended)
+        if (recommended != null && !recommended.equals(current) &&
+                !("latency".equals(recommended) && SessionVerdict.networkUneven(last)) && !byPacing.containsKey(recommended)
                 && mine.size() >= 3 && myLat >= 70) {
             return new Advice(current, recommended, Math.round(myLat), 0, false);
         }
         return null;
+    }
+
+    private static boolean mostlyUneven(List<Session> l) {
+        int uneven = 0;
+        for (Session s : l) {
+            if (SessionVerdict.networkUneven(s)) uneven++;
+        }
+        return uneven * 2 > l.size();
     }
 
     /** Frame rate to drop to when this device can't show what the PC sends. */
@@ -617,7 +651,9 @@ public final class SessionStats {
     /** The stream that just ended, short ones too, until a screen has looked at it. */
     private static volatile Session endedSession;
 
-    /** Back from a stream: at most one message (result of the first try, a better setting, the PC falling short or how it went). */
+    /** Back from a stream: at most one message (result of the first try,
+     * a better setting, the PC falling short, or an offer to send a report), and one a day besides
+     * the first try, however many streams there are. */
     public static void maybeShowAdvice(final Activity activity) {
         if (activity == null || activity.isFinishing()) {
             return;
@@ -630,8 +666,23 @@ public final class SessionStats {
             asked = ended != null && maybeShowFirstTry(activity, ended);
             if (!asked) {
                 // The stats question left pending, e.g. because the first answer led to Settings
-                asked = AnonymousStats.maybeAsk(activity) || showAdvice(activity) ||
-                        ended != null && pcFallsShort(ended) && maybeShowPcFpsNotice(activity, ended, null);
+                asked = AnonymousStats.maybeAsk(activity);
+            }
+        } catch (Throwable t) {
+            LimeLog.warning("SessionStats: " + t);
+        }
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        if (!asked && !SessionNotices.quietOver(prefs)) {
+            // Forget it instead of bringing it up tomorrow, when it's no longer about what was just played
+            prefs.edit().putBoolean(PENDING_PREF, false).apply();
+            endedSessionSec = 0;
+            return;
+        }
+        try {
+            if (!asked) {
+                asked = ended != null && SessionNotices.maybeShow(activity, ended) || showAdvice(activity) ||
+                        ended != null && pcFallsShort(ended) && maybeShowPcFpsNotice(activity, ended, null) ||
+                        ended != null && SessionVerdict.wentBadly(ended) && DeviceReport.maybeAskAfterBadSession(activity);
             }
         } catch (Throwable t) {
             LimeLog.warning("SessionStats: " + t);
@@ -640,10 +691,13 @@ public final class SessionStats {
         endedSessionSec = 0;
         if (!asked && sessionSec > 0) {
             try {
-                DeviceReport.maybeAskAfterSession(activity, sessionSec);
+                asked = DeviceReport.maybeAskAfterSession(activity, sessionSec);
             } catch (Throwable t) {
                 LimeLog.warning("SessionStats: " + t);
             }
+        }
+        if (asked) {
+            SessionNotices.markShown(prefs);
         }
     }
 
@@ -875,7 +929,7 @@ public final class SessionStats {
     }
 
     /** Snooze mark, or 0. Builds before this stored an int (a session count): start over then. */
-    private static long readSnooze(SharedPreferences prefs, String key) {
+    static long readSnooze(SharedPreferences prefs, String key) {
         try {
             return prefs.getLong(key, 0);
         } catch (ClassCastException e) {
@@ -923,7 +977,7 @@ public final class SessionStats {
         }
     }
 
-    private static String pacingName(Context context, String value) {
+    static String pacingName(Context context, String value) {
         String[] values = context.getResources().getStringArray(R.array.video_frame_pacing_values);
         String[] names = context.getResources().getStringArray(R.array.video_frame_pacing_names);
         for (int i = 0; i < values.length && i < names.length; i++) {

@@ -315,6 +315,19 @@ public class StreamSettings extends AppCompatActivity {
             pref.setEntryValues(entryValues);
         }
 
+        /** On a Fire TV more fps than the TV shows lowers the delay; on other TVs it can multiply it. */
+        private void warnAboveTvRate(String fps) {
+            Context context = requireContext();
+            float hz = PreferenceConfiguration.getMaxDisplayRefreshRate(context);
+            try {
+                if (com.limelight.utils.DeviceClass.isTv(context) && !com.limelight.utils.DeviceClass.isFireTv(context) &&
+                        hz > 0 && Float.parseFloat(fps) > hz * 1.1f) {
+                    Toast.makeText(context, getString(R.string.fps_above_tv_rate, Math.round(hz)), Toast.LENGTH_LONG).show();
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
         private void resetBitrateToDefault(SharedPreferences prefs, String res, String fps) {
             if (res == null) {
                 res = prefs.getString(PreferenceConfiguration.RESOLUTION_PREF_STRING, PreferenceConfiguration.DEFAULT_RESOLUTION);
@@ -752,6 +765,7 @@ public class StreamSettings extends AppCompatActivity {
 
                     // Write the new bitrate value
                     resetBitrateToDefault(prefs, null, valueStr);
+                    warnAboveTvRate(valueStr);
 
                     // Allow the original preference change to take place
                     return true;
@@ -781,7 +795,7 @@ public class StreamSettings extends AppCompatActivity {
                         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
                         intent.setType("application/json");
-                        startActivityForResult(intent, READ_REQUEST_CODE);
+                        openSettingsFilePicker(intent, READ_REQUEST_CODE);
                         return false;
                     }
                 });
@@ -835,7 +849,7 @@ public class StreamSettings extends AppCompatActivity {
                         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
                         intent.setType("application/json");
-                        startActivityForResult(intent, READ_REQUEST_SPECIAL_CODE);
+                        openSettingsFilePicker(intent, READ_REQUEST_SPECIAL_CODE);
                         return false;
                     }
                 });
@@ -1254,6 +1268,14 @@ public class StreamSettings extends AppCompatActivity {
         /** No file picker (Fire TV and most TVs): export to and import from the app's own folder. */
         private void useSettingsFallbackFile(int requestCode) {
             File f = SettingsBackup.fallbackFile(requireContext());
+            if (requestCode == READ_REQUEST_CODE || requestCode == READ_REQUEST_SPECIAL_CODE) {
+                f = new File(f.getParentFile(), requestCode == READ_REQUEST_CODE ?
+                        "lunimbo-keyboard.json" : "lunimbo-special-keys.json");
+                if (f.exists()) {
+                    importJson(requestCode, Uri.fromFile(f));
+                    return;
+                }
+            }
             int message;
             if (requestCode == EXPORT_SETTINGS_CODE) {
                 try (java.io.OutputStream out = new java.io.FileOutputStream(f)) {
@@ -1263,7 +1285,7 @@ public class StreamSettings extends AppCompatActivity {
                     return;
                 }
                 message = R.string.settings_exported_to;
-            } else if (f.exists()) {
+            } else if (requestCode == IMPORT_SETTINGS_CODE && f.exists()) {
                 try (java.io.InputStream in = new java.io.FileInputStream(f)) {
                     SettingsBackup.importFrom(requireContext(), in);
                     onSettingsImported();
@@ -1319,7 +1341,8 @@ public class StreamSettings extends AppCompatActivity {
                 }
                 return;
             }
-            if ((requestCode == EXPORT_SETTINGS_CODE || requestCode == IMPORT_SETTINGS_CODE) &&
+            if ((requestCode == EXPORT_SETTINGS_CODE || requestCode == IMPORT_SETTINGS_CODE ||
+                    requestCode == READ_REQUEST_CODE || requestCode == READ_REQUEST_SPECIAL_CODE) &&
                     resultCode == Activity.RESULT_CANCELED &&
                     com.limelight.utils.DeviceClass.isTv(requireContext()) &&
                     FilePicker.cancelledInstantly(settingsPickerOpenedAt, SystemClock.elapsedRealtime())) {
@@ -1342,9 +1365,16 @@ public class StreamSettings extends AppCompatActivity {
                 }
                 return;
             }
-            if (requestCode == READ_REQUEST_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
+            if ((requestCode == READ_REQUEST_CODE || requestCode == READ_REQUEST_SPECIAL_CODE) &&
+                    resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                importJson(requestCode, data.getData());
+            }
+        }
+
+        /** On-screen keyboard layout or special keys, from a file. */
+        private void importJson(int requestCode, Uri uri) {
+            if (requestCode == READ_REQUEST_CODE) {
                 try {
-                    Uri uri = data.getData();
                     String json = FileUriUtils.openUriForRead(getActivity(), uri);
                     if (TextUtils.isEmpty(json)) {
                         Toast.makeText(getActivity(), getString(R.string.pref_empty_file), Toast.LENGTH_SHORT).show();
@@ -1369,9 +1399,8 @@ public class StreamSettings extends AppCompatActivity {
                 return;
             }
 
-            if (requestCode == READ_REQUEST_SPECIAL_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
+            if (requestCode == READ_REQUEST_SPECIAL_CODE) {
                 try {
-                    Uri uri = data.getData();
                     String json = FileUriUtils.openUriForRead(getActivity(), uri);
                     if (TextUtils.isEmpty(json)) {
                         Toast.makeText(getActivity(), getString(R.string.pref_empty_file), Toast.LENGTH_SHORT).show();

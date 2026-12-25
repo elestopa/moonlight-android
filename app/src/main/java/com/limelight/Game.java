@@ -1974,6 +1974,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         .apply();
             }
             // Kept for Settings > Report for GitHub. Only numbers and codec names, nothing about the host.
+            float measuredHz = decoderRenderer.getSessionScreenHz();
             if (averageDecoderLat > 0) {
                 DeviceReport.saveLastSession(getApplicationContext(), selectedVideoFormat.trim(),
                         decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
@@ -1981,6 +1982,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
                         framePacingName(), com.limelight.lunimbo.stats.SessionStats.networkType(this),
                         decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
+                        decoderRenderer.getSessionRttVarMs(), measuredHz, decoderRenderer.getSessionLowestScreenHz(),
                         decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
                         decoderRenderer.getSessionFrameFlow(), decoderRenderer.getSessionDelivery());
             }
@@ -1998,6 +2000,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.network = com.limelight.lunimbo.stats.SessionStats.networkType(this);
                 s.rttMs = decoderRenderer.getSessionRttMs();
                 s.rttMaxMs = decoderRenderer.getSessionMaxRttMs();
+                s.rttVarMs = decoderRenderer.getSessionRttVarMs();
                 s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
                 float shownLat = decoderRenderer.getSessionArrivalToDisplayMs();
                 s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
@@ -2008,8 +2011,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.peakShownFps = decoderRenderer.getSessionPeakDisplayedFps();
                 s.flow = decoderRenderer.getSessionFrameFlow();
                 try {
-                    // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz)
-                    s.displayHz = getWindowManager().getDefaultDisplay().getRefreshRate();
+                    // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz). Measured
+                    // while playing; what the system says at the end only if it was too short
+                    Display display = getWindowManager().getDefaultDisplay();
+                    s.displayHz = measuredHz > 0 ? measuredHz : display.getRefreshRate();
+                    s.displayHzLow = decoderRenderer.getSessionLowestScreenHz();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                            display.getDisplayId() == Display.DEFAULT_DISPLAY &&
+                            !com.limelight.utils.DeviceClass.isTv(this)) {
+                        Display.Mode mode = display.getMode();
+                        s.panelLines = Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight());
+                    }
                 } catch (Throwable ignored) {
                 }
                 s.lostPercent = decoderRenderer.getFramesLostPercent();

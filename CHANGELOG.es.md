@@ -6,6 +6,24 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Avisos al salir de una partida
+- **Si la red llega a golpes** y juegas con *Menor latencia*, Lunimbo te propone *Equilibrado*, que reparte mejor los fotogramas. Tú decides y se cambia con un toque.
+- **Si tu tele va peor a 120 fps que a 60,** te lo dice con el retardo medido y te ofrece volver a 60. También avisa al elegir en Ajustes más fps que los Hz de la tele.
+- **Si juegas en 4K en un móvil con menos resolución,** te propone la que basta para tu pantalla, con menos retardo.
+- **Fire TV:** *Medir este aparato* también prueba 1080p a 120 fps si juegas en 4K, y Lunimbo te lo ofrece una vez si tus partidas van con bastante retardo.
+- **Si la partida ha tenido tirones,** te ofrece enviar un informe para poder arreglarlo. Ves todo antes de enviarlo, nunca se envía solo y puedes decirle que no vuelva a preguntar.
+- **Sin insistir:** sale un aviso al día como mucho, aparte del resultado de la primera prueba.
+
+### Estadísticas e informes
+- **Hz reales:** se miden durante la partida, no solo al salir. Las estadísticas en pantalla ya no dicen 120 fps si la pantalla va a 60 Hz.
+- **Informes:** llevan la hora y la duración de los parones más largos de la última partida, y cuánto variaba la red.
+- **Estadísticas anónimas:** si las tienes activadas, ahora también cuentan cuántos parones hubo en cada partida, para saber en qué modelos pasa. Solo el número, no a qué hora.
+
+### Ajustes
+- **Importar la distribución del teclado o las teclas especiales** en una tele sin selector de archivos podía cerrar la app. Ahora te dice en qué carpeta poner el archivo.
+
+## Lunimbo 300 (25 de diciembre de 2026)
+
 ### Recomendar ajustes
 - **Mide tu aparato y te dice qué le va mejor:** entra en *Ajustes → Recomendar ajustes → Medir este aparato*. Reproduce un vídeo de prueba, sin usar el PC, y te propone resolución, fps y códec. Tarda entre medio minuto y 2 minutos.
 - **Comprueba si la pantalla llega de verdad a esos fps.** Si se queda en menos Hz de los que anuncia, te lo dice y mira si va bien a 90 fps antes de bajarte a 60.

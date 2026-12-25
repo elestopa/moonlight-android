@@ -172,6 +172,20 @@ public class DeviceAdviceTest {
     }
 
     @Test
+    public void fireTvAt4kIsOffered1080p120Too() {
+        DeviceAdvice.Device tv = fireTv(60);
+        tv.width = 3840;
+        tv.height = 2160;
+        DeviceAdvice.Advice a = measure(tv, 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertTrue(a.extra120);
+        // 4K60 is too much for it: 1080p60 is the recommendation and 120 still the extra
+        a = measure(tv, 60, (c, s) -> s == Size.P1080 ? 130 : 40);
+        assertTrue(a.lower1080);
+        assertTrue(a.extra120);
+    }
+
+    @Test
     public void fireTvAlreadyAt120IsLeftAlone() {
         DeviceAdvice.Advice a = measure(fireTv(120), 60, (c, s) -> 130);
         assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);

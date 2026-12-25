@@ -203,6 +203,8 @@ Taken from the [anonymous statistics](https://github.com/elestopa/moonlight-andr
 All of this is in the [latest stable version](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Latest**
+- When you leave a session, if the network was uneven, the TV did worse at 120 fps or the phone was playing at 4K for nothing, it tells you and you change it with one press. One notice a day at most.
+- If a session stuttered, it offers to send a report. It is never sent on its own.
 - Two-press reports from the main screen, with no account, and you see the text before sending.
 - Ultra low latency on by default on every device whose decoder benefits from it, not just Dimensity.
 - One bitrate at home and away (see [Playing away from home](#playing-away-from-home)).
@@ -233,6 +235,8 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Bugs, reports and stats
 
+**Lunimbo is free and non-profit, and it gets better with help from the people who use it.** A report shows what went wrong on your device so it can be fixed, for you and for everyone else. You decide what is sent.
+
 **Something wrong?** *Settings → Your sessions → Send a report* (or the speech-bubble button on the main screen). Two presses, no account: you see the whole text before sending it, and you get a code.
 
 **Want to say how it runs or ask something?** Use [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device) (needs a GitHub account).
@@ -241,7 +245,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 What is sent in each case:
 
-- **Stats** (optional, unticked by default): model, chip, versions, settings and measurements of each session (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
+- **Stats** (optional, unticked by default): model, chip, versions, settings and measurements of each session (latency, fps, frames lost, number of pauses, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
 - **Reports** (only if you press *Send*): model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
 
 [↑ Contents](#contents)

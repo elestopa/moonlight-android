@@ -49,4 +49,12 @@ public class ReportTest {
         assertFalse(DeviceReport.shouldAsk(false, now - 13 * DAY, now, 600));
         assertTrue(DeviceReport.shouldAsk(false, now - 14 * DAY, now, 600));
     }
+
+    @Test
+    public void afterABadSessionOnceAWeekAtMost() {
+        assertTrue(DeviceReport.shouldAskAfterBad(false, 0, 100 * DAY));
+        assertFalse(DeviceReport.shouldAskAfterBad(false, 95 * DAY, 100 * DAY));
+        assertTrue(DeviceReport.shouldAskAfterBad(false, 93 * DAY, 100 * DAY));
+        assertFalse(DeviceReport.shouldAskAfterBad(true, 0, 100 * DAY));
+    }
 }

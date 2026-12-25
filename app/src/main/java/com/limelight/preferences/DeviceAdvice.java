@@ -128,12 +128,16 @@ final class DeviceAdvice {
             }
         }
         if (!ok && size != CodecBenchmark.Size.P1080) {
-            return firstMissing(CodecBenchmark.Size.P1080, BASE_FPS, done);
+            Step step = firstMissing(CodecBenchmark.Size.P1080, BASE_FPS, done);
+            if (step != null) {
+                return step;
+            }
+            ok = accepted(at(done, CodecBenchmark.Size.P1080, BASE_FPS));
         }
         if (ok && offers120()) {
             CodecBenchmark.Codec hevc = CodecBenchmark.Codec.HEVC;
-            return find(done, hevc, size, CodecBenchmark.MAX_FPS) != null ? null :
-                    new Step(hevc, size, CodecBenchmark.MAX_FPS);
+            return find(done, hevc, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS) != null ? null :
+                    new Step(hevc, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS);
         }
         return null;
     }
@@ -191,7 +195,7 @@ final class DeviceAdvice {
             advice.verdict = Verdict.CHANGE;
         }
         if (offers120()) {
-            CodecBenchmark.Result fast = find(done, CodecBenchmark.Codec.HEVC, size, CodecBenchmark.MAX_FPS);
+            CodecBenchmark.Result fast = find(done, CodecBenchmark.Codec.HEVC, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS);
             advice.extra120 = fast != null && fast.holds();
         }
         return advice;
@@ -202,8 +206,9 @@ final class DeviceAdvice {
         return device.codec.hasClip(size) || !device.decoders.contains(device.codec);
     }
 
+    /** Always at 1080p, also from 4K: a Fire TV took 71 ms at 4K60 and another one 34 at 1080p120. */
     private boolean offers120() {
-        return device.offer120 && size == CodecBenchmark.Size.P1080 && topFps < CodecBenchmark.MAX_FPS &&
+        return device.offer120 && topFps < CodecBenchmark.MAX_FPS &&
                 device.decoders.contains(CodecBenchmark.Codec.HEVC);
     }
 

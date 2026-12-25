@@ -33,4 +33,5 @@
     <string name="codec_test_use">Use these</string>
     <string name="codec_test_keep">Leave it as it is</string>
     <string name="codec_test_applied">Settings changed</string>
+    <string name="codec_test_extra_120_lower">That change lowers the resolution to 1080p: less sharpness in exchange for less delay.</string>
 </resources>

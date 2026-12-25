@@ -73,6 +73,24 @@ public class FrameFlowTest {
     }
 
     @Test
+    public void keepsTheTimeOfTheLongestPauses() throws Exception {
+        for (int i = 0; i < 12; i++) {
+            now += 8;
+            flow.onFrame(0, now);
+            now += 100 + i * 10;
+            flow.onFrame(i == 11 ? 2 : 0, now);
+        }
+        FrameFlow.Summary s = flow.summary();
+        assertEquals(12, s.pauses);
+        assertEquals(FrameFlow.PAUSES_KEPT, s.longestPauses.size());
+        assertEquals(140, s.longestPauses.get(0).ms);
+        // The history doesn't keep them; the report of the last stream does
+        assertEquals("", FrameFlow.Summary.fromJson(s.toJson()).pauseTimes());
+        String times = FrameFlow.Summary.fromJson(s.toJsonWithTimes()).pauseTimes();
+        assertTrue(times, times.matches("\\d\\d:\\d\\d:\\d\\d 140 ms, .*, \\d\\d:\\d\\d:\\d\\d 210 ms \\(lost frames\\)"));
+    }
+
+    @Test
     public void shownFramesToldInBatches() {
         // Poco X6 Pro: 62 fps arrive, "79 shown" one second and "45" the next
         for (int i = 0; i < 20; i++) second(62, 30000, 0, i % 2 == 0 ? 45 : 79);

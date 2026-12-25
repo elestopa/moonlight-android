@@ -310,7 +310,7 @@ public final class DeviceSetup {
                 (DeviceClass.isLowEnd(context) ? "\n" + context.getString(R.string.device_setup_low_end) : "");
     }
 
-    static String resolutionLabel(String res) {
+    public static String resolutionLabel(String res) {
         switch (res) {
             case "1280x720": return "720p";
             case "1920x1080": return "1080p";

@@ -27,14 +27,15 @@ CREATE TABLE IF NOT EXISTS sessions (
   rx_fps        REAL,                        -- fps que llegan del PC; NULL si la versión no lo manda
   peak_rx_fps   REAL,                        -- percentil 90 por segundo mientras llega vídeo
   peak_shown_fps REAL,                       -- lo mismo, de los mostrados
-  display_hz    REAL,                        -- Hz de la pantalla al terminar la partida
+  display_hz    REAL,                        -- Hz de la pantalla: al terminar o, desde la 006, casi toda la partida
   ull           INTEGER,                     -- ajustes del decodificador (migración 004); NULL = no los manda
   mtk_game      INTEGER,
   tight         INTEGER,
   lfr           INTEGER,
   async_dec     INTEGER,
   vsync_present TEXT,
-  decoder       TEXT
+  decoder       TEXT,
+  pauses        INTEGER                      -- parones de 100 ms o más (migración 006); NULL o -1 = no se sabe
 );
 CREATE INDEX IF NOT EXISTS sessions_model ON sessions (model, frame_pacing);
 CREATE INDEX IF NOT EXISTS sessions_day ON sessions (day);

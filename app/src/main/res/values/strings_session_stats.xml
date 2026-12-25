@@ -3,7 +3,7 @@
     <string name="title_session_advice">Suggest settings after playing</string>
     <string name="summary_session_advice">Lunimbo keeps the latency and frame rate of each session on this device and tells you when another option would be clearly faster. Nothing is sent.</string>
     <string name="title_anonymous_stats">Send anonymous stats to improve Lunimbo</string>
-    <string name="summary_anonymous_stats">Optional, and a great help: it shows us what works and what fails on each model. Sent after each session: device model and chip, Android and Lunimbo versions, video and decoder settings, latency, frame rate, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home. And at most one note a day that Lunimbo was used (version and device type), to count installs in use. Never your PC name, games or any ID, and your IP is neither read nor stored.</string>
+    <string name="summary_anonymous_stats">Optional, and a great help: it shows us what works and what fails on each model. Sent after each session: device model and chip, Android and Lunimbo versions, video and decoder settings, latency, frame rate, frames lost, number of pauses, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home. And at most one note a day that Lunimbo was used (version and device type), to count installs in use. Never your PC name, games or any ID, and your IP is neither read nor stored.</string>
     <string name="title_stats_tester">This is a test device</string>
     <string name="summary_stats_tester">For Lunimbo\'s development: its sends don\'t count in the public summary.</string>
     <string name="title_clear_session_stats">Forget saved measurements</string>
@@ -39,7 +39,15 @@
     <string name="stats_tester_unlocked">Test device option visible (above, under the anonymous stats)</string>
     <string name="stats_tester_already_unlocked">The test device option is already visible</string>
     <string name="stats_ask_title">Will you help me improve Lunimbo?</string>
-    <string name="stats_ask_message">I can only test it on my own devices. To know how it runs on yours I need data: model, chip, versions, settings and measurements of each session, and at most one usage note a day. Your PC name, your games and any ID are not sent, and your IP is neither read nor stored. It’s optional: Lunimbo works the same if you say no. You can change it at any time in Settings.</string>
+    <string name="stats_ask_message">Lunimbo is free and non-profit, and it gets better with help from the people who use it. I can only test it on my own devices: to know how it runs on yours I need data: model, chip, versions, settings and measurements of each session, and at most one usage note a day. Your PC name, your games and any ID are not sent, and your IP is neither read nor stored. It’s optional: Lunimbo works the same if you say no. You can change it at any time in Settings.</string>
     <string name="stats_ask_yes">Yes, send</string>
     <string name="stats_ask_no">No, thanks</string>
+    <string name="session_uneven_title">The network was uneven</string>
+    <string name="session_uneven">The network delay varied by about %1$d ms, and \"%2$s\" shows each frame as it arrives: that is why you notice small jumps.\n\n\"%3$s\" spaces them out better, for a little more delay.\n\nSwitch to \"%3$s\"? On a steady network you can change it back in Settings.</string>
+    <string name="session_tv_fps_title">This TV does worse at %1$d fps</string>
+    <string name="session_tv_fps">You asked for %1$d fps and the screen was running at %2$d Hz. On some TVs that lowers the delay, but on this one frames pile up: they took about %3$d ms to be shown.\n\nSwitch to 60 fps? You can change it back in Settings.</string>
+    <string name="session_too_big_title">You can have less delay</string>
+    <string name="session_too_big">You play at %1$s, but this device\'s screen has %3$d lines: the extra sharpness is barely visible, and decoding it adds delay.\n\nSwitch to %2$s? You can change it back in Settings.</string>
+    <string name="session_try_120_title">You may be able to lower the delay</string>
+    <string name="session_try_120">Your sessions here have about %1$d ms of delay. On some Fire TVs, 1080p at 120 fps lowers it even with the TV at 60 Hz.\n\nMeasure it? It plays some test videos, 2 minutes at most, and changes nothing without your permission.</string>
 </resources>
