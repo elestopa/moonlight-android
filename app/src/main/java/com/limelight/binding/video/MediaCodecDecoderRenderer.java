@@ -22,6 +22,7 @@ import com.limelight.lunimbo.video.ArrivalLog;
 import com.limelight.lunimbo.video.DeliveryStats;
 import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.InputBufferSize;
 import com.limelight.lunimbo.video.OneFramePerRefresh;
 import com.limelight.lunimbo.video.OutputStall;
 import com.limelight.lunimbo.video.RttVariation;
@@ -599,6 +600,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int winRxFrames;
     // What the PC sends, the worst seconds and the pauses, for the report and the low-fps notice
     private final FrameFlow frameFlow;
+    private final InputBufferSize inputBufferSize = new InputBufferSize();
     // Frames received against frames handed to the screen, for the report. Guarded by displayStatsLock
     private final DeliveryStats delivery = new DeliveryStats();
 
@@ -1227,9 +1229,30 @@ this.prefs = prefs;
             }
         }
 
+        // Only after a frame that didn't fit
+        if (inputBufferSize.requested() > 0) {
+            format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, inputBufferSize.requested());
+        }
+
         LimeLog.info("Configuring with format: "+format);
 
-        videoDecoder.configure(format, renderTarget, null, 0);
+        try {
+            videoDecoder.configure(format, renderTarget, null, 0);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            if (inputBufferSize.requested() == 0) {
+                throw e;
+            }
+            // Better with the decoder's own size than without video
+            LimeLog.warning("Decoder rejected a bigger input buffer: " + e);
+            inputBufferSize.rejected();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                format.removeKey(MediaFormat.KEY_MAX_INPUT_SIZE);
+            } else {
+                format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 0);
+            }
+            videoDecoder.reset();
+            videoDecoder.configure(format, renderTarget, null, 0);
+        }
 
         try {
             MediaCodecInfo __info = (android.os.Build.VERSION.SDK_INT >= 21) ? videoDecoder.getCodecInfo() : null;
@@ -2898,7 +2921,7 @@ if (preferLowerDelays) {
     @Override
     public int submitDecodeUnit(byte[] decodeUnitData, int decodeUnitLength, int decodeUnitType,
                                 int frameNumber, int frameType, char frameHostProcessingLatency,
-                                long receiveTimeMs, long enqueueTimeMs) {
+                                long receiveTimeMs, long enqueueTimeMs, int presentationTimeMs) {
         if (stopping) {
             // Don't bother if we're stopping
             return MoonBridge.DR_OK;
@@ -2931,7 +2954,8 @@ if (preferLowerDelays) {
             }
             sessRxLastNs = rxNs;
             winRxFrames++;
-            frameFlow.onFrame(lastFrameNumber == 0 ? 0 : frameNumber - lastFrameNumber - 1, receiveTimeMs);
+            frameFlow.onFrame(lastFrameNumber == 0 ? 0 : frameNumber - lastFrameNumber - 1, receiveTimeMs,
+                    presentationTimeMs);
         }
         frameFlow.onData(decodeUnitLength);
 
@@ -3242,6 +3266,16 @@ if (preferLowerDelays) {
         numFramesIn++;
 
         if (decodeUnitLength > nextInputBuffer.limit() - nextInputBuffer.position()) {
+            if (inputBufferSize.grow((long) nextInputBuffer.position() + decodeUnitLength, nextInputBuffer.limit())) {
+                LimeLog.warning("Frame of " + decodeUnitLength + " bytes doesn't fit in " + nextInputBuffer.limit() +
+                        "; restarting the decoder with " + inputBufferSize.requested());
+                // Any recovery already pending does it too, except a flush, which keeps the buffers
+                if (!codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE, CR_RECOVERY_TYPE_RESTART)) {
+                    codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_FLUSH, CR_RECOVERY_TYPE_RESTART);
+                }
+                doCodecRecoveryIfRequired(CR_FLAG_INPUT_THREAD);
+                return MoonBridge.DR_NEED_IDR;
+            }
             IllegalArgumentException exception = new IllegalArgumentException(
                     "Decode unit length "+decodeUnitLength+" too large for input buffer "+nextInputBuffer.limit());
             if (!reportedCrash) {

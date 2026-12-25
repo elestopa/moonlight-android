@@ -403,6 +403,10 @@ public final class DeviceReport {
             if (!flow.isEmpty()) {
                 sb.append("- Smoothness: ").append(flow).append('\n');
             }
+            String pace = summary.paceText();
+            if (!pace.isEmpty()) {
+                sb.append("- Pace: ").append(pace).append('\n');
+            }
             String pauseTimes = summary.pauseTimes();
             if (!pauseTimes.isEmpty()) {
                 sb.append("- Longest pauses (device time): ").append(pauseTimes).append('\n');

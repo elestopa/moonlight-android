@@ -71,6 +71,8 @@ public final class FrameFlow {
     private int prevShown;
     private float prevShownSecs;
 
+    private final CaptureTiming captureTiming = new CaptureTiming();
+
     // Under the lock
     private final int[] sentHist = new int[FPS_MAX + 1];
     private final int[] receivedHist = new int[FPS_MAX + 1];
@@ -95,6 +97,12 @@ public final class FrameFlow {
         }
         return winBytes >= bytesPerFrame * winReceived *
                 (rate < fps * STILL_RATE ? MOVING_SIZE_RATIO_AT_STILL_RATE : MOVING_SIZE_RATIO);
+    }
+
+    /** The same, with the time the PC captured the frame, in the PC's own clock. */
+    public void onFrame(int lost, long arrivalMs, int captureMs) {
+        captureTiming.onFrame(lost, captureMs, arrivalMs);
+        onFrame(lost, arrivalMs);
     }
 
     /** A new frame number. lost: frame numbers skipped since the previous one. */
@@ -159,7 +167,9 @@ public final class FrameFlow {
             totalSec += secs;
         }
         // Longer windows hold a pause, which is counted on its own
-        if (secs > 0 && secs <= 2f && winReceived > 0 && moving(secs)) {
+        boolean counts = secs > 0 && secs <= 2f && winReceived > 0 && moving(secs);
+        captureTiming.endWindow(counts);
+        if (counts) {
             synchronized (this) {
                 sentHist[bin(winSent / secs)]++;
                 recentSent[movingWindows++ % ENDING_MAX_SECONDS] = bin(winSent / secs);
@@ -219,6 +229,7 @@ public final class FrameFlow {
         s.pausesWithLoss = pausesWithLoss;
         s.longestPauseMs = longestPauseMs;
         s.longestPauses = new ArrayList<>(longestPauses);
+        s.capture = captureTiming.summary();
         return s;
     }
 
@@ -244,6 +255,8 @@ public final class FrameFlow {
         public int pauses = -1, pausesWithLoss, longestPauseMs;
         /** The longest pauses in the order they happened. Only for the report of the last stream. */
         List<Pause> longestPauses = new ArrayList<>();
+        /** Whether uneven frames come from the PC or from the way here. Only for the report too. */
+        CaptureTiming.Summary capture = new CaptureTiming.Summary();
 
         /** What the PC sent in the closing stretch; -1 if unknown (a long session saved by an older version). */
         public int endingFps() {
@@ -258,13 +271,14 @@ public final class FrameFlow {
                     .put("pauses", pauses).put("ploss", pausesWithLoss).put("pmax", longestPauseMs);
         }
 
-        /** toJson() plus the time of the longest pauses, which the history of sessions doesn't need. */
+        /** toJson() plus the time of the longest pauses and the pace, which the history of sessions doesn't need. */
         public JSONObject toJsonWithTimes() throws JSONException {
             JSONArray list = new JSONArray();
             for (Pause p : longestPauses) {
                 list.put(new JSONArray().put(p.startedAt).put(p.ms).put(p.withLoss));
             }
-            return toJson().put("plist", list);
+            JSONObject o = toJson().put("plist", list);
+            return capture.frames > 0 ? o.put("capture", capture.toJson()) : o;
         }
 
         public static Summary fromJson(JSONObject j) {
@@ -284,6 +298,7 @@ public final class FrameFlow {
                 s.pauses = j.optInt("pauses", -1);
                 s.pausesWithLoss = j.optInt("ploss");
                 s.longestPauseMs = j.optInt("pmax");
+                s.capture = CaptureTiming.Summary.fromJson(j.optJSONObject("capture"));
                 JSONArray list = j.optJSONArray("plist");
                 for (int i = 0; list != null && i < list.length(); i++) {
                     JSONArray p = list.optJSONArray(i);
@@ -304,6 +319,11 @@ public final class FrameFlow {
                         .append(p.withLoss ? " (lost frames)" : "");
             }
             return sb.toString();
+        }
+
+        /** Where uneven frames come from, for the report; "" if unknown. */
+        public String paceText() {
+            return capture.text();
         }
 
         /** For the report, in English like the rest of it; "" if there is nothing to say. */
