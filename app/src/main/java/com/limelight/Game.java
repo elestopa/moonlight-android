@@ -1244,7 +1244,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 notificationOverlayView.setVisibility(View.GONE);
 
                 // Disable sensors while in PiP mode
-                controllerHandler.disableSensors();
+                if (controllerHandler != null) {
+                    controllerHandler.disableSensors();
+                }
 
                 // Update GameManager state to indicate we're in PiP (still gaming, but interruptible)
                 UiHelper.notifyStreamEnteringPiP(this);
@@ -1281,7 +1283,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 notificationOverlayView.setVisibility(requestedNotificationOverlayVisibility);
 
                 // Enable sensors again after exiting PiP
-                controllerHandler.enableSensors();
+                if (controllerHandler != null) {
+                    controllerHandler.enableSensors();
+                }
 
                 // Update GameManager state to indicate we're out of PiP (gaming, non-interruptible)
                 UiHelper.notifyStreamExitingPiP(this);
@@ -1349,14 +1353,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     public void updatePipAutoEnter() {
-        if (!prefConfig.enablePip || isOnExternalDisplay()) {
+        if (!prefConfig.enablePip || isOnExternalDisplay() || isFinishing() || isDestroyed()) {
             return;
         }
 
         boolean autoEnter = connected && suppressPipRefCount == 0;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            setPictureInPictureParams(getPictureInPictureParams(autoEnter));
+            try {
+                setPictureInPictureParams(getPictureInPictureParams(autoEnter));
+            } catch (IllegalArgumentException ignored) {}
         }
         else {
             autoEnterPip = autoEnter;
@@ -1814,11 +1820,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // that case here too.
         if (isInMultiWindowMode) {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoBackground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoBackground();
+            }
         }
         else {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoForeground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoForeground();
+            }
         }
 
         // Correct the system UI visibility flags
@@ -2057,7 +2067,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void setInputGrabState(boolean grab) {
         // Grab/ungrab the mouse cursor
-        if (grab) {
+        if (grab && !isFinishing() && !isDestroyed()) {
             inputCaptureProvider.enableCapture();
 
             // Enabling capture may hide the cursor again, so
@@ -2261,7 +2271,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Send the right mouse button event if mouse back and forward
             // are disabled. If they are enabled, handleMotionEvent() will take
             // care of this.
-            if (!prefConfig.mouseNavButtons) {
+            if (!prefConfig.mouseNavButtons && conn != null) {
                 conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT);
             }
 
@@ -2275,7 +2285,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (ControllerHandler.isGameControllerDevice(event.getDevice())) {
             // Always try the controller handler first, unless it's an alphanumeric keyboard device.
             // Otherwise, controller handler will eat keyboard d-pad events.
-            handled = controllerHandler.handleButtonDown(event);
+            if (controllerHandler != null) {
+                handled = controllerHandler.handleButtonDown(event);
+            }
         }
 
         // Try the keyboard handler if it wasn't handled as a game controller
@@ -2351,7 +2363,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Send the right mouse button event if mouse back and forward
             // are disabled. If they are enabled, handleMotionEvent() will take
             // care of this.
-            if (!prefConfig.mouseNavButtons) {
+            if (!prefConfig.mouseNavButtons && conn != null) {
                 conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
             }
 
@@ -2364,7 +2376,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (ControllerHandler.isGameControllerDevice(event.getDevice())) {
             // Always try the controller handler first, unless it's an alphanumeric keyboard device.
             // Otherwise, controller handler will eat keyboard d-pad events.
-            handled = controllerHandler.handleButtonUp(event);
+            if (controllerHandler != null) {
+                handled = controllerHandler.handleButtonUp(event);
+            }
         }
 
         // Try the keyboard handler if it wasn't handled as a game controller
@@ -4066,8 +4080,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connected = true;
                 remoteStream = conn.isRemoteConnection();
                 connecting = false;
-                updatePipAutoEnter();
                 streamStartedAtMs = SystemClock.elapsedRealtime();
+
+                // The activity state could have changed before our runnable was scheduled
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                updatePipAutoEnter();
                 showFirstTryHint();
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
