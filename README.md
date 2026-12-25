@@ -1,12 +1,18 @@
-# Lunimbo
+<div align="center">
+
+<img src="store-assets/banner.svg" width="100%" alt="Lunimbo. Streaming time. Your PC games on your phone and TV, with the lowest latency">
+
+<a href="https://github.com/elestopa/moonlight-android/releases/latest"><img src="store-assets/btn-download.svg" height="40" alt="Download the latest version"></a>
+<a href="CHANGELOG.md"><img src="store-assets/btn-changelog.svg" height="40" alt="Changelog"></a>
+<a href="#bugs-reports-and-stats"><img src="store-assets/btn-report.svg" height="40" alt="Report a bug"></a>
 
 [Español](README.es.md) · **English**
+
+</div>
 
 Lunimbo is a Moonlight build for Android focused on two things: **the lowest possible latency** and **coming already tuned for your device**. It is tested on MediaTek Dimensity phones, Android TV, Google TV and Fire TV, with **Apollo** on the PC.
 
 Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. It installs separately (package `com.limelight.lunimbo`), so it can live alongside Moonlight or Artemis.
-
-**[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)** · [Changelog](CHANGELOG.md) · [Report a bug](#bugs-reports-and-stats)
 
 ## Get started in 4 steps
 
@@ -27,10 +33,11 @@ This guide is also in the app, under the book button.
 6. [Honor tablets at 120 Hz (experimental)](#honor-tablets-at-120-hz-experimental)
 7. [Shortcuts](#shortcuts)
 8. [Measured](#measured)
-9. [What's new](#whats-new)
-10. [Bugs, reports and stats](#bugs-reports-and-stats)
-11. [Credits](#credits)
-12. [Support Lunimbo](#support-lunimbo)
+9. [MediaTek and TCL TVs](#mediatek-and-tcl-tvs)
+10. [What's new](#whats-new)
+11. [Bugs, reports and stats](#bugs-reports-and-stats)
+12. [Credits](#credits)
+13. [Support Lunimbo](#support-lunimbo)
 
 > **Lunimbo gets better with your data.** I make it on my own, not for profit, and I can only test it on my own devices. Turning on the [anonymous stats](#bugs-reports-and-stats) helps me tune it for your phone or TV. They are optional; it works the same without them.
 
@@ -70,6 +77,7 @@ Then have a look at the [key settings](#key-settings).
 - **Is your TV or monitor 60 Hz? Try asking for [120 fps](#120-fps-on-60-hz-screens).** It won't look smoother, but it can cut latency a lot (on a Fire TV 4K Max, from ~60 to ~34 ms). On other devices it goes up: on a TCL G10, from ~51 to ~246 ms. If that's yours, stay at 60.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Lunimbo warns you and takes you to *Force stop*.
+- **Is the sound too quiet?** Set *Steam Streaming Speakers* to 100% in Windows: with a game streaming, turn the PC's volume all the way up. The sound gets here with that volume already applied. Windows usually remembers it, so from then on change the volume on your phone or TV, not on the PC.
 
 Still stuttering? It's almost always the Wi‑Fi: see [Network and router](#network-and-router-if-it-stutters).
 
@@ -162,18 +170,39 @@ On the Honor Pad X9a, Honor keeps its own list of apps allowed above 60-90 Hz. L
 
 **Gamepad**
 - **L1 + R1 + Select + Start:** disconnect (the game stays open on the PC).
+- **L1 + Select + Start** opens a shortcuts menu (stats, keyboard, gamepad as mouse, full menu, help, disconnect, quit the game). Hold L1, then Select, press Start and let go of all three.
+- **R1 + Select + Start:** show or hide the stats.
 - **Select + Start:** Guide button (Xbox/PS) if your gamepad has none.
-- **Hold Start 1 s:** gamepad as mouse, if *Mouse emulation via gamepad* is on.
-- **L1 + Select + Start** opens a shortcuts menu (stats, keyboard, mouse, full menu, help, disconnect, quit the game) and **R1 + Select + Start** shows or hides the stats. The PC doesn't receive these combos. They can be turned off in the gamepad settings.
+- **Hold Start 1 s:** gamepad as mouse, if *Gamepad mouse emulation* is on. Stick moves, A clicks, B right-clicks.
+- **Double-tap Start, holding the second press:** full menu, if the Back menu is on.
+- **Gamepads without Select:** Start + L1 is Select and Start + R1 is Guide.
+- **Gamepad emulated as PlayStation:** Select + L1 is the touchpad click.
 
-**Keyboard**
-- **Ctrl + Alt + Shift + Q:** disconnect.
-- **Ctrl + Alt + Shift + Z:** release or recapture the mouse.
-- **Ctrl + Alt + Shift + C:** show or hide the cursor.
-- **Ctrl + Alt + Shift + S:** stats, like Moonlight for PC.
+The PC doesn't receive the two shortcut combos with L1 or R1 + Select + Start. They can be turned off in the gamepad settings.
+
+**TV remote**
+- **Back:** full menu, if the Back menu is on. Otherwise it leaves the game.
+
+**Physical keyboard**
+
+Handled by Lunimbo:
+
+| Keys | Action |
+|---|---|
+| **Ctrl + Alt + Shift + Q** | Disconnect |
+| **Ctrl + Alt + Shift + S** | Show or hide the stats |
+| **Ctrl + Alt + Shift + Z** | Release or recapture the mouse |
+| **Ctrl + Alt + Shift + C** | Show or hide the local cursor |
+
+The other keys and combos go to the PC, for example **Ctrl + Alt + Shift + F1…F12** to switch monitor (the PC handles it). If Android keeps some of them (Windows key, Alt + Tab), turn on Lunimbo's accessibility service in Android's settings.
+
+**No keyboard? Send them from the menu** (*Advanced menu → Send special keys*): Esc, F11, Alt + F4, Alt + Enter, Ctrl + V, Win, Win + D, Win + G (Game Bar), Win + Alt + B (HDR), Ctrl + Alt + Tab, Shift + Tab (Steam overlay), Win + Shift + Left (move the window to another screen) and Ctrl + Alt + Shift + F1 / F12 (monitor). The advanced menu also opens the Windows Task Manager.
 
 **Touchscreen**
-- 2 fingers: right click. 3 fingers: system keyboard. 4 fingers: full on-screen keyboard.
+- **2-finger tap:** right click (mouse and trackpad modes).
+- **3 fingers:** system keyboard. **4 fingers:** full on-screen keyboard. **5 fingers:** full menu, if the Back menu is on.
+- In the default *multi-touch* mode your touches go to the PC as they are: turn on *Enable multi-touch gestures* to use the 3, 4 and 5-finger taps.
+- **Floating button:** opens the menu (turn it on in the interface settings).
 
 *Settings → Help: shortcuts and settings* lists them all, with one line for each important setting.
 
@@ -206,6 +235,50 @@ Taken from the [anonymous statistics](https://github.com/elestopa/moonlight-andr
 |---|---|---|---|
 | Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 and 120 fps, lowest latency | 19 | ~11 ms |
 | Lenovo Tab P11 Pro 2nd gen (Kompanio 1300T) | HEVC 1080p at 120 fps, lowest latency | 3 | ~6 ms |
+
+[↑ Contents](#contents)
+
+---
+
+## MediaTek and TCL TVs
+
+What Lunimbo does, where it comes from and how far it has been checked. Latency figures are under [Measured](#measured).
+
+### MediaTek (Dimensity, Kompanio, Fire TV 4K Max)
+
+| What it does | Where it comes from |
+|---|---|
+| Asks the decoder for MediaTek's own low-latency mode (`vdec-lowlatency`) | [Moonlight](https://github.com/moonlight-stream/moonlight-android) |
+| Vendor keys so it decodes sooner and the chip doesn't lower its clocks. Lunimbo fixes the names of several that did nothing on the Dimensity 8300 | [alonsojr1980](https://github.com/alonsojr1980/moonlight-android-turbo) and [DerFlacco](https://github.com/derflacco/moonlight-android), via Artemis |
+| *Ultra low latency* decoder mode, on by default on Dimensity | The setting is from [Artemis](https://github.com/ClassicOldSong/moonlight-android); turning it on by default is Lunimbo's |
+| Tells the system how long each frame takes so it raises the CPU clocks (ADPF, Android 12 or later). Pinning to the fast cores is optional and off by default | DerFlacco; Lunimbo fixed bugs |
+| After packet loss, recovers the video without asking for a full frame (RFI) | Moonlight and DerFlacco |
+| No HEVC RFI with a PowerVR GE8xxx GPU (Helio P22 to G35), because it hangs the decoder | Found by Moonlight |
+| On Fire TV with AV1, doesn't send the queue keys, which give wrong colors | Seen by [Nightjar](https://github.com/RamazanKara/nightjar) |
+| MediaTek TVs: *decoder game mode*, off by default, only for those showing half the frame rate | Lunimbo |
+
+**Checked:**
+- **Poco X6 Pro (Dimensity 8300), AV1:** decoding went from 11.9 to 7.0 ms and stutter from 27% to 2%. That was the first version, with several of these changes at once: I don't know how much each one adds.
+- **Fire TV 4K Max:** tested with HEVC.
+- **Not tested:** TVs with a MediaTek chip (such as the TCL C6K to C8K), the PowerVR rule, the Fire TV AV1 rule and the decoder game mode.
+
+### TCL TVs
+
+The ones I have tested use a **Realtek** chip, not MediaTek. The Realtek work is Lunimbo's:
+
+- On the TCL G10 it doesn't ask for low latency: with it, HEVC got stuck at the start.
+- *Balanced* schedules each frame for its own refresh. On the G10, repeated frames went from 11% to under 3% and latency from about 77 to 54 ms.
+- It doesn't recommend HEVC below 1440p, because it smears colors.
+
+### In progress (not in the stable version)
+
+For the next version, as a [draft](https://github.com/elestopa/moonlight-android/pull/119) and **not tested on any device**. The code is Lunimbo's; the ideas are from others:
+
+| What | Idea from |
+|---|---|
+| A huge frame no longer ends the session | [Moonlight TCL](https://github.com/pabragin/moonlight-tcl) (Pavel Bragin) and [Moonlight V+](https://github.com/qiin2333/moonlight-vplus) (qiin2333) |
+| On Realtek G15 TCLs without the update, don't ask for game mode above 1080p (it corrupts the picture) | Bug found by [Moonlight TCL](https://github.com/pabragin/moonlight-tcl/issues/2) |
+| The report says whether a hitch starts on the PC or later | [Nova](https://github.com/papi-ux/nova) (papi), building on [Nonary](https://github.com/Nonary/moonlight-qt)'s work |
 
 [↑ Contents](#contents)
 
@@ -275,7 +348,7 @@ Lunimbo exists thanks to the work of many people. Its code comes, in this order,
 |---|---|---|
 | [Moonlight for Android](https://github.com/moonlight-stream/moonlight-android) (originally *Limelight*) | Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy and the [Moonlight contributors](https://github.com/moonlight-stream/moonlight-android/graphs/contributors) | The foundation: streaming protocol, decoding, controllers, pairing |
 | [Artemis](https://github.com/ClassicOldSong/moonlight-android) (`noir` branch) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), with contributions from [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) and others | Virtual display, OTP pairing, keyboard and trackpad, profiles, Apollo integration |
-| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR and CPU affinity. **Lunimbo is a direct fork of this repo** |
+| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | MediaTek and AV1 tuning (vendor keys, RFI), LFR, CPU affinity and ADPF. **Lunimbo is a direct fork of this repo** |
 
 On the PC, Lunimbo works with [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong), [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary) and [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
 

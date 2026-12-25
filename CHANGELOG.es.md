@@ -34,6 +34,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Si el decodificador se cuelga
 - **Ahora te lo dice.** Antes Lunimbo lo reiniciaba una y otra vez con la imagen parada y sin avisar. Ahora prueba también un reinicio más a fondo y, si la imagen no vuelve, te explica qué puedes hacer, sin cortar la partida.
 
+### Lo que está probado y lo que no
+- **Probado jugando:** en un Poco X6 Pro y en una TCL con chip Realtek; en la Honor Pad X9a, con Lunimbo 120. En un Fire TV 4K Max, solo compilaciones anteriores con parte de estos cambios.
+- **Sin ver en un aparato real:** que la guía salga sola en una instalación nueva, un decodificador colgado de verdad, un fallo de red de verdad en el aviso al salir y «Reconectando…» en una tele. Pasan las pruebas automáticas, y en un móvil la reconexión sí se ha visto funcionar. Si algo falla ahí, envía un informe.
+- **«Movimiento parejo a 120 fps»** solo se ha medido en un Fire TV 4K Max.
+- **Una opción se queda fuera:** «Un fotograma por refresco», que salió en Pruebas (412), dio tirones y mucho retardo en un Poco X6 Pro. Está oculta y sin efecto hasta probar su arreglo.
+- **De quién es:** todo lo nuevo de esta versión es de Lunimbo, no trae arreglos de otros proyectos. La base sigue siendo de Moonlight, Artemis y Artemide.
+
 ## Lunimbo 353 (25 de diciembre de 2026)
 
 ### Avisos al salir de una partida
