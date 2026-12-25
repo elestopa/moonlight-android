@@ -7,6 +7,9 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -75,8 +78,20 @@ public class IdleDisconnect {
         }
     }
 
-    public boolean isWarningShown() {
-        return warningView != null;
+    /** @return true if the key only cancelled the countdown and must not reach the game */
+    public boolean onKey(KeyEvent event) {
+        boolean wasWarning = warningView != null;
+        onUserActivity();
+        return wasWarning && event.getAction() == KeyEvent.ACTION_DOWN;
+    }
+
+    public void onGenericMotion(MotionEvent event) {
+        // Sticks are left to NvConnection, which only counts them after the deadzone: a resting
+        // stick that drifts a little sends motion events nonstop and would never let it disconnect
+        if (event.getActionMasked() != MotionEvent.ACTION_HOVER_MOVE &&
+                !event.isFromSource(InputDevice.SOURCE_CLASS_JOYSTICK)) {
+            onUserActivity();
+        }
     }
 
     private final Runnable checkRunnable = new Runnable() {
