@@ -28,7 +28,7 @@ git diff --name-only --diff-filter=A 815755526 HEAD   # solo ficheros nuevos
 | --- | --- |
 | Actualizar y traspaso desde Diana | `SelfUpdater`, `UpdateChecker`, `UpdateCheckJob`, `UpdateInstallReceiver`, `CheckUpdatePreference`, `PackageMigration`, `MigrationProvider` |
 | Estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
-| Vídeo y audio | `FrameFlow`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `VsyncPresentPolicy`, `OneFramePerRefresh`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate`, `AudioOutputCapabilities` |
+| Vídeo y audio | `FrameFlow`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `VsyncPresentPolicy`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate`, `AudioOutputCapabilities` |
 | Ajustes y medir el aparato | `DeviceSetup`, `DeviceClass`, `DeviceAdvice`, `OptimizedPresets`, `OptimizedPresetsDialog`, `CodecBenchmark`, `CodecTestActivity`, `ScreenRateMeter`, `FullRangeTestActivity`, `SettingsBackup`, `FilePicker` |
 | Sesión | `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `ConnectionErrorText`, `GameProfiles` |
 | Interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `HomeScreenGames`, `HomeScreenBootReceiver` |

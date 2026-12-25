@@ -210,11 +210,6 @@ public final class AnonymousStats {
         if (!isEnabled(context)) {
             return;
         }
-        if (s.onePerRefresh) {
-            // An experiment: it would spoil the figures of "Prefer lowest latency" for that model
-            LimeLog.info("AnonymousStats: not sent, one frame per refresh was on");
-            return;
-        }
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         JSONArray queue;
         try {

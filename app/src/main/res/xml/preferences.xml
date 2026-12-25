@@ -79,12 +79,6 @@
             android:summary="@string/summary_vsync_present"
             android:title="@string/title_vsync_present"
             app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_one_frame_per_refresh"
-            android:summary="@string/summary_one_frame_per_refresh"
-            android:title="@string/title_one_frame_per_refresh"
-            app:iconSpaceReserved="false" />
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="pref_low_latency_frame_balance"

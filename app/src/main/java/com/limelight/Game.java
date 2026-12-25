@@ -2032,7 +2032,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.lfr = PreferenceConfiguration.getPreferLowerDelays(this);
                 s.asyncDecoder = prefConfig.enableAsyncDecoder;
                 s.vsyncPresent = prefConfig.vsyncPresentMode;
-                s.onePerRefresh = decoderRenderer.usedOneFramePerRefresh();
                 String decoderName = decoderRenderer.getActiveDecoderName();
                 s.decoder = decoderName != null ? decoderName : "";
                 s.when = System.currentTimeMillis();

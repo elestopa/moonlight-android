@@ -104,8 +104,6 @@ public final class SessionStats {
         /** Decoder settings in use, so the stats can tell which ones help on each model. */
         public boolean ull, mtkGame, tight, lfr, asyncDecoder;
         public String vsyncPresent = "";
-        /** The experimental "one frame per refresh" was on. */
-        public boolean onePerRefresh;
         /** MediaCodec decoder name (e.g. c2.mtk.hevc.decoder); "" if unknown. */
         public String decoder = "";
         /** What the PC sent, the worst seconds and the pauses; empty in older builds. */
@@ -127,7 +125,7 @@ public final class SessionStats {
                     .put("hzlow", displayHzLow).put("panel", panelLines)
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when)
                     .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
-                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("onerefresh", onePerRefresh).put("decoder", decoder)
+                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("decoder", decoder)
                     .put("flow", flow.toJson());
         }
 
@@ -162,7 +160,6 @@ public final class SessionStats {
             s.lfr = j.optBoolean("lfr");
             s.asyncDecoder = j.optBoolean("async");
             s.vsyncPresent = j.optString("vsync");
-            s.onePerRefresh = j.optBoolean("onerefresh");
             s.decoder = j.optString("decoder");
             s.flow = FrameFlow.Summary.fromJson(j.optJSONObject("flow"));
             return s;
@@ -331,10 +328,9 @@ public final class SessionStats {
     static String line(Session s) {
         // Older versions didn't keep the decoder settings: without a decoder name they are not "off"
         String settings = s.decoder.isEmpty() ? "decoder settings unknown, older version" :
-                String.format(Locale.US, "ull=%b mtk=%b tight=%b lfr=%b async=%b vsync=%s%s",
+                String.format(Locale.US, "ull=%b mtk=%b tight=%b lfr=%b async=%b vsync=%s",
                         s.ull, s.mtkGame, s.tight, s.lfr, s.asyncDecoder,
-                        s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent,
-                        s.onePerRefresh ? " one-per-refresh" : "");
+                        s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent);
         String flow = s.flow.text();
         return String.format(Locale.US,
                 "- %tF %s@%d %s %s, %.0f Mbps, %s%s, pacing %s: %.0f ms (decode %d), %.1f fps shown / %.1f received, " +
