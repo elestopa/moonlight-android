@@ -9,6 +9,8 @@
     <string name="codec_test_row_failed">%1$s, %2$s a %3$d fps: el decodificador ha fallado</string>
     <string name="codec_test_change_title">Recomendado para este aparato</string>
     <string name="codec_test_keep_title">Tus ajustes ya van bien aquí: déjalos como están</string>
+    <string name="codec_test_keep_still_bad">Si al jugar te va mal, lo más probable es que sea la red o el PC. Juega un par de minutos y, al salir, te digo qué puede ser.</string>
+    <string name="codec_test_change_still_bad">Si después de cambiarlo te sigue yendo mal, lo más probable es que sea la red o el PC. Juega un par de minutos y, al salir, te digo qué puede ser.</string>
     <string name="codec_test_nothing_holds_title">Este aparato no aguanta 1080p a 60 fps</string>
     <string name="codec_test_nothing_holds">Ningún códec ha decodificado todos los fotogramas. Prueba con 720p o con 30 fps y mira cómo va al jugar. No se ha cambiado nada.</string>
     <string name="codec_test_not_measurable">No hay vídeo de prueba en %1$s a esta resolución, así que no se puede comparar con los demás.</string>

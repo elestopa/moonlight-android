@@ -9,6 +9,8 @@
     <string name="codec_test_row_failed">%1$s, %2$s at %3$d fps: the decoder failed</string>
     <string name="codec_test_change_title">Recommended for this device</string>
     <string name="codec_test_keep_title">Your settings already work well here: leave them as they are</string>
+    <string name="codec_test_keep_still_bad">If it runs badly when you play, it is most likely the network or the PC. Play for a couple of minutes and, when you leave, I\'ll tell you what it may be.</string>
+    <string name="codec_test_change_still_bad">If it still runs badly after the change, it is most likely the network or the PC. Play for a couple of minutes and, when you leave, I\'ll tell you what it may be.</string>
     <string name="codec_test_nothing_holds_title">This device doesn\'t keep up with 1080p at 60 fps</string>
     <string name="codec_test_nothing_holds">No codec decoded every frame. Try 720p, or 30 fps, and see how it plays. Nothing was changed.</string>
     <string name="codec_test_not_measurable">There is no test video in %1$s at this resolution, so it can\'t be compared with the others.</string>
