@@ -30,6 +30,15 @@ jobs:
       - name: Configurar Gradle (con caché)
         uses: gradle/actions/setup-gradle@v5
 
+      # Robolectric downloads Android itself (hundreds of MB) to ~/.m2, which the Gradle cache leaves
+      # out. Without this, Maven Central sometimes answers 429 (too many requests) and the tests fail
+      - name: Guardar en caché el Android de Robolectric
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle') }}
+          restore-keys: robolectric-
+
       - name: Ejecutar las pruebas
         run: ./gradlew --no-daemon :app:testNonRoot_gameDebugUnitTest
 
