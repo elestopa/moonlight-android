@@ -1,21 +1,21 @@
-# Receptor de estadísticas anónimas de Diana
+# Receptor de estadísticas anónimas de Lunimbo
 
-Un Cloudflare Worker con una base de datos D1. Recibe lo que envía Diana cuando el usuario marca
-*Enviar estadísticas anónimas para mejorar Diana* (desmarcada por defecto) y guarda una fila por
+Un Cloudflare Worker con una base de datos D1. Recibe lo que envía Lunimbo cuando el usuario marca
+*Enviar estadísticas anónimas para mejorar Lunimbo* (desmarcada por defecto) y guarda una fila por
 partida. El plan gratuito de Cloudflare basta de sobra.
 
-**Qué se guarda:** el día (no la hora), versión de Diana, fabricante, modelo y chip, tipo de
+**Qué se guarda:** el día (no la hora), versión de Lunimbo, fabricante, modelo y chip, tipo de
 aparato, versión de Android, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos,
 si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados y recibidos (del PC), % de fotogramas perdidos, número
 de parones (no cuándo) y duración en minutos, y si el aparato está marcado *de pruebas*. Con la misma casilla, como mucho
-**un aviso al día** de que Diana se ha usado (`POST /v1/ping`): versión de Diana, tipo de aparato,
+**un aviso al día** de que Lunimbo se ha usado (`POST /v1/ping`): versión de Lunimbo, tipo de aparato,
 si es el primero de esta instalación en la semana o en el mes, y si es de pruebas. Con eso se
 cuentan las instalaciones activas por semana y por mes sin ningún identificador. **Qué no:** la IP
 (el Worker no la lee y los registros están desactivados), el nombre o la dirección del PC, los
 juegos ni ningún identificador. Un campo que falte o con un valor raro hace que se rechace el envío
 entero; los campos que el Worker no conoce se ignoran.
 
-**Aparatos de pruebas:** *Ajustes → Otros → Este aparato es de pruebas* (solo aparece con la casilla
+**Aparatos de pruebas:** *Ajustes → Tus partidas → Este aparato es de pruebas* (solo aparece con la casilla
 de estadísticas marcada). Sus envíos se guardan, pero el resumen no los cuenta: solo dice cuántos
 hubo. Márcalo en tus teles, el Fire TV y el móvil para que el resumen sea solo de gente de fuera.
 
@@ -24,7 +24,7 @@ lee la IP. Al llegar al tope responde 503 y la app guarda la partida para repeti
 avalancha, no unos pocos envíos falsos bien hechos. Si el uso real se acerca a 1.000 al día, sube
 `MAX_ROWS_PER_DAY`.
 
-Mientras no hagas estos pasos, Diana no muestra la casilla y no envía nada.
+Mientras no hagas estos pasos, Lunimbo no muestra la casilla y no envía nada.
 
 ## Estado
 
@@ -107,7 +107,7 @@ Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/tester -Headers @
 ```
 
 El orden importa: el Worker nuevo guarda las columnas nuevas y fallaría (500) en una base sin
-migrar. Las versiones de Diana anteriores siguen funcionando (los campos nuevos son opcionales).
+migrar. Las versiones de Lunimbo anteriores siguen funcionando (los campos nuevos son opcionales).
 Si una partida no vale, el Worker ahora dice qué campo (`{"error":"bad field","field":"..."}`).
 `/v1/tester` sin el secreto configurado o con otro token responde 404.
 
@@ -149,7 +149,7 @@ actualizaciones desde la app; los clones son casi todos de la CI y no miden uso.
 
 ## Cómo funciona todo junto
 
-1. Diana envía cada partida (solo si la casilla está marcada) a `POST /v1/session`.
+1. Lunimbo envía cada partida (solo si la casilla está marcada) a `POST /v1/session`.
 2. El Worker valida los campos y los guarda en D1. Funciona en los servidores de Cloudflare, así que
    el PC puede estar apagado.
 3. Cada día a las 22:10 UTC, el workflow `.github/workflows/stats-summary.yml` lee
@@ -195,7 +195,7 @@ Invoke-RestMethod -Method Post -Uri "$base/v1/session" -ContentType "application
 Invoke-RestMethod "$base/v1/summary"
 npx --yes wrangler@4 d1 execute diana-stats --remote --yes --command "DELETE FROM sessions WHERE app_version='prueba'"
 
-# 6. Decirle a Diana y al resumen diario dónde está el receptor (variable del repo, no secreto)
+# 6. Decirle a Lunimbo y al resumen diario dónde está el receptor (variable del repo, no secreto)
 gh variable set DIANA_STATS_URL --repo elestopa/moonlight-android --body "$base/v1/session"
 ```
 

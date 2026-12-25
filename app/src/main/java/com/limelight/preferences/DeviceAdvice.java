@@ -18,6 +18,8 @@ final class DeviceAdvice {
     static final int BASE_FPS = 60;
     /** Fewer than this share of the frames on screen: the screen didn't go up to that rate. */
     private static final float MIN_ON_SCREEN_RATIO = 0.9f;
+    /** Sooner or later on screen than at 60 fps by this much, to say so. Estimates: check on devices. */
+    private static final float LESS_DELAY_MS = 5f, MORE_DELAY_MS = 15f;
 
     static final class Device {
         /** Settings in use */
@@ -37,6 +39,24 @@ final class DeviceAdvice {
         boolean avoidHevc1080;
         /** Fire TV: 1080p120 lowers the delay even with the TV at 60 Hz, so measure it as an extra */
         boolean offer120;
+        /** On a TV, 120 fps can lower the delay with the screen at 60 Hz. On a phone it only stutters */
+        boolean tv;
+    }
+
+    /** Is 120 fps worth it on this device? */
+    enum Answer120 {
+        /** The screen really goes at 120 Hz */
+        YES,
+        /** The screen stays lower, but the frames reach it sooner */
+        LESS_DELAY,
+        /** The screen stays lower and there is little to win */
+        NO_GAIN,
+        /** The frames come out of the decoder, or reach the screen, later than at 60 */
+        MORE_DELAY,
+        /** The decoder can't do it, not even at 1080p */
+        TOO_MUCH,
+        /** The system doesn't say when the frames reach the screen: only a session will tell */
+        UNKNOWN
     }
 
     static final class Step {
@@ -79,6 +99,11 @@ final class DeviceAdvice {
         boolean screenIsTheLimit;
         /** 1080p120 HEVC with lowest latency can be offered as an extra */
         boolean extra120;
+        Answer120 answer120 = Answer120.UNKNOWN;
+        /** MORE_DELAY was seen in the decoding time, not in the time to the screen */
+        boolean delayInDecoder;
+        /** What the answer is based on; at60 only if the screen doesn't reach 120. May be null */
+        CodecBenchmark.Result at120, at60;
         /** Results the advice is based on */
         List<CodecBenchmark.Result> results = new ArrayList<>();
     }
@@ -134,12 +159,86 @@ final class DeviceAdvice {
             }
             ok = accepted(at(done, CodecBenchmark.Size.P1080, BASE_FPS));
         }
-        if (ok && offers120()) {
-            CodecBenchmark.Codec hevc = CodecBenchmark.Codec.HEVC;
-            return find(done, hevc, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS) != null ? null :
-                    new Step(hevc, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS);
+        return ok ? nextFor120(done) : null;
+    }
+
+    private Step nextFor120(List<CodecBenchmark.Result> done) {
+        CodecBenchmark.Result fast = resultAt120(done);
+        if (fast == null) {
+            CodecBenchmark.Codec codec = codecFor120(done);
+            return codec == null ? null : new Step(codec, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS);
         }
-        return null;
+        // Without the same thing at 60 there is no telling whether the delay goes up or down
+        return !fast.decodesAll() || (fast.holds() && reaches120(fast)) || find(done, fast.codec, fast.size, BASE_FPS) != null ? null :
+                new Step(fast.codec, fast.size, BASE_FPS);
+    }
+
+    /** At the resolution in use if it was tried and holds; otherwise at 1080p, which is easier. */
+    private CodecBenchmark.Result resultAt120(List<CodecBenchmark.Result> done) {
+        List<CodecBenchmark.Result> own = at(done, size, CodecBenchmark.MAX_FPS);
+        if (anyHolds(own)) {
+            return CodecBenchmark.best(own);
+        }
+        return find(done, codecFor120(done), CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS);
+    }
+
+    /**
+     * The codec that will be used to play: the one in use or, if it isn't good here, the recommended
+     * one. Not {@link #codecs}: on a Realtek TV it leaves HEVC out at 1080p because of the colours,
+     * and AV1, which nobody would be using there, answered for it.
+     */
+    private CodecBenchmark.Codec codecFor120(List<CodecBenchmark.Result> done) {
+        if (offers120()) {
+            return CodecBenchmark.Codec.HEVC;
+        }
+        for (int fps : rates) {
+            List<CodecBenchmark.Result> own = at(done, size, fps);
+            if (accepted(own)) {
+                return recommended(own);
+            }
+        }
+        // The resolution goes down to 1080p: only the codecs that look right there
+        List<CodecBenchmark.Result> smaller = at(done, CodecBenchmark.Size.P1080, BASE_FPS);
+        return accepted(smaller) ? recommended(smaller) : null;
+    }
+
+    private CodecBenchmark.Codec recommended(List<CodecBenchmark.Result> results) {
+        return CodecBenchmark.advice(results, device.codec) == CodecBenchmark.Advice.KEEP ? device.codec :
+                CodecBenchmark.best(results).codec;
+    }
+
+    private static boolean reaches120(CodecBenchmark.Result r) {
+        return r.screenHz >= CodecBenchmark.MAX_FPS * MIN_ON_SCREEN_RATIO;
+    }
+
+    private void answer120(Advice advice, List<CodecBenchmark.Result> done) {
+        CodecBenchmark.Result fast = resultAt120(done);
+        if (fast == null) {
+            return;
+        }
+        advice.at120 = fast;
+        advice.at60 = find(done, fast.codec, fast.size, BASE_FPS);
+        CodecBenchmark.Result slow = advice.at60 != null && advice.at60.holds() ? advice.at60 : null;
+        if (!fast.decodesAll()) {
+            // Failing to start or to finish says nothing about the speed
+            advice.answer120 = fast.supported && !fast.failed ? Answer120.TOO_MUCH : Answer120.UNKNOWN;
+        } else if (slow != null && fast.avgMs - slow.avgMs >= MORE_DELAY_MS &&
+                (fast.tooSlow() || fast.screenMs <= 0 || slow.screenMs <= 0)) {
+            // Enough for a "no" when the system doesn't say when frames reach the screen, but never
+            // for a "sooner": that depends on the screen
+            advice.answer120 = Answer120.MORE_DELAY;
+            advice.delayInDecoder = true;
+        } else if (!fast.holds()) {
+            advice.answer120 = Answer120.TOO_MUCH;
+        } else if (reaches120(fast)) {
+            advice.answer120 = Answer120.YES;
+        } else if (fast.screenHz > 0 && !device.tv) {
+            advice.answer120 = Answer120.NO_GAIN;
+        } else if (fast.screenHz > 0 && fast.screenMs > 0 && slow != null && slow.screenMs > 0) {
+            float more = fast.screenMs - slow.screenMs;
+            advice.answer120 = more >= MORE_DELAY_MS ? Answer120.MORE_DELAY :
+                    more <= -LESS_DELAY_MS ? Answer120.LESS_DELAY : Answer120.NO_GAIN;
+        }
     }
 
     Advice decide(List<CodecBenchmark.Result> done) {
@@ -191,12 +290,19 @@ final class DeviceAdvice {
         if (advice.codecReason != CodecBenchmark.Advice.KEEP) {
             advice.codec = CodecBenchmark.best(advice.results).codec;
         }
+        answer120(advice, done);
+        if (advice.answer120 == Answer120.MORE_DELAY && advice.at120.size == size &&
+                !advice.lower1080 && advice.goodFps == CodecBenchmark.MAX_FPS) {
+            // It decodes every frame, but they pile up on the way to the screen
+            advice.goodFps = BASE_FPS;
+            advice.fps = BASE_FPS;
+        }
         if (advice.codec != null || advice.fps != 0 || advice.lower1080) {
             advice.verdict = Verdict.CHANGE;
         }
         if (offers120()) {
             CodecBenchmark.Result fast = find(done, CodecBenchmark.Codec.HEVC, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS);
-            advice.extra120 = fast != null && fast.holds();
+            advice.extra120 = fast != null && fast.holds() && advice.answer120 != Answer120.MORE_DELAY;
         }
         return advice;
     }

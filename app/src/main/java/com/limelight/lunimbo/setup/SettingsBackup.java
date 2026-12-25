@@ -44,7 +44,7 @@ public class SettingsBackup {
             "diana_session_history_v1", "diana_session_advice_pending", "diana_first_try",
             "diana_anonymous_stats_queue", "diana_stats_last_status", "diana_stats_ping_day",
             "diana_stats_ping_week", "diana_stats_ping_month", "diana_home_recents", "performance_log",
-            "lunimbo_notice_last", "lunimbo_120_offered");
+            "lunimbo_notice_last", "lunimbo_120_offered", "lunimbo_last_session");
     private static final String SNOOZE_PREFIX = "diana_session_advice_snooze:";
 
     public static final String FILE_NAME = "diana-ajustes.json";

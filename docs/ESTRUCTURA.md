@@ -29,11 +29,11 @@ Lo propio está en `com.limelight.lunimbo`, por temas. Lo nuevo va ahí.
 | Paquete | Clases |
 | --- | --- |
 | `lunimbo.update`: actualizar y traspaso desde Diana | `SelfUpdater`, `UpdateChecker`, `PackageMigration` |
-| `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
-| `lunimbo.video`: ritmo y medida del vídeo | `FrameFlow`, `DecoderLoad`, `RttVariation`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `VsyncPresentPolicy`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
-| `lunimbo.setup`: tipo de aparato, primeros ajustes y copias | `DeviceSetup`, `DeviceClass`, `OptimizedPresets`, `OptimizedPresetsDialog`, `SettingsBackup`, `FilePicker` |
-| `lunimbo.session`: durante la partida | `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `ConnectionErrorText`, `GameProfiles` |
-| `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `HomeScreenGames` |
+| `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `SessionDiagnosis`, `SessionDiagnosisDialog`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
+| `lunimbo.video`: ritmo y medida del vídeo | `FrameFlow`, `DecoderLoad`, `RttVariation`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `ScreenTime`, `VsyncPresentPolicy`, `EvenSteps`, `OneFramePerRefresh`, `ArrivalLog`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
+| `lunimbo.setup`: tipo de aparato, primeros ajustes, guía y copias | `DeviceSetup`, `FirstSteps`, `DeviceClass`, `OptimizedPresets`, `OptimizedPresetsDialog`, `SettingsBackup`, `FilePicker` |
+| `lunimbo.session`: durante la partida | `AutoReconnect`, `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `StreamWindow`, `ConnectionErrorText`, `GameProfiles` |
+| `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `PerfOverlayText`, `HomeScreenGames` |
 
 Estas también son nuestras, pero se quedan donde estaban:
 
@@ -53,7 +53,7 @@ También hay código nuestro dentro de clases heredadas. Las que más: `MediaCod
 - **Finales de línea:** cada fichero conserva los suyos (CRLF o LF). `.gitattributes` evita que git los convierta; el editor tampoco debe hacerlo.
 - **Clases que Android busca por su nombre** (`AndroidManifest.xml`, `res/xml/preferences.xml`). Mover `UpdateInstallReceiver` o `UpdateCheckJob` podría cortar una actualización a medias.
 - **Clases nombradas en `app/proguard-rules.pro`:** si se mueve una, hay que cambiar su regla.
-- **Nombres de Diana aún en uso:** etiquetas `diana-N`, `diana.apk`, `diana-tv.apk` (el código 8141310 de Downloader), `diana-movil.apk`, claves de ajustes `diana_*`, `"app":"diana"` en las copias de ajustes, el Worker y la clave de firma. Las versiones instaladas dependen de ellos.
+- **Nombres de Diana aún en uso:** etiquetas `diana-N`, `diana.apk`, `diana-tv.apk` (el código 8141310 de Downloader), claves de ajustes `diana_*`, `"app":"diana"` en las copias de ajustes, el Worker y la clave de firma. Las versiones instaladas dependen de ellos.
 
 ## Cómo se trabaja
 

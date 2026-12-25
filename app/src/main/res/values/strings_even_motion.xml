@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_even_motion">Even motion at 120 fps (experimental)</string>
+    <string name="summary_even_motion">For 120 fps on a 60 Hz screen, only with Prefer lowest latency. The picture moves the same amount at each refresh, with fewer small jumps, for a few ms more delay. Does nothing in any other case, or if Android does not tell when each frame is really shown.</string>
+</resources>

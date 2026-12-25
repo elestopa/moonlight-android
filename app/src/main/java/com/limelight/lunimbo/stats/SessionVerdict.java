@@ -30,6 +30,45 @@ final class SessionVerdict {
                 s.lostPercent <= SessionStats.PC_FPS_MAX_LOST;
     }
 
+    /** Not offered below this: the picture would suffer more than the stutter bothers. */
+    static final int LOWEST_BITRATE_KBPS = 10_000;
+    /** Earlier streams on the same kind of connection that are looked at. */
+    private static final int RECENT_ON_NETWORK = 2;
+
+    /**
+     * The bitrate to offer, in kbps, when the network keeps losing frames; 0 if there is nothing to
+     * offer. One bad stream says little: on a Poco X6 Pro away from home the same Wi-Fi lost 9.6 %
+     * at 57 Mbps for 3 minutes and 1.8 % for 26. So it must have happened before too, and never at a
+     * bitrate as low as the one offered: there, lowering it didn't help.
+     */
+    static int lowerBitrate(List<SessionStats.Session> history, SessionStats.Session ended) {
+        if (!networkLost(ended) || ended.bitrateKbps <= LOWEST_BITRATE_KBPS) {
+            return 0;
+        }
+        int offer = Math.max(LOWEST_BITRATE_KBPS, ended.bitrateKbps * 6 / 10 / 1000 * 1000);
+        int seen = 0;
+        boolean before = false;
+        for (int i = history.size() - 1; i >= 0; i--) {
+            SessionStats.Session s = history.get(i);
+            // The stream that just ended is already in the history, unless it was very short
+            if (s.when == ended.when || s.bitrateKbps <= 0 || s.remote != ended.remote || !s.network.equals(ended.network)) {
+                continue;
+            }
+            if (networkLost(s)) {
+                if (s.bitrateKbps <= offer) {
+                    return 0;
+                }
+                before |= seen < RECENT_ON_NETWORK;
+            }
+            seen++;
+        }
+        return before ? offer : 0;
+    }
+
+    private static boolean networkLost(SessionStats.Session s) {
+        return moved(s) && s.lostPercent > SessionStats.PC_FPS_MAX_LOST && !deviceOverloaded(s);
+    }
+
     /** This device can't keep up, and the frames that count as lost are its own ({@link DecoderLoad}). */
     static boolean deviceOverloaded(SessionStats.Session s) {
         return moved(s) && DecoderLoad.fallingBehind(Math.max(s.latencyMs, s.decodeMs), s.fps, s.rttVarMs);
@@ -47,6 +86,34 @@ final class SessionVerdict {
         return tv && s.fps >= 90 && s.displayHz >= 48 && s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
                 moved(s) && s.latencyMs >= HIGH_FPS_BAD_MS &&
                 (s.lostPercent <= SessionStats.PC_FPS_MAX_LOST || deviceOverloaded(s));
+    }
+
+    /**
+     * More fps than the TV shows, without the harm of {@link #highFpsHurts}: some systems count only
+     * the frames that really come out, so about 60 of 120 is what a 60 Hz TV gives, not a fault, and
+     * asking for 120 can lower the delay (Fire TV Stick 4K Max: about 35 ms, and 63 at 60). A phone's
+     * own screen is another matter: it can often go up to 120 Hz.
+     */
+    static boolean highFpsFineOnTv(SessionStats.Session s) {
+        return highFpsMayHelpOnTv(s) &&
+                // Fewer than the screen could show: something else is dropping them
+                (s.flow.shownFps <= 0 || s.flow.shownFps >= s.displayHz * SessionStats.SCREEN_BELOW_FPS);
+    }
+
+    /** The same, however many frames are shown. */
+    private static boolean highFpsMayHelpOnTv(SessionStats.Session s) {
+        return s.panelLines == 0 && s.fps >= 90 && s.displayHz >= 48 &&
+                s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
+                s.latencyMs > 0 && s.latencyMs < HIGH_FPS_BAD_MS;
+    }
+
+    /**
+     * A game that doesn't go over 60 fps: asking for 60 is worth a try, except where more lowers the delay.
+     * Not if it goes higher at times: a median of 60 can hide a game that plays at 90 after loading.
+     */
+    static boolean worthTrying60(SessionStats.Session s) {
+        return s.fps > 60 && s.flow.sentFps > 0 && s.flow.sentFps <= 62 &&
+                !SessionDiagnosis.pcSendsMoreAtTimes(s) && !highFpsMayHelpOnTv(s);
     }
 
     /** HEVC below 1440p: on Realtek TVs it smears colours, so 60 fps alone isn't a good way back. */
@@ -71,7 +138,8 @@ final class SessionVerdict {
                 latency.add(s.latencyMs);
             }
         }
-        if (last.fps < 50 || last.fps > 62 || last.displayHz > 62 || latency.size() < SAME_SESSIONS) {
+        // Without the wait for the screen there is no telling whether 120 lowers it
+        if (last.toScreen == 0 || last.fps < 50 || last.fps > 62 || last.displayHz > 62 || latency.size() < SAME_SESSIONS) {
             return false;
         }
         Collections.sort(latency);
@@ -112,23 +180,6 @@ final class SessionVerdict {
         } catch (RuntimeException e) {
             return null;
         }
-    }
-
-    /** A pause every this many seconds, or more often, is a bad session and not one loading screen. */
-    static final int SECONDS_PER_PAUSE = 120;
-
-    /**
-     * Stutter that nobody would call normal and that a report helps to explain. Not when the PC
-     * sends few frames (it has its own notice) or when only the delay is high.
-     */
-    static boolean wentBadly(SessionStats.Session s) {
-        if (!moved(s)) {
-            return false;
-        }
-        boolean pauses = s.flow.pauses >= SessionStats.FIRST_TRY_PAUSES &&
-                (long) s.flow.pauses * SECONDS_PER_PAUSE >= s.flow.totalSec;
-        return pauses || s.lostPercent > SessionStats.PC_FPS_MAX_LOST ||
-                SessionStats.firstTry(s) == SessionStats.FirstTry.DEVICE;
     }
 
     /** Enough moving picture to say anything. */
