@@ -50,9 +50,8 @@ public class StartupTest {
 
     @Test
     public void testApplicationStartup() {
-        // Test ArtemisApplication creation and initialization
-        ArtemisApplication app = new ArtemisApplication();
-        app.onCreate();
+        // The one Android created: a bare "new" has no context and could never start
+        ((ArtemisApplication) context).onCreate();
 
         // Verify ProfilesManager was initialized
         ProfilesManager manager = ProfilesManager.getInstance();
