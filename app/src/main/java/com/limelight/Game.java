@@ -57,7 +57,7 @@ import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
 import com.limelight.utils.ShortcutHelper;
-import com.limelight.lunimbo.session.ReconnectPolicy;
+import com.limelight.lunimbo.session.AutoReconnect;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.lunimbo.video.Uhd4kMode;
 import com.limelight.utils.UiHelper;
@@ -301,10 +301,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 PreferenceConfiguration.getSelectedFramePacingName(getBaseContext());
     }
 
-    // Reconexión automática tras un corte: guarda cuándo fue el primer corte (elapsedRealtime).
-    // Todos los reintentos comparten ese minuto; ver ReconnectPolicy.
-    public static final String EXTRA_AUTO_RECONNECT_AT = "AutoReconnectAt";
-    private static final long AUTO_RECONNECT_SETTLE_MS = 1000;
+    private final AutoReconnect autoReconnect = new AutoReconnect(this);
 
     public static final String CLIPBOARD_IDENTIFIER = "ArtemisStreaming";
 
@@ -412,7 +409,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         clipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
 
         // Start the spinner
-        if (getIntent().hasExtra(EXTRA_AUTO_RECONNECT_AT)) {
+        if (autoReconnect.isReconnection()) {
             spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_reconnecting_title),
                     getResources().getString(R.string.conn_reconnecting_msg), true);
         } else {
@@ -3734,7 +3731,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
         // While reconnecting the ports are known to work, and the test is slow without a network.
-        final boolean reconnecting = ReconnectPolicy.insideWindow(firstDropAt(), SystemClock.elapsedRealtime());
+        final boolean reconnecting = autoReconnect.isInsideWindow();
         // It's pointless too if the user already left, and it would hold up the next connection.
         final int portTestResult = reconnecting || isFinishing() ? MoonBridge.ML_TEST_RESULT_INCONCLUSIVE :
                 MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
@@ -3763,8 +3760,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     displayedFailureDialog = true;
                     LimeLog.severe(stage + " failed: " + errorCode);
 
-                    if (ReconnectPolicy.afterFailedAttempt(firstDropAt(), SystemClock.elapsedRealtime(), errorCode) &&
-                            canRestartStream()) {
+                    if (autoReconnect.shouldRetryAfterFailedAttempt(errorCode, usesExternalDisplay())) {
                         stopConnection();
                         startAutoReconnect();
                         return;
@@ -3775,7 +3771,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         Toast.makeText(Game.this, getResources().getText(R.string.video_decoder_init_failed), Toast.LENGTH_LONG).show();
                     }
 
-                    if (firstDropAt() >= 0 && !ReconnectPolicy.isRefusal(errorCode)) {
+                    if (autoReconnect.gaveUp(errorCode)) {
                         // The automatic reconnection ran out of time: the ports and firewall
                         // worked minutes ago, so don't send the user looking there
                         Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title),
@@ -3862,7 +3858,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                             SystemClock.elapsedRealtime() - streamStartedAtMs : 0;
                     stopConnection();
 
-                    if (shouldAutoReconnect(errorCode, portTestResult, streamedMs)) {
+                    if (autoReconnect.shouldRetryAfterDrop(errorCode, portTestResult, streamedMs, usesExternalDisplay())) {
                         startAutoReconnect();
                         return;
                     }
@@ -3929,44 +3925,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         });
     }
 
-    private boolean shouldAutoReconnect(int errorCode, int portTestResult, long streamedMs) {
-        switch (errorCode) {
-            case MoonBridge.ML_ERROR_GRACEFUL_TERMINATION:
-            case MoonBridge.ML_ERROR_UNEXPECTED_EARLY_TERMINATION:
-            case MoonBridge.ML_ERROR_PROTECTED_CONTENT:
-            case MoonBridge.ML_ERROR_FRAME_CONVERSION:
-                // The host ended the stream or the stream can't work: reconnecting won't help
-                return false;
-        }
-
-        if (portTestResult != MoonBridge.ML_TEST_RESULT_INCONCLUSIVE && portTestResult != 0) {
-            // Blocked ports won't fix themselves
-            return false;
-        }
-
-        return ReconnectPolicy.afterDrop(firstDropAt(), SystemClock.elapsedRealtime(), streamedMs) &&
-                canRestartStream();
-    }
-
-    private long firstDropAt() {
-        return getIntent().getLongExtra(EXTRA_AUTO_RECONNECT_AT, -1);
-    }
-
-    private boolean canRestartStream() {
-        // Keep it simple with external displays and picture-in-picture
-        if (prefConfig.enableFullExDisplay || onExternelDisplay) {
-            return false;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode()) {
-            return false;
-        }
-
-        return !isFinishing();
+    private boolean usesExternalDisplay() {
+        return prefConfig.enableFullExDisplay || onExternelDisplay;
     }
 
     private void startAutoReconnect() {
-        LimeLog.info("Stream dropped, reconnecting automatically");
-
         if (spinner != null) {
             spinner.dismiss();
         }
@@ -3974,61 +3937,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         spinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_reconnecting_title),
                 getResources().getString(R.string.conn_reconnecting_msg), true);
 
-        final long now = SystemClock.elapsedRealtime();
-        final long dropAt = ReconnectPolicy.insideWindow(firstDropAt(), now) ? firstDropAt() : now;
-        final Intent reconnectIntent = new Intent(getIntent());
-        new Thread() {
-            @Override
-            public void run() {
-                long windowStart = dropAt;
-                try {
-                    // Give conn.stop() a moment and wait for the network to come back.
-                    // Time without any network doesn't use up the minute of attempts: a Wi-Fi
-                    // that came back after 70 s used to end in an error 1-2 s before it returned.
-                    sleep(AUTO_RECONNECT_SETTLE_MS);
-                    boolean waited = false;
-                    while (!isNetworkConnected() &&
-                            ReconnectPolicy.keepWaitingForNetwork(dropAt, SystemClock.elapsedRealtime())) {
-                        waited = true;
-                        sleep(250);
-                    }
-                    long back = SystemClock.elapsedRealtime();
-                    if (waited && isNetworkConnected() && !ReconnectPolicy.insideWindow(windowStart, back)) {
-                        LimeLog.info("Network back after the reconnect window, trying again");
-                        windowStart = back;
-                    }
-                } catch (InterruptedException e) {
-                    return;
-                }
-                reconnectIntent.putExtra(EXTRA_AUTO_RECONNECT_AT, windowStart);
-
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (isFinishing()) {
-                            // Cancelled with Back
-                            return;
-                        }
-
-                        // Game is singleTask: finish first so a fresh instance is created
-                        // instead of delivering onNewIntent() to this one
-                        finish();
-                        startActivity(reconnectIntent);
-                        overridePendingTransition(0, 0);
-                    }
-                });
-            }
-        }.start();
-    }
-
-    @SuppressWarnings("deprecation")
-    private boolean isNetworkConnected() {
-        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (cm == null) {
-            return true;
-        }
-        android.net.NetworkInfo info = cm.getActiveNetworkInfo();
-        return info != null && info.isConnected();
+        autoReconnect.start();
     }
 
     @Override
@@ -4071,7 +3980,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     /** First try on this device: a few seconds at the top, away from the toasts (metered network...). */
     private void showFirstTryHint() {
-        if (getIntent().hasExtra(EXTRA_AUTO_RECONNECT_AT)) {
+        if (autoReconnect.isReconnection()) {
             return;
         }
         String hint = com.limelight.lunimbo.stats.SessionStats.announceFirstTry(this);
@@ -4170,7 +4079,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void displayMessage(final String message) {
-        if (!connected && ReconnectPolicy.insideWindow(firstDropAt(), SystemClock.elapsedRealtime())) {
+        if (!connected && autoReconnect.isInsideWindow()) {
             // One toast per failed attempt would cover the "Reconnecting" notice
             LimeLog.warning("While reconnecting: " + message);
             return;
