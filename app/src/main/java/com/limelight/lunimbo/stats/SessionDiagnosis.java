@@ -93,12 +93,17 @@ final class SessionDiagnosis {
         return pauses >= MIN_PAUSES && (long) pauses * SECONDS_PER_PAUSE >= totalSec;
     }
 
+    /** The best stretches against the usual one: above this the PC could clearly do more. */
+    static final float PC_VARIES_RATIO = 1.25f;
+
     /**
-     * The PC falls short, but part of the time it did reach the requested fps: loading, menus or another
-     * window in front of the game look the same as a PC that can't.
+     * The PC falls short, but part of the time it sent clearly more: loading, menus or another window in
+     * front of the game look the same as a PC that can't. The best 10 % of the seconds, not the last ones,
+     * so that leaving through a menu doesn't change the answer.
      */
-    static boolean pcReachesAtTimes(SessionStats.Session s) {
-        return s.flow.sentHighFps >= s.fps * SessionStats.SCREEN_BELOW_FPS;
+    static boolean pcSendsMoreAtTimes(SessionStats.Session s) {
+        return s.flow.sentHighFps >= s.fps * SessionStats.SCREEN_BELOW_FPS ||
+                s.flow.sentFps > 0 && s.flow.sentHighFps >= s.flow.sentFps * PC_VARIES_RATIO;
     }
 
     /**

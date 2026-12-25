@@ -212,9 +212,10 @@ public final class SessionDiagnosisDialog {
                         R.string.diagnosis_network_away : "ethernet".equals(s.network) ?
                         R.string.diagnosis_network_cable : R.string.diagnosis_network_wifi);
             case PC:
-                return c.getString(R.string.diagnosis_pc) + "\n\n" + c.getString(SessionDiagnosis.pcReachesAtTimes(s) ?
-                        R.string.diagnosis_pc_at_times : SessionVerdict.worthTrying60(s) ?
-                        R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps);
+                return c.getString(R.string.diagnosis_pc) + "\n\n" + (SessionDiagnosis.pcSendsMoreAtTimes(s) ?
+                        c.getString(R.string.diagnosis_pc_at_times, Math.min(s.fps, s.flow.sentHighFps)) :
+                        c.getString(SessionVerdict.worthTrying60(s) ?
+                                R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps));
             case SCREEN:
                 return c.getString(R.string.diagnosis_screen, s.flow.receivedFps, shown);
             case DEVICE:
@@ -317,6 +318,11 @@ public final class SessionDiagnosisDialog {
             });
         }
         AlertDialog dialog = b.create();
+        // Seen closing by itself seconds after leaving a stream, with the app and the screen still alive: a
+        // stray touch around it is the likely reason. Back still closes it, and says so in the log as a
+        // warning because the report only carries those.
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.setOnCancelListener(d -> LimeLog.warning("SessionDiagnosis: closed with Back"));
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.setOnDismissListener(d -> {
             if (onClosed != null) {

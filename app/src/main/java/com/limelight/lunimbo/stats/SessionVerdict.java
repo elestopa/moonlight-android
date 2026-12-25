@@ -107,9 +107,13 @@ final class SessionVerdict {
                 s.latencyMs > 0 && s.latencyMs < HIGH_FPS_BAD_MS;
     }
 
-    /** A game that doesn't go over 60 fps: asking for 60 is worth a try, except where more lowers the delay. */
+    /**
+     * A game that doesn't go over 60 fps: asking for 60 is worth a try, except where more lowers the delay.
+     * Not if it goes higher at times: a median of 60 can hide a game that plays at 90 after loading.
+     */
     static boolean worthTrying60(SessionStats.Session s) {
-        return s.fps > 60 && s.flow.sentFps > 0 && s.flow.sentFps <= 62 && !highFpsMayHelpOnTv(s);
+        return s.fps > 60 && s.flow.sentFps > 0 && s.flow.sentFps <= 62 &&
+                !SessionDiagnosis.pcSendsMoreAtTimes(s) && !highFpsMayHelpOnTv(s);
     }
 
     /** HEVC below 1440p: on Realtek TVs it smears colours, so 60 fps alone isn't a good way back. */

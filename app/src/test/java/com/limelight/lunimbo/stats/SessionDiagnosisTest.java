@@ -152,9 +152,30 @@ public class SessionDiagnosisTest {
         // Most of the time at 20: the PC did send that, but it could do more
         s.flow.sentFps = s.flow.recentSentFps = s.flow.receivedFps = s.flow.shownFps = 21;
         assertEquals(Cause.PC, SessionDiagnosis.of(s));
-        assertTrue(SessionDiagnosis.pcReachesAtTimes(s));
-        s.flow.sentHighFps = 30;
-        assertFalse(SessionDiagnosis.pcReachesAtTimes(s));
+        assertTrue(SessionDiagnosis.pcSendsMoreAtTimes(s));
+        s.flow.sentHighFps = 23;
+        assertFalse(SessionDiagnosis.pcSendsMoreAtTimes(s));
+    }
+
+    @Test
+    public void aMedianOf60DoesNotHideAGameThatGoesHigher() {
+        // Loading and slow stretches first, then the game at about 85 with 120 requested
+        SessionStats.Session s = good(240);
+        s.panelLines = 1220;
+        s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 60;
+        s.flow.sentHighFps = 86;
+        s.flow.recentSentFps = 85;
+        assertEquals(Cause.PC, SessionDiagnosis.of(s));
+        assertTrue(SessionDiagnosis.pcSendsMoreAtTimes(s));
+        assertFalse(SessionVerdict.worthTrying60(s));
+        // Really capped at 60, with the odd second above it
+        s.flow.sentHighFps = s.flow.recentSentFps = 61;
+        assertFalse(SessionDiagnosis.pcSendsMoreAtTimes(s));
+        assertTrue(SessionVerdict.worthTrying60(s));
+        // Saved by a version that didn't keep the best stretches
+        s.flow.sentHighFps = -1;
+        assertFalse(SessionDiagnosis.pcSendsMoreAtTimes(s));
+        assertTrue(SessionVerdict.worthTrying60(s));
     }
 
     @Test
