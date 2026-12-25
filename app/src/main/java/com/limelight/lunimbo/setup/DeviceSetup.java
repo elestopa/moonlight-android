@@ -91,12 +91,16 @@ public final class DeviceSetup {
         }
     }
 
-    /** Resolution and frame rate set right now, such as "1080p, 60 fps". */
+    /** Resolution, frame rate and codec set right now, such as "1080p, 60 fps, HEVC (H.265)". */
     static String videoInUse(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        String codec = codecLabel(context, prefs.getString(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING,
+                PreferenceConfiguration.DEFAULT_VIDEO_FORMAT));
         return resolutionLabel(prefs.getString(PreferenceConfiguration.RESOLUTION_PREF_STRING,
                 PreferenceConfiguration.DEFAULT_RESOLUTION)) + ", " +
-                prefs.getString(PreferenceConfiguration.FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS) + " fps";
+                prefs.getString(PreferenceConfiguration.FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS) + " fps" +
+                // "Automatic" says nothing without the name of the setting
+                (codec.equals(context.getString(R.string.device_setup_auto)) ? "" : ", " + codec);
     }
 
     static void show(final Activity activity) {

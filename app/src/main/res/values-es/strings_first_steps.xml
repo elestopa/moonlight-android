@@ -5,7 +5,7 @@
     <string name="first_steps_pc_title">Prepara el PC</string>
     <string name="first_steps_pc">Instala en él Apollo (recomendado) o Sunshine, en la misma red que este aparato. Cuando el PC salga aquí, elígelo y escribe en la página web de Apollo el PIN que verás. ¿No sale? Añádelo con el botón +.</string>
     <string name="first_steps_play_title">Juega sin tocar nada</string>
-    <string name="first_steps_play">Lunimbo ya ha elegido los ajustes para este aparato (%1$s).</string>
+    <string name="first_steps_play">Lunimbo ya ha elegido los ajustes para este aparato%1$s: %2$s.</string>
     <string name="first_steps_result_title">Al salir, lee el mensaje</string>
     <string name="first_steps_result">Juega al menos medio minuto y te digo cómo ha ido. Después, si algo falla, te digo qué es y qué hacer.</string>
     <string name="first_steps_measure_title">¿Va mal, o quieres sacarle más?</string>

@@ -5,7 +5,7 @@
     <string name="first_steps_pc_title">Get your PC ready</string>
     <string name="first_steps_pc">Install Apollo (recommended) or Sunshine on it, on the same network as this device. When the PC shows up here, choose it and type the PIN you see into Apollo\'s web page. Not showing up? Add it with the + button.</string>
     <string name="first_steps_play_title">Play without changing anything</string>
-    <string name="first_steps_play">Lunimbo has already picked the settings for this device (%1$s).</string>
+    <string name="first_steps_play">Lunimbo has already picked the settings for this device%1$s: %2$s.</string>
     <string name="first_steps_result_title">When you leave, read the message</string>
     <string name="first_steps_result">Play for at least half a minute and I\'ll tell you how it went. After that, if something fails, I\'ll tell you what it is and what to do.</string>
     <string name="first_steps_measure_title">Running badly, or want more out of it?</string>

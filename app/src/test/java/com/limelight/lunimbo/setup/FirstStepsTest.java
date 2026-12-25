@@ -79,6 +79,16 @@ public class FirstStepsTest {
     }
 
     @Test
+    public void namesTheDeviceOnlyIfPeopleWouldKnowIt() {
+        assertEquals("POCO X6 Pro", FirstSteps.commonName("POCO X6 Pro", "2311DRK48G"));
+        assertEquals("Pixel 8", FirstSteps.commonName(null, "Pixel 8"));
+        assertEquals("Pixel 8", FirstSteps.commonName("shiba", "Pixel 8"));
+        assertNull(FirstSteps.commonName("Xiaomi 2311DRK48G", "2311DRK48G"));
+        assertNull(FirstSteps.commonName("AFTKA", "AFTKA"));
+        assertNull(FirstSteps.commonName(null, null));
+    }
+
+    @Test
     public void comingFromDianaIsNotNew() {
         installed(1000, 1000);
         assertTrue(FirstSteps.isNewInstall(activity));
@@ -90,12 +100,13 @@ public class FirstStepsTest {
     @Test
     public void saysTheVideoSettingsInUseAndBackFromMoreHelpReturns() {
         PreferenceManager.getDefaultSharedPreferences(activity).edit()
-                .putString("list_resolution", "2560x1440").putString("list_fps", "90").commit();
+                .putString("list_resolution", "2560x1440").putString("list_fps", "90")
+                .putString("video_format", "forceav1").commit();
         FirstSteps.show(activity);
         AlertDialog guide = ShadowAlertDialog.getLatestAlertDialog();
         ScrollView scroll = (ScrollView) shadow(guide).getView();
         String text = ((TextView) scroll.getChildAt(0)).getText().toString();
-        assertTrue(text, text.contains("1440p, 90 fps"));
+        assertTrue(text, text.contains(": 1440p, 90 fps, AV1."));
         assertFalse(text, text.contains("%"));
 
         guide.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
