@@ -30,6 +30,7 @@ public class DeviceAdviceTest {
 
     /** From due to on screen, at 60 and at 120 fps; -1 = the system doesn't say */
     private float toScreen60 = -1, toScreen120 = -1;
+    private float decode120 = 7;
 
     private DeviceAdvice.Advice measure(DeviceAdvice.Device device, float hz, Decoder decoder) {
         return measure(device, fps -> hz, decoder);
@@ -47,7 +48,7 @@ public class DeviceAdviceTest {
             r.sent = 1000;
             r.decoded = Math.round(1000 * out / step.fps);
             r.decodedFps = out;
-            r.avgMs = out < step.fps ? 150 : 7;
+            r.avgMs = out < step.fps ? 150 : step.fps > 90 ? decode120 : 7;
             // As on the Honor: every frame counts as shown, whatever the screen does
             r.shownFps = out;
             r.screenHz = screen.hz(step.fps);
@@ -232,12 +233,59 @@ public class DeviceAdviceTest {
         assertEquals(60, a.fps);
     }
 
+    /** Measured on a Realtek TCL: no time to the screen, nothing lost, 14 ms at 60 and 135 at 120. */
+    @Test
+    public void decodingTimeIsEnoughForANo() {
+        DeviceAdvice.Device tv = realtekTv(2560, 1440, 60);
+        tv.tv = true;
+        tv.decoders = EnumSet.allOf(Codec.class);
+        decode120 = 135;
+        DeviceAdvice.Advice a = measure(tv, 60, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Answer120.MORE_DELAY, a.answer120);
+        assertTrue(a.delayInDecoder);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        // With the codec it plays with, not with another one
+        assertEquals(Codec.HEVC, a.at120.codec);
+        assertEquals(Codec.HEVC, a.at60.codec);
+        // Playable, but clearly worse than at 60
+        decode120 = 40;
+        assertEquals(DeviceAdvice.Answer120.MORE_DELAY, measure(tv, 60, (c, s) -> 240).answer120);
+        // About the same: that doesn't say whether the frames get to the screen sooner
+        decode120 = 9;
+        assertEquals(DeviceAdvice.Answer120.UNKNOWN, measure(tv, 60, (c, s) -> 240).answer120);
+    }
+
+    @Test
+    public void fireTvAsMeasured() {
+        DeviceAdvice.Device tv = fireTv(120);
+        tv.tv = true;
+        toScreen60 = 68;
+        toScreen120 = 35.6f;
+        decode120 = 8.7f;
+        DeviceAdvice.Advice a = measure(tv, 60, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Answer120.LESS_DELAY, a.answer120);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+    }
+
     @Test
     public void slowDecoderIsAskedAt1080p() {
         DeviceAdvice.Advice a = measure(realtekTv(2560, 1440, 60), 60, (c, s) -> 87);
         assertEquals(DeviceAdvice.Answer120.TOO_MUCH, a.answer120);
         assertEquals(Size.P1080, a.at120.size);
         assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+    }
+
+    @Test
+    public void tvThatDecodes120TooLateGoesBackTo60() {
+        // Realtek TCL: every frame at 1080p120, but 135 ms late
+        decode120 = 135;
+        DeviceAdvice.Advice a = measure(realtekTv(1920, 1080, 120), 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertEquals(60, a.fps);
+        // And it isn't recommended either, even if the screen gets to 120 Hz
+        a = measure(device(1920, 1080, 60, Codec.HEVC, 120), 120, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(60, a.goodFps);
     }
 
     @Test

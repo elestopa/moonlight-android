@@ -26,6 +26,16 @@ public class CodecBenchmarkTest {
     }
 
     @Test
+    public void everyFrameButTooLateDoesNotHold() {
+        // Realtek TCL, AV1 at 1080p120: nothing lost, 135 ms
+        CodecBenchmark.Result r = result(CodecBenchmark.Codec.AV1, 135.3f, -1, 1000);
+        assertTrue(r.decodesAll());
+        assertFalse(r.holds());
+        // Slow, but playable
+        assertTrue(result(CodecBenchmark.Codec.H264, 35.4f, -1, 1000).holds());
+    }
+
+    @Test
     public void hevcWinsWhenTheyMeasureTheSame() {
         assertEquals(CodecBenchmark.Codec.HEVC, best(
                 result(CodecBenchmark.Codec.HEVC, 6, 120, 1000),

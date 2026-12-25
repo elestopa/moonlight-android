@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="codec_test_intro">You will see the same video several times, about 10 seconds each: from half a minute to 2 minutes in all. Don\'t touch anything until the result shows.\n\nNothing changes unless you accept it at the end.</string>
+    <string name="codec_test_intro">You will see the same video several times, about 10 seconds each: from half a minute to 2 minutes in all. Don\'t touch anything until the result shows. The video may stutter: it is shown as soon as it is decoded, to measure the time, and that isn\'t how it will look when you play.\n\nNothing changes unless you accept it at the end.</string>
     <string name="codec_test_start">Start</string>
     <string name="codec_test_running">Test %1$d: %2$s, %3$s at %4$d fps</string>
     <string name="codec_test_row_ok">%1$s, %2$s at %3$d fps: keeps up, %4$s ms to decode</string>
+    <string name="codec_test_row_slow">%1$s, %2$s at %3$d fps: doesn\'t keep up, %4$s ms to decode is too much delay to play</string>
     <string name="codec_test_row_short">%1$s, %2$s at %3$d fps: doesn\'t keep up (%4$s fps, %5$s%% lost)</string>
     <string name="codec_test_row_failed">%1$s, %2$s at %3$d fps: the decoder failed</string>
     <string name="codec_test_change_title">Recommended for this device</string>
@@ -38,6 +39,7 @@
     <string name="codec_test_120_less_delay">120 fps on this device? Yes, for less delay. The screen stays at %2$d Hz, so you won\'t see more images, but at %1$s each one arrives sooner: %3$s ms, against %4$s at 60 fps. Use it with \"Prefer lowest latency\" and the game at 120 fps on the PC.</string>
     <string name="codec_test_120_no_gain">120 fps on this device? Not worth it: the screen stays at %1$d Hz.</string>
     <string name="codec_test_120_more_delay">120 fps on this device? No: it can decode them, but at %1$s they take longer to reach the screen, %2$s ms against %3$s at 60 fps. Better 60.</string>
+    <string name="codec_test_120_more_decoding">120 fps on this device? No: in %1$s at %2$s each picture takes %3$s ms to decode, against %4$s at 60 fps. You would have more delay, not less. Better 60.</string>
     <string name="codec_test_120_too_much">120 fps on this device? No: not even at %1$s can it decode them all in time.</string>
     <string name="codec_test_120_unknown">120 fps on this device? It can\'t be told for sure here, because the system doesn\'t give all the data. Play for a while at 120 and Lunimbo tells you when you leave if it does worse.</string>
 </resources>
