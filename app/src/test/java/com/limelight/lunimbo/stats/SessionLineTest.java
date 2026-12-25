@@ -20,6 +20,9 @@ public class SessionLineTest {
         assertTrue(line, line.contains("network round trip 48 ms (highest 120 ms)"));
         assertTrue(line, line.contains("ull=true"));
         assertFalse(line, line.contains("pauses"));
+        assertFalse(line, line.contains("without the wait"));
+        s.toScreen = 0;
+        assertTrue(SessionStats.line(s).contains("0 ms without the wait for the screen (decode"));
         s.flow.pauses = 2;
         s.flow.longestPauseMs = 340;
         line = SessionStats.line(s);

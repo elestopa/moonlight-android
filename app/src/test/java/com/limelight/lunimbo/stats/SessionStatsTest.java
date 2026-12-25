@@ -38,6 +38,25 @@ public class SessionStatsTest {
     }
 
     @Test
+    public void differentMeasuresAreNotCompared() {
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(s("latency", 8, 60));
+        h.add(s("latency", 8, 60));
+        h.add(s("balanced", 40, 60));
+        h.add(s("balanced", 40, 60));
+        assertNotNull(SessionStats.decide(h, "balanced", "latency"));
+        // With and without the wait for the screen
+        for (int i = 0; i < 4; i++) h.get(i).toScreen = i < 2 ? 0 : 1;
+        assertNull(SessionStats.decide(h, "balanced", "latency"));
+        // Aimed at a refresh or not. Older builds left the default empty
+        for (int i = 0; i < 4; i++) h.get(i).toScreen = 0;
+        h.get(2).vsyncPresent = h.get(3).vsyncPresent = "on";
+        assertNull(SessionStats.decide(h, "balanced", "latency"));
+        h.get(2).vsyncPresent = h.get(3).vsyncPresent = "auto";
+        assertNotNull(SessionStats.decide(h, "balanced", "latency"));
+    }
+
+    @Test
     public void noAdviceWhenAlreadyBest() {
         List<SessionStats.Session> h = new ArrayList<>();
         h.add(s("balanced", 105, 60));

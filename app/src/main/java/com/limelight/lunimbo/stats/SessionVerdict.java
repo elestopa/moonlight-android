@@ -71,7 +71,8 @@ final class SessionVerdict {
                 latency.add(s.latencyMs);
             }
         }
-        if (last.fps < 50 || last.fps > 62 || last.displayHz > 62 || latency.size() < SAME_SESSIONS) {
+        // Without the wait for the screen there is no telling whether 120 lowers it
+        if (last.toScreen == 0 || last.fps < 50 || last.fps > 62 || last.displayHz > 62 || latency.size() < SAME_SESSIONS) {
             return false;
         }
         Collections.sort(latency);

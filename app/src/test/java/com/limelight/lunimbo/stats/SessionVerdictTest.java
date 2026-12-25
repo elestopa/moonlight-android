@@ -152,6 +152,9 @@ public class SessionVerdictTest {
     public void offers120OnlyOnASlowFireTv() {
         assertTrue(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 2), true));
+        SessionStats.Session unseen = s("latency", 60, 60, 61);
+        unseen.toScreen = 0;
+        assertFalse(SessionVerdict.worthTrying120(times(unseen, 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 30), 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), false));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 120, 60, 61), 3), true));

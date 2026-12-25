@@ -13,6 +13,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.lunimbo.video.DecoderLoad;
+import com.limelight.lunimbo.video.ScreenTime;
 
 import java.io.DataInputStream;
 import java.io.EOFException;
@@ -378,6 +379,7 @@ final class CodecBenchmark {
         private final Object shownLock = new Object();
         private int shown;
         private long shownSumNs, firstShownNs, lastShownNs;
+        private final ScreenTime screenTime = new ScreenTime();
 
         Session(MediaCodec decoder, byte[][] frames, int fps, Stop stop, HandlerThread callbacks) {
             this.decoder = decoder;
@@ -436,6 +438,9 @@ final class CodecBenchmark {
                             times[count++] = took;
                         }
                     }
+                    synchronized (shownLock) {
+                        screenTime.onRelease(info.presentationTimeUs, now, now);
+                    }
                     decoder.releaseOutputBuffer(index, now);
                 }
             } finally {
@@ -461,7 +466,8 @@ final class CodecBenchmark {
             // The callbacks for the last frames arrive a bit after the frames
             Thread.sleep(100);
             synchronized (shownLock) {
-                if (shown > 1 && lastShownNs > firstShownNs) {
+                // Not if Android only repeats when it was handed each frame
+                if (shown > 1 && lastShownNs > firstShownNs && !screenTime.unknown()) {
                     result.screenMs = shownSumNs / 1e6f / shown;
                     result.shownFps = (shown - 1) * 1e9f / (lastShownNs - firstShownNs);
                 }
@@ -475,6 +481,7 @@ final class CodecBenchmark {
             }
             synchronized (shownLock) {
                 shown++;
+                screenTime.reached(ptsUs, shownNs);
                 shownSumNs += shownNs - due;
                 if (firstShownNs == 0) {
                     firstShownNs = shownNs;
