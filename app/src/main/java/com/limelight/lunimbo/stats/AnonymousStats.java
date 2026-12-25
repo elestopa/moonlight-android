@@ -132,12 +132,12 @@ public final class AnonymousStats {
     static final String TESTER_UNLOCKED_PREF = "stats_tester_unlocked";
 
     /** The tester box is hidden from the public: only shown once unlocked, or if it was already ticked */
-    static boolean isTesterOptionVisible(Context context) {
+    public static boolean isTesterOptionVisible(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         return prefs.getBoolean(TESTER_UNLOCKED_PREF, false) || prefs.getBoolean(TESTER_PREF_STRING, false);
     }
 
-    static void unlockTesterOption(Context context) {
+    public static void unlockTesterOption(Context context) {
         PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(TESTER_UNLOCKED_PREF, true).apply();
     }
 
@@ -323,11 +323,11 @@ public final class AnonymousStats {
     }
 
     /** "" if nothing was tried yet, else "<millis>|<status>". */
-    static String getLastStatus(Context context) {
+    public static String getLastStatus(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context).getString(LAST_STATUS_PREF, "");
     }
 
-    static int queuedCount(Context context) {
+    public static int queuedCount(Context context) {
         try {
             return new JSONArray(PreferenceManager.getDefaultSharedPreferences(context)
                     .getString(QUEUE_PREF, "[]")).length();

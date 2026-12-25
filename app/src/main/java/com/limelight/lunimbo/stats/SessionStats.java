@@ -288,7 +288,7 @@ public final class SessionStats {
     }
 
     /** Settings > "Forget the measurements": drops the history kept on this device. */
-    static void clear(Context context) {
+    public static void clear(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor ed = prefs.edit();
         for (String key : prefs.getAll().keySet()) {
