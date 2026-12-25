@@ -73,6 +73,8 @@ public final class DeviceReport {
     private static final String ASK_LAST_KEY = "ask_last";
     private static final long ASK_EVERY_MS = 14L * 24 * 60 * 60 * 1000;
     private static final long ASK_MIN_SESSION_SEC = 10 * 60;
+    /** After a stream that stuttered, sooner than that: it's when a report explains the most. */
+    private static final long ASK_BAD_EVERY_MS = 7L * 24 * 60 * 60 * 1000;
 
     /** What the receiver accepts as topic (REPORT_FIELDS in stats-server/src/index.js). */
     private static final String[] TOPICS = {"good", "stutter", "latency", "crash", "av", "other"};
@@ -82,7 +84,8 @@ public final class DeviceReport {
                                        int width, int height, float fps, int bitrateKbps,
                                        boolean remote, int avgDecoderMs, int avgEndToEndMs,
                                        float framesLostPercent, long durationSec, String framePacing,
-                                       String network, int rttMs, int rttMaxMs, float rxFps, float shownFps,
+                                       String network, int rttMs, int rttMaxMs, float rttVarMs,
+                                       float displayHz, float displayHzLow, float rxFps, float shownFps,
                                        FrameFlow.Summary flow, String delivery) {
         try {
             JSONObject o = new JSONObject();
@@ -101,9 +104,12 @@ public final class DeviceReport {
             o.put("network", network);
             o.put("rttMs", rttMs);
             o.put("rttMaxMs", rttMaxMs);
+            o.put("rttVarMs", rttVarMs);
+            o.put("displayHz", displayHz);
+            o.put("displayHzLow", displayHzLow);
             o.put("rxFps", rxFps);
             o.put("shownFps", shownFps);
-            o.put("flow", flow.toJson());
+            o.put("flow", flow.toJsonWithTimes());
             o.put("delivery", delivery);
             o.put("appVersion", appVersion());
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -375,16 +381,31 @@ public final class DeviceReport {
             }
             sb.append('\n');
             sb.append("- Network round trip: ")
-                    .append(SessionStats.rttText(last.optInt("rttMs", -1), last.optInt("rttMaxMs", -1))).append('\n');
+                    .append(SessionStats.rttText(last.optInt("rttMs", -1), last.optInt("rttMaxMs", -1),
+                            (float) last.optDouble("rttVarMs", -1))).append('\n');
             if (last.optDouble("rxFps", -1) > 0) {
                 sb.append(String.format(Locale.US, "- Average fps: %.1f received, ", last.optDouble("rxFps")))
                         .append(last.optDouble("shownFps", -1) > 0 ?
                                 String.format(Locale.US, "%.1f shown", last.optDouble("shownFps")) : "shown unknown")
                         .append('\n');
             }
-            String flow = FrameFlow.Summary.fromJson(last.optJSONObject("flow")).text();
+            float hz = (float) last.optDouble("displayHz", -1);
+            if (hz > 0) {
+                sb.append("- Screen during the stream: ")
+                        .append(SessionStats.hzText(hz, (float) last.optDouble("displayHzLow", -1)));
+                if (last.optDouble("shownFps", -1) > hz) {
+                    sb.append(", so fewer frames were visible than Android counts as shown");
+                }
+                sb.append('\n');
+            }
+            FrameFlow.Summary summary = FrameFlow.Summary.fromJson(last.optJSONObject("flow"));
+            String flow = summary.text();
             if (!flow.isEmpty()) {
                 sb.append("- Smoothness: ").append(flow).append('\n');
+            }
+            String pauseTimes = summary.pauseTimes();
+            if (!pauseTimes.isEmpty()) {
+                sb.append("- Longest pauses (device time): ").append(pauseTimes).append('\n');
             }
             String delivery = last.optString("delivery");
             if (!delivery.isEmpty()) {
@@ -490,13 +511,40 @@ public final class DeviceReport {
                 (nowMs < lastAskedMs || nowMs - lastAskedMs >= ASK_EVERY_MS);
     }
 
-    /** Back from a stream: offers to send a report, at most once every two weeks. */
-    public static void maybeAskAfterSession(final Activity activity, long sessionSec) {
+    static boolean shouldAskAfterBad(boolean never, long lastAskedMs, long nowMs) {
+        return !never && (nowMs < lastAskedMs || nowMs - lastAskedMs >= ASK_BAD_EVERY_MS);
+    }
+
+    /**
+     * Back from a stream that stuttered: offers a report about it. Pressing "See and send" only
+     * opens the text; it's sent if the person presses Send there. True if it asked.
+     */
+    public static boolean maybeAskAfterBadSession(final Activity activity) {
+        final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        if (!ReportSender.canUpload() ||
+                !shouldAskAfterBad(prefs.getBoolean(ASK_NEVER_KEY, false), prefs.getLong(ASK_LAST_KEY, 0), now)) {
+            return false;
+        }
+        prefs.edit().putLong(ASK_LAST_KEY, now).apply();
+        TvFocus.style(new AlertDialog.Builder(activity)
+                .setTitle(R.string.report_bad_title)
+                .setMessage(R.string.report_bad_message)
+                .setPositiveButton(R.string.report_bad_yes, (d, w) -> showPreview(activity, "stutter"))
+                .setNegativeButton(R.string.session_advice_later, null)
+                .setNeutralButton(R.string.report_ask_never, (d, w) ->
+                        prefs.edit().putBoolean(ASK_NEVER_KEY, true).apply())
+                .show());
+        return true;
+    }
+
+    /** Back from a stream: offers to send a report, at most once every two weeks. True if it asked. */
+    public static boolean maybeAskAfterSession(final Activity activity, long sessionSec) {
         final SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
         if (!ReportSender.canUpload() ||
                 !shouldAsk(prefs.getBoolean(ASK_NEVER_KEY, false), prefs.getLong(ASK_LAST_KEY, 0), now, sessionSec)) {
-            return;
+            return false;
         }
         prefs.edit().putLong(ASK_LAST_KEY, now).apply();
         TvFocus.style(new AlertDialog.Builder(activity)
@@ -507,6 +555,7 @@ public final class DeviceReport {
                 .setNeutralButton(R.string.session_advice_never, (d, w) ->
                         prefs.edit().putBoolean(ASK_NEVER_KEY, true).apply())
                 .show());
+        return true;
     }
 
     private static void showPreview(final Activity activity, final String topic) {

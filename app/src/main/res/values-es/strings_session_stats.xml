@@ -3,7 +3,7 @@
     <string name="title_session_advice">Sugerir ajustes después de jugar</string>
     <string name="summary_session_advice">Lunimbo guarda en este aparato la latencia y los fps de cada partida y te avisa si otra opción iría claramente más rápida. No se envía nada.</string>
     <string name="title_anonymous_stats">Enviar estadísticas anónimas para mejorar Lunimbo</string>
-    <string name="summary_anonymous_stats">Es opcional, y ayuda mucho: así vemos qué va bien y qué falla en cada modelo. Se envía al acabar cada partida: modelo y chip del aparato, versiones de Android y de Lunimbo, ajustes de vídeo y del decodificador, latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa. Y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato), para contar cuántas instalaciones hay en uso. Nunca el nombre del PC, los juegos ni ningún identificador, y tu IP no se lee ni se guarda.</string>
+    <string name="summary_anonymous_stats">Es opcional, y ayuda mucho: así vemos qué va bien y qué falla en cada modelo. Se envía al acabar cada partida: modelo y chip del aparato, versiones de Android y de Lunimbo, ajustes de vídeo y del decodificador, latencia, fps, fotogramas perdidos, número de parones, duración, si va por wifi, cable o datos y si juegas fuera de casa. Y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato), para contar cuántas instalaciones hay en uso. Nunca el nombre del PC, los juegos ni ningún identificador, y tu IP no se lee ni se guarda.</string>
     <string name="title_stats_tester">Este aparato es de pruebas</string>
     <string name="summary_stats_tester">Para el desarrollo de Lunimbo: sus envíos no cuentan en el resumen público.</string>
     <string name="title_clear_session_stats">Borrar las medidas guardadas</string>
@@ -23,6 +23,16 @@
     <string name="first_try_good">Se vieron unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la red ni el PC).\n\nNo hace falta tocar nada.</string>
     <string name="first_try_slow">Se vieron unos %1$d de %2$d fps, pero con unos %3$d ms de retardo en este aparato.\n\nPara bajarlo, prueba otra opción de Ritmo de fotogramas en Ajustes.</string>
     <string name="first_try_network">La red falla: se perdió un %1$.1f %% de los fotogramas, y eso se nota como tirones.\n\nPrueba wifi de 5 GHz, acercarte al router o el cable. Si sigue igual, baja el bitrate en Ajustes.</string>
+    <string name="first_try_overloaded">Este aparato no puede con %1$d fps: la imagen tardaba unos %2$d ms en verse y se perdían fotogramas. La red va bien.</string>
+    <string name="first_try_overloaded_60">¿Cambio a 60 fps? Puedes volver a cambiarlo en Ajustes.</string>
+    <string name="first_try_overloaded_1440">¿Cambio a 1440p a 60 fps? En las teles con este chip, HEVC a 1080p puede mezclar los colores, y a 1440p se ve limpio con el mismo retardo. Puedes volver a cambiarlo en Ajustes.</string>
+    <string name="first_try_overloaded_lower">Baja la resolución o los fps en Ajustes.</string>
+    <string name="first_try_use_60">Usar 60 fps</string>
+    <string name="first_try_use_1440_60">Usar 1440p a 60 fps</string>
+    <string name="first_try_network_cable">La red falla: se perdió un %1$.1f %% de los fotogramas, y eso se nota como tirones.\n\nYa vas por cable: baja el bitrate en Ajustes. Si sigue igual, prueba otro cable u otro puerto del router, y mira cómo está conectado el PC.</string>
+    <string name="device_behind_fps_msg">Este aparato no puede con %1$d fps\nPrueba con 60 fps</string>
+    <string name="device_behind_msg">Este aparato no da abasto\nBaja la resolución</string>
+    <string name="perf_overlay_devicedrops">Fotogramas perdidos porque este aparato no da abasto: %1$.2f %%</string>
     <string name="first_try_device">Este aparato no llega: del PC llegaban unos %2$d fps y solo se mostraban %1$d.\n\nPrueba a bajar la resolución o los fps en Ajustes.</string>
     <string name="first_try_screen">La pantalla iba a %1$d Hz: del PC llegaban unos %3$d fps y solo se mostraban %2$d.\n\nSube los Hz en los ajustes de pantalla del aparato, si los tiene, o baja los fps en Ajustes.</string>
     <string name="first_try_pauses">Hubo %1$d parones, el más largo de %2$d ms, sin apenas pérdidas en la red.\n\nSuelen venir de cargas del juego, del PC o de un wifi con cortes. Si se repiten, baja la calidad del juego o prueba con cable.</string>
@@ -39,7 +49,15 @@
     <string name="stats_tester_unlocked">Opción de aparato de pruebas visible (más arriba, bajo las estadísticas anónimas)</string>
     <string name="stats_tester_already_unlocked">La opción de aparato de pruebas ya está visible</string>
     <string name="stats_ask_title">¿Me ayudas a mejorar Lunimbo?</string>
-    <string name="stats_ask_message">Solo puedo probarla en mis aparatos. Para saber cómo va en el tuyo necesito datos: modelo, chip, versiones, ajustes y medidas de cada partida, y como mucho un aviso de uso al día. No se envían el nombre de tu PC, tus juegos ni ningún identificador, y tu IP no se lee ni se guarda. Es voluntario: Lunimbo funciona igual si dices que no. Puedes cambiarlo cuando quieras en Ajustes.</string>
+    <string name="stats_ask_message">Lunimbo es gratuita y sin ánimo de lucro, y mejora con la ayuda de quienes la usan. Solo puedo probarla en mis aparatos: para saber cómo va en el tuyo necesito datos: modelo, chip, versiones, ajustes y medidas de cada partida, y como mucho un aviso de uso al día. No se envían el nombre de tu PC, tus juegos ni ningún identificador, y tu IP no se lee ni se guarda. Es voluntario: Lunimbo funciona igual si dices que no. Puedes cambiarlo cuando quieras en Ajustes.</string>
     <string name="stats_ask_yes">Sí, enviar</string>
     <string name="stats_ask_no">No, gracias</string>
+    <string name="session_uneven_title">La red llegaba a golpes</string>
+    <string name="session_uneven">El retardo de la red variaba unos %1$d ms, y con \"%2$s\" cada fotograma se muestra según llega: por eso se notan saltitos.\n\n\"%3$s\" los reparte mejor, a cambio de algo más de retardo.\n\n¿Cambio a \"%3$s\"? Con una red estable puedes volver al otro en Ajustes.</string>
+    <string name="session_tv_fps_title">A %1$d fps esta tele va peor</string>
+    <string name="session_tv_fps">Pediste %1$d fps y la pantalla iba a %2$d Hz. En algunas teles eso baja el retardo, pero en esta los fotogramas se acumulan: tardaban unos %3$d ms en verse.</string>
+    <string name="session_too_big_title">Puedes tener menos retardo</string>
+    <string name="session_too_big">Juegas en %1$s, pero la pantalla de este aparato tiene %3$d líneas: esa nitidez de más apenas se ve, y decodificarla suma retardo.\n\n¿Cambio a %2$s? Puedes volver a cambiarlo en Ajustes.</string>
+    <string name="session_try_120_title">Quizá puedas bajar el retardo</string>
+    <string name="session_try_120">Tus partidas van aquí con unos %1$d ms de retardo. En algunos Fire TV, 1080p a 120 fps lo baja aunque la tele vaya a 60 Hz.\n\n¿Lo mido? Son unos vídeos de prueba, 2 minutos como mucho, y no cambia nada sin tu permiso.</string>
 </resources>

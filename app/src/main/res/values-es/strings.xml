@@ -741,4 +741,6 @@
     <string name="stats_last_ok">enviada</string>
     <string name="stats_last_skipped">no cuenta (menos de 1 minuto o sin retardo medido)</string>
     <string name="stats_last_failed">no enviada (%1$s)</string>
+    <string name="perf_overlay_displayed_hz">En pantalla: %1$.1f FPS (a %2$.0f Hz) · llegada a pantalla: %3$.1f ms</string>
+    <string name="fps_above_tv_rate">Tu tele va a %1$d Hz: con más fps el retardo puede subir mucho. Si lo notas, vuelve a 60.</string>
 </resources>

@@ -6,6 +6,37 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Avisos al salir de una partida
+- **Si la red llega a golpes** y juegas con *Menor latencia*, Lunimbo te propone *Equilibrado*, que reparte mejor los fotogramas. Tú decides y se cambia con un toque.
+- **Si tu tele va peor a 120 fps que a 60,** te lo dice con el retardo medido y te ofrece volver a 60. También avisa al elegir en Ajustes más fps que los Hz de la tele.
+- **Si el aparato no puede con los fps elegidos,** ya no culpa a la red, tampoco en la primera prueba ni durante la partida: lo dice y te ofrece volver a 60 fps (en las teles Realtek, a 1440p). Y no te aconseja el cable si ya vas por cable.
+- **Medir este aparato** ya no da por buenos unos fps si cada imagen tarda demasiado en decodificarse, aunque no se pierda ninguna.
+- **Si juegas en 4K en un móvil con menos resolución,** te propone la que basta para tu pantalla, con menos retardo.
+- **Fire TV:** *Medir este aparato* también prueba 1080p a 120 fps si juegas en 4K, y Lunimbo te lo ofrece una vez si tus partidas van con bastante retardo.
+- **Si la partida ha tenido tirones,** te ofrece enviar un informe para poder arreglarlo. Ves todo antes de enviarlo, nunca se envía solo y puedes decirle que no vuelva a preguntar.
+- **Sin insistir:** sale un aviso al día como mucho, aparte del resultado de la primera prueba.
+
+### Estadísticas e informes
+- **Hz reales:** se miden durante la partida, no solo al salir. Las estadísticas en pantalla ya no dicen 120 fps si la pantalla va a 60 Hz.
+- **Informes:** llevan la hora y la duración de los parones más largos de la última partida, y cuánto variaba la red.
+- **Duración de las partidas:** tras un corte, el tiempo con el error en pantalla ya no cuenta como jugado.
+- **Privacidad del informe:** ahora también se quitan la dirección, el usuario y la clave para encender el PC por Internet.
+- **Estadísticas anónimas:** si las tienes activadas, ahora también cuentan cuántos parones hubo en cada partida, para saber en qué modelos pasa. Solo el número, no a qué hora.
+
+### Red y conexión
+- **Imagen congelada tras un fallo de red:** en algunos aparatos, unos paquetes desordenados podían dejar la imagen parada 1 o 2 segundos. Ahora el vídeo se recupera antes. El arreglo viene de Moonlight.
+- **Cortes de partida:** un paquete de red que no era de tu PC ya no puede cortarla.
+- **Cierres al salir pronto:** arreglados posibles cierres al salir justo mientras conecta o al pasar a ventana flotante.
+
+### Ajustes
+- **Importar la distribución del teclado o las teclas especiales** en una tele sin selector de archivos podía cerrar la app. Ahora te dice en qué carpeta poner el archivo.
+- **Exportar e importar ajustes:** el historial de partidas y lo medido en un aparato ya no se copian a otro. Si el archivo está dañado, no se cambia nada.
+- **Datos móviles:** el bitrate para redes limitadas ya no puede subir el que hayas puesto a un juego.
+- **Actualizador:** si no se puede consultar GitHub, ya no dice que estás al día.
+- **Mando por USB con el controlador propio:** al soltar la combinación para salir ya no se abre el menú de atajos ni las estadísticas.
+
+## Lunimbo 300 (25 de diciembre de 2026)
+
 ### Recomendar ajustes
 - **Mide tu aparato y te dice qué le va mejor:** entra en *Ajustes → Recomendar ajustes → Medir este aparato*. Reproduce un vídeo de prueba, sin usar el PC, y te propone resolución, fps y códec. Tarda entre medio minuto y 2 minutos.
 - **Comprueba si la pantalla llega de verdad a esos fps.** Si se queda en menos Hz de los que anuncia, te lo dice y mira si va bien a 90 fps antes de bajarte a 60.

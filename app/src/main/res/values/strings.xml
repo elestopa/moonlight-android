@@ -793,5 +793,7 @@
     <string name="stats_last_ok">sent</string>
     <string name="stats_last_skipped">not counted (shorter than 1 minute or no latency measured)</string>
     <string name="stats_last_failed">not sent (%1$s)</string>
+    <string name="perf_overlay_displayed_hz">On screen: %1$.1f FPS (at %2$.0f Hz) · arrival to screen: %3$.1f ms</string>
+    <string name="fps_above_tv_rate">Your TV runs at %1$d Hz: more fps can add a lot of delay. If you notice it, go back to 60.</string>
 </resources>
 

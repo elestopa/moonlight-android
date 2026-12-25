@@ -4,7 +4,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
+// Robolectric only for org.json, which the plain unit tests don't have
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {33}, application = android.app.Application.class)
 public class FrameFlowTest {
     // 48 Mbps at 120 fps: 50,000 bytes per frame, moving from 10,000
     private final FrameFlow flow = new FrameFlow(48000, 120);
@@ -70,6 +76,24 @@ public class FrameFlowTest {
         assertEquals(1, s.pausesWithLoss);
         assertEquals(330, s.longestPauseMs);
         assertTrue(s.text(), s.text().contains("PC sent 100 fps (median; 100 in the best 10%, 50 in the last 30 s), received 50 in the worst 10% and 20 in the worst second"));
+    }
+
+    @Test
+    public void keepsTheTimeOfTheLongestPauses() throws Exception {
+        for (int i = 0; i < 12; i++) {
+            now += 8;
+            flow.onFrame(0, now);
+            now += 100 + i * 10;
+            flow.onFrame(i == 11 ? 2 : 0, now);
+        }
+        FrameFlow.Summary s = flow.summary();
+        assertEquals(12, s.pauses);
+        assertEquals(FrameFlow.PAUSES_KEPT, s.longestPauses.size());
+        assertEquals(140, s.longestPauses.get(0).ms);
+        // The history doesn't keep them; the report of the last stream does
+        assertEquals("", FrameFlow.Summary.fromJson(s.toJson()).pauseTimes());
+        String times = FrameFlow.Summary.fromJson(s.toJsonWithTimes()).pauseTimes();
+        assertTrue(times, times.matches("\\d\\d:\\d\\d:\\d\\d 140 ms, .*, \\d\\d:\\d\\d:\\d\\d 210 ms \\(lost frames\\)"));
     }
 
     @Test

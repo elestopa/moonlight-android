@@ -251,6 +251,8 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                 rows.append(getString(R.string.codec_test_row_failed, r.codec.label, r.size.label, r.fps));
             } else if (r.holds()) {
                 rows.append(getString(R.string.codec_test_row_ok, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
+            } else if (r.decodesAll()) {
+                rows.append(getString(R.string.codec_test_row_slow, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
             } else {
                 rows.append(getString(R.string.codec_test_row_short, r.codec.label, r.size.label, r.fps,
                         r.decodedFps > 0 ? number(r.decodedFps) : "?", number(r.lostPercent())));
@@ -299,6 +301,9 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             }
             if (advice.extra120) {
                 text.add(getString(R.string.codec_test_extra_120_info));
+                if (Math.min(config.width, config.height) > 1080) {
+                    text.add(getString(R.string.codec_test_extra_120_lower));
+                }
             }
             text.add(getString(R.string.codec_test_explain));
         }
@@ -431,10 +436,10 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
      * Writes the values in the normal settings and, where the active profile has its own (they win
      * over the normal ones), in the profile too. An automatic bitrate keeps being automatic.
      */
-    private static void apply(Context context, Map<String, Object> values) {
+    public static void apply(Context context, Map<String, ?> values) {
         boolean keepBitrate = bitrateIsManual(context);
         SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(context).edit();
-        for (Map.Entry<String, Object> e : values.entrySet()) {
+        for (Map.Entry<String, ?> e : values.entrySet()) {
             if (PreferenceConfiguration.FRAME_PACING_PREF_STRING.equals(e.getKey())) {
                 PreferenceConfiguration.putFramePacing(ed, (String) e.getValue());
             } else if (e.getValue() instanceof Boolean) {
@@ -453,7 +458,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         SettingsProfile active = pm.getActive();
         if (active != null && active.getOptions() != null) {
             Map<String, Object> options = new LinkedHashMap<>(active.getOptions());
-            for (Map.Entry<String, Object> e : values.entrySet()) {
+            for (Map.Entry<String, ?> e : values.entrySet()) {
                 if (options.containsKey(e.getKey())) {
                     options.put(e.getKey(), e.getValue());
                 }

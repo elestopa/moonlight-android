@@ -6,6 +6,37 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Notices when you leave a session
+- **If the network is uneven** and you play with *Lowest latency*, Lunimbo suggests *Balanced*, which spaces the frames out better. You decide, and it changes with one press.
+- **If your TV does worse at 120 fps than at 60,** it tells you the measured delay and offers to go back to 60. It also warns you when you choose more fps in Settings than the TV's Hz.
+- **If the device can't keep up with the chosen fps,** it no longer blames the network, not in the first try or during the session either: it says so and offers to go back to 60 fps (at 1440p on Realtek TVs). And it doesn't suggest a cable if you are already on one.
+- **Measure this device** no longer calls a frame rate good if each picture takes too long to decode, even if none is lost.
+- **If you play at 4K on a phone with a lower resolution,** it suggests the one that is enough for your screen, with less delay.
+- **Fire TV:** *Measure this device* also tries 1080p at 120 fps if you play at 4K, and Lunimbo offers it once if your sessions have a fair amount of delay.
+- **If the session stuttered,** it offers to send a report so it can be fixed. You see everything before sending it, it is never sent on its own, and you can tell it not to ask again.
+- **No nagging:** one notice a day at most, besides the result of the first try.
+
+### Stats and reports
+- **Real Hz:** measured during the session, not only when leaving. The on-screen stats no longer say 120 fps if the screen runs at 60 Hz.
+- **Reports:** they hold the time and length of the longest pauses in the last session, and how much the network varied.
+- **Session length:** after a drop, the time with the error on screen no longer counts as played.
+- **Privacy of the report:** the address, user and password used to wake the PC over the Internet are now removed too.
+- **Anonymous stats:** if you have them on, they now also count how many pauses each session had, to know which models it happens on. Only the number, not the time.
+
+### Network and connection
+- **Frozen picture after a network hiccup:** on some devices, a few packets out of order could freeze the picture for 1 or 2 seconds. The video now recovers sooner. The fix comes from Moonlight.
+- **Sessions cut off:** a network packet that did not come from your PC can no longer end the session.
+- **Leaving early:** fixed possible crashes when leaving while it is still connecting or when switching to a floating window.
+
+### Settings
+- **Importing the keyboard layout or the special keys** on a TV with no file picker could close the app. It now tells you which folder to put the file in.
+- **Exporting and importing settings:** the session history and what was measured on one device are no longer copied to another. If the file is damaged, nothing changes.
+- **Mobile data:** the bitrate for metered networks can no longer raise the one you set for a game.
+- **Updater:** if GitHub can't be reached properly, it no longer says you are up to date.
+- **USB controller with the app's own driver:** letting go of the quit combination no longer opens the shortcuts menu or the stats.
+
+## Lunimbo 300 (December 25, 2026)
+
 ### Recommend settings
 - **It measures your device and tells you what suits it best:** go to *Settings → Recommend settings → Measure this device*. It plays a test video, without using the PC, and suggests a resolution, frame rate and codec. It takes between half a minute and 2 minutes.
 - **It checks whether the screen really reaches that frame rate.** If it stays at fewer Hz than it claims, it tells you, and it tries 90 fps before suggesting 60.

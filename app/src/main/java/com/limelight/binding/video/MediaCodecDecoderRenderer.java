@@ -16,8 +16,11 @@ import org.jcodec.codecs.h264.io.model.VUIParameters;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.video.DeliveryStats;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.RttVariation;
+import com.limelight.lunimbo.video.ScreenHz;
 import com.limelight.lunimbo.video.ShownFps;
 import com.limelight.lunimbo.video.VsyncPresentPolicy;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
@@ -513,6 +516,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int logFrames, logRelCount, logReleased, logAppDrops, logReceived;
     private long logArrivalSumNs, logReleaseSumNs, logStartNs;
     private volatile float lastDisplayedFps = -1f, lastArrivalToDisplayMs = -1f;
+    /** In the last second the decoder was behind on a steady network: what looks lost is this device's. */
+    private volatile boolean fallingBehind;
     private long dispWindowStartNs;
     // The overlay's "shown" fps. Guarded by displayStatsLock
     private final ShownFps shownFps = new ShownFps();
@@ -527,6 +532,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // Network round trip, sampled about once a second on the video thread
     private volatile long sessRttSumMs;
     private volatile int sessRttSamples, sessRttMaxMs;
+    // Guarded by itself
+    private final RttVariation sessRttVariation = new RttVariation();
+    // Real refresh rate of the screen during the stream
+    private final ScreenHz screenHz = new ScreenHz();
     // Per-second histograms (1 fps bins) of the frames received and shown, whole stream. The
     // session averages above include menus and still scenes, where the PC sends little; the 90th
     // percentile of the one-second windows says what the PC and the screen really reach while the
@@ -2416,12 +2425,14 @@ if (preferLowerDelays) {
         logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();
+        screenHz.start();
     }
 
     // !!! May be called even if setup()/start() fails !!!
     public void prepareForStop() {
         // Let the decoding code know to ignore codec exceptions now
         stopping = true;
+        screenHz.stop();
 
         // Halt the rendering thread
         if (rendererThread != null) {
@@ -2700,7 +2711,7 @@ if (preferLowerDelays) {
             sb.append(context.getString(R.string.perf_overlay_decoder, decoder)).append('\n');
             sb.append(context.getString(R.string.perf_overlay_incomingfps, fps.receivedFps)).append('\n');
             sb.append(context.getString(R.string.perf_overlay_renderingfps, fps.renderedFps)).append('\n');
-            sb.append(context.getString(R.string.perf_overlay_netdrops,
+            sb.append(context.getString(fallingBehind ? R.string.perf_overlay_devicedrops : R.string.perf_overlay_netdrops,
                     (float)lastTwo.framesLost / lastTwo.totalFrames * 100)).append('\n');
             if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
                 long netData=TrafficStatsHelper.getPackageRxBytes(Process.myUid())+TrafficStatsHelper.getPackageTxBytes(Process.myUid());
@@ -2725,8 +2736,12 @@ if (preferLowerDelays) {
             }
             sb.append(context.getString(R.string.perf_overlay_dectime, decodeTimeMs));
             if (displayedFps >= 0) {
-                sb.append('\n').append(context.getString(R.string.perf_overlay_displayed,
-                        displayedFps, Math.max(0f, arrivalToDisplayMs)));
+                float hz = screenHz.current();
+                sb.append('\n').append(hz > 0 ?
+                        context.getString(R.string.perf_overlay_displayed_hz,
+                                ScreenHz.visibleFps(displayedFps, hz), hz, Math.max(0f, arrivalToDisplayMs)) :
+                        context.getString(R.string.perf_overlay_displayed,
+                                displayedFps, Math.max(0f, arrivalToDisplayMs)));
             }
         }
         String fullLog = sb.toString();
@@ -2791,10 +2806,18 @@ if (preferLowerDelays) {
                 int rttMs = (int) (rttInfo >> 32);
                 sessRttSumMs += rttMs;
                 sessRttMaxMs = Math.max(sessRttMaxMs, rttMs);
+                synchronized (sessRttVariation) {
+                    sessRttVariation.add((int) rttInfo);
+                }
                 sessRttSamples++;
             }
             // Before the overlay reads it, so its "shown" fps cover the same seconds as the other lines
             flipDisplayStatsWindow();
+            if (activeWindowVideoStats.totalFramesReceived > 0) {
+                float decodeMs = (float) activeWindowVideoStats.decoderTimeMs / activeWindowVideoStats.totalFramesReceived;
+                fallingBehind = DecoderLoad.fallingBehind(Math.max(decodeMs, lastArrivalToDisplayMs), refreshRate,
+                        rttInfo != -1 ? (int) rttInfo : -1);
+            }
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
                 // Only copy the numbers here: this is the video thread. Text formatting, the
                 // traffic counters and the overlay update run on a low-priority thread.
@@ -3203,6 +3226,23 @@ if (preferLowerDelays) {
         return sessRttSamples > 0 ? sessRttMaxMs : -1;
     }
 
+    /** Usual variation of that round trip; -1 if unknown. A few bad seconds don't change it. */
+    public float getSessionRttVarMs() {
+        synchronized (sessRttVariation) {
+            return sessRttVariation.usualMs();
+        }
+    }
+
+    /** Refresh rate the screen had for most of the stream; -1 if it was too short to measure. */
+    public float getSessionScreenHz() {
+        return screenHz.usual();
+    }
+
+    /** The lowest refresh rate the screen went down to; -1 if unknown. */
+    public float getSessionLowestScreenHz() {
+        return screenHz.lowest();
+    }
+
     /** 90th percentile of the per-second received fps while video flows; -1 if too few windows. */
     public float getSessionPeakReceivedFps() {
         synchronized (displayStatsLock) {
@@ -3227,6 +3267,11 @@ if (preferLowerDelays) {
         synchronized (displayStatsLock) {
             return delivery.text();
         }
+    }
+
+    /** This device can't keep up with the video and the network is fine. */
+    public boolean isFallingBehind() {
+        return fallingBehind;
     }
 
     public float getFramesLostPercent() {

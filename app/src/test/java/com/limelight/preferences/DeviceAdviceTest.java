@@ -28,6 +28,8 @@ public class DeviceAdviceTest {
         float hz(int fps);
     }
 
+    private float decode120 = 7;
+
     private DeviceAdvice.Advice measure(DeviceAdvice.Device device, float hz, Decoder decoder) {
         return measure(device, fps -> hz, decoder);
     }
@@ -44,7 +46,7 @@ public class DeviceAdviceTest {
             r.sent = 1000;
             r.decoded = Math.round(1000 * out / step.fps);
             r.decodedFps = out;
-            r.avgMs = out < step.fps ? 150 : 7;
+            r.avgMs = out < step.fps ? 150 : step.fps > 90 ? decode120 : 7;
             // As on the Honor: every frame counts as shown, whatever the screen does
             r.shownFps = out;
             r.screenHz = screen.hz(step.fps);
@@ -169,6 +171,33 @@ public class DeviceAdviceTest {
             assertTrue(r.codec != Codec.AV1);
         }
         assertFalse(measure(fireTv(60), 60, (c, s) -> 100).extra120);
+    }
+
+    @Test
+    public void fireTvAt4kIsOffered1080p120Too() {
+        DeviceAdvice.Device tv = fireTv(60);
+        tv.width = 3840;
+        tv.height = 2160;
+        DeviceAdvice.Advice a = measure(tv, 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertTrue(a.extra120);
+        // 4K60 is too much for it: 1080p60 is the recommendation and 120 still the extra
+        a = measure(tv, 60, (c, s) -> s == Size.P1080 ? 130 : 40);
+        assertTrue(a.lower1080);
+        assertTrue(a.extra120);
+    }
+
+    @Test
+    public void tvThatDecodes120TooLateGoesBackTo60() {
+        // Realtek TCL: every frame at 1080p120, but 135 ms late
+        decode120 = 135;
+        DeviceAdvice.Advice a = measure(realtekTv(1920, 1080, 120), 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertEquals(60, a.fps);
+        // And it isn't recommended either, even if the screen gets to 120 Hz
+        a = measure(device(1920, 1080, 60, Codec.HEVC, 120), 120, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(60, a.goodFps);
     }
 
     @Test

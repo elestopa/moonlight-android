@@ -4,6 +4,7 @@
     <string name="codec_test_start">Empezar</string>
     <string name="codec_test_running">Prueba %1$d: %2$s, %3$s a %4$d fps</string>
     <string name="codec_test_row_ok">%1$s, %2$s a %3$d fps: aguanta, tarda %4$s ms en decodificar</string>
+    <string name="codec_test_row_slow">%1$s, %2$s a %3$d fps: no aguanta, tarda %4$s ms en decodificar y es demasiado retardo para jugar</string>
     <string name="codec_test_row_short">%1$s, %2$s a %3$d fps: no aguanta (%4$s fps, %5$s %% perdidos)</string>
     <string name="codec_test_row_failed">%1$s, %2$s a %3$d fps: el decodificador ha fallado</string>
     <string name="codec_test_change_title">Recomendado para este aparato</string>
@@ -33,4 +34,5 @@
     <string name="codec_test_use">Usar estos</string>
     <string name="codec_test_keep">Dejarlo como está</string>
     <string name="codec_test_applied">Ajustes cambiados</string>
+    <string name="codec_test_extra_120_lower">Ese cambio baja la resolución a 1080p: menos nitidez a cambio de menos retardo.</string>
 </resources>

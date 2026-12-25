@@ -23,6 +23,18 @@ def num(v, fmt="{:.0f}"):
     return "-" if v is None else fmt.format(v)
 
 
+def safe(v):
+    """Models and chips are whatever a sender wrote: shown as plain text, never as links or HTML."""
+    if isinstance(v, str):
+        v = " ".join(v.split())
+        return "".join("&#%d;" % ord(c) if c in "&<>|[]()!`*_\\:@." else c for c in v)
+    if isinstance(v, list):
+        return [safe(x) for x in v]
+    if isinstance(v, dict):
+        return {k: safe(x) for k, x in v.items()}
+    return v
+
+
 def active(out, a):
     """Active installs: only totals, from the once-a-day ping of installs with the box ticked."""
     out.append("## Instalaciones activas")
@@ -71,9 +83,27 @@ def group_table(out, title, groups):
         )
 
 
+def split_table(out, title, label, value, groups):
+    """The same sessions split by one more thing (version, or home and away)."""
+    out.append("")
+    out.append(title)
+    out.append("")
+    out.append(f"| Modelo | Vídeo | Códec | Ritmo | Estad. en pantalla | {label} | Partidas | Latencia "
+               "| FPS del PC | FPS mostrados | Perdidos | Parones cada 10 min |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for g in groups:
+        out.append(
+            f"| {g['model']} | {g['resolution']}@{g['fps']} | {g['codec']} "
+            f"| {PACING.get(g['frame_pacing'], g['frame_pacing'])} | {'sí' if g['perf_overlay'] else 'no'} "
+            f"| {value(g)} | {g['sessions']} | {num(g['latency_ms'])} ms | {num(g.get('rx_fps'), '{:.1f}')} "
+            f"| {num(g['shown_fps'], '{:.1f}')} | {num(g['lost_pct'], '{:.2f}')} % "
+            f"| {num(g.get('pauses_10_min'), '{:.1f}')} |"
+        )
+
+
 def main(src, dst):
     with open(src, encoding="utf-8") as f:
-        data = json.load(f)
+        data = safe(json.load(f))
     groups = data.get("groups", [])
 
     # Best pacing per model + video settings + network: the lowest average latency
@@ -139,6 +169,11 @@ def main(src, dst):
     if overlay:
         out.append("")
         group_table(out, "## Con las estadísticas en pantalla (suman algo de latencia)", overlay)
+    if data.get("by_version"):
+        split_table(out, "## Por versión", "Versión", lambda g: g["app_build"], data["by_version"])
+    if data.get("by_remote"):
+        split_table(out, "## En casa y fuera", "Dónde", lambda g: "fuera" if g["remote"] else "en casa",
+                    data["by_remote"])
     out.append("")
     with open(dst, "w", encoding="utf-8") as f:
         f.write("\n".join(out))

@@ -1,0 +1,145 @@
+package com.limelight.lunimbo.stats;
+
+import com.limelight.lunimbo.video.DecoderLoad;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * What the numbers of a finished stream say about it, for the messages in {@link SessionNotices}.
+ * No Android calls, so it can be unit tested.
+ */
+final class SessionVerdict {
+    private SessionVerdict() {}
+
+    /**
+     * The network delay moves enough for frames to arrive in bunches. "Lowest latency" shows them as they
+     * come, so they look like stutter. Measured on a
+     * Poco X6 Pro at 120 fps: smooth with 0 ms (home Wi-Fi), stutter with 6-7 ms (mobile data)
+     * and with 59 ms (someone else's Wi-Fi); there Balanced looked smoother.
+     */
+    static boolean networkUneven(SessionStats.Session s) {
+        return DecoderLoad.networkUneven(s.rttVarMs, s.fps);
+    }
+
+    /** Lowest latency on an uneven network. With real loss, or with LFR (it sets the pacing), it wouldn't help. */
+    static boolean balancedWouldHelp(SessionStats.Session s) {
+        return "latency".equals(s.pacing) && !s.lfr && moved(s) && networkUneven(s) &&
+                s.lostPercent <= SessionStats.PC_FPS_MAX_LOST;
+    }
+
+    /** This device can't keep up, and the frames that count as lost are its own ({@link DecoderLoad}). */
+    static boolean deviceOverloaded(SessionStats.Session s) {
+        return moved(s) && DecoderLoad.fallingBehind(Math.max(s.latencyMs, s.decodeMs), s.fps, s.rttVarMs);
+    }
+
+    /** Arrival to screen from which more fps than the TV shows is clearly doing harm. */
+    static final float HIGH_FPS_BAD_MS = 100;
+
+    /**
+     * More fps than the TV can show. On a Fire TV Stick 4K Max it lowers the delay (34 ms at 120,
+     * about 60 at 60) and on a Realtek TCL it piles frames up (230 ms at 120, 66 at 60), so only
+     * the delay measured on this one tells.
+     */
+    static boolean highFpsHurts(SessionStats.Session s, boolean tv) {
+        return tv && s.fps >= 90 && s.displayHz >= 48 && s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
+                moved(s) && s.latencyMs >= HIGH_FPS_BAD_MS &&
+                (s.lostPercent <= SessionStats.PC_FPS_MAX_LOST || deviceOverloaded(s));
+    }
+
+    /** HEVC below 1440p: on Realtek TVs it smears colours, so 60 fps alone isn't a good way back. */
+    static boolean hevcBelow1440(SessionStats.Session s) {
+        int[] size = parse(s.resolution);
+        return s.codec.toUpperCase(Locale.ROOT).contains("HEVC") && size != null && Math.min(size[0], size[1]) < 1440;
+    }
+
+    static final int SAME_SESSIONS = 3;
+    /** Below this there is little to win. */
+    static final float WORTH_TRYING_120_MS = 45;
+
+    /** Fire TV at 60 fps with a delay that 1080p at 120 could lower. The test decides, not this. */
+    static boolean worthTrying120(List<SessionStats.Session> history, boolean fireTv) {
+        if (!fireTv || history.isEmpty()) {
+            return false;
+        }
+        SessionStats.Session last = history.get(history.size() - 1);
+        List<Float> latency = new ArrayList<>();
+        for (SessionStats.Session s : history) {
+            if (s.sameContext(last) && s.pacing.equals(last.pacing) && s.latencyMs > 0) {
+                latency.add(s.latencyMs);
+            }
+        }
+        if (last.fps < 50 || last.fps > 62 || last.displayHz > 62 || latency.size() < SAME_SESSIONS) {
+            return false;
+        }
+        Collections.sort(latency);
+        return latency.get(latency.size() / 2) >= WORTH_TRYING_120_MS;
+    }
+
+    /**
+     * 4K on a phone or tablet whose screen has far fewer lines: the 16:9 resolution that still
+     * covers all of them, or null. On a Poco X6 Pro (2712x1220) 4K took 26 ms and the screen's
+     * own resolution about 16.
+     */
+    static String enoughResolution(List<SessionStats.Session> history) {
+        if (history.isEmpty()) {
+            return null;
+        }
+        SessionStats.Session last = history.get(history.size() - 1);
+        int[] size = parse(last.resolution);
+        if (size == null || Math.min(size[0], size[1]) < 2160 || last.panelLines <= 0) {
+            return null;
+        }
+        int same = 0;
+        for (SessionStats.Session s : history) {
+            // Not on an external screen, where panelLines is unknown
+            if (s.resolution.equals(last.resolution) && s.panelLines == last.panelLines) {
+                same++;
+            }
+        }
+        if (same < SAME_SESSIONS) {
+            return null;
+        }
+        return last.panelLines <= 1080 ? "1920x1080" : last.panelLines <= 1440 ? "2560x1440" : null;
+    }
+
+    private static int[] parse(String resolution) {
+        try {
+            String[] p = resolution.split("x");
+            return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1])};
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** A pause every this many seconds, or more often, is a bad session and not one loading screen. */
+    static final int SECONDS_PER_PAUSE = 120;
+
+    /**
+     * Stutter that nobody would call normal and that a report helps to explain. Not when the PC
+     * sends few frames (it has its own notice) or when only the delay is high.
+     */
+    static boolean wentBadly(SessionStats.Session s) {
+        if (!moved(s)) {
+            return false;
+        }
+        boolean pauses = s.flow.pauses >= SessionStats.FIRST_TRY_PAUSES &&
+                (long) s.flow.pauses * SECONDS_PER_PAUSE >= s.flow.totalSec;
+        return pauses || s.lostPercent > SessionStats.PC_FPS_MAX_LOST ||
+                SessionStats.firstTry(s) == SessionStats.FirstTry.DEVICE;
+    }
+
+    /** Enough moving picture to say anything. */
+    private static boolean moved(SessionStats.Session s) {
+        return s.flow.movingSec >= SessionStats.PC_FPS_MIN_MOVING_SEC;
+    }
+
+    /** One message a day at most, besides the answer to the first try. */
+    static final long QUIET_MS = 20L * 60 * 60 * 1000;
+
+    static boolean quietOver(long lastMs, long nowMs) {
+        return nowMs < lastMs || nowMs - lastMs >= QUIET_MS;
+    }
+}

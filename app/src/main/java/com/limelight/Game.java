@@ -270,6 +270,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private boolean startedOnMeteredNetwork;
     // Session quality, used to adapt the Internet bitrate cap for the next session
     private long streamStartedAtMs = 0;
+    // When it stopped. A drop leaves the error dialog on screen for as long as the user likes
+    private long streamEndedAtMs = 0;
 
     public static final String EXTRA_HOST = "Host";
     public static final String EXTRA_PORT = "Port";
@@ -438,8 +440,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // On a metered network (mobile data, hotspot) the metered bitrate replaces the normal one,
         // at home or away. Otherwise the same bitrate is used at home and over the Internet.
         if (startedOnMeteredNetwork) {
-            prefConfig.bitrate = prefConfig.meteredBitrate > 0 ? prefConfig.meteredBitrate :
-                    Math.max(500, prefConfig.bitrate / 4);
+            prefConfig.bitrate = com.limelight.lunimbo.session.GameProfiles.meteredBitrate(
+                    prefConfig.bitrate, prefConfig.meteredBitrate, gameProfile);
             LimeLog.info("Metered network: bitrate " + prefConfig.bitrate + " kbps");
         }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
@@ -1244,7 +1246,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 notificationOverlayView.setVisibility(View.GONE);
 
                 // Disable sensors while in PiP mode
-                controllerHandler.disableSensors();
+                if (controllerHandler != null) {
+                    controllerHandler.disableSensors();
+                }
 
                 // Update GameManager state to indicate we're in PiP (still gaming, but interruptible)
                 UiHelper.notifyStreamEnteringPiP(this);
@@ -1281,7 +1285,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 notificationOverlayView.setVisibility(requestedNotificationOverlayVisibility);
 
                 // Enable sensors again after exiting PiP
-                controllerHandler.enableSensors();
+                if (controllerHandler != null) {
+                    controllerHandler.enableSensors();
+                }
 
                 // Update GameManager state to indicate we're out of PiP (gaming, non-interruptible)
                 UiHelper.notifyStreamExitingPiP(this);
@@ -1349,14 +1355,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     public void updatePipAutoEnter() {
-        if (!prefConfig.enablePip || isOnExternalDisplay()) {
+        if (!prefConfig.enablePip || isOnExternalDisplay() || isFinishing() || isDestroyed()) {
             return;
         }
 
         boolean autoEnter = connected && suppressPipRefCount == 0;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            setPictureInPictureParams(getPictureInPictureParams(autoEnter));
+            try {
+                setPictureInPictureParams(getPictureInPictureParams(autoEnter));
+            } catch (IllegalArgumentException ignored) {}
         }
         else {
             autoEnterPip = autoEnter;
@@ -1814,11 +1822,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // that case here too.
         if (isInMultiWindowMode) {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoBackground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoBackground();
+            }
         }
         else {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoForeground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoForeground();
+            }
         }
 
         // Correct the system UI visibility flags
@@ -1915,8 +1927,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             int videoFormat = decoderRenderer.getActiveVideoFormat();
             // Read before stopConnection() resets them
             boolean wasRemoteStream = remoteStream;
-            long streamDurationSec = streamStartedAtMs > 0 ?
-                    (SystemClock.elapsedRealtime() - streamStartedAtMs) / 1000 : 0;
+            long streamEndMs = streamEndedAtMs > 0 ? streamEndedAtMs : SystemClock.elapsedRealtime();
+            long streamDurationSec = streamStartedAtMs > 0 ? (streamEndMs - streamStartedAtMs) / 1000 : 0;
             int streamBitrate = conn.getNegotiatedBitrate() > 0 ? conn.getNegotiatedBitrate() : prefConfig.bitrate;
 
             displayedFailureDialog = true;
@@ -1974,6 +1986,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         .apply();
             }
             // Kept for Settings > Report for GitHub. Only numbers and codec names, nothing about the host.
+            float measuredHz = decoderRenderer.getSessionScreenHz();
             if (averageDecoderLat > 0) {
                 DeviceReport.saveLastSession(getApplicationContext(), selectedVideoFormat.trim(),
                         decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
@@ -1981,6 +1994,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
                         framePacingName(), com.limelight.lunimbo.stats.SessionStats.networkType(this),
                         decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
+                        decoderRenderer.getSessionRttVarMs(), measuredHz, decoderRenderer.getSessionLowestScreenHz(),
                         decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
                         decoderRenderer.getSessionFrameFlow(), decoderRenderer.getSessionDelivery());
             }
@@ -1998,6 +2012,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.network = com.limelight.lunimbo.stats.SessionStats.networkType(this);
                 s.rttMs = decoderRenderer.getSessionRttMs();
                 s.rttMaxMs = decoderRenderer.getSessionMaxRttMs();
+                s.rttVarMs = decoderRenderer.getSessionRttVarMs();
                 s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
                 float shownLat = decoderRenderer.getSessionArrivalToDisplayMs();
                 s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
@@ -2008,8 +2023,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.peakShownFps = decoderRenderer.getSessionPeakDisplayedFps();
                 s.flow = decoderRenderer.getSessionFrameFlow();
                 try {
-                    // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz)
-                    s.displayHz = getWindowManager().getDefaultDisplay().getRefreshRate();
+                    // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz). Measured
+                    // while playing; what the system says at the end only if it was too short
+                    Display display = getWindowManager().getDefaultDisplay();
+                    s.displayHz = measuredHz > 0 ? measuredHz : display.getRefreshRate();
+                    s.displayHzLow = decoderRenderer.getSessionLowestScreenHz();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                            display.getDisplayId() == Display.DEFAULT_DISPLAY &&
+                            !com.limelight.lunimbo.setup.DeviceClass.isTv(this)) {
+                        Display.Mode mode = display.getMode();
+                        s.panelLines = Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight());
+                    }
                 } catch (Throwable ignored) {
                 }
                 s.lostPercent = decoderRenderer.getFramesLostPercent();
@@ -2057,7 +2081,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void setInputGrabState(boolean grab) {
         // Grab/ungrab the mouse cursor
-        if (grab) {
+        if (grab && !isFinishing() && !isDestroyed()) {
             inputCaptureProvider.enableCapture();
 
             // Enabling capture may hide the cursor again, so
@@ -2261,7 +2285,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Send the right mouse button event if mouse back and forward
             // are disabled. If they are enabled, handleMotionEvent() will take
             // care of this.
-            if (!prefConfig.mouseNavButtons) {
+            if (!prefConfig.mouseNavButtons && conn != null) {
                 conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT);
             }
 
@@ -2275,7 +2299,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (ControllerHandler.isGameControllerDevice(event.getDevice())) {
             // Always try the controller handler first, unless it's an alphanumeric keyboard device.
             // Otherwise, controller handler will eat keyboard d-pad events.
-            handled = controllerHandler.handleButtonDown(event);
+            if (controllerHandler != null) {
+                handled = controllerHandler.handleButtonDown(event);
+            }
         }
 
         // Try the keyboard handler if it wasn't handled as a game controller
@@ -2351,7 +2377,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Send the right mouse button event if mouse back and forward
             // are disabled. If they are enabled, handleMotionEvent() will take
             // care of this.
-            if (!prefConfig.mouseNavButtons) {
+            if (!prefConfig.mouseNavButtons && conn != null) {
                 conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
             }
 
@@ -2364,7 +2390,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (ControllerHandler.isGameControllerDevice(event.getDevice())) {
             // Always try the controller handler first, unless it's an alphanumeric keyboard device.
             // Otherwise, controller handler will eat keyboard d-pad events.
-            handled = controllerHandler.handleButtonUp(event);
+            if (controllerHandler != null) {
+                handled = controllerHandler.handleButtonUp(event);
+            }
         }
 
         // Try the keyboard handler if it wasn't handled as a game controller
@@ -3668,6 +3696,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private void stopConnection() {
         if (connecting || connected) {
             connecting = connected = false;
+            streamEndedAtMs = SystemClock.elapsedRealtime();
             updatePipAutoEnter();
             if (idleDisconnect != null) {
                 idleDisconnect.stop();
@@ -4014,7 +4043,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (connectionStatus == MoonBridge.CONN_STATUS_POOR) {
                     int activeBitrate = conn != null && conn.getNegotiatedBitrate() > 0 ?
                             conn.getNegotiatedBitrate() : prefConfig.bitrate;
-                    if (activeBitrate > 5000) {
+                    if (decoderRenderer != null && decoderRenderer.isFallingBehind()) {
+                        // Frames dropped by a full decoder look like loss, but less bitrate wouldn't help
+                        notificationOverlayView.setText(prefConfig.fps > 60 ?
+                                getString(R.string.device_behind_fps_msg, Math.round(prefConfig.fps)) :
+                                getString(R.string.device_behind_msg));
+                    }
+                    else if (activeBitrate > 5000) {
                         notificationOverlayView.setText(getResources().getString(R.string.slow_connection_msg));
                     }
                     else {
@@ -4066,8 +4101,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connected = true;
                 remoteStream = conn.isRemoteConnection();
                 connecting = false;
-                updatePipAutoEnter();
                 streamStartedAtMs = SystemClock.elapsedRealtime();
+                streamEndedAtMs = 0;
+
+                // The activity state could have changed before our runnable was scheduled
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
+                updatePipAutoEnter();
                 showFirstTryHint();
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be

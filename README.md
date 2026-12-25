@@ -203,16 +203,14 @@ Taken from the [anonymous statistics](https://github.com/elestopa/moonlight-andr
 
 ## What's new
 
-**In Testing** (only with *Settings → Update channel → Testing*; it may break)
+All of this is in the [latest stable version](https://github.com/elestopa/moonlight-android/releases/latest).
+
+**Latest**
 - If the device can't keep up with the chosen fps, it says so instead of blaming the network, and offers to go back to 60 with one press.
 - When you leave a session it tells you if the network was uneven or if a phone is playing at 4K for nothing. One notice a day at most.
 - If a session stuttered, it offers to send a report. It is never sent on its own.
 - The screen's Hz are measured during the session: the stats no longer say 120 fps on a screen running at 60 Hz.
 - Fewer frozen pictures after a network hiccup and fewer crashes when leaving early.
-
-Everything else is in the [latest stable version](https://github.com/elestopa/moonlight-android/releases/latest).
-
-**Latest**
 - Two-press reports from the main screen, with no account, and you see the text before sending.
 - Ultra low latency on by default on every device whose decoder benefits from it, not just Dimensity.
 - One bitrate at home and away (see [Playing away from home](#playing-away-from-home)).
@@ -243,6 +241,8 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Bugs, reports and stats
 
+**Lunimbo is free and non-profit, and it gets better with help from the people who use it.** A report shows what went wrong on your device so it can be fixed, for you and for everyone else. You decide what is sent.
+
 **Something wrong?** *Settings → Your sessions → Send a report* (or the speech-bubble button on the main screen). Two presses, no account: you see the whole text before sending it, and you get a code.
 
 **Want to say how it runs or ask something?** Use [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device) (needs a GitHub account).
@@ -251,8 +251,8 @@ Full details in the [changelog](CHANGELOG.md).
 
 What is sent in each case:
 
-- **Stats** (optional, unticked by default): model, chip, versions, settings and measurements of each session (latency, fps, frames lost, length and, in the Testing version, number of pauses; whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
-- **Reports** (only if you press *Send*): model, settings, measurements of your latest sessions (in the Testing version, also when the pauses in the last one happened), a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
+- **Stats** (optional, unticked by default): model, chip, versions, settings and measurements of each session (latency, fps, frames lost, number of pauses, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
+- **Reports** (only if you press *Send*): model, settings, measurements of your latest sessions (for the last one, also when its pauses happened), a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
 
 [↑ Contents](#contents)
 

@@ -2,10 +2,13 @@ package com.limelight.lunimbo.video;
 
 import com.limelight.lunimbo.stats.SessionStats;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -36,6 +39,8 @@ public final class FrameFlow {
     static final int PAUSE_MS = 100;
     /** Longer than this is not a hitch: the app was left or the connection dropped. */
     static final int PAUSE_MAX_MS = 10_000;
+    /** The longest ones are kept with their time, to compare them with what the PC was doing. */
+    static final int PAUSES_KEPT = 8;
 
     private final float movingBytesPerFrame;
 
@@ -55,6 +60,7 @@ public final class FrameFlow {
     private long movingReceived, movingShown;
     private float movingSec, totalSec;
     private int pauses, pausesWithLoss, longestPauseMs;
+    private final List<Pause> longestPauses = new ArrayList<>();
 
     public FrameFlow(int bitrateKbps, float fps) {
         movingBytesPerFrame = fps > 0 ? bitrateKbps * 1000f / 8f / fps * MOVING_SIZE_RATIO : Float.MAX_VALUE;
@@ -74,10 +80,37 @@ public final class FrameFlow {
                         pausesWithLoss++;
                     }
                     longestPauseMs = Math.max(longestPauseMs, (int) gap);
+                    keepPause(new Pause(System.currentTimeMillis() - gap, (int) gap, lost > 0));
                 }
             }
         }
         lastArrivalMs = arrivalMs;
+    }
+
+    private void keepPause(Pause p) {
+        longestPauses.add(p);
+        if (longestPauses.size() > PAUSES_KEPT) {
+            int shortest = 0;
+            for (int i = 1; i < longestPauses.size(); i++) {
+                if (longestPauses.get(i).ms < longestPauses.get(shortest).ms) {
+                    shortest = i;
+                }
+            }
+            longestPauses.remove(shortest);
+        }
+    }
+
+    /** One stop of the picture. */
+    static final class Pause {
+        final long startedAt;
+        final int ms;
+        final boolean withLoss;
+
+        Pause(long startedAt, int ms, boolean withLoss) {
+            this.startedAt = startedAt;
+            this.ms = ms;
+            this.withLoss = withLoss;
+        }
     }
 
     /** Every piece of video, also when one frame comes in several. */
@@ -145,6 +178,7 @@ public final class FrameFlow {
         s.pauses = pauses;
         s.pausesWithLoss = pausesWithLoss;
         s.longestPauseMs = longestPauseMs;
+        s.longestPauses = new ArrayList<>(longestPauses);
         return s;
     }
 
@@ -166,6 +200,8 @@ public final class FrameFlow {
         public int shownLowFps = -1;
         /** Gaps of PAUSE_MS or more between frames, and how many came with lost frames. */
         public int pauses = -1, pausesWithLoss, longestPauseMs;
+        /** The longest pauses in the order they happened. Only for the report of the last stream. */
+        List<Pause> longestPauses = new ArrayList<>();
 
         public JSONObject toJson() throws JSONException {
             return new JSONObject().put("sec", movingSec).put("total", totalSec).put("sent", sentFps).put("senthigh", sentHighFps)
@@ -173,6 +209,15 @@ public final class FrameFlow {
                     .put("rx", receivedFps).put("sh", shownFps)
                     .put("rxmin", receivedMinFps).put("rxlow", receivedLowFps).put("shlow", shownLowFps)
                     .put("pauses", pauses).put("ploss", pausesWithLoss).put("pmax", longestPauseMs);
+        }
+
+        /** toJson() plus the time of the longest pauses, which the history of sessions doesn't need. */
+        public JSONObject toJsonWithTimes() throws JSONException {
+            JSONArray list = new JSONArray();
+            for (Pause p : longestPauses) {
+                list.put(new JSONArray().put(p.startedAt).put(p.ms).put(p.withLoss));
+            }
+            return toJson().put("plist", list);
         }
 
         public static Summary fromJson(JSONObject j) {
@@ -191,8 +236,26 @@ public final class FrameFlow {
                 s.pauses = j.optInt("pauses", -1);
                 s.pausesWithLoss = j.optInt("ploss");
                 s.longestPauseMs = j.optInt("pmax");
+                JSONArray list = j.optJSONArray("plist");
+                for (int i = 0; list != null && i < list.length(); i++) {
+                    JSONArray p = list.optJSONArray(i);
+                    if (p != null) {
+                        s.longestPauses.add(new Pause(p.optLong(0), p.optInt(1), p.optBoolean(2)));
+                    }
+                }
             }
             return s;
+        }
+
+        /** "21:58:30 412 ms (lost frames), 22:01:07 150 ms", in the device's time; "" without pauses. */
+        public String pauseTimes() {
+            StringBuilder sb = new StringBuilder();
+            for (Pause p : longestPauses) {
+                sb.append(sb.length() > 0 ? ", " : "")
+                        .append(String.format(Locale.US, "%tT %d ms", p.startedAt, p.ms))
+                        .append(p.withLoss ? " (lost frames)" : "");
+            }
+            return sb.toString();
         }
 
         /** For the report, in English like the rest of it; "" if there is nothing to say. */
