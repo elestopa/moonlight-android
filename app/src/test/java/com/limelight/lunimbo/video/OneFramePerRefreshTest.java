@@ -148,4 +148,57 @@ public class OneFramePerRefreshTest {
         policy.reset();
         assertEquals(OneFramePerRefresh.NOW, pick(100 * PERIOD + 3 * MS));
     }
+
+    /**
+     * A decoder with few output buffers, each one busy until the refresh after its own, and a PC a
+     * little faster than the screen. Returns the average delay of the last tenth, in ms.
+     */
+    private double delayWithFewBuffers(boolean tellDecodeTime) {
+        final int frames = 12000, buffers = 5;
+        java.util.PriorityQueue<Long> busy = new java.util.PriorityQueue<>();
+        double sum = 0;
+        long ready = 0;
+        for (int i = 0; i < frames; i++) {
+            long arrival = 100 * PERIOD + (long) (i * PERIOD / 1.02);
+            long start = arrival;
+            while (!busy.isEmpty() && (busy.peek() <= start || busy.size() >= buffers)) {
+                start = Math.max(start, busy.poll());
+            }
+            ready = Math.max(ready + 3 * MS, start + 5 * MS);
+            if (tellDecodeTime) {
+                policy.decoded(ready - arrival, PERIOD);
+            }
+            long target = pick(ready);
+            long asap = (ready + MS) / PERIOD + 2;
+            busy.add((target == OneFramePerRefresh.NOW ? asap : Math.max(asap, target / PERIOD)) * PERIOD + PERIOD);
+            if (i >= frames * 9 / 10) {
+                sum += (ready - arrival) / 1e6;
+            }
+        }
+        return sum / (frames / 10);
+    }
+
+    @Test
+    public void theDelayDoesNotPileUpWhenTheDecoderRunsOutOfBuffers() {
+        double without = delayWithFewBuffers(false);
+        assertTrue("without the guard: " + without, without > 200);
+    }
+
+    @Test
+    public void itStepsAsideWhenTheDecoderIsHeldUp() {
+        double with = delayWithFewBuffers(true);
+        assertTrue("with the guard: " + with, with < 10);
+        assertTrue(policy.total().pauses > 0);
+    }
+
+    @Test
+    public void aSlowerDecoderThatIsNotHeldUpOnlyPausesItOnce() {
+        for (int i = 0; i < 5000; i++) {
+            policy.decoded(i < 1000 ? 5 * MS : 12 * MS, PERIOD);
+        }
+        assertEquals(1, policy.total().pauses);
+        // Working again, at the decoder's new pace
+        pick(100 * PERIOD + MS);
+        assertEquals(screen(102), pick(100 * PERIOD + 3 * MS));
+    }
 }

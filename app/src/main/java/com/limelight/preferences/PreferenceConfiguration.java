@@ -48,6 +48,7 @@ public class PreferenceConfiguration {
     public static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
+    public static final String METERED_FIT_SCREEN_PREF_STRING = "checkbox_metered_fit_screen";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
     private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
@@ -269,6 +270,8 @@ public class PreferenceConfiguration {
     public String customRefreshRate;
     // Kbps on metered networks (mobile data, hotspots), or 0 for a quarter of the stream's bitrate
     public int meteredBitrate;
+    // On metered networks, no more resolution than the eye can use on this screen (ScreenFit)
+    public boolean meteredFitScreen;
     public FormatOption videoFormat;
     public int framePacingWarpFactor = 0;
     public int deadzonePercentage;
@@ -1246,6 +1249,7 @@ private static int getFramePacingValue(Context context) {
 
         // 0 (the default): a quarter of the bitrate, worked out in Game once per-game settings apply
         config.meteredBitrate = prefs.getInt(METERED_BITRATE_PREF_STRING, 0);
+        config.meteredFitScreen = prefs.getBoolean(METERED_FIT_SCREEN_PREF_STRING, true);
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
         config.audioConfigAuto = audioConfig.equals("auto");

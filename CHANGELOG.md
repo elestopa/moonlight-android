@@ -6,6 +6,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Lunimbo 434 (December 26, 2026)
 
+### Less data away from home
+- **On mobile data, the resolution follows your screen's PPI:** on a small screen you can't make out every pixel, so it asks the PC only for the ones you can use, going by its size and pixels per inch. A 6.7-inch phone at 2592x1220 and 120 fps goes to 1872x880, and the most it can use drops from about 5.3 to 3.8 GB per hour.
+- **The fps don't change,** everything stays the same on Wi‑Fi and TVs are left alone. When you connect it tells you the resolution and the data per hour. If you had set a bitrate for metered networks, it is kept.
+- **If the game was already open,** it keeps the resolution it was opened with until you quit it, also when going from mobile data to Wi‑Fi. That now includes opening it from a shortcut.
+- **To turn it off:** *Settings → Resolution by PPI (mobile data)*.
+
+## Lunimbo 434 (December 26, 2026)
+
 ### A guide to get started
 - **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, keep going for a bit even if it runs badly so it can tell you what fails when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
 - **To see it whenever you want:** the book button on the main screen, which replaces the "?". *More help* opens the PC guide the "?" used to open, the settings picked for your device, the measurement and the shortcuts. It is now on Fire TV too.
@@ -207,7 +215,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Per-game settings
 - Long-press a game and pick *Settings for this game*: resolution, fps, bitrate, codec and frame pacing for that game on that PC only. Anything you leave alone comes from the normal settings (your device's optimized ones). A short message on launch says what is applied.
-- *Protect the open game* (on): if you resume a game that is still open on the PC after changing resolution or fps, Diana resumes with the old ones and tells you, without asking. That way Apollo doesn't resize its virtual display with the game open (blue screen with NVIDIA).
+- *Protect the open game* (on): if you resume a game that is still open on the PC after changing resolution or fps, Diana resumes with the old ones and tells you, without asking. That way Apollo doesn't resize its virtual display with the game open.
 
 ### Smoother on TVs
 - On the TCL, from 3 or 4 micro-stutters every 10 seconds to about 3 to 5 a minute: video is received at high priority and Diana re-measures the TV's refresh rate when connecting.
@@ -286,7 +294,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - README in English and Spanish, and missing app texts translated.
 
 ## diana-52
-- Warning when you're about to resume a game with a different resolution or fps (changing it with the game open can crash the PC).
+- Warning when you're about to resume a game with a different resolution or fps.
 - Automatic profile per PC: one for home and one for away, applied when connecting.
 - Export and import settings, profiles, on-screen controls and key mappings.
 - Adaptive Internet bitrate: starts at 20 Mbps and learns from each session with each PC.

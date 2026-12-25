@@ -6,6 +6,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Lunimbo 434 (26 de diciembre de 2026)
 
+### Menos datos fuera de casa
+- **Con datos móviles, la resolución se ajusta a los PPP de tu pantalla:** en una pantalla pequeña no se distinguen todos los píxeles, así que pide al PC solo los que aprovechas, según su tamaño y sus píxeles por pulgada. En un móvil de 6,7 pulgadas a 2592x1220 y 120 fps pasa a 1872x880, y el gasto máximo baja de unos 5,3 a 3,8 GB por hora.
+- **Los fps no cambian,** con Wi‑Fi todo sigue igual y en las teles no actúa. Al conectar te dice la resolución y los datos por hora. Si ya tenías puesto un bitrate para redes limitadas, se respeta.
+- **Si el juego ya estaba abierto,** conserva la resolución con la que se abrió hasta que lo cierres, también al pasar de datos a Wi‑Fi. Ahora también al abrirlo desde un acceso directo.
+- **Para apagarlo:** *Ajustes → Resolución según los PPP (datos móviles)*.
+
+## Lunimbo 434 (26 de diciembre de 2026)
+
 ### Una guía para empezar
 - **Al instalar Lunimbo por primera vez, sale una guía corta de 4 pasos:** preparar el PC, jugar sin tocar nada, seguir un poco aunque vaya mal para que al salir te diga qué falla y, si va mal, medir el aparato. Si solo actualizas, no te sale.
 - **Para verla cuando quieras:** el botón del libro de la pantalla principal, que sustituye al «?». Desde *Más ayuda* se abren la guía del PC que abría el «?», los ajustes elegidos para tu aparato, la medida y los atajos. Ahora también está en el Fire TV.
@@ -217,7 +225,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Ajustes por juego
 - Mantén pulsado un juego y elige *Ajustes de este juego*: resolución, fps, bitrate, códec y ritmo de fotogramas solo para ese juego de ese PC. Lo que no toques sale de los ajustes normales (los optimizados de tu aparato). Al lanzarlo, un aviso corto dice qué se aplica.
-- *Proteger la partida abierta* (activado): si reanudas un juego que sigue abierto en el PC y has cambiado resolución o fps, Diana reanuda con los de antes y te lo dice, sin preguntar. Así Apollo no cambia la pantalla virtual con el juego abierto (pantallazo azul con NVIDIA).
+- *Proteger la partida abierta* (activado): si reanudas un juego que sigue abierto en el PC y has cambiado resolución o fps, Diana reanuda con los de antes y te lo dice, sin preguntar. Así Apollo no cambia la pantalla virtual con el juego abierto.
 
 ### Aviso de 60 fps más fino
 - A 90 fps o más, Diana mide los fps por segundo mientras juegas (sin contar menús ni pantallas de carga) y los Hz reales de la pantalla. Si la pantalla iba a 60 Hz (pasa en algunos móviles Xiaomi/HyperOS), el aviso lo dice y recuerda activar 120 Hz en Ajustes de pantalla.

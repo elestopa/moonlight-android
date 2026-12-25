@@ -717,9 +717,11 @@
     <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">Only for MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate (30 instead of 60). It is not another low-latency option: it removes Android\'s standard low-latency key and uses the decoder\'s own game mode, which may add about one frame of latency. Leave it off unless you see half the fps. Only shown where the decoder supports it.</string>
     <string name="seekbar_automatic">Automatic</string>
-    <string name="seekbar_metered_quarter">¼ of the bitrate</string>
     <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
-    <string name="summary_seekbar_metered_bitrate">Used instead of the normal bitrate on mobile data and hotspots, at home or away. 0: a quarter of the normal bitrate.</string>
+    <string name="summary_seekbar_metered_bitrate">Used instead of the normal bitrate on mobile data and hotspots, at home or away. Automatic (0): a quarter of the normal bitrate, or less if the resolution is lowered by PPI.</string>
+    <string name="title_metered_fit_screen">Resolution by PPI (mobile data)</string>
+    <string name="summary_metered_fit_screen">On mobile data, lowers the resolution to the pixels per inch (PPI) the eye can make out on this screen, and the automatic bitrate too. The fps don\'t change. Wi‑Fi and TVs are not affected.</string>
+    <string name="conn_metered_fitted">Mobile data: %1$s by PPI · %2$.1f Mbps · %3$.1f GB/h</string>
     <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
     <string name="miracast_notice_message">This TV\'s screen mirroring (Miracast) is running and can cause stutter. Press Open and choose Force stop. To use it again, open it on the TV as usual.</string>
     <string name="miracast_notice_open_settings">Open</string>
@@ -730,10 +732,6 @@
     <string name="update_available_download">Download</string>
     <string name="update_available_later">Later</string>
     <string name="update_available_skip">Skip this version</string>
-    <string name="mode_guard_title">The game is still running</string>
-    <string name="mode_guard_msg">The game was started at %1$s and your settings now say %2$s.\n\nResizing the virtual display while a game is open can crash the PC\'s video driver (blue screen with NVIDIA).\n\nResuming with the previous resolution is safest. To use the new one, quit the game and start it again.</string>
-    <string name="mode_guard_keep">Resume with previous</string>
-    <string name="mode_guard_change">Change anyway</string>
     <string name="title_export_settings">Export settings</string>
     <string name="summary_export_settings">Saves every setting, profile, on-screen control and key map to a file. Paired PCs are not included.</string>
     <string name="title_import_settings">Import settings</string>

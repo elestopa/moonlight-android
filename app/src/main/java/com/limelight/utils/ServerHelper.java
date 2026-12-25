@@ -93,9 +93,24 @@ public class ServerHelper {
         return display;
     }
 
+    /** For shortcuts: the same as doStart(), without the message when the game keeps its resolution. */
     public static Intent createStartIntent(Activity parent, NvApp app, ComputerDetails computer,
                                            ComputerManagerService.ComputerManagerBinder managerBinder,
                                            boolean withVDisplay) {
+        StreamModeGuard.Mode now = StreamModeGuard.current(parent, computer.uuid, app.getAppId());
+        return createStartIntent(parent, app, computer, managerBinder, withVDisplay, now,
+                StreamModeGuard.toKeep(parent, computer.uuid, isRunning(computer, app), now));
+    }
+
+    private static boolean isRunning(ComputerDetails computer, NvApp app) {
+        return computer.runningGameId != 0 && computer.runningGameId == app.getAppId();
+    }
+
+    /** kept: the mode the running game was opened with, or null to start with the current one (now). */
+    private static Intent createStartIntent(Activity parent, NvApp app, ComputerDetails computer,
+                                            ComputerManagerService.ComputerManagerBinder managerBinder,
+                                            boolean withVDisplay, StreamModeGuard.Mode now,
+                                            StreamModeGuard.Mode kept) {
         Intent gameIntent = null;
         PreferenceConfiguration prefConfig = PreferenceConfiguration.readPreferences(parent);
         // Try to add secondary DisplayContext if supported and connected
@@ -119,6 +134,15 @@ public class ServerHelper {
         gameIntent.putExtra(Game.EXTRA_SERVER_COMMANDS, (ArrayList<String>) computer.serverCommands);
         // The game's own settings (resolution, fps, bitrate...), if the user saved some
         GameProfiles.addToIntent(parent, gameIntent, computer.uuid, app.getAppId(), Game.EXTRA_GAME_PROFILE);
+        // They stay in the intent, so an automatic reconnection doesn't change the resolution either
+        if (kept != null || now.fitted) {
+            StreamModeGuard.Mode mode = kept != null ? kept : now;
+            gameIntent.putExtra(Game.EXTRA_OVERRIDE_WIDTH, mode.width);
+            gameIntent.putExtra(Game.EXTRA_OVERRIDE_HEIGHT, mode.height);
+        }
+        if (kept != null) {
+            gameIntent.putExtra(Game.EXTRA_OVERRIDE_FPS, kept.fps);
+        }
 
         try {
             if (computer.serverCert != null) {
@@ -155,27 +179,12 @@ public class ServerHelper {
             return;
         }
 
-        boolean resuming = computer.runningGameId != 0 && computer.runningGameId == app.getAppId();
         StreamModeGuard.Mode now = StreamModeGuard.current(parent, computer.uuid, app.getAppId());
-        StreamModeGuard.check(parent, computer.uuid, resuming, now, override -> {
-            Intent intent = createStartIntent(parent, app, computer, managerBinder, withVDisplay);
-            StreamModeGuard.Mode used = override != null ? override : now;
+        StreamModeGuard.check(parent, computer.uuid, isRunning(computer, app), now, override -> {
+            Intent intent = createStartIntent(parent, app, computer, managerBinder, withVDisplay, now, override);
             if (override == null) {
                 GameProfiles.announce(parent, computer.uuid, app);
             }
-            if (override != null) {
-                Intent gameIntent = intent.hasExtra(ExternalDisplayControlActivity.EXTRA_LAUNCH_INTENT) ?
-                        (Intent) intent.getParcelableExtra(ExternalDisplayControlActivity.EXTRA_LAUNCH_INTENT) : intent;
-                if (gameIntent != null) {
-                    gameIntent.putExtra(Game.EXTRA_OVERRIDE_WIDTH, override.width);
-                    gameIntent.putExtra(Game.EXTRA_OVERRIDE_HEIGHT, override.height);
-                    gameIntent.putExtra(Game.EXTRA_OVERRIDE_FPS, override.fps);
-                    if (gameIntent != intent) {
-                        intent.putExtra(ExternalDisplayControlActivity.EXTRA_LAUNCH_INTENT, gameIntent);
-                    }
-                }
-            }
-            StreamModeGuard.saveLast(parent, computer.uuid, used);
             parent.startActivity(intent);
         });
     }

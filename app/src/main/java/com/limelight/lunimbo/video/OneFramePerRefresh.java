@@ -10,6 +10,12 @@ package com.limelight.lunimbo.video;
  * Without a gap in the stream nothing would take that wait away again, so after a while in which
  * every frame could have made the earlier refresh with time to spare, one frame is given up.
  *
+ * Aiming at later refreshes keeps the decoder's output buffers busy for longer. If it runs out of
+ * them it can only decode as fast as the screen frees them, so whatever was late, or any frame above
+ * the screen's rate, stays queued behind and the delay grows without pick() ever seeing two frames
+ * in one refresh. It does show in the decode time: when that rises, this steps aside for a while and
+ * the frames go out as they would without the option, which empties the queue.
+ *
  * Pure logic, no Android calls, so it can be unit tested. pick() runs on the renderer thread and
  * the counters are read from others, hence synchronized.
  */
@@ -26,7 +32,20 @@ public final class OneFramePerRefresh {
     private static final long CATCHUP_REGRET_NS = 250_000_000L;
     private static final int CATCHUP_FRAMES_MAX = CATCHUP_FRAMES * 16;
 
+    /** Frames to learn the normal decode time from, with this out of the way. */
+    static final int LEARN_FRAMES = 60;
+    /** Frames to step aside for when the decoder is held up; doubled each time it happens again. */
+    static final int PAUSE_FRAMES = 240;
+    private static final int PAUSE_FRAMES_MAX = PAUSE_FRAMES * 32;
+    /** Working this long without trouble, the next pause is a short one again. */
+    private static final int CALM_FRAMES = 7200;
+    /** Decode time over the normal one, in screen refreshes, that means it is held up. */
+    private static final double HELD_UP = 0.35;
+    private static final double SMOOTHING = 1 / 16.0;
+
     private final long streamPeriodNs;
+    private int pausedFrames, pauseFrames = PAUSE_FRAMES, framesSincePause;
+    private double decodeNs, normalDecodeNs;
     private long lastTargetNs;
     private int waitingStreak;
     private long minSpareNs = Long.MAX_VALUE;
@@ -39,11 +58,13 @@ public final class OneFramePerRefresh {
     public static final class Counters {
         /** Moved to the next refresh; replaced the previous frame; given up to win the wait back. */
         public int frames, moved, replaced, catchups;
+        /** Times it stepped aside because the decoder was held up. */
+        public int pauses;
         /** Time added by the moves, all of them together. */
         public long addedNs;
 
         void clear() {
-            frames = moved = replaced = catchups = 0;
+            frames = moved = replaced = catchups = pauses = 0;
             addedNs = 0;
         }
 
@@ -53,6 +74,7 @@ public final class OneFramePerRefresh {
             c.moved = moved;
             c.replaced = replaced;
             c.catchups = catchups;
+            c.pauses = pauses;
             c.addedNs = addedNs;
             return c;
         }
@@ -82,6 +104,37 @@ public final class OneFramePerRefresh {
         minSpareNs = Long.MAX_VALUE;
     }
 
+    /** How long the decoder took with the frame that pick() is about to be asked for. */
+    public synchronized void decoded(long ns, long periodNs) {
+        if (ns <= 0) {
+            return;
+        }
+        if (decodeNs == 0) {
+            decodeNs = ns;
+            pausedFrames = LEARN_FRAMES;
+            return;
+        }
+        decodeNs += (ns - decodeNs) * SMOOTHING;
+        if (pausedFrames > 0) {
+            if (--pausedFrames == 0) {
+                // Without this in the way: if it is still high, it is the decoder's own pace
+                normalDecodeNs = decodeNs;
+                framesSincePause = 0;
+                reset();
+            }
+            return;
+        }
+        if (framesSincePause < CALM_FRAMES && ++framesSincePause == CALM_FRAMES) {
+            pauseFrames = PAUSE_FRAMES;
+        }
+        if (decodeNs > normalDecodeNs + HELD_UP * periodNs) {
+            pausedFrames = pauseFrames;
+            pauseFrames = Math.min(PAUSE_FRAMES_MAX, pauseFrames * 2);
+            window.pauses++;
+            total.pauses++;
+        }
+    }
+
     /**
      * @param presentNs  when the next refresh Choreographer knows about will be on screen
      * @param deadlineNs the deadline to reach it
@@ -90,6 +143,9 @@ public final class OneFramePerRefresh {
     public synchronized long pick(long nowNs, long presentNs, long deadlineNs, long periodNs) {
         window.frames++;
         total.frames++;
+        if (pausedFrames > 0) {
+            return NOW;
+        }
         if (periodNs > streamPeriodNs + streamPeriodNs / 20) {
             // More frames than refreshes: some have to go, and waiting would only add delay
             reset();
