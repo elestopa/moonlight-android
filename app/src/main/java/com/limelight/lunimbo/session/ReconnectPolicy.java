@@ -1,5 +1,7 @@
 package com.limelight.lunimbo.session;
 
+import com.limelight.nvstream.jni.MoonBridge;
+
 /**
  * Decides whether a stream that dropped by itself should be connected again without asking.
  * All attempts after one drop share the same time window, so a network that takes a while to come
@@ -35,6 +37,21 @@ public final class ReconnectPolicy {
         }
         // Only a stream that was really playing, so a setup that never works doesn't loop
         return streamedMs >= MIN_STREAM_MS;
+    }
+
+    /** False if the stream ended for a reason that connecting again won't fix. */
+    public static boolean canHelp(int errorCode, int portTestResult) {
+        switch (errorCode) {
+            case MoonBridge.ML_ERROR_GRACEFUL_TERMINATION:
+            case MoonBridge.ML_ERROR_UNEXPECTED_EARLY_TERMINATION:
+            case MoonBridge.ML_ERROR_PROTECTED_CONTENT:
+            case MoonBridge.ML_ERROR_FRAME_CONVERSION:
+                // The host ended the stream or the stream can't work
+                return false;
+        }
+
+        // Blocked ports won't fix themselves
+        return portTestResult == MoonBridge.ML_TEST_RESULT_INCONCLUSIVE || portTestResult == 0;
     }
 
     /** A connection attempt failed before any video. */
