@@ -19,6 +19,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
 - **Si no la activas, nada cambia.**
 
+### Tirones por la red
+- **Si la red pierde fotogramas en varias partidas,** Lunimbo te propone al salir un bitrate más bajo y lo cambia con un toque. No lo propone si ya probaste uno así de bajo y se perdían igual.
+
 ## Lunimbo 353 (25 de diciembre de 2026)
 
 ### Avisos al salir de una partida

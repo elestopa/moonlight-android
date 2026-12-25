@@ -19,6 +19,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
 - **If you leave it off, nothing changes.**
 
+### Stutter caused by the network
+- **If the network loses frames in several sessions,** Lunimbo offers a lower bitrate when you leave, and changes it with one press. It doesn't if you already tried one that low and it lost just as many.
+
 ## Lunimbo 353 (December 25, 2026)
 
 ### Notices when you leave a session
