@@ -289,6 +289,8 @@ Para la versión siguiente, en [borrador](https://github.com/elestopa/moonlight-
 Todo esto está en la [última versión estable](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Lo último**
+- Al salir de una partida que ha ido mal, te dice qué falló (la red, el PC, el aparato o la pantalla) y qué puedes hacer. Si los datos no bastan, dice que no está claro.
+- *Medir este aparato* te dice si te convienen los 120 fps, también en una tele de 60 Hz.
 - Si el aparato no puede con los fps elegidos, te lo dice en vez de culpar a la red, y te ofrece volver a 60 con un toque.
 - Al salir de una partida te avisa si la red llegaba a golpes o si un móvil juega en 4K sin necesidad. Un aviso al día como mucho.
 - Si una partida ha tenido tirones, te ofrece enviar un informe. Nunca se envía solo.

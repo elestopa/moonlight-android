@@ -4,7 +4,7 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
-## Próxima versión
+## Lunimbo 434 (26 de diciembre de 2026)
 
 ### Una guía para empezar
 - **Al instalar Lunimbo por primera vez, sale una guía corta de 4 pasos:** preparar el PC, jugar sin tocar nada, seguir un poco aunque vaya mal para que al salir te diga qué falla y, si va mal, medir el aparato. Si solo actualizas, no te sale.

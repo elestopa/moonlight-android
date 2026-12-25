@@ -289,6 +289,8 @@ For the next version, as a [draft](https://github.com/elestopa/moonlight-android
 All of this is in the [latest stable version](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Latest**
+- When you leave a session that went badly, it tells you what failed (the network, the PC, the device or the screen) and what you can do. If the numbers aren't enough, it says it isn't clear.
+- *Measure this device* tells you whether 120 fps is worth it for you, on a 60 Hz TV too.
 - If the device can't keep up with the chosen fps, it says so instead of blaming the network, and offers to go back to 60 with one press.
 - When you leave a session it tells you if the network was uneven or if a phone is playing at 4K for nothing. One notice a day at most.
 - If a session stuttered, it offers to send a report. It is never sent on its own.
