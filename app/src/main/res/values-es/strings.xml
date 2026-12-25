@@ -50,9 +50,8 @@
     <string name="conn_terminated_msg">La conexión ha finalizado.</string>
     <!-- General strings -->
     <string name="ip_hint">Dirección IP del host del ordenador</string>
-    <string name="searching_pc">Buscando el hostal del PC en tu red local...
-\n
-\n Asegúrate de que Sunshine se está ejecutando en el PC anfitrión o de que GameStream está activado en los ajustes de GeForce Experience SHIELD.</string>
+    <string name="searching_pc">Buscando tu PC en la red local…\n\n
+        Asegúrate de que Apollo o Sunshine está abierto en el PC.</string>
     <string name="yes">Si</string>
     <string name="no">No</string>
     <string name="lost_connection">Conexión perdida</string>
@@ -267,7 +266,7 @@
     <string name="title_checkbox_reduce_refresh_rate">Permitir reducción de la tasa de refresco</string>
     <string name="title_full_range">Forzar vídeo de rango completo (experimental)</string>
     <string name="summary_full_range">Si tu pantalla no muestra bien el rango completo, perderás detalle en zonas muy claras y muy oscuras.</string>
-    <string name="pair_pairing_help">Si el hostal del ordenador ejecuta Sunshine, navegue a la interfaz de usuario web de Sunshine para ingresar el PIN.</string>
+    <string name="pair_pairing_help">Escríbelo en la página web de Apollo o Sunshine, en el apartado del PIN.</string>
     <string name="pcview_menu_eol">Fin de servicio de NVIDIA GameStream</string>
     <string name="fps_suffix_fps">FPS</string>
     <string name="title_native_fps_dialog">Advertencia sobre FPS nativos</string>

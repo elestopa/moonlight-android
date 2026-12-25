@@ -6,6 +6,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### A guide to get started
+- **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, read the message when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
+- **To see it whenever you want:** the book button on the main screen, which replaces the "?". *More help* opens the PC guide the "?" used to open, the settings picked for your device, the measurement and the shortcuts. It is now on Fire TV too.
+
 ### Is 120 fps worth it for you? The app now tells you
 - **Asking for 120 fps can lower the latency even if your TV is 60 Hz.** It doesn't look smoother, but each picture arrives fresher. On a Fire TV 4K Max it went from about 60 ms to about 34.
 - **On other devices it gets worse.** On a TCL with a Realtek chip it went up to about 246 ms at 120 fps; at 60 fps (1440p) it stays at about 51.
@@ -24,11 +28,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **If you leave it off, nothing changes.**
 
 ### Why a session went badly
-- **When you leave, Lunimbo tells you what failed:** the network, the PC, this device or the screen, and what you can do. About 20 seconds with the picture moving are enough. If a setting fixes it, one press changes it.
+- **When you leave, Lunimbo tells you what failed:** the network, the PC, this device or the screen, and what you can do. With half a minute of moving picture it looks at everything; with less, only at the network and this device. If a setting fixes it, one press changes it.
 - **Whenever you want:** the speech-bubble button on the main screen shows how the last session went, and you can send the report from there. It is also in *Settings → Your sessions*.
 - **Without blaming the wrong thing:** if the numbers aren't enough, it says it isn't clear. And a few cuts in a long session no longer count as a network failure.
 - **No nagging:** a clear fault of the network, the device or the screen is told even if you already saw another notice that day, but each one once a day at most. The rest keep the limit of one notice a day.
-- **If the PC sends few fps** and it looks fine to you, press *It's fine like this* and it won't tell you again at that frame rate. It only suggests going down to 60 if the game never went above that.
+- **If the PC sends few fps** and it looks fine to you, press *It's fine like this* and it won't tell you again at that frame rate. It only suggests going down to 60 if the game never went above that. And if it was slower while you opened the game or changed its settings, but the closing stretch went well, it doesn't blame the PC.
 - **If the network loses frames in several sessions,** it offers a lower bitrate. It doesn't if you already tried one that low and it lost just as many.
 
 ### If the decoder hangs

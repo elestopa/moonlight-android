@@ -157,6 +157,45 @@ public class SessionDiagnosisTest {
         assertFalse(SessionDiagnosis.pcSendsMoreAtTimes(s));
     }
 
+    /** Opened from the desktop, loading and settings first, and then the game itself. */
+    private static SessionStats.Session preparedThenPlayed() {
+        SessionStats.Session s = good(240);
+        s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 58;
+        s.flow.receivedLowFps = 22;
+        s.flow.sentHighFps = s.flow.recentSentFps = 94;
+        return s;
+    }
+
+    @Test
+    public void gettingTheGameReadyIsNotAPcThatFallsShort() {
+        SessionStats.Session s = preparedThenPlayed();
+        assertEquals(Cause.ENDED_WELL, SessionDiagnosis.of(s));
+        assertFalse(SessionDiagnosis.isFault(Cause.ENDED_WELL));
+        // Still too few at the end
+        s.flow.recentSentFps = 80;
+        assertEquals(Cause.PC, SessionDiagnosis.of(s));
+        // Half an hour, of which only the last 30 seconds are known to be good: a menu while leaving
+        s = preparedThenPlayed();
+        s.durationSec = s.flow.totalSec = s.flow.movingSec = 1800;
+        assertEquals(Cause.PC, SessionDiagnosis.of(s));
+    }
+
+    @Test
+    public void aGoodEndingDoesNotHideOtherFaults() {
+        SessionStats.Session s = preparedThenPlayed();
+        s.lostPercent = 6;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        s = preparedThenPlayed();
+        s.flow.pauses = s.flow.pausesWithLoss = 9;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        s = preparedThenPlayed();
+        s.flow.shownFps = 35;
+        assertEquals(Cause.DEVICE, SessionDiagnosis.of(s));
+        s = preparedThenPlayed();
+        s.flow.pauses = 9;
+        assertEquals(Cause.UNCLEAR, SessionDiagnosis.of(s));
+    }
+
     @Test
     public void aMedianOf60DoesNotHideAGameThatGoesHigher() {
         // Loading and slow stretches first, then the game at about 85 with 120 requested
@@ -164,7 +203,7 @@ public class SessionDiagnosisTest {
         s.panelLines = 1220;
         s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 60;
         s.flow.sentHighFps = 86;
-        s.flow.recentSentFps = 85;
+        s.flow.recentSentFps = 58; // ended in a menu
         assertEquals(Cause.PC, SessionDiagnosis.of(s));
         assertTrue(SessionDiagnosis.pcSendsMoreAtTimes(s));
         assertFalse(SessionVerdict.worthTrying60(s));
@@ -202,11 +241,33 @@ public class SessionDiagnosisTest {
     }
 
     @Test
+    public void someoneWhoGivesUpSoon() {
+        // Under 10 seconds nobody is blamed, however bad it looked
+        assertEquals(Cause.TOO_SHORT, sent(9, 40, 40, 9, 9, 20));
+        // From there a network that loses plenty and stops, even if the picture hardly moved...
+        SessionStats.Session s = good(15);
+        s.flow.movingSec = 5;
+        s.flow.sentFps = s.flow.recentSentFps = s.flow.receivedFps = s.flow.shownFps = -1;
+        assertEquals(Cause.TOO_SHORT, SessionDiagnosis.of(s));
+        s.flow.pauses = s.flow.pausesWithLoss = 4;
+        assertEquals(Cause.TOO_SHORT, SessionDiagnosis.of(s));
+        s.lostPercent = 12;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        // ...unless this device is slow as well
+        s.latencyMs = 230;
+        assertEquals(Cause.MIXED, SessionDiagnosis.of(s));
+        // The PC, only after half a minute
+        assertEquals(Cause.EARLY, sent(20, 40, 40, 0, 0, 0));
+        assertEquals(Cause.PC, sent(30, 40, 40, 0, 0, 0));
+        assertEquals(Cause.GOOD, sent(20, 118, 118, 0, 0, 0));
+        assertEquals(Cause.NETWORK, sent(20, 40, 40, 5, 5, 6));
+    }
+
+    @Test
     public void staysQuietWhenThereIsNothingToFix() {
-        for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
+        for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.EARLY, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
             assertFalse(SessionDiagnosis.isFault(c));
         }
-        assertEquals(Cause.TOO_SHORT, sent(11, 40, 40, 9, 9, 20));
         assertEquals(Cause.TOO_SHORT, SessionDiagnosis.of(new SessionStats.Session()));
         assertTrue(SessionDiagnosis.isFault(Cause.UNCLEAR));
     }

@@ -15,6 +15,8 @@ final class SessionDiagnosis {
     enum Cause {
         /** Too little moving picture to say anything. */
         TOO_SHORT,
+        /** The network and this device did fine, but it's too soon to say anything about the few fps from the PC. */
+        EARLY,
         /** This device falls behind, on a steady network ({@link DecoderLoad}). */
         OVERLOADED,
         /** Frames lost and a slow device, and nothing tells which came first. */
@@ -24,6 +26,8 @@ final class SessionDiagnosis {
         UNEVEN_NETWORK,
         /** Pauses without lost frames: the game, the PC or the Wi-Fi. */
         UNCLEAR,
+        /** Few frames from the PC for most of it, but enough in the closing stretch: getting the game ready. */
+        ENDED_WELL,
         /** Fine most of the time, with stretches of far fewer frames. */
         DIPS,
         /** A little below the fps requested. */
@@ -46,10 +50,18 @@ final class SessionDiagnosis {
      */
     static final float SLOW_LATENCY_MS = 85;
 
+    /** Someone whose stream keeps stopping leaves soon, and the picture hardly moved. */
+    static final int NETWORK_MIN_SEC = 10;
+
     /** The first one that fits, from the clearest to the least clear. */
     static Cause of(SessionStats.Session s) {
         FrameFlow.Summary f = s.flow;
         if (f.sentFps <= 0 || f.movingSec < SessionStats.PC_FPS_MIN_MOVING_SEC) {
+            // With this little, only a network that both loses plenty and stops shows without doubt
+            if (f.totalSec >= NETWORK_MIN_SEC && s.lostPercent > SessionStats.PC_FPS_MAX_LOST &&
+                    often(f.pausesWithLoss, f.totalSec)) {
+                return lossCause(s);
+            }
             return Cause.TOO_SHORT;
         }
         boolean lost = losesFrames(s);
@@ -58,7 +70,7 @@ final class SessionDiagnosis {
             return Cause.OVERLOADED;
         }
         if (lost) {
-            return DecoderLoad.slow(Math.max(s.latencyMs, s.decodeMs), s.fps) ? Cause.MIXED : Cause.NETWORK;
+            return lossCause(s);
         }
         if (SessionStats.pcFallsShort(s)) {
             return Cause.PC;
@@ -72,6 +84,15 @@ final class SessionDiagnosis {
         if (often(f.pauses, f.totalSec)) {
             return Cause.UNCLEAR;
         }
+        // After the network, the screen and this device: a good ending doesn't hide those
+        if (f.sentFps < s.fps * SessionStats.PC_FALLS_SHORT) {
+            if (f.movingSec < SessionStats.PC_FPS_JUDGE_SEC) {
+                return Cause.EARLY;
+            }
+            if (SessionStats.endedWell(s)) {
+                return Cause.ENDED_WELL;
+            }
+        }
         if (f.receivedLowFps > 0 && f.receivedLowFps < f.sentFps * DIP_RATIO) {
             return Cause.DIPS;
         }
@@ -79,6 +100,11 @@ final class SessionDiagnosis {
             return Cause.ALMOST;
         }
         return s.latencyMs >= SLOW_LATENCY_MS ? Cause.SLOW : Cause.GOOD;
+    }
+
+    /** A slow device loses frames too, and then nothing tells which came first. */
+    private static Cause lossCause(SessionStats.Session s) {
+        return DecoderLoad.slow(Math.max(s.latencyMs, s.decodeMs), s.fps) ? Cause.MIXED : Cause.NETWORK;
     }
 
     /**
@@ -127,6 +153,8 @@ final class SessionDiagnosis {
     static boolean isFault(Cause cause) {
         switch (cause) {
             case TOO_SHORT:
+            case EARLY:
+            case ENDED_WELL:
             case DIPS:
             case ALMOST:
             case SLOW:

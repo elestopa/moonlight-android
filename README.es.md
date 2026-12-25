@@ -8,6 +8,15 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 
 **[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](#fallos-informes-y-estadísticas)
 
+## Empieza en 4 pasos
+
+1. **Prepara el PC.** Instala en él [Apollo](https://github.com/ClassicOldSong/Apollo) (recomendado) o [Sunshine](https://github.com/LizardByte/Sunshine), y [Lunimbo](#instalar) en el móvil o la tele, en la misma red. Cuando el PC salga en Lunimbo, elígelo y escribe en la página web de Apollo el PIN que verás. Si no sale, añádelo con el botón **+**.
+2. **Juega sin tocar nada.** Lunimbo ya elige los ajustes para tu aparato.
+3. **Al salir, lee el mensaje.** Juega al menos medio minuto y te dice cómo ha ido. Después, si algo falla, te dice qué es y qué hacer.
+4. **¿Va mal, o quieres sacarle más?** *Ajustes → Recomendar ajustes → Medir este aparato*. Lo prueba sin usar el PC, tarda 2 minutos como mucho y te recomienda resolución, fps y códec.
+
+Esta guía también está en la app, en el botón del libro.
+
 ## Índice
 
 1. [Instalar](#instalar)
@@ -56,7 +65,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 ## Ajustes clave
 
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
-- **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
+- **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y elige los ajustes (resolución, códec, bitrate, ritmo de fotogramas). Puedes verlos en el botón del libro de la pantalla principal, en *Más ayuda*. Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
 - **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). En otros aparatos sube: en una TCL G10, de ~51 a ~246 ms. Si es tu caso, quédate en 60.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.

@@ -6,7 +6,8 @@
     <string name="diagnosis_now">Ahora mismo</string>
     <string name="diagnosis_which">%1$s · %2$s a %3$d fps</string>
     <string name="diagnosis_short_title">Faltó tiempo para medir</string>
-    <string name="diagnosis_short">Juega unos 20 segundos con la imagen en movimiento y vuelve a mirar. Los menús y las pantallas quietas no cuentan.</string>
+    <string name="diagnosis_short">Juega medio minuto con la imagen en movimiento y vuelve a mirar. Los menús y las pantallas quietas no cuentan.\n\nSi lo cerraste porque iba mal, mide este aparato: no hace falta el PC.</string>
+    <string name="diagnosis_early">La red y este aparato iban bien. Del PC llegaban %1$d de %2$d fps, pero puede ser el juego abriéndose o un menú.\n\nJuega medio minuto y vuelve a mirar.</string>
     <string name="diagnosis_network_title">La red falló en esta partida</string>
     <string name="diagnosis_cuts">Hubo %1$d cortes entre el PC y este aparato. Se notan como tirones.</string>
     <string name="diagnosis_cuts_lost">Hubo %1$d cortes y se perdió un %2$.1f %% de la imagen entre el PC y este aparato.</string>
@@ -25,6 +26,8 @@
     <string name="diagnosis_pc_try_60">Si notaste tirones, prueba a poner Lunimbo a 60 fps. O quita el límite de fps del juego o baja su calidad, para acercarte a %1$d.</string>
     <string name="diagnosis_pc_game">Si notaste tirones, quita el límite de fps y el V-Sync del juego o baja su calidad, para acercarte a %1$d.</string>
     <string name="diagnosis_pc_at_times">En los mejores ratos llegó a %1$d fps. Los ratos con menos pueden ser cargas, menús u otra ventana delante del juego.\n\nSi notaste tirones jugando, prueba a bajar la calidad del juego.</string>
+    <string name="diagnosis_ended_well_title">Acabó yendo bien</string>
+    <string name="diagnosis_ended_well">En el tramo final el PC enviaba %1$d de %2$d fps. Antes fueron menos, como suele pasar al abrir el juego, en las cargas o al cambiar sus ajustes.\n\nSi notaste tirones jugando, prueba a bajar la calidad del juego.</string>
     <string name="diagnosis_dips_title">Fue bien, salvo a ratos</string>
     <string name="diagnosis_dips">A ratos llegaron %1$d fps o menos, cuando lo normal eran unos %2$d.\n\nPuede ser una carga, un menú u otra ventana delante del juego en el PC. Si fue jugando, prueba a bajar la calidad del juego.</string>
     <string name="diagnosis_pc_fine">Así está bien</string>

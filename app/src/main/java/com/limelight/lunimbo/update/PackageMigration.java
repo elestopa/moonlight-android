@@ -305,6 +305,12 @@ public final class PackageMigration {
         }
     }
 
+    /** True if Diana was installed when this app started for the first time. */
+    public static boolean hadOldApp(Context context) {
+        return !isLunimbo120(context) &&
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).contains(KEY_STATE);
+    }
+
     /** PcView: once, after the import, say what happened and offer to remove the old app. */
     public static void showNoticeIfNeeded(final Activity activity) {
         if (isLunimbo120(activity)) {

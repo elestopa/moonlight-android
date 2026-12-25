@@ -171,6 +171,7 @@ public final class SessionDiagnosisDialog {
 
     private static String title(Context c, SessionStats.Session s, Cause cause, Fix fix) {
         switch (cause) {
+            case EARLY:
             case TOO_SHORT: return c.getString(R.string.diagnosis_short_title);
             case OVERLOADED: return c.getString(R.string.diagnosis_overloaded_title,
                     DeviceSetup.resolutionLabel(s.resolution), s.fps);
@@ -182,6 +183,7 @@ public final class SessionDiagnosisDialog {
             case DEVICE: return c.getString(R.string.diagnosis_device_title);
             case UNEVEN_NETWORK: return c.getString(R.string.diagnosis_uneven_title);
             case UNCLEAR: return c.getString(R.string.diagnosis_unclear_title);
+            case ENDED_WELL: return c.getString(R.string.diagnosis_ended_well_title);
             case DIPS: return c.getString(R.string.diagnosis_dips_title);
             case ALMOST: return c.getString(R.string.diagnosis_almost_title);
             case SLOW: return c.getString(R.string.diagnosis_slow_title);
@@ -195,6 +197,8 @@ public final class SessionDiagnosisDialog {
         switch (cause) {
             case TOO_SHORT:
                 return c.getString(R.string.diagnosis_short);
+            case EARLY:
+                return c.getString(R.string.diagnosis_early, s.flow.sentFps, s.fps);
             case OVERLOADED:
                 return c.getString(SessionDiagnosis.losesFrames(s) ?
                         R.string.diagnosis_overloaded_lost : R.string.diagnosis_overloaded, slowest) + "\n\n" +
@@ -226,6 +230,8 @@ public final class SessionDiagnosisDialog {
                         (fix != null ? " " + c.getString(R.string.diagnosis_uneven_switch) : "");
             case UNCLEAR:
                 return c.getString(R.string.diagnosis_unclear, s.flow.pauses, s.flow.longestPauseMs / 1000f);
+            case ENDED_WELL:
+                return c.getString(R.string.diagnosis_ended_well, Math.min(s.fps, s.flow.endingFps()), s.fps);
             case DIPS:
                 return c.getString(R.string.diagnosis_dips, s.flow.receivedLowFps, s.flow.sentFps);
             case ALMOST:
@@ -301,6 +307,12 @@ public final class SessionDiagnosisDialog {
             b.setPositiveButton(R.string.diagnosis_close, null)
                     .setNegativeButton(R.string.diagnosis_pc_fine, (d, w) ->
                             prefs.edit().putLong(topic(s, cause, null), SessionStats.SNOOZE_FOREVER).apply());
+        } else if (cause == Cause.TOO_SHORT && onApplied == null) {
+            // It needs neither the PC nor the network, so it helps whoever gave up at once
+            b.setPositiveButton(R.string.presets_measure, (d, w) -> {
+                left[0] = true;
+                activity.startActivity(new Intent(activity, CodecTestActivity.class));
+            }).setNegativeButton(R.string.diagnosis_close, null);
         } else if (settingsHelp(s, cause) && onApplied == null) {
             b.setPositiveButton(R.string.first_try_settings, (d, w) -> {
                 left[0] = true;

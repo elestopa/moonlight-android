@@ -31,7 +31,8 @@ import java.util.Locale;
 /**
  * One screen that says what Diana detected on this device and which settings it uses for it.
  *
- * It is shown once, the first time Diana opens (also once after updating from a version without it).
+ * It is shown once after updating from a version without it, and from the "More help" button of
+ * {@link FirstSteps}, the guide that new installs get instead.
  * The settings themselves are written before that by
  * {@link PreferenceConfiguration#applyDeviceSpecificDefaults}, so the user never has to answer
  * anything: "OK" closes it, "Measure" opens {@link CodecTestActivity}. When the current settings differ from the
@@ -67,21 +68,38 @@ public final class DeviceSetup {
         void to(SharedPreferences.Editor ed);
     }
 
-    /** First start: show the summary once. Call from the main screen. */
-    public static void maybeShowFirstRun(Activity activity) {
+    /**
+     * First start: the guide on a new install, otherwise the summary, once. Call from the main
+     * screen, after the settings for this device have been written. True if something was shown.
+     */
+    public static boolean maybeShowFirstRun(Activity activity) {
         try {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
             if (prefs.getBoolean(SUMMARY_SHOWN_PREF_STRING, false)) {
-                return;
+                return false;
             }
             prefs.edit().putBoolean(SUMMARY_SHOWN_PREF_STRING, true).apply();
-            show(activity);
+            if (FirstSteps.isNewInstall(activity)) {
+                FirstSteps.show(activity, true);
+            } else {
+                show(activity);
+            }
+            return true;
         } catch (Throwable t) {
             LimeLog.warning("DeviceSetup: " + t);
+            return false;
         }
     }
 
-    private static void show(final Activity activity) {
+    /** Resolution and frame rate set right now, such as "1080p, 60 fps". */
+    static String videoInUse(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        return resolutionLabel(prefs.getString(PreferenceConfiguration.RESOLUTION_PREF_STRING,
+                PreferenceConfiguration.DEFAULT_RESOLUTION)) + ", " +
+                prefs.getString(PreferenceConfiguration.FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS) + " fps";
+    }
+
+    static void show(final Activity activity) {
         if (activity == null || activity.isFinishing()) {
             return;
         }

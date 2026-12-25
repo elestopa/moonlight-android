@@ -6,6 +6,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Una guía para empezar
+- **Al instalar Lunimbo por primera vez, sale una guía corta de 4 pasos:** preparar el PC, jugar sin tocar nada, leer el mensaje al salir y, si va mal, medir el aparato. Si solo actualizas, no te sale.
+- **Para verla cuando quieras:** el botón del libro de la pantalla principal, que sustituye al «?». Desde *Más ayuda* se abren la guía del PC que abría el «?», los ajustes elegidos para tu aparato, la medida y los atajos. Ahora también está en el Fire TV.
+
 ### ¿Te convienen los 120 fps? Ahora te lo dice la app
 - **Pedir 120 fps puede bajar el retardo aunque tu tele sea de 60 Hz.** No se ve más fluido, pero cada imagen llega más reciente. En un Fire TV 4K Max pasó de unos 60 ms a unos 34.
 - **En otros aparatos va peor.** En una TCL con chip Realtek, a 120 fps subió a unos 246 ms; a 60 fps (1440p) se queda en unos 51.
@@ -24,11 +28,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Si no la activas, nada cambia.**
 
 ### Por qué ha ido mal una partida
-- **Al salir, Lunimbo te dice qué falló:** la red, el PC, este aparato o la pantalla, y qué puedes hacer. Basta con unos 20 segundos de imagen en movimiento. Si se arregla con un ajuste, lo cambia con un toque.
+- **Al salir, Lunimbo te dice qué falló:** la red, el PC, este aparato o la pantalla, y qué puedes hacer. Con medio minuto de imagen en movimiento lo mira todo; con menos, solo la red y este aparato. Si se arregla con un ajuste, lo cambia con un toque.
 - **Cuando quieras:** el botón del bocadillo de la pantalla principal enseña cómo fue la última partida, y desde ahí puedes enviar el informe. También está en *Ajustes → Tus partidas*.
 - **Sin culpar a lo que no es:** si los datos no bastan, dice que no está claro. Y unos pocos cortes en una partida larga ya no cuentan como fallo de la red.
 - **Sin insistir:** un fallo claro de la red, el aparato o la pantalla sale aunque ese día ya hayas visto otro aviso, pero cada uno como mucho una vez al día. Los demás siguen con el límite de un aviso al día.
-- **Si el PC envía pocos fps** y tú lo ves bien, pulsa *Así está bien* y no vuelve a avisar con esos fps. Solo aconseja bajar a 60 si el juego no pasó de ahí.
+- **Si el PC envía pocos fps** y tú lo ves bien, pulsa *Así está bien* y no vuelve a avisar con esos fps. Solo aconseja bajar a 60 si el juego no pasó de ahí. Y si al abrir el juego o cambiar sus ajustes iba a menos, pero el tramo final fue bien, no culpa al PC.
 - **Si la red pierde fotogramas en varias partidas,** te propone un bitrate más bajo. No lo hace si ya probaste uno así de bajo y se perdían igual.
 
 ### Si el decodificador se cuelga

@@ -581,6 +581,8 @@ public final class SessionStats {
      */
     static final int PC_FPS_MIN_MOVING_SEC = FrameFlow.MIN_SECONDS;
     static final int PC_FPS_LONG_SEC = 120;
+    /** Before this nobody can tell a PC that falls short from a game that is still opening. */
+    static final int PC_FPS_JUDGE_SEC = 30;
     /** The PC falls clearly short: median sent per second below this share of the requested fps. */
     static final float PC_FALLS_SHORT = 0.75f;
     static final float PC_FALLS_SHORT_BRIEF = 0.6f;
@@ -592,18 +594,27 @@ public final class SessionStats {
      * stutter at 120 fps: ~57 and ~85 arrived and the phone showed them all. Frames lost on the
      * way count as sent and seconds with a still picture don't count ({@link FrameFlow}). In a
      * short session its last 30 seconds must fall short too: a slow start followed by a game that
-     * keeps up says nothing, and a fast menu before a slow game doesn't hide it. A game capped on purpose looks the same, so the notice says so.
+     * keeps up says nothing, and a fast menu before a slow game doesn't hide it. A long one counts as
+     * fine if its closing stretch did ({@link #endedWell}). A game capped on purpose looks the same, so the notice says so.
      * Pure logic, unit tested.
      */
     static boolean pcFallsShort(Session s) {
         FrameFlow.Summary f = s.flow;
-        if (s.fps < 60 || f.sentFps <= 0 || f.movingSec < PC_FPS_MIN_MOVING_SEC || s.lostPercent > PC_FPS_MAX_LOST) {
+        if (s.fps < 60 || f.sentFps <= 0 || f.movingSec < PC_FPS_JUDGE_SEC || s.lostPercent > PC_FPS_MAX_LOST) {
             return false;
         }
         if (f.movingSec >= PC_FPS_LONG_SEC) {
-            return f.sentFps < s.fps * PC_FALLS_SHORT;
+            return f.sentFps < s.fps * PC_FALLS_SHORT && !endedWell(s);
         }
         return f.sentFps < s.fps * PC_FALLS_SHORT_BRIEF && f.recentSentFps < s.fps * PC_FALLS_SHORT_BRIEF;
+    }
+
+    /**
+     * The PC sent enough in the closing stretch. Opening the game from the desktop, loading and raising its
+     * fps limit can take longer than playing: a session with a median of 60 ended at a steady 91 of 120.
+     */
+    static boolean endedWell(Session s) {
+        return s.flow.endingFps() >= s.fps * PC_FALLS_SHORT;
     }
 
     /** q-quantile of a histogram with 1 fps bins; -1 with fewer than 30 samples. */
@@ -867,11 +878,11 @@ public final class SessionStats {
         }
         SessionDiagnosis.Cause result = SessionDiagnosis.of(s);
         LimeLog.info("SessionStats: first try: " + result + ", " + s.flow.text());
-        if (result != SessionDiagnosis.Cause.TOO_SHORT || state >= FIRST_TRY_MAX) {
+        // Once the answer is closed, whether it went well or badly; not if it was too short to tell
+        final boolean measured = result != SessionDiagnosis.Cause.TOO_SHORT && result != SessionDiagnosis.Cause.EARLY;
+        if (measured || state >= FIRST_TRY_MAX) {
             prefs.edit().putInt(FIRST_TRY_PREF, FIRST_TRY_DONE).apply();
         }
-        // Once the answer is closed, whether it went well or badly; not if nothing was measured
-        final boolean measured = result != SessionDiagnosis.Cause.TOO_SHORT;
         SessionDiagnosisDialog.showFirstTry(activity, s, result, left -> {
             if (measured) {
                 AnonymousStats.askLater(activity);
