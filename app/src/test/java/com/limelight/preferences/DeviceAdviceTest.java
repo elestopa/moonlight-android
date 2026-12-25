@@ -28,6 +28,9 @@ public class DeviceAdviceTest {
         float hz(int fps);
     }
 
+    /** From due to on screen, at 60 and at 120 fps; -1 = the system doesn't say */
+    private float toScreen60 = -1, toScreen120 = -1;
+
     private DeviceAdvice.Advice measure(DeviceAdvice.Device device, float hz, Decoder decoder) {
         return measure(device, fps -> hz, decoder);
     }
@@ -48,6 +51,7 @@ public class DeviceAdviceTest {
             // As on the Honor: every frame counts as shown, whatever the screen does
             r.shownFps = out;
             r.screenHz = screen.hz(step.fps);
+            r.screenMs = step.fps > 90 ? toScreen120 : toScreen60;
             results.add(r);
         }
         return advisor.decide(results);
@@ -183,6 +187,57 @@ public class DeviceAdviceTest {
         a = measure(tv, 60, (c, s) -> s == Size.P1080 ? 130 : 40);
         assertTrue(a.lower1080);
         assertTrue(a.extra120);
+    }
+
+    @Test
+    public void saysIf120IsWorthItWhenTheScreenReachesIt() {
+        DeviceAdvice.Advice a = measure(device(1920, 1080, 60, Codec.HEVC, 120), fps -> fps, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Answer120.YES, a.answer120);
+        // A phone kept at 60 Hz: more frames than refreshes only stutter
+        toScreen60 = 40;
+        toScreen120 = 20;
+        a = measure(device(1920, 1080, 60, Codec.HEVC, 120), 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Answer120.NO_GAIN, a.answer120);
+    }
+
+    @Test
+    public void tvAt60HzGoesByTheDelayMeasured() {
+        DeviceAdvice.Device tv = fireTv(60);
+        tv.tv = true;
+        toScreen60 = 45;
+        toScreen120 = 30;
+        DeviceAdvice.Advice a = measure(tv, 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Answer120.LESS_DELAY, a.answer120);
+        assertTrue(a.extra120);
+        toScreen120 = 43;
+        assertEquals(DeviceAdvice.Answer120.NO_GAIN, measure(tv, 60, (c, s) -> 130).answer120);
+        toScreen120 = 200;
+        a = measure(tv, 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Answer120.MORE_DELAY, a.answer120);
+        assertFalse(a.extra120);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        toScreen60 = toScreen120 = -1;
+        assertEquals(DeviceAdvice.Answer120.UNKNOWN, measure(tv, 60, (c, s) -> 130).answer120);
+    }
+
+    @Test
+    public void tvPlayingAt120WithMoreDelayGoesBackTo60() {
+        DeviceAdvice.Device tv = realtekTv(1920, 1080, 120);
+        tv.tv = true;
+        toScreen60 = 50;
+        toScreen120 = 200;
+        DeviceAdvice.Advice a = measure(tv, 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Answer120.MORE_DELAY, a.answer120);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertEquals(60, a.fps);
+    }
+
+    @Test
+    public void slowDecoderIsAskedAt1080p() {
+        DeviceAdvice.Advice a = measure(realtekTv(2560, 1440, 60), 60, (c, s) -> 87);
+        assertEquals(DeviceAdvice.Answer120.TOO_MUCH, a.answer120);
+        assertEquals(Size.P1080, a.at120.size);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
     }
 
     @Test

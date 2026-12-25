@@ -34,4 +34,10 @@
     <string name="codec_test_keep">Leave it as it is</string>
     <string name="codec_test_applied">Settings changed</string>
     <string name="codec_test_extra_120_lower">That change lowers the resolution to 1080p: less sharpness in exchange for less delay.</string>
+    <string name="codec_test_120_yes">120 fps on this device? Yes: at %1$s the screen really runs at 120 Hz.</string>
+    <string name="codec_test_120_less_delay">120 fps on this device? Yes, for less delay. The screen stays at %2$d Hz, so you won\'t see more images, but at %1$s each one arrives sooner: %3$s ms, against %4$s at 60 fps. Use it with \"Prefer lowest latency\" and the game at 120 fps on the PC.</string>
+    <string name="codec_test_120_no_gain">120 fps on this device? Not worth it: the screen stays at %1$d Hz.</string>
+    <string name="codec_test_120_more_delay">120 fps on this device? No: it can decode them, but at %1$s they take longer to reach the screen, %2$s ms against %3$s at 60 fps. Better 60.</string>
+    <string name="codec_test_120_too_much">120 fps on this device? No: not even at %1$s can it decode them all in time.</string>
+    <string name="codec_test_120_unknown">120 fps on this device? It can\'t be told for sure here, because the system doesn\'t give all the data. Play for a while at 120 and Lunimbo tells you when you leave if it does worse.</string>
 </resources>

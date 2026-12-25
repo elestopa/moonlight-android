@@ -171,6 +171,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         d.avoidAv1 = DeviceClass.isFireTv(context);
         d.avoidHevc1080 = realtekTv;
         d.offer120 = DeviceClass.isFireTv(context);
+        d.tv = DeviceClass.isTv(context);
         return d;
     }
 
@@ -290,6 +291,10 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                     title.setText(R.string.codec_test_keep_title);
                     break;
             }
+            String about120 = answer120(advice);
+            if (!about120.isEmpty()) {
+                text.add(about120);
+            }
             if (advice.screenStayedAt > 0) {
                 text.add(advice.goodFps > DeviceAdvice.BASE_FPS && advice.goodFps < advice.screenTestedFps ?
                         getString(R.string.codec_test_screen_other, advice.screenTestedFps,
@@ -347,13 +352,38 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         return sb.toString().trim();
     }
 
+    /** "120 fps on this device? Yes/no" and why; empty if it wasn't tried. */
+    private String answer120(DeviceAdvice.Advice advice) {
+        CodecBenchmark.Result fast = advice.at120, slow = advice.at60;
+        if (fast == null) {
+            return "";
+        }
+        int hz = Math.round(fast.screenHz);
+        switch (advice.answer120) {
+            case YES:
+                return getString(R.string.codec_test_120_yes, fast.size.label);
+            case LESS_DELAY:
+                return getString(R.string.codec_test_120_less_delay, fast.size.label, hz,
+                        number(fast.screenMs), number(slow.screenMs));
+            case NO_GAIN:
+                return getString(R.string.codec_test_120_no_gain, hz);
+            case MORE_DELAY:
+                return getString(R.string.codec_test_120_more_delay, fast.size.label,
+                        number(fast.screenMs), number(slow.screenMs));
+            case TOO_MUCH:
+                return getString(R.string.codec_test_120_too_much, fast.size.label);
+            default:
+                return getString(R.string.codec_test_120_unknown);
+        }
+    }
+
     private String reasons(DeviceAdvice.Device device, DeviceAdvice.Advice advice) {
         List<String> why = new ArrayList<>();
         if (advice.lower1080) {
             why.add(getString(R.string.codec_test_why_resolution));
         } else if (advice.fps > device.fps) {
             why.add(getString(R.string.codec_test_why_more_fps, advice.fps));
-        } else if (advice.fps != 0) {
+        } else if (advice.fps != 0 && advice.answer120 != DeviceAdvice.Answer120.MORE_DELAY) {
             why.add(getString(advice.screenIsTheLimit ? R.string.codec_test_why_less_fps_screen :
                     R.string.codec_test_why_less_fps, new DeviceAdvice(device).currentRate()));
         }
@@ -495,6 +525,9 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         }
         if (advice.screenStayedAt > 0) {
             sb.append(", the screen stayed at ").append(advice.screenStayedAt).append(" Hz");
+        }
+        if (advice.at120 != null) {
+            sb.append(". 120 fps: ").append(advice.answer120);
         }
         sb.append('\n');
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);

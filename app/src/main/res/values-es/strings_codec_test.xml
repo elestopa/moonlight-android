@@ -34,4 +34,10 @@
     <string name="codec_test_keep">Dejarlo como está</string>
     <string name="codec_test_applied">Ajustes cambiados</string>
     <string name="codec_test_extra_120_lower">Ese cambio baja la resolución a 1080p: menos nitidez a cambio de menos retardo.</string>
+    <string name="codec_test_120_yes">¿120 fps en este aparato? Sí: a %1$s la pantalla va de verdad a 120 Hz.</string>
+    <string name="codec_test_120_less_delay">¿120 fps en este aparato? Sí, para tener menos retardo. La pantalla se queda a %2$d Hz, así que no verás más imágenes, pero a %1$s cada una llega antes: %3$s ms, frente a %4$s a 60 fps. Úsalo con «Menor latencia» y con el juego a 120 fps en el PC.</string>
+    <string name="codec_test_120_no_gain">¿120 fps en este aparato? No merece la pena: la pantalla se queda a %1$d Hz.</string>
+    <string name="codec_test_120_more_delay">¿120 fps en este aparato? No: aguanta a decodificarlos, pero a %1$s tardan más en llegar a la pantalla, %2$s ms frente a %3$s a 60 fps. Mejor 60.</string>
+    <string name="codec_test_120_too_much">¿120 fps en este aparato? No: ni a %1$s le da tiempo a decodificarlos todos.</string>
+    <string name="codec_test_120_unknown">¿120 fps en este aparato? No se puede asegurar aquí, porque el sistema no da todos los datos. Si juegas un rato a 120, Lunimbo te avisa al salir si va peor.</string>
 </resources>
