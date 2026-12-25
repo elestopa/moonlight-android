@@ -739,10 +739,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                         // We must use commit because the app will crash when we return from this function
                         tombstonePrefs.edit().putInt("CrashCount", tombstonePrefs.getInt("CrashCount", 0) + 1).commit();
-                        // --- Conservative latency policy (imported from GOOD behavior) ---
-                        try {
-                            decoderRenderer.applyLatencyProfile(false);
-                        } catch (Throwable ignored) {}
 
                         reportedCrash = true;
                     }
@@ -753,24 +749,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 shouldInvertDecoderResolution,
                 glPrefs.glRenderer,
                 this);
-
-// --- Force tight thresholds (opzionale, via prefConfig.forceTightThresholds) ---
-        try {
-            boolean forceTight = false;
-            if (prefConfig != null) {
-                try {
-                    java.lang.reflect.Field f = prefConfig.getClass().getDeclaredField("forceTightThresholds");
-                    f.setAccessible(true);
-                    Object v = f.get(prefConfig);
-                    if (v instanceof Boolean) forceTight = (Boolean) v;
-                } catch (Throwable ignored) {}
-            }
-            try { decoderRenderer.setForceTightThresholds(forceTight);
-                applyLatencyPolicy(decoderRenderer, prefConfig);} catch (Throwable ignored) {}
-            if (forceTight) {
-                LimeLog.info("ForceTightThresholds enabled: using vsync-based thresholds on all devices");
-            }
-        } catch (Throwable ignored) {}
 
         // Don't stream HDR if the decoder can't support it
         if (willStreamHdr && !decoderRenderer.isHevcMain10Hdr10Supported() && !decoderRenderer.isAv1Main10Supported()) {
@@ -2032,8 +2010,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.durationSec = streamDurationSec;
                 s.ull = prefConfig.enableUltraLowLatency;
                 s.mtkGame = prefConfig.mtkCodec2GameMode;
-                s.tight = prefConfig.forceTightThresholds;
-                s.lfr = PreferenceConfiguration.getPreferLowerDelays(this);
                 s.asyncDecoder = prefConfig.enableAsyncDecoder;
                 s.vsyncPresent = prefConfig.vsyncPresentMode;
                 s.evenMotion = decoderRenderer.usedEvenMotion();
@@ -4717,27 +4693,4 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         return null;
     }
-
-
-    // Apply low-latency vs smooth policy to the decoder renderer
-    // Notes (EN):
-    // - In low-latency modes we enforce non-blocking dequeue (0 µs) and tight VSYNC pacing.
-    // - In smooth/balanced modes we allow a small timeout to stabilize pacing.
-    private void applyLatencyPolicy(com.limelight.binding.video.MediaCodecDecoderRenderer decoderRenderer,
-                                    com.limelight.preferences.PreferenceConfiguration prefConfig) {
-        try {
-            final boolean lfrOn = (prefConfig != null && prefConfig.preferLowerDelays);
-            final boolean tightOn = (prefConfig != null && prefConfig.forceTightThresholds);
-
-            // LFR needs minimum-latency pacing. Otherwise keep the user's "Frame pacing" choice:
-            // it used to be overwritten with Balanced here, so the setting had no effect.
-            if (prefConfig != null && lfrOn) {
-                prefConfig.framePacing = PreferenceConfiguration.FRAME_PACING_MIN_LATENCY;
-            }
-
-            decoderRenderer.applyLatencyProfile(lfrOn);
-            // "Tight Vsync" applies on its own too, not only together with LFR
-            decoderRenderer.setForceTightThresholds(lfrOn || tightOn);
-        } catch (Throwable ignored) {}
-        }
-    }
+}

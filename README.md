@@ -102,11 +102,11 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 
 ## Playing away from home
 
-- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Video bitrate on metered networks*) or less, because on phones and tablets the resolution drops to the pixels per inch (PPI) the eye can make out (*Resolution by PPI (mobile data)*). If the connection is weak, lower *Video bitrate* by hand and raise it again at home.
+- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Bitrate on mobile data*) or less, because on phones and tablets the resolution drops to the pixels per inch (PPI) the eye can make out (*Resolution by PPI (mobile data)*). If the connection is weak, lower *Video bitrate* by hand and raise it again at home.
 - **Internet latency adds on top** of the home latency: don't expect the same numbers as on the [couch](#measured).
 - **The Wi‑Fi where you are** may have the same TWT issue described in [Network and router](#network-and-router-if-it-stutters), and you can't always change it.
 - **VPN:** WireGuard adds 1-2 ms. If you get odd drops, check the MTU (try 1280).
-- **Waking the PC from outside home:** the reliable way is *Settings → Host Settings → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `lunimbo-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
+- **Waking the PC from outside home:** the reliable way is *Settings → PC and virtual display → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `lunimbo-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
 
 [↑ Contents](#contents)
 

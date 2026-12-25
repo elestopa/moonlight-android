@@ -6,6 +6,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Settings put in order
+- ***Video Settings* goes from 28 options to 9:** the ones people really use, *Video codec* included. The rest is in *Picture on the screen*, *PC and virtual display* (it was *Host Settings*) and *Advanced Settings*, with the experiments last. Nobody loses their settings.
+- **If an option can't do anything on your device, it isn't shown.** For example, *Even motion at 120 fps* only appears on 60 Hz screens, and *Sync frames to the screen* only with *Balanced*.
+- **Shorter texts:** what each one does, who it helps and whether to touch it.
+- **Three are gone:** *Tight Vsync*, which did nothing; *Snappy Input*, which only affected mouse clicks made with the gamepad, and *LFR*, which didn't lower the delay. If you used *LFR* you now get *Prefer lowest latency*, the pacing it already set.
+- **Fixes:** the Switch Joy-Con checkbox was ignored, and *Remember mouse mode* was greyed out for no reason.
+
 ### Less data away from home
 - **On mobile data, the resolution follows your screen's PPI:** on a small screen you can't make out every pixel, so it asks the PC only for the ones you can use, going by its size and pixels per inch. A 6.7-inch phone at 2592x1220 and 120 fps goes to 1872x880, and the most it can use drops from about 5.3 to 3.8 GB per hour.
 - **The fps don't change,** everything stays the same on Wi‑Fi and TVs are left alone. When you connect it tells you the resolution and the data per hour. If you had set a bitrate for metered networks, it is kept.
@@ -26,11 +33,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Those measurements aren't mixed** with the ones that do count the screen when it suggests another frame pacing or 120 fps.
 
 ### Steadier 120 fps on 60 Hz screens (experimental)
-- **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
-- **If you leave it off, nothing changes.**
-
-### One frame per refresh (experimental)
-- **New option,** off by default, next to *Frame pacing*. It needs Android 13 or later, *Lowest latency* and the same fps as your screen has Hz. If two frames arrive for the same refresh, the second waits for the next one and Android throws none away. On a Poco X6 Pro it went from dropping 7% to 0.1%, for about 3 ms more delay. If the decoder ends up waiting because of it, it steps aside for a while so the delay does not grow.
+- **New option *Even motion at 120 fps*,** off by default, in *Advanced Settings*, only on 60 Hz screens. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
 - **If you leave it off, nothing changes.**
 
 ### Why a session went badly

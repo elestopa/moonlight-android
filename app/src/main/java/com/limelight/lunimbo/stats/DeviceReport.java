@@ -360,8 +360,7 @@ public final class DeviceReport {
                     .append(", MTK game mode: ").append(prefs.mtkCodec2GameMode).append('\n');
             sb.append("- Unlock FPS: ").append(prefs.unlockFps)
                     .append(", reduce refresh rate: ").append(prefs.reduceRefreshRate)
-                    .append(", big cores: ").append(prefs.preferBigCores)
-                    .append(", lower delays: ").append(prefs.preferLowerDelays).append('\n');
+                    .append(", big cores: ").append(prefs.preferBigCores).append('\n');
             sb.append("- Audio: ").append(audioName(prefs.audioConfiguration))
                     .append(", scale: ").append(prefs.videoScaleMode).append('\n');
         } catch (Throwable t) {

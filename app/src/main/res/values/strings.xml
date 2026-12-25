@@ -176,6 +176,7 @@
 
     <!-- Preferences -->
     <string name="category_general_settings">General Settings</string>
+    <string name="category_picture_settings">Picture on the screen</string>
     <string name="category_video_settings">Video Settings</string>
     <string name="title_resolution_list">Video resolution</string>
     <string name="summary_resolution_list">Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</string>
@@ -277,10 +278,10 @@
     <string name="title_checkbox_small_icon_mode">Use small box art</string>
     <string name="summary_checkbox_small_icon_mode">Smaller box art in the app grid allows more apps to be visible on screen</string>
 
-    <string name="category_host_settings">Host Settings</string>
+    <string name="category_host_settings">PC and virtual display</string>
     <string name="category_my_sessions">Your sessions</string>
     <string name="title_checkbox_enable_sops">Optimize game settings</string>
-    <string name="summary_checkbox_enable_sops">Allow GFE to modify game settings for optimal streaming</string>
+    <string name="summary_checkbox_enable_sops">Lets the PC change its resolution when you connect, if Apollo or Sunshine is set up to do so. Leave it on.</string>
     <string name="title_checkbox_host_audio">Play audio on PC</string>
     <string name="summary_checkbox_host_audio">Play audio from the computer and this device</string>
 
@@ -288,19 +289,19 @@
     <string name="title_unlock_fps">Unlock all possible frame rates</string>
     <string name="summary_unlock_fps">Streaming at 90 or 120 FPS may reduce latency on high-end devices but can cause lag or instability on devices that can\'t support it</string>
     <string name="title_checkbox_reduce_refresh_rate">Allow refresh rate reduction</string>
-    <string name="summary_checkbox_reduce_refresh_rate">Saves battery: with 60 fps video, a 120 Hz screen stays at 60 Hz, with slightly more latency. Only applies when \"Video frame pacing\" is \"Balanced\". \"Balanced with FPS limit\" and \"Prefer smoothest video\" always lower the refresh rate; the other modes never do.</string>
+    <string name="summary_checkbox_reduce_refresh_rate">Saves battery: with 60 fps video, a 120 Hz screen stays at 60 Hz, with slightly more latency.</string>
     <string name="title_checkbox_disable_warnings">Disable warning messages</string>
     <string name="summary_checkbox_disable_warnings">Disable on-screen connection warning messages while streaming</string>
     <string name="title_disable_frame_drop">Never drop frames</string>
     <string name="summary_disable_frame_drop">May reduce micro-stuttering on some devices, but can increase latency</string>
-    <string name="title_video_format">Change codec settings</string>
+    <string name="title_video_format">Video codec</string>
     <string name="summary_video_format">Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</string>
     <string name="title_enable_hdr">Enable HDR (Experimental)</string>
     <string name="summary_enable_hdr">Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</string>
     <string name="title_full_range">Force full range video (Experimental)</string>
     <string name="summary_full_range">This will cause loss of detail in light and dark areas if your device doesn\'t properly display full range video content.</string>
     <string name="title_prevent_packet_loss">Prevent Packet Loss</string>
-    <string name="summary_prevent_packet_loss">For devices that have packet loss for unknown reasons, you can try to enable this option.</string>
+    <string name="summary_prevent_packet_loss">Keeps the Wi‑Fi awake. Turn it on if you lose packets even with a good signal.</string>
     <string name="title_enable_perf_overlay">Show performance stats while streaming</string>
     <string name="summary_enable_perf_overlay">Display real-time stream performance information while streaming.\nNote: drawing it adds some latency (about 17 ms measured on a Fire TV). Turn it off to play.</string>
     <string name="title_enable_post_stream_toast">Show latency when the stream ends</string>
@@ -345,7 +346,7 @@
     <string name="videoformat_h264always">Prefer H.264</string>
 
     <string name="title_frame_pacing">Video frame pacing</string>
-    <string name="summary_frame_pacing">Specify how to balance video latency and smoothness</string>
+    <string name="summary_frame_pacing">Lowest latency: responds sooner. Balanced: steadier, with a bit more delay; try it if you see small jumps. Both Warp modes are experiments: where measured, they don\'t lower the delay.</string>
     <string name="pacing_warp">Warp Drive (Experimental)</string>
     <string name="pacing_warp2">Warp 2 (Experimental)</string>
     <string name="pacing_latency">Prefer lowest latency</string>
@@ -540,11 +541,9 @@
     <string name="title_checkbox_gamepad_enable_battery_report">Enable battery status report for gamepad</string>
     <string name="summary_checkbox_gamepad_enable_battery_report">Report gamepad battery status when possible.\nDisable this option might help if you experience stutter with touch screen/touch pad/stylus/mouse input occasionally.</string>
     <string name="title_checkbox_enforce_display_mode">Enforce Display Mode</string>
-    <string name="summary_checkbox_enforce_display_mode">Force surface to use the optimal display mode.\nRequired by some systems (such as ColorOS) to set refresh rate/resolution properly.\nDo not enable on ChromeCast 4K as it might lead to bugs.</string>
+    <string name="summary_checkbox_enforce_display_mode">Turn it on if the screen doesn\'t switch to 120 Hz while playing. Don\'t use it on Chromecast 4K.</string>
     <string name="title_checkbox_ultra_low_latency">Decoder Ultra Low Latency</string>
-    <string name="summary_checkbox_ultra_low_latency">Also sends the vendor low-latency keys (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) when the decoder already has Android 11\'s standard low-latency mode. Only matters on Android 11 or newer. On a Dimensity 8300 it cut decode time from ~12 to ~7 ms; a MediaTek TV and a Honor tablet also ran clearly smoother. On by default wherever it changes something; turn it off if you see artifacts or stutter.</string>
-   	<string name="title_checkbox_forceTightThresholds">Tight Vsync (Experimental)</string>
-    <string name="summary_checkbox_forceTightThresholds">Tighter VSYNC thresholds for lower latency; may increase drops.</string>
+    <string name="summary_checkbox_ultra_low_latency">Already on if your device benefits from it. Turn it off only if you see blotches or breaks in the picture.</string>
     <string name="title_checkbox_use_virtual_display">Use Virtual Display</string>
     <string name="summary_checkbox_use_virtual_display">Use Virtual Display by default.\nVirtual Display can automatically match your client side resolution and frame rate settings, giving you a seamless streaming experience.\nRequires Apollo as host streaming software.</string>
     <string name="title_checkbox_resume_without_confirm">Quick Resume</string>
@@ -703,24 +702,20 @@
     <string name="profile_manager_active_profile">Active profile: %s</string>
     <string name="rename">Rename</string>
     <string name="save">Save</string>
-    <string name="title_low_latency_frame_balance">LFR (Experimental)</string>
-    <string name="summary_low_latency_frame_balance">Minimizes delay by dropping queued frames. Sets frame pacing to Lowest latency even if another one is selected above, and can increase stutter: on MediaTek Dimensity it was worse than Ultra Low Latency alone.</string>
     <string name="category_perf_monitor_settings">Performance Monitor</string>
     <string name="title_checkbox_enable_async_decoder">Use async video decoder (experimental)</string>
-    <string name="summary_checkbox_enable_async_decoder">Enable MediaCodec callback mode to reduce blocking on the app thread. Recommended on recent Snapdragon devices.</string>
+    <string name="summary_checkbox_enable_async_decoder">Another way to collect frames from the decoder, with less waiting in the app. Not measured whether it helps: try it only if you get stutter.</string>
     <!-- Performance: big cores (non-root) -->
-    <string name="title_prefer_big_cores">Prefer big CPU cores (non-root)</string>
-    <string name="summary_prefer_big_cores">Experimental. Best-effort pinning of critical threads to big cores and use of performance hints. May increase power usage and heat.</string>
+    <string name="title_prefer_big_cores">Prefer big CPU cores (experimental)</string>
+    <string name="summary_prefer_big_cores">Tries to run the video threads on the processor\'s fast cores, without root. Not measured whether it helps; may use more battery and run hotter.</string>
 
-        <string name="title_checkbox_snappy_input">Snappy Input</string>
-        <string name="summary_checkbox_snappy_input">Offload input to a background thread and ignore tiny axis/trigger deltas for a smoother feel. </string>
     <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">Only for MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate (30 instead of 60). It is not another low-latency option: it removes Android\'s standard low-latency key and uses the decoder\'s own game mode, which may add about one frame of latency. Leave it off unless you see half the fps. Only shown where the decoder supports it.</string>
     <string name="seekbar_automatic">Automatic</string>
-    <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
-    <string name="summary_seekbar_metered_bitrate">Used instead of the normal bitrate on mobile data and hotspots, at home or away. Automatic (0): a quarter of the normal bitrate, or less if the resolution is lowered by PPI.</string>
+    <string name="title_seekbar_metered_bitrate">Bitrate on mobile data</string>
+    <string name="summary_seekbar_metered_bitrate">Used instead of the normal one on mobile data and hotspots. Automatic: a quarter of it, or less if the resolution is lowered, to use little data. Raise it if you have data to spare and the picture looks blurry.</string>
     <string name="title_metered_fit_screen">Resolution by PPI (mobile data)</string>
-    <string name="summary_metered_fit_screen">On mobile data, lowers the resolution to the pixels per inch (PPI) the eye can make out on this screen, and the automatic bitrate too. The fps don\'t change. Wi‑Fi and TVs are not affected.</string>
+    <string name="summary_metered_fit_screen">On mobile data, asks only for the pixels you can make out on this screen, to use less data. Wi‑Fi is not affected. If you opened the game on mobile data, quit it to get the normal resolution back.</string>
     <string name="conn_metered_fitted">Mobile data: %1$s by PPI · %2$.1f Mbps · %3$.1f GB/h</string>
     <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
     <string name="miracast_notice_message">This TV\'s screen mirroring (Miracast) is running and can cause stutter. Press Open and choose Force stop. To use it again, open it on the TV as usual.</string>
@@ -742,7 +737,6 @@
     <string name="settings_import_no_picker">This device has no file picker. Copy the file to %1$s and try again.</string>
     <string name="title_wol_url">Wake over the Internet: relay URL (optional)</string>
     <string name="summary_wol_url">The most reliable way to wake the PC from outside home. Address of a device that is always on at home (Home Assistant, router, Raspberry Pi…) that sends the wake-up for Lunimbo, e.g. http://100.64.0.5:8123/api/webhook/diana-wake. Lunimbo sends it a POST with the PC\'s MAC. Leave empty if you don\'t use it.</string>
-    <string name="summary_ull_no_effect">Has no effect on this device: its decoder lacks Android 11\'s low-latency mode, so Lunimbo always sends the vendor keys anyway.</string>
     <string name="toast_hdr_display_unsupported">This display doesn\'t support HDR10</string>
     <string name="toast_hdr_needs_android7">HDR requires Android 7.0 or later</string>
     <string name="toast_hdr_decoder_unsupported">The decoder doesn\'t support the HDR10 profile</string>
@@ -753,7 +747,7 @@
     <string name="toast_language_reset">The language was reset to the default. Please restart the app.</string>
     <string name="mode_guard_native">native @ %1$d fps</string>
     <string name="title_vsync_present">Sync frames to the screen (Balanced)</string>
-    <string name="summary_vsync_present">Android 13+. Each frame is aimed at its own screen refresh as soon as it is decoded, so the system does not throw frames away and they reach the screen sooner. Intermediate: less delay, with an occasional skipped frame. Always: smoothest. Automatic uses Always on Realtek TVs and nothing elsewhere.</string>
+    <string name="summary_vsync_present">For small jumps with Balanced. Leave it on Automatic unless you notice them. Always: smoothest. Intermediate: less delay, with an occasional skipped frame.</string>
     <string name="vsync_present_auto">Automatic</string>
     <string name="vsync_present_fast">Intermediate</string>
     <string name="vsync_present_on">Always</string>

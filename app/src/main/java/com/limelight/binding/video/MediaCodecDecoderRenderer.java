@@ -83,16 +83,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile int hintRendererTid = -1;
     private volatile boolean hintSubmitThreadAdded = false;
     private volatile long streamPeriodNsCached = DEFAULT_VSYNC_NS;
-    // Latency profile: favor minimal end-to-end delay over absolute smoothness.
-    // Set true to enable a 'latest-only' fast path in the render loop.
-    private boolean preferLowerDelays = false;
-
-
-    // Force tight thresholds regardless of device refresh (use vsyncPeriodNs always)
-    private volatile boolean forceTightThresholds = false;
-    /** Toggle tight frame pacing thresholds globally. */
-    public void setForceTightThresholds(boolean v) { this.forceTightThresholds = v; }
-    // Toggle at runtime if needed
     // Decode latency tracking: map PTS(us) -> enqueue time (ns)
     // Written by the receive thread and read by the renderer thread. Frames that never come out of
     // the decoder are simply overwritten later. An enqueue time of 0 means the slot is free.
@@ -130,22 +120,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         return 0;
     }
 
-    // When preferLowerDelays=false we use this configurable timeout (µs) for output dequeue.
-    // When preferLowerDelays=true we force 0µs (non-blocking, latest-frame rendering).
-    private volatile int preferLowerDelaysTimeoutUs = 2000;
-    public void setPreferLowerDelaysTimeoutUs(int us) { this.preferLowerDelaysTimeoutUs = Math.max(0, us); }
+    // How long to wait for a decoded frame
+    private static final int OUTPUT_DEQUEUE_TIMEOUT_US = 2000;
 
-    private int getOutputDequeueTimeoutUs(){
-        // Avoid busy-spin on some stacks when using latest-only
-        if (preferLowerDelays) {
-            int us = preferLowerDelaysTimeoutUs;
-            // floor to a tiny non-zero to prevent spin; adaptive code will tune this further
-            if (us <= 0) us = 250; // 0.25 ms
-            return Math.min(3000, Math.max(0, us));
-        } else {
-            return Math.max(0, preferLowerDelaysTimeoutUs);
-        }
-    }
     private void refreshTimingSafely(android.content.Context context) {
         long vsyncPeriodNs;
         float displayHz = 60f;
@@ -253,19 +230,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             }
         } catch (Throwable ignored) {}
     }
-
-    public void setPreferLowerDelays(boolean v) { this.preferLowerDelays = v; }
-
-
-    // Unified entry point for latency profile selection
-    // TRUE = latest-only (0 µs); FALSE = managed (timeout)
-    public void applyLatencyProfile(boolean latestOnly) {
-        try {
-            setPreferLowerDelays(latestOnly);
-            setPreferLowerDelaysTimeoutUs(latestOnly ? 0 : 2000);
-        } catch (Throwable ignored) {}
-    }
-
 
     private static final boolean USE_FRAME_RENDER_TIME = false;
     private static final boolean FRAME_RENDER_TIME_ONLY = USE_FRAME_RENDER_TIME && false;
@@ -436,7 +400,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     private EvenSteps newEvenSteps() {
         if (prefs == null || prefs.framePacing != PreferenceConfiguration.FRAME_PACING_MIN_LATENCY ||
-                prefs.framePacingWarpFactor > 1 || prefs.preferLowerDelays || Build.VERSION.SDK_INT < 23) {
+                prefs.framePacingWarpFactor > 1 || Build.VERSION.SDK_INT < 23) {
             return null;
         }
         float hz = activity.getWindowManager().getDefaultDisplay().getRefreshRate();
@@ -788,10 +752,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     }
 
     private boolean shouldUseOneFramePerRefresh() {
-        // LFR hands frames over on its own path, and warp modes ask for more fps than the screen shows
+        // Warp modes ask for more fps than the screen shows
         return Build.VERSION.SDK_INT >= 33 && prefs != null && prefs.oneFramePerRefresh &&
                 prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MIN_LATENCY &&
-                prefs.framePacingWarpFactor <= 1 && !prefs.preferLowerDelays;
+                prefs.framePacingWarpFactor <= 1;
     }
 
     private boolean shouldUseVsyncTargetedPresent() {
@@ -999,8 +963,7 @@ this.prefs = prefs;
         this.perfListener = perfListener;
         this.invertResolution = invertResolution;
         this.useAsyncCodec =
-                (prefs != null && prefs.enableAsyncDecoder && android.os.Build.VERSION.SDK_INT >= 23)
-                        && !(prefs != null && prefs.preferLowerDelays);
+                prefs != null && prefs.enableAsyncDecoder && android.os.Build.VERSION.SDK_INT >= 23;
 
         this.activeWindowVideoStats = new VideoStats();
         this.lastWindowVideoStats = new VideoStats();
@@ -2083,9 +2046,8 @@ this.initialWidth = invertResolution ? height : width;
                 final boolean highRefresh = displayHz >= 90f;
                 final boolean managedMode = (prefs != null && prefs.framePacing == PreferenceConfiguration.FRAME_PACING_BALANCED);
                 // Use stream-aligned thresholds only on lower-refresh screens while in Balanced.
-                final long periodNs = forceTightThresholds
-                        ? vsyncPeriodNs
-                        : ((managedMode && !highRefresh) ? Math.max(vsyncPeriodNs, streamPeriodNs) : vsyncPeriodNs);
+                final long periodNs = (managedMode && !highRefresh)
+                        ? Math.max(vsyncPeriodNs, streamPeriodNs) : vsyncPeriodNs;
                 boolean isC2Decoder = false;
                 try {
                     String decName = videoDecoder.getName();
@@ -2107,7 +2069,6 @@ this.initialWidth = invertResolution ? height : width;
                 int    recentDrops             = 0;
 
                 double ewmaInterArrivalNs      = (1_000_000_000.0 / Math.max(1, tfps));
-                double ewmaDecodeToPresentNs = managedMode ? (periodNs * 0.80) : (periodNs * 0.70);
                 double ewmaJitterNs = managedMode ? (periodNs * 0.15) : (periodNs * 0.10);
 
                 BufferInfo info = new BufferInfo();
@@ -2129,88 +2090,6 @@ this.initialWidth = invertResolution ? height : width;
                             lastAffinityRefreshNs = __now;
                         }
                     }
-                    /* LATEST_ONLY_LOW_LATENCY */
-if (preferLowerDelays) {
-    try {
-        final android.media.MediaCodec.BufferInfo lfrInfo = new android.media.MediaCodec.BufferInfo();
-
-        // Tiny bounded wait to avoid spin; aim for slight latency reduction, not aggression
-        int tUs = preferLowerDelaysTimeoutUs;
-        if (tUs < 0) tUs = 0;
-        if (tUs > 1000) tUs = 1000; // cap at 1.0 ms
-
-        // 1) Get first available frame (async/sync-aware)
-        final int first = nextOutputIndex(lfrInfo, tUs);
-        if (first < 0) {
-            // Nothing ready: gently expand micro-timeout
-            preferLowerDelaysTimeoutUs = Math.min(1000, preferLowerDelaysTimeoutUs + 125);
-        } else {
-            final long firstPtsUs = lfrInfo.presentationTimeUs;
-            final long nowNs = System.nanoTime();
-            final long vsyncNs = (vsyncPeriodNsCached > 0L) ? vsyncPeriodNsCached : 16_666_667L;
-
-            // Conservative drop policy:
-            // - By default DO NOT drop.
-            // - Allow at most ONE drop and only if the first frame is already "old".
-            //   Threshold ~0.75 * vsync (tunable). This keeps fluidity on all SoCs.
-            final long oldForDropNs = (vsyncNs * 3L) / 4L; // ~0.75 vsync
-            final long ageNs = nowNs - (firstPtsUs * 1000L);
-
-            int toPresent = first;
-            boolean droppedFirst = false;
-
-            if (ageNs > oldForDropNs) {
-                // Frame is getting old: try to fetch ONE newer frame non-blocking
-                final int maybeNewer = nextOutputIndex(lfrInfo, 0);
-                if (maybeNewer >= 0) {
-                    // Only drop if the newer is meaningfully newer (avoid 2 frames in same vsync)
-                    final long newerPtsUs = lfrInfo.presentationTimeUs;
-                    final long deltaNs = (newerPtsUs - firstPtsUs) * 1000L;
-                    final long minIfdNs = vsyncNs / 4L; // need at least ~0.25 vsync spacing
-
-                    if (deltaNs >= minIfdNs) {
-                        // Drop the old one, keep the newer
-                        try { videoDecoder.releaseOutputBuffer(first, /*render*/ false); } catch (Throwable ignored) {} noteAppDrop();
-                        toPresent = maybeNewer;
-                        droppedFirst = true;
-                    } else {
-                        // Not worth dropping: release the newer silently, present the first
-                        try { videoDecoder.releaseOutputBuffer(maybeNewer, /*render*/ false); } catch (Throwable ignored) {} noteAppDrop();
-                    }
-                }
-            }
-
-            // Present immediately (boolean path) to avoid timestamp scheduling black screens
-            try {
-                long toPresentPtsUs = (toPresent == first) ? firstPtsUs : lfrInfo.presentationTimeUs;
-                // Without a timestamp, Android uses the frame's own time
-                noteRelease(toPresentPtsUs, System.nanoTime(), toPresentPtsUs * 1000L);
-                videoDecoder.releaseOutputBuffer(toPresent, /*render*/ true);
-                // Count it, otherwise the overlay under-reports fps with LFR on
-                activeWindowVideoStats.totalFramesRendered++;
-            } catch (Throwable ignored) {}
-
-            // Lightly adapt micro-timeout: if we dropped, shrink; otherwise grow a bit
-            if (droppedFirst) {
-                preferLowerDelaysTimeoutUs = Math.max(0, preferLowerDelaysTimeoutUs - 125);
-            } else {
-                preferLowerDelaysTimeoutUs = Math.min(1000, preferLowerDelaysTimeoutUs + 62);
-            }
-
-            // Stats: decode→present EWMA (defensive)
-            long usedPtsUs = (toPresent == first) ? firstPtsUs : lfrInfo.presentationTimeUs;
-            final long d2pRaw = System.nanoTime() - (usedPtsUs * 1000L);
-            final long d2p = (d2pRaw >= 0L) ? d2pRaw : 0L;
-            ewmaDecodeToPresentNs += EWMA_ALPHA * (d2p - ewmaDecodeToPresentNs);
-            try { updateDecodeLatencyStats(usedPtsUs); } catch (Throwable ignored) {}
-
-            // We handled output here; skip generic drain for this loop
-            continue;
-        }
-    } catch (Throwable ignored) {}
-}
-/* /LATEST_ONLY_LOW_LATENCY */
-
                     final EvenSteps evenSteps = MediaCodecDecoderRenderer.this.evenSteps;
                     if (evenSteps != null) {
                         releaseEvenSteps(evenSteps);
@@ -2218,12 +2097,12 @@ if (preferLowerDelays) {
 
                     try {
                         // Try to output a frame
-                        int outIndex = nextOutputIndex(info, getOutputDequeueTimeoutUs());
+                        int outIndex = nextOutputIndex(info, OUTPUT_DEQUEUE_TIMEOUT_US);
 
                         if (outIndex == MediaCodec.INFO_TRY_AGAIN_LATER) {
                             // backoff ridotto 0–500 µs
                             tryAgainStreak++;
-                            int backoffUs = Math.min(getOutputDequeueTimeoutUs(), (tryAgainStreak <= 2) ? 250 : 500);
+                            int backoffUs = Math.min(OUTPUT_DEQUEUE_TIMEOUT_US, (tryAgainStreak <= 2) ? 250 : 500);
                             outIndex = nextOutputIndex(info, backoffUs);
                         } else {
                             tryAgainStreak = 0;

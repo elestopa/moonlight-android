@@ -1,6 +1,5 @@
 package com.limelight.binding.input;
 
-import com.limelight.binding.input.InputSender;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
@@ -141,7 +140,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final Handler mainThreadHandler;
     private final HandlerThread backgroundHandlerThread;
     private final Handler backgroundThreadHandler;
-    private final InputSender inputSender;
     private boolean hasGameController;
     private volatile boolean stopped = false;
 
@@ -173,14 +171,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         this.backgroundHandlerThread = new HandlerThread("ControllerHandler");
         this.backgroundHandlerThread.start();
         this.backgroundThreadHandler = new Handler(backgroundHandlerThread.getLooper());
-
-// Initialize snappy input sender if enabled
-if (this.prefConfig != null && this.prefConfig.snappyInput) {
-    this.inputSender = new InputSender(null);
-} else {
-    this.inputSender = null;
-}
-
 
         this.sceManager = new SceManager(activityContext);
         this.sceManager.start();
@@ -351,7 +341,6 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
         }
 
         sceManager.stop();
-        if (inputSender != null) { try { inputSender.shutdown(); } catch (Throwable ignored) {} }
         backgroundHandlerThread.quit();
     }
 
@@ -1372,18 +1361,18 @@ if (this.prefConfig != null && this.prefConfig.snappyInput) {
             }
             if ((changedMask & ControllerPacket.A_FLAG) != 0) {
                 if (aDown) {
-                    if (inputSender != null) { inputSender.post(() -> conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT)); } else { conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT); }
+                    conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_LEFT);
                 }
                 else {
-                    if (inputSender != null) { inputSender.post(() -> conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT)); } else { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT); }
+                    conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_LEFT);
                 }
             }
             if ((changedMask & ControllerPacket.B_FLAG) != 0) {
                 if (bDown) {
-                    if (inputSender != null) { inputSender.post(() -> conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT)); } else { conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT); }
+                    conn.sendMouseButtonDown(MouseButtonPacket.BUTTON_RIGHT);
                 }
                 else {
-                    if (inputSender != null) { inputSender.post(() -> conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT)); } else { conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT); }
+                    conn.sendMouseButtonUp(MouseButtonPacket.BUTTON_RIGHT);
                 }
             }
             if ((changedMask & ControllerPacket.UP_FLAG) != 0) {

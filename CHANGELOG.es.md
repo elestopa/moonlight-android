@@ -6,6 +6,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Ajustes ordenados
+- ***Ajustes de vídeo* pasa de 28 opciones a 9:** las que de verdad se usan, con el *Códec de vídeo* entre ellas. El resto está en *Imagen en la pantalla*, *PC y pantalla virtual* (antes *Configuración de servidor*) y *Configuración avanzada*, con lo experimental al final. Nadie pierde sus ajustes.
+- **Si una opción no puede hacer nada en tu aparato, no sale.** Por ejemplo, *Movimiento parejo a 120 fps* solo aparece en pantallas de 60 Hz, y *Sincronizar fotogramas con la pantalla*, solo con *Equilibrado*.
+- **Textos más cortos:** qué hace cada una, a quién le sirve y si conviene tocarla.
+- **Se quitan tres:** *VSync ajustado*, que no hacía nada; *Entrada ágil*, que solo tocaba los clics del ratón con el mando, y *LFR*, que no bajaba el retardo. Quien usaba *LFR* pasa a *Menor latencia*, que es el ritmo que ya ponía.
+- **Arreglos:** la casilla de los Joy-Con de Switch no se tenía en cuenta, y *Recordar modo de ratón* se quedaba en gris sin motivo.
+
 ### Menos datos fuera de casa
 - **Con datos móviles, la resolución se ajusta a los PPP de tu pantalla:** en una pantalla pequeña no se distinguen todos los píxeles, así que pide al PC solo los que aprovechas, según su tamaño y sus píxeles por pulgada. En un móvil de 6,7 pulgadas a 2592x1220 y 120 fps pasa a 1872x880, y el gasto máximo baja de unos 5,3 a 3,8 GB por hora.
 - **Los fps no cambian,** con Wi‑Fi todo sigue igual y en las teles no actúa. Al conectar te dice la resolución y los datos por hora. Si ya tenías puesto un bitrate para redes limitadas, se respeta.
@@ -26,11 +33,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **No se mezclan esas medidas** con las que sí cuentan la pantalla al aconsejarte otro ritmo de fotogramas o los 120 fps.
 
 ### 120 fps más parejos en pantallas de 60 Hz (experimental)
-- **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
-- **Si no la activas, nada cambia.**
-
-### Un fotograma por refresco (experimental)
-- **Nueva opción,** apagada de serie, junto a *Ritmo de fotogramas*. Necesita Android 13 o superior, *Menor latencia* y los mismos fps que Hz tiene la pantalla. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente y Android no tira ninguno. En un Poco X6 Pro pasó de tirar un 7 % a un 0,1 %, a cambio de unos 3 ms más de retardo. Si el decodificador se queda esperando por su culpa, se aparta un rato para que el retardo no crezca.
+- **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, en *Configuración avanzada*, solo en pantallas de 60 Hz. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
 - **Si no la activas, nada cambia.**
 
 ### Por qué ha ido mal una partida

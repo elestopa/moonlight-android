@@ -42,12 +42,8 @@
 # MPAndroidChart
 -keep class com.github.mikephil.charting.** { *; }
 -dontwarn com.github.mikephil.charting.**
--keep class com.limelight.binding.input.InputSender
 # Keep CpuAffinity (public wrappers called via reflection in places)
 -keep class com.limelight.utils.CpuAffinity { *; }
-
-# Diana: Game reads PreferenceConfiguration fields by reflection (forceTightThresholds)
--keep class com.limelight.preferences.PreferenceConfiguration { *; }
 
 # "Seguir jugando" recents list is stored with Gson
 -keep class com.limelight.lunimbo.ui.HomeScreenGames$Recent {*;}
