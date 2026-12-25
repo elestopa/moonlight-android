@@ -331,7 +331,9 @@ public class UpdateChecker {
     private static Release parseRelease(Context context, JSONObject json, int build) {
         Release release = new Release();
         release.build = build;
-        release.name = json.optString("name", TAG_PREFIX + build);
+        // The name of the Lunimbo 120 release is always the same, without the build
+        release.name = PackageMigration.isLunimbo120(context) ? "Lunimbo 120 " + build :
+                json.optString("name", TAG_PREFIX + build);
         // Lunimbo 120 is always a prerelease on GitHub, but there is no testing channel to warn about
         release.prerelease = json.optBoolean("prerelease", false) && !PackageMigration.isLunimbo120(context);
         release.pageUrl = json.optString("html_url", null);
