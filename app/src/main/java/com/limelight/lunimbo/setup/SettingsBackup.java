@@ -16,6 +16,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -34,9 +35,22 @@ public class SettingsBackup {
     // Device-specific or internal state that shouldn't travel to another device
     private static final List<String> EXCLUDED = Arrays.asList(
             "DecoderTombstone", "GlPreferences", "diana_update_checker",
-            "diana_update_checker_120", "diana_stream_mode");
+            "diana_update_checker_120", "diana_stream_mode", "diana_self_updater",
+            "diana_package_migration", "decoder_low_latency", "crash_log", "device_report", "codec_test");
+
+    // The same inside the main settings: what was measured on this device, what it still has to
+    // send and what it already said. An import leaves the ones here as they are.
+    private static final List<String> DEVICE_KEYS = Arrays.asList(
+            "diana_session_history_v1", "diana_session_advice_pending", "diana_first_try",
+            "diana_anonymous_stats_queue", "diana_stats_last_status", "diana_stats_ping_day",
+            "diana_stats_ping_week", "diana_stats_ping_month", "diana_home_recents", "performance_log");
+    private static final String SNOOZE_PREFIX = "diana_session_advice_snooze:";
 
     public static final String FILE_NAME = "diana-ajustes.json";
+
+    static boolean belongsToDevice(String key) {
+        return DEVICE_KEYS.contains(key) || key.startsWith(SNOOZE_PREFIX);
+    }
 
     public static void export(Context context, OutputStream out) throws Exception {
         JSONObject root = new JSONObject();
@@ -48,6 +62,7 @@ public class SettingsBackup {
             Map<String, ?> all = context.getSharedPreferences(name, Context.MODE_PRIVATE).getAll();
             JSONObject entries = new JSONObject();
             for (Map.Entry<String, ?> e : all.entrySet()) {
+                if (belongsToDevice(e.getKey())) continue;
                 Object v = e.getValue();
                 JSONObject typed = new JSONObject();
                 if (v instanceof Boolean) typed.put("t", "b");
@@ -82,6 +97,8 @@ public class SettingsBackup {
         }
 
         JSONObject files = root.getJSONObject("prefs");
+        // Nothing is written until the whole file has been read: a damaged one changes nothing
+        List<SharedPreferences.Editor> editors = new ArrayList<>();
         Iterator<String> names = files.keys();
         while (names.hasNext()) {
             String name = names.next();
@@ -90,12 +107,16 @@ public class SettingsBackup {
             }
             JSONObject entries = files.getJSONObject(name);
             // A backup made in Diana has its main settings under the old package's name
-            SharedPreferences.Editor ed = context.getSharedPreferences(
-                    PackageMigration.ownPrefsName(context, name), Context.MODE_PRIVATE).edit();
-            ed.clear();
+            SharedPreferences prefs = context.getSharedPreferences(
+                    PackageMigration.ownPrefsName(context, name), Context.MODE_PRIVATE);
+            SharedPreferences.Editor ed = prefs.edit();
+            for (String k : prefs.getAll().keySet()) {
+                if (!belongsToDevice(k)) ed.remove(k);
+            }
             Iterator<String> keys = entries.keys();
             while (keys.hasNext()) {
                 String k = keys.next();
+                if (belongsToDevice(k)) continue;
                 JSONObject typed = entries.getJSONObject(k);
                 switch (typed.getString("t")) {
                     case "b": ed.putBoolean(k, typed.getBoolean("v")); break;
@@ -112,6 +133,9 @@ public class SettingsBackup {
                     }
                 }
             }
+            editors.add(ed);
+        }
+        for (SharedPreferences.Editor ed : editors) {
             ed.commit();
         }
 
