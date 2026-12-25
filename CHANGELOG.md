@@ -15,6 +15,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **On many phones and tablets, Android doesn't say when each picture is seen,** only when it was handed over. Lunimbo used to show that as "arrival to screen", so it looked lower than it is. It now says "delay without the screen". Your delay doesn't change, only the figure.
 - **Those measurements aren't mixed** with the ones that do count the screen when it suggests another frame pacing or 120 fps.
 
+### Stutter caused by the network
+- **If the network loses frames in several sessions,** Lunimbo offers a lower bitrate when you leave, and changes it with one press. It doesn't if you already tried one that low and it lost just as many.
+
 ## Lunimbo 353 (December 25, 2026)
 
 ### Notices when you leave a session

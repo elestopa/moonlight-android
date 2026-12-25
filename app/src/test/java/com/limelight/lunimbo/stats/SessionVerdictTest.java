@@ -199,6 +199,53 @@ public class SessionVerdictTest {
         assertFalse(SessionVerdict.wentBadly(s));
     }
 
+    private static SessionStats.Session lost(int mbps, float lost, boolean remote, long when) {
+        SessionStats.Session s = s("balanced", 120, 120, 24);
+        s.bitrateKbps = mbps * 1000;
+        s.lostPercent = lost;
+        s.remote = remote;
+        s.when = when;
+        return s;
+    }
+
+    private static int offered(SessionStats.Session... all) {
+        return SessionVerdict.lowerBitrate(java.util.Arrays.asList(all), all[all.length - 1]);
+    }
+
+    @Test
+    public void repeatedLossSuggestsLessBitrate() {
+        // Poco X6 Pro on someone else's Wi-Fi
+        assertEquals(21_000, offered(lost(57, 0.9f, true, 1), lost(57, 9.6f, true, 2), lost(36, 14.1f, true, 3)));
+        assertEquals(10_000, offered(lost(15, 8, true, 1), lost(15, 8, true, 2)));
+        // Once, or long ago
+        assertEquals(0, offered(lost(57, 0.9f, true, 1), lost(57, 9.6f, true, 2)));
+        assertEquals(0, offered(lost(57, 9.6f, true, 1), lost(57, 1, true, 2), lost(57, 1, true, 3), lost(57, 9, true, 4)));
+        // The earlier one was at home
+        assertEquals(0, offered(lost(57, 9.6f, false, 1), lost(57, 9.6f, true, 2)));
+        // This one went well
+        assertEquals(0, offered(lost(57, 9.6f, true, 1), lost(57, 9.6f, true, 2), lost(57, 1, true, 3)));
+    }
+
+    @Test
+    public void noLessBitrateWhereItWouldNotHelp() {
+        // Already lost as much at 30
+        assertEquals(0, offered(lost(30, 12, true, 1), lost(57, 9.6f, true, 2), lost(57, 9.6f, true, 3)));
+        // Nothing left to lower
+        assertEquals(0, offered(lost(10, 12, true, 1), lost(10, 12, true, 2)));
+        // The device drops them, not the network
+        SessionStats.Session a = lost(57, 9.6f, true, 1), b = lost(57, 9.6f, true, 2);
+        a.latencyMs = b.latencyMs = 240;
+        a.rttVarMs = b.rttVarMs = 1;
+        assertEquals(0, offered(a, b));
+    }
+
+    @Test
+    public void shortStreamOutsideTheHistoryCounts() {
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(lost(57, 9.6f, true, 1));
+        assertEquals(34_000, SessionVerdict.lowerBitrate(h, lost(57, 22.6f, true, 2)));
+    }
+
     @Test
     public void oneMessageADay() {
         long hour = 60L * 60 * 1000, now = 1_000 * hour;

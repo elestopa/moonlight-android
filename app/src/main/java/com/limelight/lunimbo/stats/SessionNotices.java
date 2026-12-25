@@ -70,6 +70,16 @@ final class SessionNotices {
                             Math.round(ended.latencyMs)) + "\n\n" + activity.getString(back.size() > 1 ?
                             R.string.first_try_overloaded_1440 : R.string.first_try_overloaded_60), back);
         }
+        int bitrate = SessionVerdict.lowerBitrate(history, ended);
+        // Not if that stream used another one: the game's own, or the one for metered networks
+        if (bitrate > 0 && ended.bitrateKbps == ProfilesManager.getInstance().getOverlayingSharedPreferences(activity)
+                .getInt(PreferenceConfiguration.BITRATE_PREF_STRING, PreferenceConfiguration.getDefaultBitrate(activity))) {
+            return ask(activity, prefs, history, "bitrate", ended.when,
+                    activity.getString(R.string.session_lost_title),
+                    activity.getString(R.string.session_lost, ended.lostPercent,
+                            Math.round(ended.bitrateKbps / 1000f), bitrate / 1000),
+                    Collections.singletonMap(PreferenceConfiguration.BITRATE_PREF_STRING, bitrate));
+        }
         String smaller = tv ? null : SessionVerdict.enoughResolution(history);
         if (smaller != null && ended.panelLines > 0 &&
                 inUse(activity, PreferenceConfiguration.RESOLUTION_PREF_STRING,
@@ -121,7 +131,7 @@ final class SessionNotices {
     }
 
     private static boolean ask(Activity activity, SharedPreferences prefs, List<SessionStats.Session> history,
-                               String topic, long when, String title, String message, Map<String, String> values) {
+                               String topic, long when, String title, String message, Map<String, ?> values) {
         String snoozeKey = SessionStats.SNOOZE_PREF_PREFIX + topic;
         if (!SessionStats.snoozeOver(history, SessionStats.readSnooze(prefs, snoozeKey))) {
             return false;

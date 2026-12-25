@@ -30,6 +30,45 @@ final class SessionVerdict {
                 s.lostPercent <= SessionStats.PC_FPS_MAX_LOST;
     }
 
+    /** Not offered below this: the picture would suffer more than the stutter bothers. */
+    static final int LOWEST_BITRATE_KBPS = 10_000;
+    /** Earlier streams on the same kind of connection that are looked at. */
+    private static final int RECENT_ON_NETWORK = 2;
+
+    /**
+     * The bitrate to offer, in kbps, when the network keeps losing frames; 0 if there is nothing to
+     * offer. One bad stream says little: on a Poco X6 Pro away from home the same Wi-Fi lost 9.6 %
+     * at 57 Mbps for 3 minutes and 1.8 % for 26. So it must have happened before too, and never at a
+     * bitrate as low as the one offered: there, lowering it didn't help.
+     */
+    static int lowerBitrate(List<SessionStats.Session> history, SessionStats.Session ended) {
+        if (!networkLost(ended) || ended.bitrateKbps <= LOWEST_BITRATE_KBPS) {
+            return 0;
+        }
+        int offer = Math.max(LOWEST_BITRATE_KBPS, ended.bitrateKbps * 6 / 10 / 1000 * 1000);
+        int seen = 0;
+        boolean before = false;
+        for (int i = history.size() - 1; i >= 0; i--) {
+            SessionStats.Session s = history.get(i);
+            // The stream that just ended is already in the history, unless it was very short
+            if (s.when == ended.when || s.bitrateKbps <= 0 || s.remote != ended.remote || !s.network.equals(ended.network)) {
+                continue;
+            }
+            if (networkLost(s)) {
+                if (s.bitrateKbps <= offer) {
+                    return 0;
+                }
+                before |= seen < RECENT_ON_NETWORK;
+            }
+            seen++;
+        }
+        return before ? offer : 0;
+    }
+
+    private static boolean networkLost(SessionStats.Session s) {
+        return moved(s) && s.lostPercent > SessionStats.PC_FPS_MAX_LOST && !deviceOverloaded(s);
+    }
+
     /** This device can't keep up, and the frames that count as lost are its own ({@link DecoderLoad}). */
     static boolean deviceOverloaded(SessionStats.Session s) {
         return moved(s) && DecoderLoad.fallingBehind(Math.max(s.latencyMs, s.decodeMs), s.fps, s.rttVarMs);

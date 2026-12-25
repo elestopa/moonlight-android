@@ -58,6 +58,8 @@
     <string name="session_uneven">The network delay varied by about %1$d ms, and \"%2$s\" shows each frame as it arrives: that is why you notice small jumps.\n\n\"%3$s\" spaces them out better, for a little more delay.\n\nSwitch to \"%3$s\"? On a steady network you can change it back in Settings.</string>
     <string name="session_tv_fps_title">This TV does worse at %1$d fps</string>
     <string name="session_tv_fps">You asked for %1$d fps and the screen was running at %2$d Hz. On some TVs that lowers the delay, but on this one frames pile up: they took about %3$d ms to be shown.</string>
+    <string name="session_lost_title">The network lost frames</string>
+    <string name="session_lost">%1$.1f %% of the frames were lost on the way, and another recent session went the same way. That is the stutter you notice.\n\nWith a lower bitrate the network has less to carry, and it usually loses less. The picture will be a little less sharp.\n\nLower it from %2$d to %3$d Mbps? It applies at home and away, and you can raise it again in Settings.</string>
     <string name="session_too_big_title">You can have less delay</string>
     <string name="session_too_big">You play at %1$s, but this device\'s screen has %3$d lines: the extra sharpness is barely visible, and decoding it adds delay.\n\nSwitch to %2$s? You can change it back in Settings.</string>
     <string name="session_try_120_title">You may be able to lower the delay</string>
