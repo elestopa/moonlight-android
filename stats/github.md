@@ -6,11 +6,11 @@ Actualizado el 2026-12-25.
 
 ## Descargas
 
-**Total: 323** (87 de móvil, 100 de TV, 136 otras).
+**Total: 339** (88 de móvil, 102 de TV, 149 otras).
 
 | Versión | Publicada | Móvil | TV | Total |
 |---|---|---|---|---|
-| diana-353 | 2026-12-25 | 0 | 0 | 0 |
+| diana-353 | 2026-12-25 | 1 | 2 | 16 |
 | diana-348 | 2026-12-25 | 1 | 2 | 8 |
 | diana-300 | 2026-12-25 | 1 | 5 | 24 |
 | diana-293 | 2026-12-24 | 1 | 0 | 3 |
@@ -52,7 +52,7 @@ Los «únicos» son la suma de los únicos de cada día (una persona que vuelve 
 
 | Semana (lunes) | Visitas | Únicos | Clones |
 |---|---|---|---|
-| 2026-12-21 | 38 | 22 | 321 |
+| 2026-12-21 | 111 | 49 | 1000 |
 | 2026-12-14 | 109 | 52 | 1829 |
 | 2026-12-07 | 45 | 35 | 557 |
 
@@ -60,7 +60,8 @@ Los «únicos» son la suma de los únicos de cada día (una persona que vuelve 
 
 | Origen | Visitas | Únicos |
 |---|---|---|
-| github.com | 41 | 30 |
-| reddit.com | 11 | 9 |
-| xdaforums.com | 9 | 7 |
+| github.com | 57 | 37 |
+| xdaforums.com | 20 | 12 |
+| reddit.com | 12 | 10 |
 | com.reddit.frontpage | 8 | 6 |
+| Google | 2 | 2 |
