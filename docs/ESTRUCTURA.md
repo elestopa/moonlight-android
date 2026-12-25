@@ -53,7 +53,7 @@ También hay código nuestro dentro de clases heredadas. Las que más: `MediaCod
 - **Finales de línea:** cada fichero conserva los suyos (CRLF o LF). `.gitattributes` evita que git los convierta; el editor tampoco debe hacerlo.
 - **Clases que Android busca por su nombre** (`AndroidManifest.xml`, `res/xml/preferences.xml`). Mover `UpdateInstallReceiver` o `UpdateCheckJob` podría cortar una actualización a medias.
 - **Clases nombradas en `app/proguard-rules.pro`:** si se mueve una, hay que cambiar su regla.
-- **Nombres de Diana aún en uso:** etiquetas `diana-N`, `diana.apk`, `diana-tv.apk` (el código 8141310 de Downloader), `diana-movil.apk`, claves de ajustes `diana_*`, `"app":"diana"` en las copias de ajustes, el Worker y la clave de firma. Las versiones instaladas dependen de ellos.
+- **Nombres de Diana aún en uso:** etiquetas `diana-N`, `diana.apk`, `diana-tv.apk` (el código 8141310 de Downloader), claves de ajustes `diana_*`, `"app":"diana"` en las copias de ajustes, el Worker y la clave de firma. Las versiones instaladas dependen de ellos.
 
 ## Cómo se trabaja
 
