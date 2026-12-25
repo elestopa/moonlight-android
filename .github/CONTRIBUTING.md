@@ -79,6 +79,8 @@ When using AI tools to generate code:
 
 Please refer to the README.md file for instructions on setting up your development environment.
 
+How the code is organized and what must not be moved (in Spanish): [docs/ESTRUCTURA.md](../docs/ESTRUCTURA.md).
+
 ## Questions?
 
 If you have questions about contributing, feel free to:
