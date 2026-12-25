@@ -78,7 +78,7 @@ If the picture freezes now and then (gaps of 100 ms or more with no frames) even
   |---|---|---|
   | Gaps over 30 ms | ~16/min | ~3/min |
   | Max ping to the router | 45 ms | 6 ms |
-  | Arrival → display | 8.3 ms | 5.1 ms |
+  | Delay measured by Lunimbo | 8.3 ms | 5.1 ms |
 
 - **A fixed 5 GHz channel** (not automatic), so the router doesn't switch channels mid-game.
 - **WMM on** (it prioritises game and video traffic).
@@ -173,7 +173,9 @@ On the Honor Pad X9a, Honor keeps its own list of apps allowed above 60-90 Hz. L
 
 ## Measured
 
-Latencies from the moment the picture arrives until it is on screen, not counting the PC or the network.
+Latencies from the moment the picture arrives at the device, not counting the PC or the network.
+
+> **Don't compare phones and tablets with TVs.** On the TVs tested, the figure includes the wait for the screen. On many phones and tablets Android only says when it was handed the frame, so the real delay is higher. On the Poco X6 Pro at 120 Hz, add about 30 ms to the ~8 ms Lunimbo shows, going by what Android records (not checked with a camera).
 
 ### Tested by the developer
 
@@ -182,15 +184,15 @@ Latencies from the moment the picture arrives until it is on screen, not countin
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 at 120 fps, lowest latency, ultra low latency | ~117 fps, 6-7 ms decoding |
 | Fire TV 4K Max (1080p TV) | HEVC 1080p at 120 fps, lowest latency, 28 Mbps | [~34 ms arrival → screen](#120-fps-on-60-hz-screens) (with FG 2x) |
 | TCL G10 TV (Realtek) | HEVC 1440p at 60 fps, Balanced, 51 Mbps | ~55 ms arrival → screen |
-| Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60 fps, Balanced, 50 Mbps | 42-48 ms arrival → screen |
+| Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60 fps, Balanced, 50 Mbps | 42-48 ms, with part of the wait for the screen |
 
-On the Honor, *lowest latency* goes down to ~12 ms, but with the screen at 60 Hz it skips frames in bursts. Measured on a single tablet.
+On the Honor, with *lowest latency* Lunimbo shows ~12 ms, but that figure leaves out the wait for the screen: you can't subtract it from the *Balanced* one. With the screen at 60 Hz it skips frames in bursts. Measured on a single tablet.
 
 ### With data from other people
 
 Taken from the [anonymous statistics](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md), as of 24 December 2026 (the summary at that link is updated on Mondays). Few sessions so far: treat them as a guide.
 
-| Device | Settings used | Sessions | Arrival → screen |
+| Device | Settings used | Sessions | Delay, without the wait for the screen |
 |---|---|---|---|
 | Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 and 120 fps, lowest latency | 19 | ~11 ms |
 | Lenovo Tab P11 Pro 2nd gen (Kompanio 1300T) | HEVC 1080p at 120 fps, lowest latency | 3 | ~6 ms |

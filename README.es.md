@@ -78,7 +78,7 @@ Si la imagen se para a ratos (huecos de 100 ms o más sin fotogramas) aunque el 
   |---|---|---|
   | Huecos de más de 30 ms | ~16/min | ~3/min |
   | Ping máximo al router | 45 ms | 6 ms |
-  | Llegada → pantalla | 8,3 ms | 5,1 ms |
+  | Retardo que mide Lunimbo | 8,3 ms | 5,1 ms |
 
 - **Canal de 5 GHz fijo** (no automático), para que el router no cambie de canal en mitad de la partida.
 - **WMM activado** (da prioridad al tráfico de juego y vídeo).
@@ -173,7 +173,9 @@ En la Honor Pad X9a, Honor decide con una lista propia qué apps pueden pasar de
 
 ## Medido
 
-Latencias desde que llega la imagen hasta que sale en pantalla, sin contar el PC ni la red.
+Latencias desde que llega la imagen al aparato, sin contar el PC ni la red.
+
+> **No compares los móviles y tabletas con las teles.** En las teles probadas la cifra incluye la espera a la pantalla. En muchos móviles y tabletas, Android solo dice cuándo se le entregó el fotograma, así que el retardo real es mayor. En el Poco X6 Pro a 120 Hz, a los ~8 ms que enseña Lunimbo hay que sumarles unos 30 ms más, según lo que registra Android (sin comprobar con cámara).
 
 ### Probados por el desarrollador
 
@@ -182,15 +184,15 @@ Latencias desde que llega la imagen hasta que sale en pantalla, sin contar el PC
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120 fps, menor latencia, latencia ultra baja | ~117 fps, 6-7 ms de decodificación |
 | Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120 fps, menor latencia, 28 Mbps | [~34 ms llegada → pantalla](#120-fps-en-pantallas-de-60-hz) (con FG 2x) |
 | TV TCL G10 (Realtek) | HEVC 1440p a 60 fps, Equilibrado, 51 Mbps | ~55 ms llegada → pantalla |
-| Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms llegada → pantalla |
+| Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms, con parte de la espera a la pantalla |
 
-En la Honor, *menor latencia* baja a ~12 ms, pero con la pantalla a 60 Hz se salta fotogramas por rachas. Medido en una sola tablet.
+En la Honor, con *menor latencia* Lunimbo marca ~12 ms, pero esa cifra no incluye la espera a la pantalla: no se puede restar de la de *Equilibrado*. Con la pantalla a 60 Hz se salta fotogramas por rachas. Medido en una sola tablet.
 
 ### Con datos de otras personas
 
 Sacados de las [estadísticas anónimas](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md), a 24 de diciembre de 2026 (el resumen de ese enlace se actualiza los lunes). Son pocas partidas: tómalos como orientación.
 
-| Aparato | Ajustes usados | Partidas | Llegada → pantalla |
+| Aparato | Ajustes usados | Partidas | Retardo, sin la espera a la pantalla |
 |---|---|---|---|
 | Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 y 120 fps, menor latencia | 19 | ~11 ms |
 | Lenovo Tab P11 Pro 2.ª gen. (Kompanio 1300T) | HEVC 1080p a 120 fps, menor latencia | 3 | ~6 ms |
