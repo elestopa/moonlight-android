@@ -18,6 +18,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.video.DeliveryStats;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.OutputStall;
 import com.limelight.lunimbo.video.ScreenHz;
 import com.limelight.lunimbo.video.ShownFps;
 import com.limelight.lunimbo.video.VsyncPresentPolicy;
@@ -45,6 +46,7 @@ import android.os.SystemClock;
 import android.util.Range;
 import android.view.Choreographer;
 import android.view.Surface;
+import android.widget.Toast;
 
 public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements Choreographer.FrameCallback {
 
@@ -314,12 +316,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Output stall watchdog. Some TV decoders (c2.realtek HEVC on a TCL G10) stop returning
     // output shortly after start: input buffers are never freed and no error is raised, so the
-    // normal recovery never runs and the picture freezes while audio continues. If the decoder
-    // has produced nothing for OUTPUT_STALL_NS while we're waiting for an input buffer, restart
-    // it through the usual codec recovery path (which also requests an IDR frame).
-    private static final long OUTPUT_STALL_NS = 1_500_000_000L;
-    private volatile long lastDecoderOutputNs = 0;
-    private volatile long decoderStartNs = 0;
+    // normal recovery never runs and the picture freezes while audio continues. When that happens
+    // while we're waiting for an input buffer, restart it through the usual codec recovery path
+    // (which also requests an IDR frame).
+    private final OutputStall outputStall = new OutputStall();
 
     private MediaFormat inputFormat;
     private MediaFormat outputFormat;
@@ -1583,6 +1583,8 @@ this.initialWidth = invertResolution ? height : width;
                     }
                 }
 
+                outputStall.onStarted(System.nanoTime());
+
                 // Wake all quiesced threads and allow them to begin work again
                 codecRecoveryThreadQuiescedFlags = 0;
                 codecRecoveryMonitor.notifyAll();
@@ -2413,7 +2415,7 @@ if (preferLowerDelays) {
 
     @Override
     public void start() {
-        decoderStartNs = System.nanoTime();
+        outputStall.onStarted(System.nanoTime());
         vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
         // Automatic and "Always" keep the smoothest behaviour; "Intermediate" waits less
         vsyncPolicy = new VsyncPresentPolicy(prefs != null && PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(prefs.vsyncPresentMode));
@@ -2541,7 +2543,7 @@ if (preferLowerDelays) {
     // keeps HEVC from hanging, so turning it off could freeze the Fire TV for good.
     private void fallBackFromLowLatencyIfHung() {
         try {
-            if (lastDecoderOutputNs != 0 || configuredFormat == null ||
+            if (outputStall.hadOutput() || configuredFormat == null ||
                     !configuredFormat.containsKey("low-latency")) {
                 return;
             }
@@ -2566,21 +2568,25 @@ if (preferLowerDelays) {
 
     // Returns true if a codec restart was requested because output stalled
     private boolean checkOutputStall() {
-        final long now = System.nanoTime();
-        final long since = Math.max(lastDecoderOutputNs, decoderStartNs);
-        if (since == 0 || now - since < OUTPUT_STALL_NS) {
-            return false;
-        }
-        if (codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE, CR_RECOVERY_TYPE_RESTART) ||
-                codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_FLUSH, CR_RECOVERY_TYPE_RESTART)) {
-            LimeLog.warning("Decoder output stalled for " + ((now - since) / 1_000_000L) +
-                    " ms with no free input buffer; restarting decoder");
-            fallBackFromLowLatencyIfHung();
-            // Don't fire again until the restarted decoder has had time to produce output
-            decoderStartNs = now;
+        if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
             return true;
         }
-        return codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE;
+        final OutputStall.Action action = outputStall.check(System.nanoTime());
+        if (action == OutputStall.Action.WAIT) {
+            return false;
+        }
+        if (action == OutputStall.Action.RESET_AND_TELL) {
+            // Several restarts and not one frame. Closing the app would be worse than a frozen
+            // picture, which Back still leaves: say what is going on and keep trying
+            activity.runOnUiThread(() ->
+                    Toast.makeText(activity, R.string.decoder_not_responding, Toast.LENGTH_LONG).show());
+        }
+        LimeLog.warning("Decoder output stalled with no free input buffer: " + action);
+        fallBackFromLowLatencyIfHung();
+        // If another thread asked for a recovery meanwhile, that one does
+        codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE,
+                action == OutputStall.Action.RESTART ? CR_RECOVERY_TYPE_RESTART : CR_RECOVERY_TYPE_RESET);
+        return true;
     }
 
     private boolean queueNextInputBuffer(long timestampUs, int codecFlags) {
@@ -2590,6 +2596,7 @@ if (preferLowerDelays) {
             videoDecoder.queueInputBuffer(nextInputBufferIndex,
                     0, nextInputBuffer.position(),
                     timestampUs, codecFlags);
+            outputStall.onInput(System.nanoTime());
 
             // Track enqueue time for this PTS
             rememberEnqueueTime(timestampUs, System.nanoTime());
@@ -3457,7 +3464,7 @@ if (preferLowerDelays) {
     private int nextOutputIndex(android.media.MediaCodec.BufferInfo outInfo, int timeoutUs) {
         int idx = nextOutputIndexRaw(outInfo, timeoutUs);
         if (idx >= 0) {
-            lastDecoderOutputNs = System.nanoTime();
+            outputStall.onOutput(System.nanoTime());
         }
         return idx;
     }
