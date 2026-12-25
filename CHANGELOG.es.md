@@ -9,6 +9,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Avisos al salir de una partida
 - **Si la red llega a golpes** y juegas con *Menor latencia*, Lunimbo te propone *Equilibrado*, que reparte mejor los fotogramas. Tú decides y se cambia con un toque.
 - **Si tu tele va peor a 120 fps que a 60,** te lo dice con el retardo medido y te ofrece volver a 60. También avisa al elegir en Ajustes más fps que los Hz de la tele.
+- **Si el aparato no puede con los fps elegidos,** ya no culpa a la red, tampoco en la primera prueba ni durante la partida: lo dice y te ofrece volver a 60 fps (en las teles Realtek, a 1440p). Y no te aconseja el cable si ya vas por cable.
+- **Medir este aparato** ya no da por buenos unos fps si cada imagen tarda demasiado en decodificarse, aunque no se pierda ninguna.
 - **Si juegas en 4K en un móvil con menos resolución,** te propone la que basta para tu pantalla, con menos retardo.
 - **Fire TV:** *Medir este aparato* también prueba 1080p a 120 fps si juegas en 4K, y Lunimbo te lo ofrece una vez si tus partidas van con bastante retardo.
 - **Si la partida ha tenido tirones,** te ofrece enviar un informe para poder arreglarlo. Ves todo antes de enviarlo, nunca se envía solo y puedes decirle que no vuelva a preguntar.
