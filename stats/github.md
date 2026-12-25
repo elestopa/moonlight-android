@@ -2,17 +2,18 @@
 
 Descargas y visitas según GitHub, guardadas cada día porque GitHub solo guarda 14 días de tráfico y borra los contadores al borrar una release. Incluye los aparatos del desarrollador y las actualizaciones desde la app. Sin datos personales: solo totales.
 
-Actualizado el 2026-12-24.
+Actualizado el 2026-12-25.
 
 ## Descargas
 
-**Total: 279** (85 de móvil, 93 de TV, 101 otras).
+**Total: 287** (85 de móvil, 93 de TV, 109 otras).
 
 | Versión | Publicada | Móvil | TV | Total |
 |---|---|---|---|---|
-| diana-293 | 2026-12-24 | 1 | 0 | 2 |
+| diana-300 | 2026-12-25 | 0 | 0 | 0 |
+| diana-293 | 2026-12-24 | 1 | 0 | 3 |
 | diana-267 | 2026-12-23 | 0 | 1 | 3 |
-| diana-263 | 2026-12-23 | 3 | 9 | 50 |
+| diana-263 | 2026-12-23 | 3 | 9 | 57 |
 | diana-260 | 2026-12-23 | 0 | 0 | 3 |
 | diana-241 | 2026-12-22 | 5 | 8 | 35 |
 | diana-231 | 2026-12-22 | 0 | 1 | 3 |
