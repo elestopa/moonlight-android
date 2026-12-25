@@ -1,4 +1,4 @@
-package com.limelight.preferences;
+package com.limelight.lunimbo.setup;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -15,17 +15,17 @@ import androidx.preference.PreferenceManager;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
-import com.limelight.utils.DeviceClass;
 import com.limelight.lunimbo.ui.TvFocus;
+import com.limelight.preferences.PreferenceConfiguration;
 
 import java.util.List;
 import java.util.Locale;
 
 /** Settings > Recommend settings: measure the device, or pick a ready-made one, see what it changes and confirm. */
-final class OptimizedPresetsDialog {
+public final class OptimizedPresetsDialog {
     private OptimizedPresetsDialog() {}
 
-    static void show(final Activity activity, final Runnable onApplied, final Runnable onMeasure) {
+    public static void show(final Activity activity, final Runnable onApplied, final Runnable onMeasure) {
         if (activity == null || activity.isFinishing()) {
             return;
         }

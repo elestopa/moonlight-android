@@ -12,7 +12,7 @@ git diff --name-only --diff-filter=A 815755526 HEAD   # solo ficheros nuevos
 
 | Carpeta | Qué hay | Origen |
 | --- | --- | --- |
-| `app/src/main/java/com/limelight/` | La app | Heredado, con clases nuestras mezcladas (tabla de abajo) |
+| `app/src/main/java/com/limelight/` | La app | Heredado, salvo `lunimbo/` y algunas clases más (tablas de abajo) |
 | `app/src/main/jni/` | Protocolo de streaming, OpenSSL y Opus | Heredado; `moonlight-common-c` es un submódulo |
 | `app/src/main/res/values*/strings_*.xml` | Textos de Lunimbo, un fichero por tema | Nuestro |
 | `app/src/main/res/values*/strings.xml` | Textos heredados y algunos nuestros | Mixto |
@@ -24,14 +24,25 @@ git diff --name-only --diff-filter=A 815755526 HEAD   # solo ficheros nuevos
 
 ## Clases de Lunimbo
 
-| Tema | Clases |
+Lo propio está en `com.limelight.lunimbo`, por temas. Lo nuevo va ahí.
+
+| Paquete | Clases |
 | --- | --- |
-| Actualizar y traspaso desde Diana | `SelfUpdater`, `UpdateChecker`, `UpdateCheckJob`, `UpdateInstallReceiver`, `CheckUpdatePreference`, `PackageMigration`, `MigrationProvider` |
-| Estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
-| Vídeo y audio | `FrameFlow`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `VsyncPresentPolicy`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate`, `AudioOutputCapabilities` |
-| Ajustes y medir el aparato | `DeviceSetup`, `DeviceClass`, `DeviceAdvice`, `OptimizedPresets`, `OptimizedPresetsDialog`, `CodecBenchmark`, `CodecTestActivity`, `ScreenRateMeter`, `FullRangeTestActivity`, `SettingsBackup`, `FilePicker` |
-| Sesión | `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `ConnectionErrorText`, `GameProfiles` |
-| Interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `HomeScreenGames`, `HomeScreenBootReceiver` |
+| `lunimbo.update`: actualizar y traspaso desde Diana | `SelfUpdater`, `UpdateChecker`, `PackageMigration` |
+| `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
+| `lunimbo.video`: ritmo y medida del vídeo | `FrameFlow`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `VsyncPresentPolicy`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
+| `lunimbo.setup`: tipo de aparato, primeros ajustes y copias | `DeviceSetup`, `DeviceClass`, `OptimizedPresets`, `OptimizedPresetsDialog`, `SettingsBackup`, `FilePicker` |
+| `lunimbo.session`: durante la partida | `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `ConnectionErrorText`, `GameProfiles` |
+| `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `HomeScreenGames` |
+
+Estas también son nuestras, pero se quedan donde estaban:
+
+| Paquete | Clases | Por qué |
+| --- | --- | --- |
+| `utils` | `UpdateCheckJob`, `UpdateInstallReceiver`, `MigrationProvider`, `HomeScreenBootReceiver` | Android las busca por su nombre, también durante una actualización |
+| `preferences` | `CodecTestActivity`, `FullRangeTestActivity`, `CheckUpdatePreference` | Están nombradas en el manifiesto o en los XML |
+| `preferences` | `CodecBenchmark`, `DeviceAdvice`, `ScreenRateMeter` | Son partes internas de `CodecTestActivity` |
+| `binding.audio` | `AudioOutputCapabilities` | Va con el audio heredado |
 
 También hay código nuestro dentro de clases heredadas. Las que más: `MediaCodecDecoderRenderer`, `Game`,
 `MediaCodecHelper`, `PreferenceConfiguration`, `StreamSettings`, `ControllerHandler` y `NvConnection`.

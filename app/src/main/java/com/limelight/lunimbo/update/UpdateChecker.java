@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.update;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -14,6 +14,7 @@ import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.ui.TvFocus;
+import com.limelight.utils.UpdateCheckJob;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -184,7 +185,7 @@ public class UpdateChecker {
      * For the phones' daily job (UpdateCheckJob): the newest release if it is newer than this
      * Diana, not skipped and not notified yet (and then marks it notified); otherwise null.
      */
-    static Release checkForNotification(Context context) throws Exception {
+    public static Release checkForNotification(Context context) throws Exception {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         Release release = fetchLatestRelease(context);
         remember(context, prefs, release);
@@ -241,12 +242,12 @@ public class UpdateChecker {
                 .getString(PREF_CHANNEL, CHANNEL_STABLE));
     }
 
-    static class Release {
+    public static class Release {
         int build;
-        String name;
-        boolean prerelease;
+        public String name;
+        public boolean prerelease;
         // "What's new", already turned into plain text for the dialog; null if the release has none
-        String notes;
+        public String notes;
         String pageUrl;
         String apkUrl;
         long apkSize;

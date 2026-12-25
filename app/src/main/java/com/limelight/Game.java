@@ -45,7 +45,7 @@ import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.ExternalControllerView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamView;
-import com.limelight.utils.DeviceClass;
+import com.limelight.lunimbo.setup.DeviceClass;
 import com.limelight.lunimbo.session.ConnectionErrorText;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
@@ -2018,7 +2018,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     s.displayHzLow = decoderRenderer.getSessionLowestScreenHz();
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                             display.getDisplayId() == Display.DEFAULT_DISPLAY &&
-                            !com.limelight.utils.DeviceClass.isTv(this)) {
+                            !com.limelight.lunimbo.setup.DeviceClass.isTv(this)) {
                         Display.Mode mode = display.getMode();
                         s.panelLines = Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight());
                     }
@@ -4234,7 +4234,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         desiredFrameRate = com.limelight.lunimbo.video.SurfaceFrameRate.choose(prefConfig.fps, desiredRefreshRate,
                 getWindowManager().getDefaultDisplay().getRefreshRate(), mayReduceRefreshRate(),
-                com.limelight.utils.DeviceClass.isTv(this));
+                com.limelight.lunimbo.setup.DeviceClass.isTv(this));
 
         // Tell the OS about our frame rate to allow it to adapt the display refresh rate appropriately.
         // This must be the only setFrameRate() call on this surface: a later one replaces it.

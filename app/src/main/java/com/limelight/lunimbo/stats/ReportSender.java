@@ -22,7 +22,7 @@ import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.ui.TvFocus;
-import com.limelight.utils.DeviceClass;
+import com.limelight.lunimbo.setup.DeviceClass;
 import com.limelight.utils.HelpLauncher;
 
 import java.nio.charset.StandardCharsets;

@@ -72,7 +72,7 @@ import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
 public class PcView extends AppCompatActivity implements AdapterFragmentCallbacks,
-        com.limelight.utils.UpdateChecker.Listener {
+        com.limelight.lunimbo.update.UpdateChecker.Listener {
     private RelativeLayout noPcFoundLayout;
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
@@ -373,21 +373,21 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         }
         // TVs keep only the dialog: a new focusable button would change the remote's focus order
         String name = com.limelight.utils.UpdateCheckJob.isSupported(this) ?
-                com.limelight.utils.UpdateChecker.pendingUpdateName(this) : null;
+                com.limelight.lunimbo.update.UpdateChecker.pendingUpdateName(this) : null;
         if (name == null) {
             updateButton.setVisibility(View.GONE);
             return;
         }
         updateButton.setText(getString(R.string.updater_button, name));
-        updateButton.setOnClickListener(v -> com.limelight.utils.UpdateChecker.checkNow(PcView.this, true));
+        updateButton.setOnClickListener(v -> com.limelight.lunimbo.update.UpdateChecker.checkNow(PcView.this, true));
         updateButton.setVisibility(View.VISIBLE);
     }
 
     /** True once when Diana was opened from the update notification */
     private boolean consumeUpdateNotificationTap() {
         Intent intent = getIntent();
-        if (intent != null && intent.getBooleanExtra(com.limelight.utils.UpdateChecker.EXTRA_SHOW_UPDATE, false)) {
-            intent.removeExtra(com.limelight.utils.UpdateChecker.EXTRA_SHOW_UPDATE);
+        if (intent != null && intent.getBooleanExtra(com.limelight.lunimbo.update.UpdateChecker.EXTRA_SHOW_UPDATE, false)) {
+            intent.removeExtra(com.limelight.lunimbo.update.UpdateChecker.EXTRA_SHOW_UPDATE);
             return true;
         }
         return false;
@@ -446,21 +446,21 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         UiHelper.showDecoderCrashDialog(this);
 
         // First start: one screen with what was detected and the settings chosen for it
-        com.limelight.preferences.DeviceSetup.maybeShowFirstRun(this);
+        com.limelight.lunimbo.setup.DeviceSetup.maybeShowFirstRun(this);
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
         com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
 
         // Diana's new package name: say once that the PCs and settings came over from the old one
-        com.limelight.utils.PackageMigration.showNoticeIfNeeded(this);
+        com.limelight.lunimbo.update.PackageMigration.showNoticeIfNeeded(this);
 
         // Diana builds: tell the user when a newer build has been published
         // (at once when its phone notification was tapped)
-        com.limelight.utils.UpdateChecker.checkInBackground(this, consumeUpdateNotificationTap());
+        com.limelight.lunimbo.update.UpdateChecker.checkInBackground(this, consumeUpdateNotificationTap());
         handleUpdateNotice();
         // Opt-in only: at most one anonymous "used today" a day, to count active installs
         com.limelight.lunimbo.stats.AnonymousStats.maybePingInBackground(this);
         // Back from Settings after allowing "install unknown apps": go on with the update
-        com.limelight.utils.SelfUpdater.onResume(this);
+        com.limelight.lunimbo.update.SelfUpdater.onResume(this);
 
         refreshProfileButton();
 

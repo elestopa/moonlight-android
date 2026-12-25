@@ -1,10 +1,11 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.setup;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
 
 import com.limelight.profiles.ProfilesManager;
+import com.limelight.lunimbo.update.PackageMigration;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

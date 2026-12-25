@@ -53,13 +53,14 @@ import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.lunimbo.setup.OptimizedPresetsDialog;
 import com.limelight.lunimbo.stats.AnonymousStats;
 import com.limelight.lunimbo.stats.SessionStats;
 import com.limelight.lunimbo.ui.HomeScreenGames;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
-import com.limelight.utils.FilePicker;
-import com.limelight.utils.SettingsBackup;
+import com.limelight.lunimbo.setup.FilePicker;
+import com.limelight.lunimbo.setup.SettingsBackup;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.UiHelper;
 import org.json.JSONObject;
@@ -320,7 +321,7 @@ public class StreamSettings extends AppCompatActivity {
             Context context = requireContext();
             float hz = PreferenceConfiguration.getMaxDisplayRefreshRate(context);
             try {
-                if (com.limelight.utils.DeviceClass.isTv(context) && !com.limelight.utils.DeviceClass.isFireTv(context) &&
+                if (com.limelight.lunimbo.setup.DeviceClass.isTv(context) && !com.limelight.lunimbo.setup.DeviceClass.isFireTv(context) &&
                         hz > 0 && Float.parseFloat(fps) > hz * 1.1f) {
                     Toast.makeText(context, getString(R.string.fps_above_tv_rate, Math.round(hz)), Toast.LENGTH_LONG).show();
                 }
@@ -813,8 +814,8 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("checkbox_mtk_codec2_game_mode");
             if (_pref != null && !getPrefs().getBoolean("checkbox_mtk_codec2_game_mode", false) &&
                     !com.limelight.binding.video.MediaCodecHelper.mtkCodec2GameModeAvailable(
-                            com.limelight.utils.DeviceClass.isTv(requireContext()) &&
-                                    com.limelight.utils.DeviceClass.isMediaTek())) {
+                            com.limelight.lunimbo.setup.DeviceClass.isTv(requireContext()) &&
+                                    com.limelight.lunimbo.setup.DeviceClass.isMediaTek())) {
                 _pref.setVisible(false);
             }
 
@@ -1026,9 +1027,9 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            _pref = findPreference(com.limelight.utils.UpdateChecker.PREF_CHANNEL);
+            _pref = findPreference(com.limelight.lunimbo.update.UpdateChecker.PREF_CHANNEL);
             if (_pref != null && com.limelight.BuildConfig.APPLICATION_ID.equals(
-                    com.limelight.utils.PackageMigration.PACKAGE_120)) {
+                    com.limelight.lunimbo.update.PackageMigration.PACKAGE_120)) {
                 // Lunimbo 120 has a single release of its own, without channels
                 _pref.setVisible(false);
             } else if (_pref != null) {
@@ -1036,7 +1037,7 @@ public class StreamSettings extends AppCompatActivity {
                 _pref.setOnPreferenceChangeListener((preference, newValue) -> {
                     new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                         if (isAdded()) {
-                            com.limelight.utils.UpdateChecker.checkNow(requireActivity());
+                            com.limelight.lunimbo.update.UpdateChecker.checkNow(requireActivity());
                         }
                     });
                     return true;
@@ -1344,7 +1345,7 @@ public class StreamSettings extends AppCompatActivity {
             if ((requestCode == EXPORT_SETTINGS_CODE || requestCode == IMPORT_SETTINGS_CODE ||
                     requestCode == READ_REQUEST_CODE || requestCode == READ_REQUEST_SPECIAL_CODE) &&
                     resultCode == Activity.RESULT_CANCELED &&
-                    com.limelight.utils.DeviceClass.isTv(requireContext()) &&
+                    com.limelight.lunimbo.setup.DeviceClass.isTv(requireContext()) &&
                     FilePicker.cancelledInstantly(settingsPickerOpenedAt, SystemClock.elapsedRealtime())) {
                 useSettingsFallbackFile(requestCode);
                 return;

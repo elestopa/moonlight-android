@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.update;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -13,6 +13,7 @@ import android.os.Build;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.utils.MigrationProvider;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -153,7 +154,7 @@ public final class PackageMigration {
      * File a settings group must be written to in this app: the main settings file is named after
      * the package, so one that comes from Diana (or from a debug build) goes to our own.
      */
-    static String ownPrefsName(Context context, String name) {
+    public static String ownPrefsName(Context context, String name) {
         return (name.startsWith("com.limelight") || name.startsWith(PACKAGE_120)) && name.endsWith("_preferences") ?
                 defaultPrefsName(context.getPackageName()) : name;
     }
@@ -341,7 +342,7 @@ public final class PackageMigration {
                 .show();
     }
 
-    static void launchNewApp(Context context, String pkg) {
+    public static void launchNewApp(Context context, String pkg) {
         PackageManager pm = context.getPackageManager();
         Intent launch = pm.getLaunchIntentForPackage(pkg);
         if (launch == null) {

@@ -40,7 +40,7 @@ import com.limelight.ShortcutTrampoline;
 import com.limelight.grid.assets.DiskAssetLoader;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.NvApp;
-import com.limelight.utils.DeviceClass;
+import com.limelight.lunimbo.setup.DeviceClass;
 
 import java.io.File;
 import java.util.ArrayList;

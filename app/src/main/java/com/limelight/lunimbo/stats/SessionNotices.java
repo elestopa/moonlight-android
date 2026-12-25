@@ -12,10 +12,10 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.preferences.CodecTestActivity;
-import com.limelight.preferences.DeviceSetup;
+import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
-import com.limelight.utils.DeviceClass;
+import com.limelight.lunimbo.setup.DeviceClass;
 
 import java.util.Collections;
 import java.util.List;

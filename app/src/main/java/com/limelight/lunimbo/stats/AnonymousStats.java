@@ -12,7 +12,7 @@ import androidx.preference.PreferenceManager;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
-import com.limelight.utils.DeviceClass;
+import com.limelight.lunimbo.setup.DeviceClass;
 import com.limelight.lunimbo.ui.TvFocus;
 
 import org.json.JSONArray;
