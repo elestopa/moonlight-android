@@ -12,8 +12,7 @@ import com.limelight.preferences.PreferenceConfiguration;
 /**
  * Remembers the resolution and frame rate each PC was last started with, so we can warn
  * before resuming a running game with different settings. On Apollo that means resizing the
- * virtual display while the game is open, which has crashed the host's GPU driver
- * (NVIDIA blue screen) during testing.
+ * virtual display while the game is open, and some games take that badly.
  */
 public class StreamModeGuard {
     private static final String PREFS = "diana_stream_mode";
@@ -100,8 +99,8 @@ public class StreamModeGuard {
 
     /**
      * Resuming the game that is still open on the PC with another resolution or frame rate makes
-     * Apollo resize its virtual display under the running game, which has crashed the NVIDIA
-     * driver (blue screen) in testing. In that case, and only then, the stream silently keeps
+     * Apollo resize its virtual display under the running game, and
+     * some games take that badly. In that case, and only then, the stream silently keeps
      * the mode the game was opened with and a short message says so; no question is asked
      * (a question here was removed at the user's request). Starting a game that isn't running
      * always uses the current settings. Can be turned off in Settings.

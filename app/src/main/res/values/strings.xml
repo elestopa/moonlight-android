@@ -732,10 +732,6 @@
     <string name="update_available_download">Download</string>
     <string name="update_available_later">Later</string>
     <string name="update_available_skip">Skip this version</string>
-    <string name="mode_guard_title">The game is still running</string>
-    <string name="mode_guard_msg">The game was started at %1$s and your settings now say %2$s.\n\nResizing the virtual display while a game is open can crash the PC\'s video driver (blue screen with NVIDIA).\n\nResuming with the previous resolution is safest. To use the new one, quit the game and start it again.</string>
-    <string name="mode_guard_keep">Resume with previous</string>
-    <string name="mode_guard_change">Change anyway</string>
     <string name="title_export_settings">Export settings</string>
     <string name="summary_export_settings">Saves every setting, profile, on-screen control and key map to a file. Paired PCs are not included.</string>
     <string name="title_import_settings">Import settings</string>

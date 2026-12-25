@@ -210,7 +210,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Per-game settings
 - Long-press a game and pick *Settings for this game*: resolution, fps, bitrate, codec and frame pacing for that game on that PC only. Anything you leave alone comes from the normal settings (your device's optimized ones). A short message on launch says what is applied.
-- *Protect the open game* (on): if you resume a game that is still open on the PC after changing resolution or fps, Diana resumes with the old ones and tells you, without asking. That way Apollo doesn't resize its virtual display with the game open (blue screen with NVIDIA).
+- *Protect the open game* (on): if you resume a game that is still open on the PC after changing resolution or fps, Diana resumes with the old ones and tells you, without asking. That way Apollo doesn't resize its virtual display with the game open.
 
 ### Smoother on TVs
 - On the TCL, from 3 or 4 micro-stutters every 10 seconds to about 3 to 5 a minute: video is received at high priority and Diana re-measures the TV's refresh rate when connecting.
@@ -289,7 +289,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - README in English and Spanish, and missing app texts translated.
 
 ## diana-52
-- Warning when you're about to resume a game with a different resolution or fps (changing it with the game open can crash the PC).
+- Warning when you're about to resume a game with a different resolution or fps.
 - Automatic profile per PC: one for home and one for away, applied when connecting.
 - Export and import settings, profiles, on-screen controls and key mappings.
 - Adaptive Internet bitrate: starts at 20 Mbps and learns from each session with each PC.

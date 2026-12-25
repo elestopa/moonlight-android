@@ -678,10 +678,6 @@
     <string name="summary_prefer_big_cores">Experimental. Intenta fijar los hilos críticos en los núcleos grandes y usa pistas de rendimiento. Puede gastar más batería y calentar más.</string>
     <string name="title_checkbox_snappy_input">Entrada ágil</string>
     <string name="summary_checkbox_snappy_input">Procesa la entrada en otro hilo e ignora cambios mínimos de ejes y gatillos para una respuesta más suave.</string>
-    <string name="mode_guard_title">El juego sigue abierto</string>
-    <string name="mode_guard_msg">El juego se abrió con %1$s y ahora tienes %2$s.\n\nCambiar la resolución de la pantalla virtual con un juego abierto puede colgar el driver de vídeo del PC (pantallazo azul con NVIDIA).\n\nLo más seguro es reanudar con la resolución anterior. Para usar la nueva, cierra el juego y vuelve a abrirlo.</string>
-    <string name="mode_guard_keep">Reanudar con la anterior</string>
-    <string name="mode_guard_change">Cambiar igualmente</string>
     <string name="title_export_settings">Exportar ajustes</string>
     <string name="summary_export_settings">Guarda en un archivo todos los ajustes, perfiles, controles en pantalla y teclas. Los PCs emparejados no se incluyen.</string>
     <string name="title_import_settings">Importar ajustes</string>
