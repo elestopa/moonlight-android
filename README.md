@@ -110,7 +110,9 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 
 ## Playing away from home
 
+- **It works for playing away from home, on mobile data too.** On a Poco X6 Pro over 5G (test builds), with good coverage it was smooth, with the odd hitch; on an uneven network it came in bursts.
 - **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Video bitrate on metered networks*). If the connection is weak, lower *Video bitrate* by hand and raise it again at home.
+- **In progress, not in the stable version: [*Resolution by PPI*](https://github.com/elestopa/moonlight-android/pull/116).** On mobile data it asks only for the pixels your screen lets you tell apart and lowers the bitrate to match. On the X6 Pro, from 2592x1220 to 1872x880 and from 11.8 to 8.5 Mbps (5.3 to 3.8 GB/h). The trade-off: at 8.5 Mbps the picture is blurrier, especially in motion; if you have data to spare, raise the mobile data bitrate. Not used on TVs.
 - **Internet latency adds on top** of the home latency: don't expect the same numbers as on the [couch](#measured).
 - **The Wi‑Fi where you are** may have the same TWT issue described in [Network and router](#network-and-router-if-it-stutters), and you can't always change it.
 - **VPN:** WireGuard adds 1-2 ms. If you get odd drops, check the MTU (try 1280).

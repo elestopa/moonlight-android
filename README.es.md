@@ -110,7 +110,9 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 
 ## Jugar fuera de casa
 
+- **Sirve para jugar fuera de casa, también con datos móviles.** En un Poco X6 Pro con 5G (versiones de prueba), con buena cobertura fue fluido, con algún saltito; con la red irregular, a ráfagas.
 - **Bitrate:** fuera de casa, con Wi‑Fi, se usa tu bitrate normal, sin límite. Con datos móviles o compartiendo datos se usa ¼ del bitrate (*Bitrate en redes de datos limitados*). Si la conexión es floja, baja a mano el *Bitrate de vídeo* y vuelve a subirlo en casa.
+- **En preparación, no está en la versión estable: [*Resolución según los PPP*](https://github.com/elestopa/moonlight-android/pull/116).** Con datos móviles pide solo los píxeles que se distinguen en tu pantalla y baja el bitrate en proporción. En el X6 Pro, de 2592x1220 a 1872x880 y de 11,8 a 8,5 Mbps (de 5,3 a 3,8 GB/h). A cambio, a 8,5 Mbps se ve más borroso, sobre todo en movimiento; si te sobran gigas, sube el bitrate de datos. No se usa en teles.
 - **La latencia de Internet se suma** a la de casa: no esperes los mismos números que en el [salón](#medido).
 - **El Wi‑Fi de donde estés** puede tener el mismo problema de TWT que se explica en [Red y router](#red-y-router-si-hay-tirones), y no siempre podrás cambiarlo.
 - **VPN:** WireGuard añade 1-2 ms. Si hay cortes raros, revisa el MTU (prueba con 1280).
