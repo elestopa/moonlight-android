@@ -280,6 +280,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                     if (!why.isEmpty()) {
                         text.add(why);
                     }
+                    text.add(getString(R.string.codec_test_change_still_bad));
                     break;
                 case NOTHING_HOLDS:
                     title.setText(R.string.codec_test_nothing_holds_title);
@@ -291,6 +292,10 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                     break;
                 default:
                     title.setText(R.string.codec_test_keep_title);
+                    // Not when the screen fell short: then the device may well be the cause
+                    if (advice.screenStayedAt <= 0) {
+                        text.add(getString(R.string.codec_test_keep_still_bad));
+                    }
                     break;
             }
             String about120 = answer120(advice);
