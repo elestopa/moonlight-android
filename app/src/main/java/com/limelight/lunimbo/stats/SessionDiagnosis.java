@@ -40,8 +40,11 @@ final class SessionDiagnosis {
      * held 60 fps and at times fell to about 20 averaged 48, and still gave a median of 60.
      */
     static final float DIP_RATIO = 0.5f;
-    /** Latency from which it's worth trying another "Frame pacing" (same limit as SessionStats.decide()). */
-    static final float SLOW_LATENCY_MS = 70;
+    /**
+     * Latency from which it's worth trying another "Frame pacing". A Realtek TCL that is as good as it gets
+     * averages 61-67 ms at 60 fps, with stretches of 75-78; a wrong setting gave 105 on a Fire TV.
+     */
+    static final float SLOW_LATENCY_MS = 85;
 
     /** The first one that fits, from the clearest to the least clear. */
     static Cause of(SessionStats.Session s) {
@@ -96,6 +99,23 @@ final class SessionDiagnosis {
      */
     static boolean pcReachesAtTimes(SessionStats.Session s) {
         return s.flow.sentHighFps >= s.fps * SessionStats.SCREEN_BELOW_FPS;
+    }
+
+    /**
+     * A clear fault that people should hear about, even if there was another kind of message that day. The
+     * others may be on purpose, or don't tell the cause, so they wait for their turn.
+     */
+    static boolean isClearFault(Cause cause) {
+        switch (cause) {
+            case OVERLOADED:
+            case MIXED:
+            case NETWORK:
+            case SCREEN:
+            case DEVICE:
+                return true;
+            default:
+                return false;
+        }
     }
 
     /** Worth a message without being asked. The rest is only told on the first try or with the button. */
