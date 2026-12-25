@@ -41,6 +41,30 @@ public class ReportTest {
     }
 
     @Test
+    public void hostsThatDidNotAnswerAreRemoved() {
+        assertEquals("java.net.ConnectException: Failed to connect to <host>/<ip>:8123",
+                CrashLog.sanitize("java.net.ConnectException: Failed to connect to casa.duckdns.org/83.44.1.2:8123"));
+        assertEquals("failed to connect to <host>/<ip> (port 80) after 5000ms",
+                CrashLog.sanitize("failed to connect to router/192.168.1.1 (port 80) after 5000ms"));
+        assertEquals("Could not connect to the server", CrashLog.sanitize("Could not connect to the server"));
+    }
+
+    @Test
+    public void shortenedIpv6AddressesAreRemovedWhole() {
+        assertEquals("from <ip> to <ip>", CrashLog.sanitize("from 2a02:9130:84a1::5 to fe80::1234:5678"));
+        assertEquals("at Foo::bar 12:30:45", CrashLog.sanitize("at Foo::bar 12:30:45"));
+    }
+
+    @Test
+    public void wakeAddressGivesItsPrivateParts() {
+        assertEquals(Arrays.asList("https://ana:clave@casa.org:8123/api/webhook/abc", "/api/webhook/abc",
+                        "ana:clave", "clave", "casa.org"),
+                CrashLog.urlSecrets(" https://ana:clave@casa.org:8123/api/webhook/abc"));
+        assertEquals(Arrays.asList("casa.org/wol", "casa.org"), CrashLog.urlSecrets("casa.org/wol"));
+        assertTrue(CrashLog.urlSecrets("").isEmpty());
+    }
+
+    @Test
     public void asksOnlyAfterLongSessionsAndNotOften() {
         long now = 100 * DAY;
         assertTrue(DeviceReport.shouldAsk(false, 0, now, 600));

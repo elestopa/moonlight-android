@@ -20,6 +20,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -183,7 +184,8 @@ public class UpdateChecker {
 
     /**
      * For the phones' daily job (UpdateCheckJob): the newest release if it is newer than this
-     * Diana, not skipped and not notified yet (and then marks it notified); otherwise null.
+     * Diana, not skipped and not notified yet; otherwise null. The job calls
+     * {@link #markNotified} once the notification is really out.
      */
     public static Release checkForNotification(Context context) throws Exception {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -194,8 +196,13 @@ public class UpdateChecker {
                 release.build == prefs.getInt(KEY_NOTIFIED_BUILD, -1)) {
             return null;
         }
-        prefs.edit().putInt(KEY_NOTIFIED_BUILD, release.build).apply();
         return release;
+    }
+
+    /** This version was notified: don't do it again tomorrow. */
+    public static void markNotified(Context context, Release release) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putInt(KEY_NOTIFIED_BUILD, release.build).apply();
     }
 
     /** Saves what the last good check found; null means there is no release (or none newer). */
@@ -340,7 +347,10 @@ public class UpdateChecker {
         return release;
     }
 
-    /** Body of a 200 answer, or null for any other status */
+    /**
+     * Body of a 200 answer, or null for a 404 (nothing published). Anything else is a failed check
+     * (403 when GitHub limits the requests of this IP, 5xx): it says nothing about the versions.
+     */
     private static String httpGet(String address) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(address).openConnection();
         try {
@@ -348,8 +358,12 @@ public class UpdateChecker {
             conn.setReadTimeout(8000);
             conn.setRequestProperty("Accept", "application/vnd.github+json");
             conn.setRequestProperty("User-Agent", "Diana-UpdateChecker");
-            if (conn.getResponseCode() != 200) {
+            int status = conn.getResponseCode();
+            if (status == HttpURLConnection.HTTP_NOT_FOUND) {
                 return null;
+            }
+            if (status != HttpURLConnection.HTTP_OK) {
+                throw new IOException("GitHub answered HTTP " + status);
             }
             InputStream in = conn.getInputStream();
             ByteArrayOutputStream out = new ByteArrayOutputStream();
