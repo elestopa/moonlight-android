@@ -18,6 +18,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.video.DeliveryStats;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.OneFramePerRefresh;
 import com.limelight.lunimbo.video.ScreenHz;
 import com.limelight.lunimbo.video.ShownFps;
 import com.limelight.lunimbo.video.VsyncPresentPolicy;
@@ -389,6 +390,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private Object vsyncCallback; // Choreographer.VsyncCallback, API 33+
     private volatile VsyncPresentPolicy vsyncPolicy = new VsyncPresentPolicy(false);
     private volatile int vsyncFallbacks;
+    // "Prefer lowest latency" with one frame per refresh (experimental, Android 13+); null if off
+    private volatile OneFramePerRefresh onePerRefresh;
 
     // SurfaceFlinger predicts the refreshes from a few samples of the real vsync. On TVs whose
     // display driver gives no present fences it never corrects that estimate while somebody keeps
@@ -414,12 +417,35 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 
+    // Null if Choreographer has said nothing lately
+    private VsyncSnapshot freshVsyncSnapshot(long nowNs) {
+        VsyncSnapshot snap = vsyncSnapshot;
+        return snap == null || nowNs - snap.capturedNs >
+                (vsyncRemeasuring ? VSYNC_REMEASURE_MAX_AGE_NS : VSYNC_SNAPSHOT_MAX_AGE_NS) ? null : snap;
+    }
+
+    // Render timestamp for "Prefer lowest latency": now, unless the experimental option moves the
+    // frame to a refresh of its own. Renderer thread only.
+    private long lowestLatencyTimestampNs(long nowNs) {
+        OneFramePerRefresh policy = onePerRefresh;
+        if (policy == null) {
+            return nowNs;
+        }
+        VsyncSnapshot snap = freshVsyncSnapshot(nowNs);
+        if (snap == null) {
+            vsyncFallbacks++;
+            return nowNs;
+        }
+        long target = policy.pick(nowNs, snap.presentNs, snap.deadlineNs, snap.periodNs);
+        // A quarter period early, for the same reason as in pickVsyncTargetNs()
+        return target == OneFramePerRefresh.NOW ? nowNs : target - snap.periodNs / 4;
+    }
+
     // Returns the render timestamp to pass to releaseOutputBuffer(), or -1 to use the old path.
     // Renderer thread only.
     private long pickVsyncTargetNs(long ptsUs, long nowNs) {
-        VsyncSnapshot snap = vsyncSnapshot;
-        if (snap == null || nowNs - snap.capturedNs >
-                (vsyncRemeasuring ? VSYNC_REMEASURE_MAX_AGE_NS : VSYNC_SNAPSHOT_MAX_AGE_NS)) {
+        VsyncSnapshot snap = freshVsyncSnapshot(nowNs);
+        if (snap == null) {
             return -1;
         }
         final long target = vsyncPolicy.pick(ptsUs, nowNs, snap.presentNs, snap.deadlineNs, snap.periodNs);
@@ -637,12 +663,24 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         logFrames > 0 ? (logArrivalSumNs / 1e6f) / logFrames : -1f,
                         logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
                         counters[0], counters[1], vsyncFallbacks,
-                        snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6));
+                        snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6)
+                        + onePerRefreshLog());
                 delivery.onWindow(secs, logReceived, logReleased, logAppDrops);
                 logStartNs = now;
                 clearLogWindow();
             }
         }
+    }
+
+    private String onePerRefreshLog() {
+        OneFramePerRefresh policy = onePerRefresh;
+        if (policy == null) {
+            return " onePerRefresh=off";
+        }
+        OneFramePerRefresh.Counters c = policy.takeWindow();
+        return String.format(java.util.Locale.US,
+                " onePerRefresh=on frames=%d moved=%.1f%% replaced=%d givenUp=%d added=%.2fms",
+                c.frames, c.movedPercent(), c.replaced, c.catchups, c.addedMs());
     }
 
     private void clearLogWindow() {
@@ -683,8 +721,16 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             sb.append(" pacing=").append(prefs.framePacing);
             sb.append(" vsyncPresentPref=").append(prefs.vsyncPresentMode);
             sb.append(" vsyncTarget=").append(vsyncTargetedPresent);
+            sb.append(" onePerRefresh=").append(onePerRefresh != null);
             LimeLog.info(sb.toString());
         } catch (Throwable ignored) {}
+    }
+
+    private boolean shouldUseOneFramePerRefresh() {
+        // LFR hands frames over on its own path, and warp modes ask for more fps than the screen shows
+        return Build.VERSION.SDK_INT >= 33 && prefs != null && prefs.oneFramePerRefresh &&
+                prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MIN_LATENCY &&
+                prefs.framePacingWarpFactor <= 1 && !prefs.preferLowerDelays;
     }
 
     private boolean shouldUseVsyncTargetedPresent() {
@@ -1485,6 +1531,10 @@ this.initialWidth = invertResolution ? height : width;
                 nextInputBufferIndex = -1;
                 outputBufferQueue.clear();
                 vsyncPolicy.reset();
+                OneFramePerRefresh perRefresh = onePerRefresh;
+                if (perRefresh != null) {
+                    perRefresh.reset();
+                }
 
                 // If we just need a flush, do so now with all threads quiesced.
                 if (codecRecoveryType.get() == CR_RECOVERY_TYPE_FLUSH) {
@@ -1795,7 +1845,7 @@ this.initialWidth = invertResolution ? height : width;
     }
 
     private void startChoreographerThread() {
-        if (prefs.framePacing != PreferenceConfiguration.FRAME_PACING_BALANCED) {
+        if (prefs.framePacing != PreferenceConfiguration.FRAME_PACING_BALANCED && onePerRefresh == null) {
             // Not using Choreographer in this pacing mode
             return;
         }
@@ -1809,7 +1859,7 @@ this.initialWidth = invertResolution ? height : width;
         choreographerHandler.post(new Runnable() {
             @Override
             public void run() {
-                if (vsyncTargetedPresent && Build.VERSION.SDK_INT >= 33) {
+                if ((vsyncTargetedPresent || onePerRefresh != null) && Build.VERSION.SDK_INT >= 33) {
                     VsyncTracker tracker = new VsyncTracker();
                     android.view.Display display = activity.getWindowManager().getDefaultDisplay();
                     displayModeHz = display.getMode().getRefreshRate();
@@ -2214,7 +2264,7 @@ if (preferLowerDelays) {
                                         // (that case is handled above), so the screen would just repeat the previous
                                         // image. After a network hiccup that lost several of 120 fps. With a
                                         // timestamp of now, the system already shows only the newest frame per vsync.
-                                        releaseWithPolicy(lastIndex, nowNs);
+                                        releaseWithPolicy(lastIndex, lowestLatencyTimestampNs(nowNs));
                                         noteRelease(presentationTimeUs, nowNs);
                                         lastPresentNs = nowNs;
 
@@ -2417,6 +2467,7 @@ if (preferLowerDelays) {
         vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
         // Automatic and "Always" keep the smoothest behaviour; "Intermediate" waits less
         vsyncPolicy = new VsyncPresentPolicy(prefs != null && PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(prefs.vsyncPresentMode));
+        onePerRefresh = shouldUseOneFramePerRefresh() ? new OneFramePerRefresh(prefs.fps) : null;
         logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();
@@ -3251,9 +3302,23 @@ if (preferLowerDelays) {
 
     /** Frames handed to the screen of those received, and the worst stretch. Empty if too short. */
     public String getSessionDelivery() {
+        String text;
         synchronized (displayStatsLock) {
-            return delivery.text();
+            text = delivery.text();
         }
+        OneFramePerRefresh policy = onePerRefresh;
+        if (text.isEmpty() || policy == null) {
+            return text;
+        }
+        OneFramePerRefresh.Counters c = policy.total();
+        return text + String.format(java.util.Locale.US,
+                "; one frame per refresh on: %.1f%% moved, +%.1f ms on average, %d replaced, %d given up",
+                c.movedPercent(), c.addedMs(), c.replaced, c.catchups);
+    }
+
+    /** The experimental "one frame per refresh" was working in this stream. */
+    public boolean usedOneFramePerRefresh() {
+        return onePerRefresh != null;
     }
 
     public float getFramesLostPercent() {

@@ -20,6 +20,9 @@ public class SessionLineTest {
         assertTrue(line, line.contains("network round trip 48 ms (highest 120 ms)"));
         assertTrue(line, line.contains("ull=true"));
         assertFalse(line, line.contains("pauses"));
+        assertFalse(line, line.contains("one-per-refresh"));
+        s.onePerRefresh = true;
+        assertTrue(SessionStats.line(s).contains("vsync=auto one-per-refresh]"));
         s.flow.pauses = 2;
         s.flow.longestPauseMs = 340;
         line = SessionStats.line(s);
