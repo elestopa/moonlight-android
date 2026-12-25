@@ -1,12 +1,18 @@
-# Lunimbo
+<div align="center">
+
+<img src="store-assets/banner.es.svg" width="100%" alt="Lunimbo. Streaming time. Los juegos de tu PC en el móvil y la tele, con la menor latencia">
+
+<a href="https://github.com/elestopa/moonlight-android/releases/latest"><img src="store-assets/btn-download.es.svg" height="40" alt="Descargar la última versión"></a>
+<a href="CHANGELOG.es.md"><img src="store-assets/btn-changelog.es.svg" height="40" alt="Lista de cambios"></a>
+<a href="#fallos-informes-y-estadísticas"><img src="store-assets/btn-report.es.svg" height="40" alt="Avisar de un fallo"></a>
 
 **Español** · [English](README.md)
+
+</div>
 
 Lunimbo es una versión de Moonlight para Android centrada en dos cosas: **la menor latencia posible** y **venir ya ajustada para tu aparato**. Está probada en móviles MediaTek Dimensity, Android TV, Google TV y Fire TV, con **Apollo** en el PC.
 
 Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. Se instala aparte (paquete `com.limelight.lunimbo`), así que convive con Moonlight o Artemis.
-
-**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](#fallos-informes-y-estadísticas)
 
 ## Índice
 
