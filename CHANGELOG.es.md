@@ -7,10 +7,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Menos datos fuera de casa
-- **Con datos móviles, Lunimbo ajusta la imagen a tu pantalla:** en una pantalla pequeña no se distinguen todos los píxeles, así que pide al PC solo los que aprovechas, según su tamaño y sus píxeles por pulgada. En un móvil de 6,7 pulgadas a 2592x1220 y 120 fps pasa a 1872x880, y el gasto máximo baja de unos 5,3 a 3,8 GB por hora.
+- **Con datos móviles, la resolución se ajusta a los PPP de tu pantalla:** en una pantalla pequeña no se distinguen todos los píxeles, así que pide al PC solo los que aprovechas, según su tamaño y sus píxeles por pulgada. En un móvil de 6,7 pulgadas a 2592x1220 y 120 fps pasa a 1872x880, y el gasto máximo baja de unos 5,3 a 3,8 GB por hora.
 - **Los fps no cambian,** con Wi‑Fi todo sigue igual y en las teles no actúa. Al conectar te dice la resolución y los datos por hora. Si ya tenías puesto un bitrate para redes limitadas, se respeta.
 - **Si el juego ya estaba abierto,** conserva la resolución con la que se abrió hasta que lo cierres, también al pasar de datos a Wi‑Fi. Ahora también al abrirlo desde un acceso directo.
-- **Para apagarlo:** *Ajustes → Ajustar la imagen a tu pantalla con datos móviles*.
+- **Para apagarlo:** *Ajustes → Resolución según los PPP (datos móviles)*.
 
 ### Una guía para empezar
 - **Al instalar Lunimbo por primera vez, sale una guía corta de 4 pasos:** preparar el PC, jugar sin tocar nada, seguir un poco aunque vaya mal para que al salir te diga qué falla y, si va mal, medir el aparato. Si solo actualizas, no te sale.
@@ -30,7 +30,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Si no la activas, nada cambia.**
 
 ### Un fotograma por refresco (experimental)
-- **Nueva opción,** apagada de serie, junto a *Ritmo de fotogramas*. Necesita Android 13 o superior, *Menor latencia* y los mismos fps que Hz tiene la pantalla. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente y Android no tira ninguno. En un Poco X6 Pro pasó de tirar un 7 % a un 0,1 %, a cambio de unos 3 ms más de retardo.
+- **Nueva opción,** apagada de serie, junto a *Ritmo de fotogramas*. Necesita Android 13 o superior, *Menor latencia* y los mismos fps que Hz tiene la pantalla. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente y Android no tira ninguno. En un Poco X6 Pro pasó de tirar un 7 % a un 0,1 %, a cambio de unos 3 ms más de retardo. Si el decodificador se queda esperando por su culpa, se aparta un rato para que el retardo no crezca.
 - **Si no la activas, nada cambia.**
 
 ### Por qué ha ido mal una partida

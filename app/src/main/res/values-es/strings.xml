@@ -302,10 +302,10 @@
     <string name="summary_checkbox_mtk_codec2_game_mode">Solo para teles MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps (30 en vez de 60). No es otra opción de baja latencia: quita la clave estándar de baja latencia de Android y usa el modo juego del propio decodificador, que puede añadir alrededor de un frame de latencia. Déjalo apagado salvo que veas la mitad de fps. Solo aparece si el decodificador lo admite.</string>
     <string name="seekbar_automatic">Automático</string>
     <string name="title_seekbar_metered_bitrate">Bitrate en redes de datos limitados</string>
-    <string name="summary_seekbar_metered_bitrate">Se usa en lugar del bitrate normal con datos móviles o compartiendo datos, en casa o fuera. Automático (0): una cuarta parte del bitrate normal, o menos si la imagen se ajusta a tu pantalla.</string>
-    <string name="title_metered_fit_screen">Ajustar la imagen a tu pantalla con datos móviles</string>
-    <string name="summary_metered_fit_screen">Con datos móviles o compartiendo datos, pide al PC solo la resolución que tus ojos distinguen en una pantalla de este tamaño. Gasta menos datos y la imagen apenas cambia. Nunca sube tu resolución ni toca los fps, y con Wi‑Fi no cambia nada.</string>
-    <string name="conn_metered_fitted">Datos móviles: imagen ajustada a tu pantalla (%1$s), %2$.1f Mbps, como mucho unos %3$.1f GB por hora</string>
+    <string name="summary_seekbar_metered_bitrate">Se usa en lugar del bitrate normal con datos móviles o compartiendo datos, en casa o fuera. Automático (0): una cuarta parte del bitrate normal, o menos si la resolución baja según los PPP.</string>
+    <string name="title_metered_fit_screen">Resolución según los PPP (datos móviles)</string>
+    <string name="summary_metered_fit_screen">Con datos móviles, baja la resolución a los píxeles por pulgada (PPP) que el ojo distingue en esta pantalla, y también el bitrate automático. No cambia los fps. No afecta al Wi‑Fi ni a las teles.</string>
+    <string name="conn_metered_fitted">Datos móviles: %1$s por PPP · %2$.1f Mbps · %3$.1f GB/h</string>
     <string name="miracast_notice_title">La duplicación de pantalla puede causar tirones</string>
     <string name="miracast_notice_message">La duplicación de pantalla (Miracast) de esta tele está activa y puede causar tirones. Pulsa Abrir y elige Forzar detención. Para volver a usarla, ábrela en la tele como siempre.</string>
     <string name="miracast_notice_open_settings">Abrir</string>
