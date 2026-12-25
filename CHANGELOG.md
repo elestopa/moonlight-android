@@ -19,12 +19,19 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
 - **If you leave it off, nothing changes.**
 
+### One frame per refresh (experimental)
+- **New option,** off by default, next to *Frame pacing*. It needs Android 13 or later, *Lowest latency* and the same fps as your screen has Hz. If two frames arrive for the same refresh, the second waits for the next one and Android throws none away. On a Poco X6 Pro it went from dropping 7% to 0.1%, for about 3 ms more delay.
+- **If you leave it off, nothing changes.**
+
 ### Why a session went badly
 - **When you leave, Lunimbo tells you what failed:** the network, the PC, this device or the screen, and what you can do. About 20 seconds with the picture moving are enough. If a setting fixes it, one press changes it.
 - **Whenever you want:** the speech-bubble button on the main screen shows how the last session went, and you can send the report from there. It is also in *Settings → Your sessions*.
 - **Without blaming the wrong thing:** if the numbers aren't enough, it says it isn't clear. And a few cuts in a long session no longer count as a network failure.
 - **If the PC sends few fps** and it looks fine to you, press *It's fine like this* and it won't tell you again at that frame rate.
 - **If the network loses frames in several sessions,** it offers a lower bitrate. It doesn't if you already tried one that low and it lost just as many.
+
+### If the decoder hangs
+- **Now it tells you.** Lunimbo used to restart it over and over with a frozen picture and no message. Now it also tries a deeper restart and, if the picture doesn't come back, explains what you can do, without ending the session.
 
 ## Lunimbo 353 (December 25, 2026)
 

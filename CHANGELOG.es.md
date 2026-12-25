@@ -19,12 +19,19 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
 - **Si no la activas, nada cambia.**
 
+### Un fotograma por refresco (experimental)
+- **Nueva opción,** apagada de serie, junto a *Ritmo de fotogramas*. Necesita Android 13 o superior, *Menor latencia* y los mismos fps que Hz tiene la pantalla. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente y Android no tira ninguno. En un Poco X6 Pro pasó de tirar un 7 % a un 0,1 %, a cambio de unos 3 ms más de retardo.
+- **Si no la activas, nada cambia.**
+
 ### Por qué ha ido mal una partida
 - **Al salir, Lunimbo te dice qué falló:** la red, el PC, este aparato o la pantalla, y qué puedes hacer. Basta con unos 20 segundos de imagen en movimiento. Si se arregla con un ajuste, lo cambia con un toque.
 - **Cuando quieras:** el botón del bocadillo de la pantalla principal enseña cómo fue la última partida, y desde ahí puedes enviar el informe. También está en *Ajustes → Tus partidas*.
 - **Sin culpar a lo que no es:** si los datos no bastan, dice que no está claro. Y unos pocos cortes en una partida larga ya no cuentan como fallo de la red.
 - **Si el PC envía pocos fps** y tú lo ves bien, pulsa *Así está bien* y no vuelve a avisar con esos fps.
 - **Si la red pierde fotogramas en varias partidas,** te propone un bitrate más bajo. No lo hace si ya probaste uno así de bajo y se perdían igual.
+
+### Si el decodificador se cuelga
+- **Ahora te lo dice.** Antes Lunimbo lo reiniciaba una y otra vez con la imagen parada y sin avisar. Ahora prueba también un reinicio más a fondo y, si la imagen no vuelve, te explica qué puedes hacer, sin cortar la partida.
 
 ## Lunimbo 353 (25 de diciembre de 2026)
 
