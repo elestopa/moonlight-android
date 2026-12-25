@@ -123,6 +123,7 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 | Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
 | Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
 
+- **¿Saltitos sueltos a 120 fps, en cualquier pantalla?** Limita el juego a 120 fps en el PC, por ejemplo con RTSS. En una tablet Honor a 120 Hz desaparecieron.
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
 - **¿Tu aparato puede? Mídelo:** *Ajustes → Recomendar ajustes → Medir este aparato*. Sin usar el PC, compara 60 y 120 fps y te dice si los 120 merecen la pena y por qué. Lo definitivo es jugar un rato: si tu tele va peor a 120, Lunimbo te lo dice al salir.

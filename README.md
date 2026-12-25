@@ -123,6 +123,7 @@ You can ask for 120 fps even if your TV or monitor is 60 Hz. The screen still sh
 | Game | 120 fps cap, Reflex on and the GPU below 95 % |
 | If it can't reach 120 | Lower the graphics or DLSS, or try 2x frame generation (FG) |
 
+- **Occasional small jumps at 120 fps, on any screen?** Cap the game at 120 fps on the PC, for example with RTSS. On a Honor tablet at 120 Hz they went away.
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
 - **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
 - **Can your device do it? Measure it:** *Settings → Recommend settings → Measure this device*. Without using the PC, it compares 60 and 120 fps and tells you whether 120 is worth it and why. The final word is playing for a while: if your TV does worse at 120, Lunimbo tells you when you leave.
