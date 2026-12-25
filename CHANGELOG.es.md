@@ -19,6 +19,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Informes:** llevan la hora y la duración de los parones más largos de la última partida, y cuánto variaba la red.
 - **Estadísticas anónimas:** si las tienes activadas, ahora también cuentan cuántos parones hubo en cada partida, para saber en qué modelos pasa. Solo el número, no a qué hora.
 
+### Red
+- **Imagen congelada tras un fallo de red:** en algunos aparatos, unos paquetes desordenados podían dejar la imagen parada 1 o 2 segundos. Ahora el vídeo se recupera antes. El arreglo viene de Moonlight.
+
 ### Ajustes
 - **Importar la distribución del teclado o las teclas especiales** en una tele sin selector de archivos podía cerrar la app. Ahora te dice en qué carpeta poner el archivo.
 
