@@ -19,8 +19,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Reports:** they hold the time and length of the longest pauses in the last session, and how much the network varied.
 - **Anonymous stats:** if you have them on, they now also count how many pauses each session had, to know which models it happens on. Only the number, not the time.
 
-### Network
+### Network and connection
 - **Frozen picture after a network hiccup:** on some devices, a few packets out of order could freeze the picture for 1 or 2 seconds. The video now recovers sooner. The fix comes from Moonlight.
+- **Sessions cut off:** a network packet that did not come from your PC can no longer end the session.
+- **Leaving early:** fixed possible crashes when leaving while it is still connecting or when switching to a floating window.
 
 ### Settings
 - **Importing the keyboard layout or the special keys** on a TV with no file picker could close the app. It now tells you which folder to put the file in.
