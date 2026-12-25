@@ -210,9 +210,9 @@ public final class AnonymousStats {
         if (!isEnabled(context)) {
             return;
         }
-        if (s.evenMotion) {
+        if (s.evenMotion || s.onePerRefresh) {
             // An experiment: it would spoil the figures of "Prefer lowest latency" for that model
-            LimeLog.info("AnonymousStats: not sent, even motion was on");
+            LimeLog.info("AnonymousStats: not sent, an experimental frame pacing option was on");
             return;
         }
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);

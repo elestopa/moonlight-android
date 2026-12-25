@@ -2012,6 +2012,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.asyncDecoder = prefConfig.enableAsyncDecoder;
                 s.vsyncPresent = prefConfig.vsyncPresentMode;
                 s.evenMotion = decoderRenderer.usedEvenMotion();
+                s.onePerRefresh = decoderRenderer.usedOneFramePerRefresh();
                 String decoderName = decoderRenderer.getActiveDecoderName();
                 s.decoder = decoderName != null ? decoderName : "";
                 s.when = System.currentTimeMillis();

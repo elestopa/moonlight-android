@@ -23,6 +23,9 @@ public class SessionLineTest {
         assertFalse(line, line.contains("without the wait"));
         s.toScreen = 0;
         assertTrue(SessionStats.line(s).contains("0 ms without the wait for the screen (decode"));
+        assertFalse(line, line.contains("one-per-refresh"));
+        s.onePerRefresh = true;
+        assertTrue(SessionStats.line(s).contains("vsync=auto one-per-refresh]"));
         s.flow.pauses = 2;
         s.flow.longestPauseMs = 340;
         line = SessionStats.line(s);

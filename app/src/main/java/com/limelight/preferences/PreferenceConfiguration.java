@@ -58,6 +58,8 @@ public class PreferenceConfiguration {
     public static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
     // Experimental: in "Prefer lowest latency", even steps with 120 fps on a 60 Hz screen
     private static final String EVEN_MOTION_PREF_STRING = "checkbox_even_motion";
+    // Experimental: in "Prefer lowest latency" (Android 13+), never two frames for the same screen refresh
+    private static final String ONE_FRAME_PER_REFRESH_PREF_STRING = "checkbox_one_frame_per_refresh";
     public static final String VSYNC_PRESENT_AUTO = "auto";
     public static final String VSYNC_PRESENT_ON = "on";
     public static final String VSYNC_PRESENT_FAST = "fast";
@@ -392,6 +394,7 @@ public class PreferenceConfiguration {
     public boolean preferBigCores;
     public String vsyncPresentMode = VSYNC_PRESENT_AUTO;
     public boolean evenMotion;
+    public boolean oneFramePerRefresh;
     public boolean preferLowerDelays;
 
     public boolean vibrateOsc;
@@ -1265,6 +1268,7 @@ private static int getFramePacingValue(Context context) {
         config.preferBigCores = prefs.getBoolean(PREFER_BIG_CORES_PREF_STRING, false);
         config.vsyncPresentMode = prefs.getString(VSYNC_PRESENT_PREF_STRING, VSYNC_PRESENT_AUTO);
         config.evenMotion = prefs.getBoolean(EVEN_MOTION_PREF_STRING, false);
+        config.oneFramePerRefresh = prefs.getBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, false);
 
 
         String warpFactorStr = prefs.getString(FRAME_PACING_PREF_STRING, "");
