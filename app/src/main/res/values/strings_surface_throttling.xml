@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_no_surface_throttling">No wait in the video surface (experimental)</string>
+    <string name="summary_no_surface_throttling">Android 17+. Asks Android not to hold the app back when it hands over frames. It may lower the delay; not measured yet. Reconnect after changing it.</string>
+</resources>

@@ -79,6 +79,12 @@
             android:summary="@string/summary_vsync_present"
             android:title="@string/title_vsync_present"
             app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_no_surface_throttling"
+            android:summary="@string/summary_no_surface_throttling"
+            android:title="@string/title_no_surface_throttling"
+            app:iconSpaceReserved="false" />
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="pref_low_latency_frame_balance"

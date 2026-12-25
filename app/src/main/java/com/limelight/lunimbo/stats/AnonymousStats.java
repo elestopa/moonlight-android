@@ -210,6 +210,11 @@ public final class AnonymousStats {
         if (!isEnabled(context)) {
             return;
         }
+        if (s.noSurfaceThrottling) {
+            // An experiment: it would mix with the normal figures of that model
+            LimeLog.info("AnonymousStats: not sent, surface throttling was off");
+            return;
+        }
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         JSONArray queue;
         try {

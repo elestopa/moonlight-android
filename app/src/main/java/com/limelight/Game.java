@@ -202,6 +202,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private boolean remoteStream = false;
     private boolean autoEnterPip = false;
     private boolean surfaceCreated = false;
+    private boolean surfaceThrottlingDisabled;
     private boolean attemptedConnection = false;
     private int suppressPipRefCount = 0;
     private String pcName;
@@ -2042,6 +2043,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 s.lfr = PreferenceConfiguration.getPreferLowerDelays(this);
                 s.asyncDecoder = prefConfig.enableAsyncDecoder;
                 s.vsyncPresent = prefConfig.vsyncPresentMode;
+                s.noSurfaceThrottling = surfaceThrottlingDisabled;
                 String decoderName = decoderRenderer.getActiveDecoderName();
                 s.decoder = decoderName != null ? decoderName : "";
                 s.when = System.currentTimeMillis();
@@ -4273,6 +4275,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             holder.getSurface().setFrameRate(desiredFrameRate,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
         }
+
+        // Disable producer throttling on the underlying surface for reduced latency.
+        // From Moonlight 6d4c64a5 (Cameron Gutman); behind an experimental setting until measured.
+        surfaceThrottlingDisabled = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN && prefConfig.noSurfaceThrottling) {
+            try {
+                holder.getSurface().setProducerThrottlingEnabled(false);
+                surfaceThrottlingDisabled = true;
+            } catch (Throwable t) {
+                LimeLog.warning("Surface producer throttling could not be disabled: " + t);
+            }
+        }
+        LimeLog.info("Surface producer throttling: " + (surfaceThrottlingDisabled ? "off" : "system default"));
 
         updateSustainedPerformanceMode(true);
     }
