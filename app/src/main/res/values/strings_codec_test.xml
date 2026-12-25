@@ -4,6 +4,7 @@
     <string name="codec_test_start">Start</string>
     <string name="codec_test_running">Test %1$d: %2$s, %3$s at %4$d fps</string>
     <string name="codec_test_row_ok">%1$s, %2$s at %3$d fps: keeps up, %4$s ms to decode</string>
+    <string name="codec_test_row_slow">%1$s, %2$s at %3$d fps: doesn\'t keep up, %4$s ms to decode is too much delay to play</string>
     <string name="codec_test_row_short">%1$s, %2$s at %3$d fps: doesn\'t keep up (%4$s fps, %5$s%% lost)</string>
     <string name="codec_test_row_failed">%1$s, %2$s at %3$d fps: the decoder failed</string>
     <string name="codec_test_change_title">Recommended for this device</string>
