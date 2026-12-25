@@ -34,6 +34,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### If the decoder hangs
 - **Now it tells you.** Lunimbo used to restart it over and over with a frozen picture and no message. Now it also tries a deeper restart and, if the picture doesn't come back, explains what you can do, without ending the session.
 
+### What has been tested and what hasn't
+- **Tested by playing:** on a Poco X6 Pro and a TCL with a Realtek chip; on the Honor Pad X9a, with Lunimbo 120. On a Fire TV 4K Max, only earlier builds with part of these changes.
+- **Not seen on a real device:** the guide showing up by itself on a fresh install, a decoder that really hangs, a real network failure in the notice when you leave, and "Reconnecting…" on a TV. They pass the automated tests, and reconnecting has been seen working on a phone. If something fails there, send a report.
+- **"Even motion at 120 fps"** has only been measured on a Fire TV 4K Max.
+- **One option stays out:** "One frame per refresh", which shipped in the test channel (412), caused stutter and a lot of delay on a Poco X6 Pro. It is hidden and does nothing until its fix is tested.
+- **Whose work it is:** everything new in this version is Lunimbo's own; it brings no fixes from other projects. The base is still Moonlight, Artemis and Artemide.
+
 ## Lunimbo 353 (December 25, 2026)
 
 ### Notices when you leave a session
