@@ -21,6 +21,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.lunimbo.setup.DeviceSetup;
+import com.limelight.preferences.CodecTestActivity;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
@@ -555,7 +556,7 @@ public final class SessionStats {
     }
 
     /** How the first try on a device went, worst problem first. */
-    enum FirstTry { TOO_SHORT, NETWORK, PC, SCREEN, DEVICE, PAUSES, UNEVEN, SLOW, GOOD }
+    enum FirstTry { TOO_SHORT, OVERLOADED, NETWORK, PC, SCREEN, DEVICE, PAUSES, UNEVEN, SLOW, GOOD }
 
     /** Latency from which it's worth trying another "Frame pacing" (same limit as decide()). */
     static final float SLOW_LATENCY_MS = 70;
@@ -568,7 +569,12 @@ public final class SessionStats {
         if (f.sentFps <= 0 || f.movingSec < PC_FPS_MIN_MOVING_SEC) {
             return FirstTry.TOO_SHORT;
         }
-        if (s.lostPercent > PC_FPS_MAX_LOST || f.pausesWithLoss >= FIRST_TRY_PAUSES) {
+        boolean lost = s.lostPercent > PC_FPS_MAX_LOST || f.pausesWithLoss >= FIRST_TRY_PAUSES;
+        boolean aboveScreen = s.fps >= 90 && s.displayHz >= 48 && s.displayHz < s.fps * SCREEN_BELOW_FPS;
+        if ((lost || aboveScreen) && SessionVerdict.deviceOverloaded(s)) {
+            return FirstTry.OVERLOADED;
+        }
+        if (lost) {
             return FirstTry.NETWORK;
         }
         if (pcFallsShort(s)) {
@@ -849,10 +855,20 @@ public final class SessionStats {
             return true;
         }
         int shown = Math.min(s.fps, s.flow.shownFps > 0 ? s.flow.shownFps : s.flow.receivedFps);
+        final boolean backTo60 = result == FirstTry.OVERLOADED && s.fps > 60 &&
+                SessionNotices.inUse(activity, PreferenceConfiguration.FPS_PREF_STRING,
+                        PreferenceConfiguration.DEFAULT_FPS, Integer.toString(s.fps));
         String msg;
         switch (result) {
             case TOO_SHORT: msg = activity.getString(R.string.first_try_short); break;
-            case NETWORK: msg = activity.getString(R.string.first_try_network, s.lostPercent); break;
+            case OVERLOADED:
+                msg = activity.getString(R.string.first_try_overloaded, s.fps, Math.round(Math.max(s.latencyMs, s.decodeMs))) +
+                        "\n\n" + activity.getString(backTo60 ? R.string.first_try_overloaded_60 : R.string.first_try_overloaded_lower);
+                break;
+            case NETWORK:
+                msg = activity.getString("ethernet".equals(s.network) ?
+                        R.string.first_try_network_cable : R.string.first_try_network, s.lostPercent);
+                break;
             case SCREEN: msg = activity.getString(R.string.first_try_screen, Math.round(s.displayHz), shown, s.flow.receivedFps); break;
             case DEVICE: msg = activity.getString(R.string.first_try_device, shown, s.flow.receivedFps); break;
             case PAUSES: msg = activity.getString(R.string.first_try_pauses, s.flow.pauses, s.flow.longestPauseMs); break;
@@ -862,8 +878,15 @@ public final class SessionStats {
         }
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(result == FirstTry.GOOD ? R.string.first_try_title_good : R.string.first_try_title)
-                .setMessage(msg)
-                .setPositiveButton(android.R.string.ok, null);
+                .setMessage(msg);
+        if (backTo60) {
+            b.setPositiveButton(R.string.first_try_use_60, (d, w) -> {
+                LimeLog.info("SessionStats: first try, fps " + s.fps + " -> 60");
+                CodecTestActivity.apply(activity, Collections.singletonMap(PreferenceConfiguration.FPS_PREF_STRING, "60"));
+            }).setNegativeButton(R.string.session_advice_later, null);
+        } else {
+            b.setPositiveButton(android.R.string.ok, null);
+        }
         if (result != FirstTry.GOOD && result != FirstTry.TOO_SHORT) {
             b.setNeutralButton(R.string.first_try_settings, (d, w) -> {
                 toSettings[0] = true;

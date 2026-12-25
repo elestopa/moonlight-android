@@ -23,6 +23,14 @@
     <string name="first_try_good">Se vieron unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la red ni el PC).\n\nNo hace falta tocar nada.</string>
     <string name="first_try_slow">Se vieron unos %1$d de %2$d fps, pero con unos %3$d ms de retardo en este aparato.\n\nPara bajarlo, prueba otra opción de Ritmo de fotogramas en Ajustes.</string>
     <string name="first_try_network">La red falla: se perdió un %1$.1f %% de los fotogramas, y eso se nota como tirones.\n\nPrueba wifi de 5 GHz, acercarte al router o el cable. Si sigue igual, baja el bitrate en Ajustes.</string>
+    <string name="first_try_overloaded">Este aparato no puede con %1$d fps: la imagen tardaba unos %2$d ms en verse y se perdían fotogramas. La red va bien.</string>
+    <string name="first_try_overloaded_60">¿Cambio a 60 fps? Puedes volver a cambiarlo en Ajustes.</string>
+    <string name="first_try_overloaded_lower">Baja la resolución o los fps en Ajustes.</string>
+    <string name="first_try_use_60">Usar 60 fps</string>
+    <string name="first_try_network_cable">La red falla: se perdió un %1$.1f %% de los fotogramas, y eso se nota como tirones.\n\nYa vas por cable: baja el bitrate en Ajustes. Si sigue igual, prueba otro cable u otro puerto del router, y mira cómo está conectado el PC.</string>
+    <string name="device_behind_fps_msg">Este aparato no puede con %1$d fps\nPrueba con 60 fps</string>
+    <string name="device_behind_msg">Este aparato no da abasto\nBaja la resolución</string>
+    <string name="perf_overlay_devicedrops">Fotogramas perdidos porque este aparato no da abasto: %1$.2f %%</string>
     <string name="first_try_device">Este aparato no llega: del PC llegaban unos %2$d fps y solo se mostraban %1$d.\n\nPrueba a bajar la resolución o los fps en Ajustes.</string>
     <string name="first_try_screen">La pantalla iba a %1$d Hz: del PC llegaban unos %3$d fps y solo se mostraban %2$d.\n\nSube los Hz en los ajustes de pantalla del aparato, si los tiene, o baja los fps en Ajustes.</string>
     <string name="first_try_pauses">Hubo %1$d parones, el más largo de %2$d ms, sin apenas pérdidas en la red.\n\nSuelen venir de cargas del juego, del PC o de un wifi con cortes. Si se repiten, baja la calidad del juego o prueba con cable.</string>

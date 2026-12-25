@@ -4043,7 +4043,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (connectionStatus == MoonBridge.CONN_STATUS_POOR) {
                     int activeBitrate = conn != null && conn.getNegotiatedBitrate() > 0 ?
                             conn.getNegotiatedBitrate() : prefConfig.bitrate;
-                    if (activeBitrate > 5000) {
+                    if (decoderRenderer != null && decoderRenderer.isFallingBehind()) {
+                        // Frames dropped by a full decoder look like loss, but less bitrate wouldn't help
+                        notificationOverlayView.setText(prefConfig.fps > 60 ?
+                                getString(R.string.device_behind_fps_msg, Math.round(prefConfig.fps)) :
+                                getString(R.string.device_behind_msg));
+                    }
+                    else if (activeBitrate > 5000) {
                         notificationOverlayView.setText(getResources().getString(R.string.slow_connection_msg));
                     }
                     else {
