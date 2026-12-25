@@ -19,6 +19,18 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Si el juego ya estaba abierto,** conserva la resolución con la que se abrió hasta que lo cierres, también al pasar de datos a Wi‑Fi. Ahora también al abrirlo desde un acceso directo.
 - **Para apagarlo:** *Ajustes → Resolución según los PPP (datos móviles)*.
 
+### Fotogramas enormes, teles TCL y red
+- **Un fotograma demasiado grande ya no cierra la partida.** Podía pasar en 4K con un bitrate muy alto. Ahora hay un corte breve y sigue. Idea de Moonlight TCL (Pavel Bragin) y Moonlight V+ (qiin2333).
+- **Teles TCL Realtek de la plataforma G15 sin actualizar** (algunas C6K, P8K, P8L y A400M): por encima de 1080p ya no se pide el modo juego, que corrompe la imagen con ese firmware. Las demás siguen igual. Fallo encontrado por Moonlight TCL.
+- **El informe dice de dónde salen los saltitos:** si ya venían así del PC o se retrasaron por el camino. Solo mide, y las estadísticas anónimas no envían nada nuevo. Idea de Nova (papi), a partir del trabajo de Nonary.
+- **Dos arreglos de Moonlight:** al recuperar paquetes perdidos ya no se meten ceros en la imagen si el PC los manda más pequeños de lo pedido (Kainan Zhu), y medir el retardo de la red ya no espera al envío de órdenes (Cameron Gutman).
+
+### Lo que está probado y lo que no
+- **Probado:** los ajustes ordenados, en un Poco X6 Pro. La resolución según los PPP, en el mismo móvil por 5G: con buena cobertura fue fluido, a 119 fps y sin perder datos.
+- **Se ve más borroso que por Wi‑Fi,** sobre todo al moverse: con datos se gasta mucho menos. Si te sobran gigas, pon a mano un bitrate más alto para redes limitadas y se respeta.
+- **Sin probar en un aparato:** los ajustes ordenados en una tele, la resolución según los PPP en una tableta y todo lo de *Fotogramas enormes, teles TCL y red*. Los GB por hora son un cálculo.
+- **Por dentro:** lo que se guarda al acabar una partida ha cambiado de sitio en el código. Debe funcionar igual, pero tampoco se ha probado en un aparato.
+
 ## Lunimbo 434 (26 de diciembre de 2026)
 
 ### Una guía para empezar

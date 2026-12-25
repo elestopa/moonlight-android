@@ -19,6 +19,18 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **If the game was already open,** it keeps the resolution it was opened with until you quit it, also when going from mobile data to Wi‑Fi. That now includes opening it from a shortcut.
 - **To turn it off:** *Settings → Resolution by PPI (mobile data)*.
 
+### Huge frames, TCL TVs and network
+- **A frame that is too big no longer ends the session.** It could happen at 4K with a very high bitrate. Now there is a short break and it goes on. Idea from Moonlight TCL (Pavel Bragin) and Moonlight V+ (qiin2333).
+- **TCL Realtek TVs on the G15 platform that haven't been updated** (some C6K, P8K, P8L and A400M): above 1080p, game mode is no longer requested, because it corrupts the picture with that firmware. The rest stay the same. Bug found by Moonlight TCL.
+- **The report says where small jumps come from:** whether they were already there on the PC or were delayed on the way. It only measures, and the anonymous stats send nothing new. Idea from Nova (papi), based on Nonary's work.
+- **Two fixes from Moonlight:** recovering lost packets no longer puts zeros in the picture if the PC sends them smaller than requested (Kainan Zhu), and measuring the network delay no longer waits for commands being sent (Cameron Gutman).
+
+### What has been tested and what hasn't
+- **Tested:** the settings in their new order, on a Poco X6 Pro. The resolution that follows the PPI, on the same phone over 5G: with good coverage it was smooth, at 119 fps and with no data lost.
+- **It looks blurrier than on Wi‑Fi,** above all when moving: on mobile data it uses much less. If you have data to spare, set a higher bitrate for metered networks yourself and it is kept.
+- **Not tested on a device:** the new order of the settings on a TV, the resolution that follows the PPI on a tablet, and everything in *Huge frames, TCL TVs and network*. The GB per hour are a calculation.
+- **Under the hood:** what is saved when a session ends has moved to another place in the code. It should work the same, but it hasn't been tested on a device either.
+
 ## Lunimbo 434 (December 26, 2026)
 
 ### A guide to get started
