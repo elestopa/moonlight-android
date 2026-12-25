@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.session;
 
 import android.app.Activity;
 import android.content.Context;
@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import android.widget.Toast;
 
 import com.limelight.R;
-import com.limelight.profiles.GameProfiles;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.preferences.PreferenceConfiguration;
 

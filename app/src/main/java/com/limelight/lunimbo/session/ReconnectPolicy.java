@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.session;
 
 /**
  * Decides whether a stream that dropped by itself should be connected again without asking.

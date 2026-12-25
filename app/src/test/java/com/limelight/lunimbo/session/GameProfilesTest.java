@@ -1,4 +1,4 @@
-package com.limelight.profiles;
+package com.limelight.lunimbo.session;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

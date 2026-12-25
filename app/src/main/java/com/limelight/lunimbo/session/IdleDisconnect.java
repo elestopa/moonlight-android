@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.session;
 
 import android.app.Activity;
 import android.graphics.Color;
