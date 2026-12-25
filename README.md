@@ -96,7 +96,7 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 - **Internet latency adds on top** of the home latency: don't expect the same numbers as on the [couch](#measured).
 - **The Wi‑Fi where you are** may have the same TWT issue described in [Network and router](#network-and-router-if-it-stutters), and you can't always change it.
 - **VPN:** WireGuard adds 1-2 ms. If you get odd drops, check the MTU (try 1280).
-- **Waking the PC from outside home:** the reliable way is *Settings → Other → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `lunimbo-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
+- **Waking the PC from outside home:** the reliable way is *Settings → Host Settings → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `lunimbo-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
 
 [↑ Contents](#contents)
 
@@ -196,7 +196,7 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 
 **For playing**
 - Per-game settings: long-press a game to change its resolution, fps, bitrate, codec and frame pacing.
-- Optimized configurations for your device: you see what changes before applying it.
+- Recommend settings: measures what your device can do, and you see what changes before applying it.
 - Lunimbo learns from your sessions and suggests the fastest frame pacing.
 - 1-minute codec test, no PC needed: it tells you if your codec is fine or which one is better.
 - Automatic reconnect after a short network drop, without going back to the menu.
@@ -218,15 +218,15 @@ Full details in the [changelog](CHANGELOG.md).
 
 ## Bugs, reports and stats
 
-**Something wrong?** *Settings → Other → Send a report* (or the speech-bubble button on the main screen). Two presses, no account: you see the whole text before sending it, and you get a code.
+**Something wrong?** *Settings → Your sessions → Send a report* (or the speech-bubble button on the main screen). Two presses, no account: you see the whole text before sending it, and you get a code.
 
 **Want to say how it runs or ask something?** Use [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device) (needs a GitHub account).
 
-**Want to help improve it?** Turn on *Settings → Other → Send anonymous stats to improve Lunimbo* and play as usual, ideally for 10 minutes or more.
+**Want to help improve it?** Turn on *Settings → Your sessions → Send anonymous stats to improve Lunimbo* and play as usual, ideally for 10 minutes or more.
 
 What is sent in each case:
 
-- **Stats** (optional, unticked by default): model, chip, versions, settings and measurements of each session (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Other*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
+- **Stats** (optional, unticked by default): model, chip, versions, settings and measurements of each session (latency, fps, frames lost, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
 - **Reports** (only if you press *Send*): model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
 
 [↑ Contents](#contents)

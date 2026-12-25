@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -20,19 +21,20 @@ import com.limelight.utils.TvFocus;
 import java.util.List;
 import java.util.Locale;
 
-/** Settings > Optimized configurations: pick one, see what it changes, then confirm. */
+/** Settings > Recommend settings: measure the device, or pick a ready-made one, see what it changes and confirm. */
 final class OptimizedPresetsDialog {
     private OptimizedPresetsDialog() {}
 
-    static void show(final Activity activity, final Runnable onApplied) {
+    static void show(final Activity activity, final Runnable onApplied, final Runnable onMeasure) {
         if (activity == null || activity.isFinishing()) {
             return;
         }
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         final List<OptimizedPresets.Preset> presets = OptimizedPresets.forDevice(describe(activity));
+        presets.add(0, null); // "Measure this device"
 
         int inUse = -1;
-        for (int i = 0; i < presets.size() && inUse < 0; i++) {
+        for (int i = 1; i < presets.size() && inUse < 0; i++) {
             if (isInUse(activity, prefs, presets.get(i))) {
                 inUse = i;
             }
@@ -43,7 +45,13 @@ final class OptimizedPresetsDialog {
                 activity, android.R.layout.simple_list_item_2, android.R.id.text1, presets) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
-                View view = super.getView(position, convertView, parent);
+                View view = convertView != null ? convertView : LayoutInflater.from(activity)
+                        .inflate(android.R.layout.simple_list_item_2, parent, false);
+                if (position == 0) {
+                    ((TextView) view.findViewById(android.R.id.text1)).setText(R.string.presets_measure);
+                    ((TextView) view.findViewById(android.R.id.text2)).setText(R.string.presets_measure_info);
+                    return view;
+                }
                 String title = title(activity, getItem(position));
                 ((TextView) view.findViewById(android.R.id.text1)).setText(position == current ?
                         activity.getString(R.string.presets_in_use, title) : title);
@@ -54,7 +62,13 @@ final class OptimizedPresetsDialog {
 
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.title_optimized_presets)
-                .setAdapter(adapter, (d, which) -> confirm(activity, prefs, presets.get(which), onApplied))
+                .setAdapter(adapter, (d, which) -> {
+                    if (which == 0) {
+                        onMeasure.run();
+                    } else {
+                        confirm(activity, prefs, presets.get(which), onApplied, onMeasure);
+                    }
+                })
                 .setNegativeButton(R.string.presets_close, null)
                 .create();
         dialog.show();
@@ -68,7 +82,8 @@ final class OptimizedPresetsDialog {
         }
     }
 
-    private static void confirm(Activity activity, SharedPreferences prefs, OptimizedPresets.Preset p, Runnable onApplied) {
+    private static void confirm(Activity activity, SharedPreferences prefs, OptimizedPresets.Preset p,
+                                Runnable onApplied, Runnable onMeasure) {
         StringBuilder msg = new StringBuilder(activity.getString(description(p)));
         msg.append("\n\n").append(values(activity, p));
         if (!OptimizedPresets.RES_1080P.equals(p.resolution)) {
@@ -101,7 +116,7 @@ final class OptimizedPresetsDialog {
                         onApplied.run();
                     }
                 })
-                .setNegativeButton(R.string.presets_back, (d, w) -> show(activity, onApplied))
+                .setNegativeButton(R.string.presets_back, (d, w) -> show(activity, onApplied, onMeasure))
                 .create();
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();

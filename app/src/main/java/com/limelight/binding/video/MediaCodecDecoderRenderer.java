@@ -506,10 +506,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private final Object displayStatsLock = new Object();
     private int dispFrames, dispRelCount;
     private long dispArrivalSumNs, dispReleaseSumNs;
-    private int logFrames, logRelCount, logReleased;
+    private int logFrames, logRelCount, logReleased, logAppDrops, logReceived;
     private long logArrivalSumNs, logReleaseSumNs, logStartNs;
     private volatile float lastDisplayedFps = -1f, lastArrivalToDisplayMs = -1f;
     private long dispWindowStartNs;
+    // The overlay's "shown" fps. Guarded by displayStatsLock
+    private final ShownFps shownFps = new ShownFps();
     // Whole-stream totals of the same measure, for the per-session stats (SessionStats)
     private int sessShownFrames, sessArrivalFrames;
     private long sessArrivalSumNs, sessFirstShownNs, sessLastShownNs;
@@ -531,6 +533,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int winRxFrames;
     // What the PC sends, the worst seconds and the pauses, for the report and the low-fps notice
     private final FrameFlow frameFlow;
+    // Frames received against frames handed to the screen, for the report. Guarded by displayStatsLock
+    private final DeliveryStats delivery = new DeliveryStats();
 
     private void noteRelease(long ptsUs, long nowNs) {
         synchronized (displayStatsLock) {
@@ -541,6 +545,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 
+    // A decoded frame that this app discarded instead of handing it to the screen
+    private void noteAppDrop() {
+        synchronized (displayStatsLock) {
+            logAppDrops++;
+        }
+    }
+
     private void onFrameShown(long ptsUs, long shownNs) {
         if (vsyncTargetedPresent) {
             vsyncPolicy.onShown(ptsUs, shownNs);
@@ -548,6 +559,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         synchronized (displayStatsLock) {
             dispFrames++;
             logFrames++;
+            shownFps.onShown(shownNs);
             // PTS is the monotonic time (ms) the frame was fully received, same clock as nanoTime
             long arrival = shownNs - ptsUs * 1000L;
             if (arrival > 0 && arrival < 1_000_000_000L) {
@@ -580,9 +592,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private void flipDisplayStatsWindow() {
         final long now = System.nanoTime();
         synchronized (displayStatsLock) {
+            lastDisplayedFps = shownFps.onWindow(now);
             if (dispWindowStartNs != 0 && now > dispWindowStartNs) {
                 float secs = (now - dispWindowStartNs) / 1e9f;
-                lastDisplayedFps = dispFrames / secs;
                 lastArrivalToDisplayMs = dispFrames > 0 ? (dispArrivalSumNs / 1e6f) / dispFrames : -1f;
                 // Only windows where the PC really sent video (not idle menus or a paused game)
                 if (secs <= 2f && winRxFrames >= 10) {
@@ -592,6 +604,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             }
             // 0 seconds: the first window has no known start, so it is only cleared
             frameFlow.onWindow(dispWindowStartNs != 0 ? (now - dispWindowStartNs) / 1e9f : 0f, dispFrames);
+            logReceived += winRxFrames;
             winRxFrames = 0;
             dispWindowStartNs = now;
             dispFrames = 0;
@@ -600,30 +613,39 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             dispRelCount = 0;
 
             if (logStartNs == 0) {
+                // The frames before the first window have no known duration
                 logStartNs = now;
+                clearLogWindow();
             } else if (now - logStartNs >= 5_000_000_000L) {
                 float secs = (now - logStartNs) / 1e9f;
                 VsyncSnapshot snap = vsyncSnapshot;
                 VsyncPresentPolicy policy = vsyncPolicy;
                 int[] counters = policy.takeCounters();
                 LimeLog.info(String.format(java.util.Locale.US,
-                        "FramePacing: pacing=%d vsyncTarget=%s released=%.1f/s shown=%.1f/s "
+                        "FramePacing: pacing=%d vsyncTarget=%s received=%.1f/s dropped=%d released=%.1f/s shown=%.1f/s "
                                 + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz margin=%.2fms",
                         prefs.framePacing, vsyncTargetedPresent ? (policy.isFast() ? "fast" : "on") : "off",
-                        logReleased / secs, logFrames / secs,
+                        logReceived / secs, logAppDrops, logReleased / secs, logFrames / secs,
                         logFrames > 0 ? (logArrivalSumNs / 1e6f) / logFrames : -1f,
                         logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
                         counters[0], counters[1], vsyncFallbacks,
                         snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6));
+                delivery.onWindow(secs, logReceived, logReleased, logAppDrops);
                 logStartNs = now;
-                logFrames = 0;
-                logRelCount = 0;
-                logReleased = 0;
-                logArrivalSumNs = 0;
-                logReleaseSumNs = 0;
-                vsyncFallbacks = 0;
+                clearLogWindow();
             }
         }
+    }
+
+    private void clearLogWindow() {
+        logFrames = 0;
+        logRelCount = 0;
+        logReleased = 0;
+        logAppDrops = 0;
+        logReceived = 0;
+        logArrivalSumNs = 0;
+        logReleaseSumNs = 0;
+        vsyncFallbacks = 0;
     }
 
     private void logDisplayDiagnostics() {
@@ -1171,14 +1193,14 @@ this.prefs = prefs;
                                      if (newPtsNs - oldPtsNs >= minDeltaNs) {
                                              Integer oldIdx = asyncOutputQueue.poll();
                                             if (oldIdx != null && oldIdx >= 0) {
-                                                   try { codec.releaseOutputBuffer(oldIdx, false); } catch (Throwable ignored) {}
+                                                   try { codec.releaseOutputBuffer(oldIdx, false); } catch (Throwable ignored) {} noteAppDrop();
                                                 }
                                             if (!asyncOutputQueue.offer(index)) {
-                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {}
+                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {} noteAppDrop();
                                                 }
                                         } else {
                                              // Keep the current queue; drop the newcomer to avoid thrash
-                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {}
+                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {} noteAppDrop();
                                         }
                                 }
 
@@ -2023,12 +2045,12 @@ if (preferLowerDelays) {
 
                     if (deltaNs >= minIfdNs) {
                         // Drop the old one, keep the newer
-                        try { videoDecoder.releaseOutputBuffer(first, /*render*/ false); } catch (Throwable ignored) {}
+                        try { videoDecoder.releaseOutputBuffer(first, /*render*/ false); } catch (Throwable ignored) {} noteAppDrop();
                         toPresent = maybeNewer;
                         droppedFirst = true;
                     } else {
                         // Not worth dropping: release the newer silently, present the first
-                        try { videoDecoder.releaseOutputBuffer(maybeNewer, /*render*/ false); } catch (Throwable ignored) {}
+                        try { videoDecoder.releaseOutputBuffer(maybeNewer, /*render*/ false); } catch (Throwable ignored) {} noteAppDrop();
                     }
                 }
             }
@@ -2111,6 +2133,7 @@ if (preferLowerDelays) {
                                         if (__idxOnce >= 0) {
                                             videoDecoder.releaseOutputBuffer(lastIndex, false);
                                             frameDropped = true; // coalesce one older frame only (justified)
+                                            noteAppDrop();
                                             numFramesOut++;
                                             lastIndex = __idxOnce;
                                             presentationTimeUs = info.presentationTimeUs;
@@ -2141,7 +2164,7 @@ if (preferLowerDelays) {
                                         final long __vsyncNs = (vsyncPeriodNs > 0 ? vsyncPeriodNs : periodNs);
                                         final boolean __allowSoftDrop = (recentDrops == 0) || (frameAgeNs >= __vsyncNs);
                                         if ((tooOldHard || (isLate && backlogLikely && dropCooldownOk)) && __allowSoftDrop) {
-                                            videoDecoder.releaseOutputBuffer(lastIndex, /* render */ false);
+                                            videoDecoder.releaseOutputBuffer(lastIndex, /* render */ false); noteAppDrop();
                                             frameDropped = true;
                                             lastDropNs = nowNs;
                                             recentDrops = Math.min(10, recentDrops + 1);
@@ -2178,52 +2201,14 @@ if (preferLowerDelays) {
                                 else {
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                                         final long nowNs = System.nanoTime();
-                                        final long frameAgeNs = nowNs - (presentationTimeUs * 1000L);
 
-                                        // Latency: 1.0..1.15×, debounce = 1, cooldown = 0.5×
-                                        double backPressure = Math.min(1.0, (double)tryAgainStreak / 6.0);
-                                        double streamHz = Math.max(1.0, (double)tfps);
-                                        double mismatch = Math.abs((1_000_000_000.0 / streamHz) - (1_000_000_000.0 / Math.max(1.0, displayHz))) / vsyncPeriodNs;
-                                        mismatch = Math.min(2.0, mismatch);
-
-                                        double factorLatency = 1.02 + 0.13 * (0.5 * (ewmaJitterNs / vsyncPeriodNs)
-                                                + 0.3 * backPressure
-                                                + 0.2 * mismatch);
-                                        factorLatency = Math.max(MIN_FACTOR, Math.min(1.15, factorLatency));
-
-                                        long dropThresholdNs = (long)(periodNs * factorLatency);
-                                        final long dropThresholdHardNs = Math.max(dropThresholdNs * 5 / 2, dropThresholdNs + 1_000_000L);
-                                        final boolean tooOldHard = frameAgeNs >= (dropThresholdHardNs - 250_000L);
-
-
-                                        final long sinceLastPresent = (lastPresentNs == 0L) ? Long.MAX_VALUE : (nowNs - lastPresentNs);
-                                        final long __cooldownNs = (vsyncPeriodNs > 0 ? vsyncPeriodNs : periodNs);
-                                        final boolean dropCooldownOk = (nowNs - lastDropNs) >= __cooldownNs;
-                                        final boolean isLate = frameAgeNs >= dropThresholdNs;
-                                        lateStreak = isLate ? (lateStreak + 1) : 0;
-
-                                        final boolean shouldDrop =
-                                                (tooOldHard) || (
-                                                        isLate &&
-                                                                (lateStreak >= 2) &&
-                                                                (sinceLastPresent < (long)(periodNs * 0.5)) &&
-                                                                dropCooldownOk);
-
-                                        final long __vsyncNs = (vsyncPeriodNs > 0 ? vsyncPeriodNs : periodNs);
-                                        final boolean __allowSoftDrop = (recentDrops == 0) || (frameAgeNs >= __vsyncNs);
-                                        if (shouldDrop && __allowSoftDrop) {
-                                            videoDecoder.releaseOutputBuffer(lastIndex, /* render */ false);
-                                            frameDropped = true;
-                                            lastDropNs = nowNs;
-                                            recentDrops = Math.min(10, recentDrops + 1);
-                                            continue; // niente stats sui frame droppati
-                                        }
-
+                                        // Never discard a frame here for being late: there is no newer one ready
+                                        // (that case is handled above), so the screen would just repeat the previous
+                                        // image. After a network hiccup that lost several of 120 fps. With a
+                                        // timestamp of now, the system already shows only the newest frame per vsync.
                                         releaseWithPolicy(lastIndex, nowNs);
                                         noteRelease(presentationTimeUs, nowNs);
                                         lastPresentNs = nowNs;
-                                        if (!isLate) lateStreak = 0;
-                                        recentDrops = Math.max(0, recentDrops - 1);
 
                                         // [STATS] update subito dopo il present
                                         updateDecodeLatencyStats(presentationTimeUs);
@@ -2261,7 +2246,7 @@ if (preferLowerDelays) {
                                 // refresh rate).
                                 if (outputBufferQueue.size() == OUTPUT_BUFFER_QUEUE_LIMIT) {
                                     try {
-                                        videoDecoder.releaseOutputBuffer(outputBufferQueue.take(), false);
+                                        videoDecoder.releaseOutputBuffer(outputBufferQueue.take(), false); noteAppDrop();
                                         frameDropped = true;
                                     } catch (InterruptedException e) {
                                         return;
@@ -2804,6 +2789,8 @@ if (preferLowerDelays) {
                 sessRttMaxMs = Math.max(sessRttMaxMs, rttMs);
                 sessRttSamples++;
             }
+            // Before the overlay reads it, so its "shown" fps cover the same seconds as the other lines
+            flipDisplayStatsWindow();
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
                 // Only copy the numbers here: this is the video thread. Text formatting, the
                 // traffic counters and the overlay update run on a low-priority thread.
@@ -2819,7 +2806,6 @@ if (preferLowerDelays) {
                     h.post(() -> publishPerfStats(lastTwo, fps, displayedFps, arrivalToDisplayMs));
                 }
             }
-            flipDisplayStatsWindow();
             globalVideoStats.add(activeWindowVideoStats);
             lastWindowVideoStats.copy(activeWindowVideoStats);
             activeWindowVideoStats.clear();
@@ -3230,6 +3216,13 @@ if (preferLowerDelays) {
     /** What the PC sent, the worst seconds and the pauses between frames, whole stream. */
     public FrameFlow.Summary getSessionFrameFlow() {
         return frameFlow.summary();
+    }
+
+    /** Frames handed to the screen of those received, and the worst stretch. Empty if too short. */
+    public String getSessionDelivery() {
+        synchronized (displayStatsLock) {
+            return delivery.text();
+        }
     }
 
     public float getFramesLostPercent() {

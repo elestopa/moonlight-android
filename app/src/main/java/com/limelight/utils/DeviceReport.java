@@ -80,7 +80,7 @@ public final class DeviceReport {
                                        boolean remote, int avgDecoderMs, int avgEndToEndMs,
                                        float framesLostPercent, long durationSec, String framePacing,
                                        String network, int rttMs, int rttMaxMs, float rxFps, float shownFps,
-                                       FrameFlow.Summary flow) {
+                                       FrameFlow.Summary flow, String delivery) {
         try {
             JSONObject o = new JSONObject();
             o.put("codec", codec);
@@ -101,6 +101,7 @@ public final class DeviceReport {
             o.put("rxFps", rxFps);
             o.put("shownFps", shownFps);
             o.put("flow", flow.toJson());
+            o.put("delivery", delivery);
             o.put("appVersion", appVersion());
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putString(LAST_SESSION_KEY, o.toString()).apply();
@@ -381,6 +382,10 @@ public final class DeviceReport {
             String flow = FrameFlow.Summary.fromJson(last.optJSONObject("flow")).text();
             if (!flow.isEmpty()) {
                 sb.append("- Smoothness: ").append(flow).append('\n');
+            }
+            String delivery = last.optString("delivery");
+            if (!delivery.isEmpty()) {
+                sb.append("- Delivered to the screen: ").append(delivery).append('\n');
             }
             sb.append("- Avg decoding latency: ").append(last.optInt("avgDecoderMs")).append(" ms")
                     .append(", from arrival to decoded: ").append(last.optInt("avgEndToEndMs")).append(" ms").append('\n');

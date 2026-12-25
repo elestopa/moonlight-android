@@ -6,6 +6,26 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Recommend settings
+- **It measures your device and tells you what suits it best:** go to *Settings → Recommend settings → Measure this device*. It plays a test video, without using the PC, and suggests a resolution, frame rate and codec. It takes between half a minute and 2 minutes.
+- **It checks whether the screen really reaches that frame rate.** If it stays at fewer Hz than it claims, it tells you, and it tries 90 fps before suggesting 60.
+- **Nothing changes without your permission,** and it keeps a bitrate you set by hand.
+- It brings the ready-made configurations (less delay, smoother, weak Wi-Fi…), the recommended settings and the codec test together in one place.
+
+### Video
+- **Lowest latency:** it no longer discards a frame that arrives a bit late when there is no newer one. In some cases this can reduce stutter; on a good network you won't notice a difference.
+
+### Settings
+- **Tidier:** suggestions, statistics and reports are together in a new section, *Your sessions*. *Continue playing* and the web address for waking the PC over the Internet have moved too. The options that came from Moonlight and Artemis stay where they were.
+- **Export and import on TVs with no file picker,** such as TCL models with Google TV: it used to show an error and save nothing. The copy is now saved in Lunimbo's folder and imported from there. If you uninstall the app, that copy is deleted.
+- **LFR (Experimental):** it now says that it sets frame pacing to lowest latency even if you chose another one.
+
+### Stats and reports
+- **Shown fps:** the figure no longer makes false jumps. It is now called *Shown according to Android*, because it is what the system says and the screen may be running at less.
+- **Reports:** they say how many frames arrived, how many were sent to the screen and which was the worst moment. That shows whether stutter comes from the device or from before it, meaning the PC or the network.
+
+## Lunimbo 263 and earlier (December 23, 2026)
+
 ### Stats: asked once
 - After the first try, Lunimbo asks a single time whether you want to send anonymous stats. It’s optional and it works the same whatever you answer. They are what helps most to make it run better on your device.
 

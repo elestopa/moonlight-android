@@ -6,6 +6,26 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Recomendar ajustes
+- **Mide tu aparato y te dice qué le va mejor:** entra en *Ajustes → Recomendar ajustes → Medir este aparato*. Reproduce un vídeo de prueba, sin usar el PC, y te propone resolución, fps y códec. Tarda entre medio minuto y 2 minutos.
+- **Comprueba si la pantalla llega de verdad a esos fps.** Si se queda en menos Hz de los que anuncia, te lo dice y mira si va bien a 90 fps antes de bajarte a 60.
+- **No cambia nada sin tu permiso,** y respeta el bitrate que hayas puesto a mano.
+- Reúne en un solo sitio las configuraciones ya preparadas (menos retardo, más fluidez, wifi flojo…), los ajustes recomendados y la prueba de códecs.
+
+### Vídeo
+- **Menor latencia:** ya no descarta un fotograma que llega algo tarde si no hay otro más nuevo. En algunos casos puede reducir los tirones; con una buena red no notarás diferencia.
+
+### Ajustes
+- **Más ordenados:** las sugerencias, las estadísticas y los informes están juntos en una sección nueva, *Tus partidas*. *Seguir jugando* y la dirección web para encender el PC por Internet también cambian de sitio. Las opciones que ya venían de Moonlight y Artemis siguen donde estaban.
+- **Exportar e importar en teles sin selector de archivos,** como las TCL con Google TV: antes daba un error y no se guardaba nada. Ahora la copia se guarda en la carpeta de Lunimbo y se importa desde ahí. Si desinstalas la app, esa copia se borra.
+- **LFR (experimental):** ahora avisa de que pone el ritmo en *Menor latencia* aunque tengas elegido otro.
+
+### Estadísticas e informes
+- **Fps mostrados:** el dato ya no da saltos falsos. Ahora se llama *Mostrados según Android*, porque es lo que dice el sistema y la pantalla puede ir a menos.
+- **Informes:** indican cuántos fotogramas llegaron, cuántos se enviaron a la pantalla y cuál fue el peor momento. Así se ve si los tirones vienen del aparato o de antes, es decir, del PC o la red.
+
+## Lunimbo 263 y anteriores (23 de diciembre de 2026)
+
 ### Estadísticas: te pregunta una vez
 - Tras la primera prueba, Lunimbo pregunta una sola vez si quieres enviar estadísticas anónimas. Es voluntario y, digas lo que digas, funciona igual. Son lo que más ayuda a que vaya mejor en tu aparato.
 

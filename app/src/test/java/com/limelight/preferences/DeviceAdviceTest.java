@@ -1,0 +1,247 @@
+package com.limelight.preferences;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import com.limelight.preferences.CodecBenchmark.Codec;
+import com.limelight.preferences.CodecBenchmark.Result;
+import com.limelight.preferences.CodecBenchmark.Size;
+
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+
+public class DeviceAdviceTest {
+    /** Simulated device: how many frames per second each decoder gives and how fast the screen goes. */
+    private interface Decoder {
+        float maxFps(Codec codec, Size size);
+    }
+
+    private final List<Result> results = new ArrayList<>();
+
+    private interface Screen {
+        float hz(int fps);
+    }
+
+    private DeviceAdvice.Advice measure(DeviceAdvice.Device device, float hz, Decoder decoder) {
+        return measure(device, fps -> hz, decoder);
+    }
+
+    private DeviceAdvice.Advice measure(DeviceAdvice.Device device, Screen screen, Decoder decoder) {
+        DeviceAdvice advisor = new DeviceAdvice(device);
+        results.clear();
+        DeviceAdvice.Step step;
+        while ((step = advisor.next(results)) != null) {
+            assertTrue("too many tests", results.size() < 13);
+            float out = Math.min(step.fps, decoder.maxFps(step.codec, step.size));
+            Result r = new Result(step.codec, step.size, step.fps);
+            r.supported = true;
+            r.sent = 1000;
+            r.decoded = Math.round(1000 * out / step.fps);
+            r.decodedFps = out;
+            r.avgMs = out < step.fps ? 150 : 7;
+            // As on the Honor: every frame counts as shown, whatever the screen does
+            r.shownFps = out;
+            r.screenHz = screen.hz(step.fps);
+            results.add(r);
+        }
+        return advisor.decide(results);
+    }
+
+    private static DeviceAdvice.Device device(int width, int height, float fps, Codec codec, float hz) {
+        DeviceAdvice.Device d = new DeviceAdvice.Device();
+        d.width = width;
+        d.height = height;
+        d.fps = fps;
+        d.codec = codec;
+        d.screenHz = hz;
+        d.decoders = EnumSet.allOf(Codec.class);
+        return d;
+    }
+
+    private static DeviceAdvice.Device fireTv(float fps) {
+        DeviceAdvice.Device d = device(1920, 1080, fps, Codec.HEVC, 60);
+        d.avoidAv1 = true;
+        d.offer120 = true;
+        return d;
+    }
+
+    private static DeviceAdvice.Device realtekTv(int width, int height, float fps) {
+        DeviceAdvice.Device d = device(width, height, fps, Codec.HEVC, 60);
+        d.avoidHevc1080 = true;
+        d.decoders = EnumSet.of(Codec.HEVC, Codec.H264);
+        return d;
+    }
+
+    @Test
+    public void phoneAlreadyWellSetIsLeftAlone() {
+        DeviceAdvice.Advice a = measure(device(2592, 1220, 120, Codec.AV1, 120), 120, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(3, results.size());
+        assertEquals(Size.P1440, results.get(0).size);
+        assertEquals(120, results.get(0).fps);
+    }
+
+    @Test
+    public void raisesTheFrameRateWhenScreenAndDecoderReachIt() {
+        DeviceAdvice.Advice a = measure(device(1920, 1080, 60, Codec.HEVC, 120), 120, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertEquals(120, a.fps);
+        assertNull(a.codec);
+        assertFalse(a.lower1080);
+        assertEquals(90, measure(device(1920, 1080, 60, Codec.HEVC, 90), 90, (c, s) -> 240).fps);
+    }
+
+    @Test
+    public void doesNotRaiseItIfTheScreenStaysAt60() {
+        DeviceAdvice.Advice a = measure(device(1800, 1080, 60, Codec.HEVC, 120), 60, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(0, a.fps);
+        assertEquals(60, a.screenStayedAt);
+        // Already at 120 fps: left alone, but it says so
+        a = measure(device(1800, 1080, 120, Codec.HEVC, 120), 60, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(60, a.screenStayedAt);
+    }
+
+    /** Honor Pad X9a: declares 120 Hz but drops to 60 if asked for it; asked for 90, it goes to 90. */
+    private DeviceAdvice.Advice measureHonor(float fps) {
+        DeviceAdvice.Device d = device(1800, 1080, fps, Codec.HEVC, 120);
+        d.screenHas90 = true;
+        d.decoders = EnumSet.of(Codec.HEVC, Codec.H264);
+        return measure(d, f -> f == 90 ? 90 : 60, (c, s) -> 240);
+    }
+
+    @Test
+    public void screenThatRefuses120ButReaches90() {
+        DeviceAdvice.Advice a = measureHonor(90);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(90, a.goodFps);
+        assertEquals(120, a.screenTestedFps);
+        assertEquals(60, a.screenStayedAt);
+
+        a = measureHonor(60);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertEquals(90, a.fps);
+
+        a = measureHonor(120);
+        assertEquals(90, a.fps);
+        assertTrue(a.screenIsTheLimit);
+    }
+
+    @Test
+    public void neverLowersAFrameRateItHasNotMeasured() {
+        // 90 fps in use and no 90 Hz mode declared: 90 is measured anyway
+        DeviceAdvice.Advice a = measure(device(1920, 1080, 90, Codec.HEVC, 120), 60, (c, s) -> 240);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        boolean measured = false;
+        for (Result r : results) {
+            measured |= r.fps == 90;
+        }
+        assertTrue(measured);
+        // The decoder is the limit: lower to what does hold
+        a = measure(device(1920, 1080, 90, Codec.HEVC, 120), 120, (c, s) -> 70);
+        assertEquals(60, a.fps);
+        assertFalse(a.screenIsTheLimit);
+    }
+
+    @Test
+    public void screenRateIsTheUsualTimeBetweenVsyncs() {
+        long[] periods = new long[100];
+        Arrays.fill(periods, 16_666_667L);
+        // Missed vsyncs
+        periods[3] = periods[50] = 50_000_000L;
+        assertEquals(60, ScreenRateMeter.rate(periods), 0.1f);
+        assertEquals(-1, ScreenRateMeter.rate(new long[5]), 0);
+    }
+
+    @Test
+    public void fireTvKeeps60AndOffers120AsAnExtra() {
+        DeviceAdvice.Advice a = measure(fireTv(60), 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertTrue(a.extra120);
+        for (Result r : results) {
+            assertTrue(r.codec != Codec.AV1);
+        }
+        assertFalse(measure(fireTv(60), 60, (c, s) -> 100).extra120);
+    }
+
+    @Test
+    public void fireTvAlreadyAt120IsLeftAlone() {
+        DeviceAdvice.Advice a = measure(fireTv(120), 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertFalse(a.extra120);
+        assertEquals(0, a.screenStayedAt);
+    }
+
+    @Test
+    public void realtekTvAt1440p120GoesBackTo60() {
+        // Measured on a TCL: 75-87 fps at 1440p120
+        DeviceAdvice.Advice a = measure(realtekTv(2560, 1440, 120), 60, (c, s) -> 87);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertEquals(60, a.fps);
+        assertNull(a.codec);
+        assertFalse(a.lower1080);
+        assertEquals(DeviceAdvice.Verdict.KEEP, measure(realtekTv(2560, 1440, 60), 60, (c, s) -> 87).verdict);
+    }
+
+    @Test
+    public void realtekTvNeverGoesToHevcAt1080p() {
+        DeviceAdvice.Advice a = measure(realtekTv(2560, 1440, 60), 60, (c, s) -> s == Size.P1080 ? 70 : 50);
+        assertTrue(a.lower1080);
+        assertEquals(Codec.H264, a.codec);
+        // Unless it is what the user already plays with
+        assertEquals(DeviceAdvice.Verdict.KEEP, measure(realtekTv(1920, 1080, 60), 60, (c, s) -> 70).verdict);
+    }
+
+    @Test
+    public void lowersTheResolutionOnlyIfItDoesNotHold60() {
+        DeviceAdvice.Advice a = measure(device(3840, 2160, 60, Codec.HEVC, 60), 60, (c, s) -> s == Size.P2160 ? 40 : 90);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertTrue(a.lower1080);
+        assertEquals(0, a.fps);
+        assertNull(a.codec);
+    }
+
+    @Test
+    public void otherCodecWhenTheOneInUseDoesNotHold() {
+        DeviceAdvice.Advice a = measure(device(1920, 1080, 60, Codec.AV1, 60), 60, (c, s) -> c == Codec.AV1 ? 45 : 90);
+        assertEquals(DeviceAdvice.Verdict.CHANGE, a.verdict);
+        assertEquals(Codec.HEVC, a.codec);
+        assertEquals(CodecBenchmark.Advice.LOSES_FRAMES, a.codecReason);
+        assertEquals(0, a.fps);
+    }
+
+    @Test
+    public void codecWithoutHardwareDecoder() {
+        DeviceAdvice.Device d = device(3840, 2160, 60, Codec.AV1, 60);
+        d.decoders = EnumSet.of(Codec.HEVC);
+        assertEquals(Codec.HEVC, measure(d, 60, (c, s) -> 90).codec);
+    }
+
+    @Test
+    public void hdrNeverMovesToH264() {
+        DeviceAdvice.Device d = device(1920, 1080, 60, Codec.HEVC, 60);
+        d.hdr = true;
+        measure(d, 60, (c, s) -> c == Codec.H264 ? 200 : 50);
+        for (Result r : results) {
+            assertTrue(r.codec != Codec.H264);
+        }
+    }
+
+    @Test
+    public void saysSoWhenItCannotCompareOrNothingHolds() {
+        assertEquals(DeviceAdvice.Verdict.NOT_MEASURABLE,
+                measure(device(3840, 2160, 60, Codec.H264, 60), 60, (c, s) -> 200).verdict);
+        assertEquals(DeviceAdvice.Verdict.NOTHING_HOLDS,
+                measure(device(1920, 1080, 120, Codec.HEVC, 120), 120, (c, s) -> 40).verdict);
+        DeviceAdvice.Device none = device(1920, 1080, 60, Codec.H264, 60);
+        none.decoders = EnumSet.noneOf(Codec.class);
+        assertEquals(DeviceAdvice.Verdict.NOTHING_HOLDS, measure(none, 60, (c, s) -> 40).verdict);
+    }
+}

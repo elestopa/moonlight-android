@@ -31,7 +31,7 @@ import java.util.Locale;
  * It is shown once, the first time Diana opens (also once after updating from a version without it).
  * The settings themselves are written before that by
  * {@link PreferenceConfiguration#applyDeviceSpecificDefaults}, so the user never has to answer
- * anything: "OK" closes it, "Change" opens Settings. When the current settings differ from the
+ * anything: "OK" closes it, "Measure" opens {@link CodecTestActivity}. When the current settings differ from the
  * recommended ones (an older install the user tuned), it offers to switch to the recommended ones
  * instead of changing anything on its own.
  *
@@ -72,17 +72,13 @@ public final class DeviceSetup {
                 return;
             }
             prefs.edit().putBoolean(SUMMARY_SHOWN_PREF_STRING, true).apply();
-            show(activity, null);
+            show(activity);
         } catch (Throwable t) {
             LimeLog.warning("DeviceSetup: " + t);
         }
     }
 
-    /**
-     * Shows the summary. onApplied runs after the recommended settings were written
-     * (Settings uses it to reload the screen).
-     */
-    public static void show(final Activity activity, final Runnable onApplied) {
+    private static void show(final Activity activity) {
         if (activity == null || activity.isFinishing()) {
             return;
         }
@@ -149,8 +145,8 @@ public final class DeviceSetup {
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(allMatch ? R.string.device_setup_title_applied : R.string.device_setup_title_recommended)
                 .setView(scroll)
-                .setNeutralButton(R.string.device_setup_change, (d, w) ->
-                        activity.startActivity(new Intent(activity, StreamSettings.class)));
+                .setNeutralButton(R.string.device_setup_measure, (d, w) ->
+                        activity.startActivity(new Intent(activity, CodecTestActivity.class)));
         if (allMatch) {
             b.setPositiveButton(R.string.device_setup_ok, null);
         } else {
@@ -163,9 +159,6 @@ public final class DeviceSetup {
                 }
                 ed.apply();
                 LimeLog.info("DeviceSetup: recommended settings applied");
-                if (onApplied != null) {
-                    onApplied.run();
-                }
             });
             b.setNegativeButton(R.string.device_setup_keep, null);
         }

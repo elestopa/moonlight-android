@@ -13,7 +13,7 @@
     <PreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"
-        app:initialExpandedChildrenCount="4"
+        app:initialExpandedChildrenCount="5"
         app:iconSpaceReserved="false">
         <Preference
             android:key="pref_optimized_presets"
@@ -512,6 +512,15 @@
             android:summary="@string/summary_checkbox_host_audio"
             android:title="@string/title_checkbox_host_audio"
             app:iconSpaceReserved="false" />
+        <EditTextPreference
+            android:key="edit_wol_url"
+            android:defaultValue=""
+            android:dialogMessage="@string/summary_wol_url"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:summary="@string/summary_wol_url"
+            android:title="@string/title_wol_url"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -665,6 +674,12 @@
             android:key="checkbox_idle_disconnect_quit_app"
             android:summary="@string/summary_idle_disconnect_quit_app"
             android:title="@string/title_idle_disconnect_quit_app"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:key="checkbox_home_continue_playing"
+            android:defaultValue="true"
+            android:summary="@string/summary_home_continue_playing"
+            android:title="@string/title_home_continue_playing"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
@@ -966,11 +981,6 @@
             android:summary="@string/summary_video_format"
             android:title="@string/title_video_format"
             app:iconSpaceReserved="false" />
-        <Preference
-            android:key="pref_codec_test"
-            android:summary="@string/summary_codec_test"
-            android:title="@string/title_codec_test"
-            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_unlock_fps"
@@ -1009,6 +1019,46 @@
     android:summary="@string/summary_prefer_big_cores"
     app:iconSpaceReserved="false" />
 </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_my_sessions"
+        android:title="@string/category_my_sessions"
+        app:iconSpaceReserved="false">
+
+        <CheckBoxPreference
+            android:key="checkbox_session_advice"
+            android:defaultValue="true"
+            android:summary="@string/summary_session_advice"
+            android:title="@string/title_session_advice"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="pref_clear_session_stats"
+            android:summary="@string/summary_clear_session_stats"
+            android:title="@string/title_clear_session_stats"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:key="checkbox_anonymous_stats"
+            android:defaultValue="false"
+            android:summary="@string/summary_anonymous_stats"
+            android:title="@string/title_anonymous_stats"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="pref_device_report"
+            android:summary="@string/summary_device_report"
+            android:title="@string/title_device_report"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:key="checkbox_stats_tester"
+            android:defaultValue="false"
+            android:dependency="checkbox_anonymous_stats"
+            android:summary="@string/summary_stats_tester"
+            android:title="@string/title_stats_tester"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 
     <PreferenceCategory
         android:key="category_settings_misc"
@@ -1051,56 +1101,9 @@
             app:iconSpaceReserved="false" />
 
         <Preference
-            android:key="pref_device_setup"
-            android:summary="@string/summary_device_setup"
-            android:title="@string/title_device_setup"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:key="checkbox_home_continue_playing"
-            android:defaultValue="true"
-            android:summary="@string/summary_home_continue_playing"
-            android:title="@string/title_home_continue_playing"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:key="checkbox_session_advice"
-            android:defaultValue="true"
-            android:summary="@string/summary_session_advice"
-            android:title="@string/title_session_advice"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:key="checkbox_anonymous_stats"
-            android:defaultValue="false"
-            android:summary="@string/summary_anonymous_stats"
-            android:title="@string/title_anonymous_stats"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:key="checkbox_stats_tester"
-            android:defaultValue="false"
-            android:dependency="checkbox_anonymous_stats"
-            android:summary="@string/summary_stats_tester"
-            android:title="@string/title_stats_tester"
-            app:iconSpaceReserved="false" />
-
-        <Preference
             android:key="pref_miracast_reactivate"
             android:summary="@string/summary_miracast_reactivate"
             android:title="@string/title_miracast_reactivate"
-            app:iconSpaceReserved="false" />
-
-        <Preference
-            android:key="pref_clear_session_stats"
-            android:summary="@string/summary_clear_session_stats"
-            android:title="@string/title_clear_session_stats"
-            app:iconSpaceReserved="false" />
-
-        <Preference
-            android:key="pref_device_report"
-            android:summary="@string/summary_device_report"
-            android:title="@string/title_device_report"
             app:iconSpaceReserved="false" />
 
         <Preference
@@ -1140,15 +1143,6 @@
             app:iconSpaceReserved="false" />
 
 
-        <EditTextPreference
-            android:key="edit_wol_url"
-            android:defaultValue=""
-            android:dialogMessage="@string/summary_wol_url"
-            android:inputType="textUri"
-            android:singleLine="true"
-            android:summary="@string/summary_wol_url"
-            android:title="@string/title_wol_url"
-            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

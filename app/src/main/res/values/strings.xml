@@ -278,6 +278,7 @@
     <string name="summary_checkbox_small_icon_mode">Smaller box art in the app grid allows more apps to be visible on screen</string>
 
     <string name="category_host_settings">Host Settings</string>
+    <string name="category_my_sessions">Your sessions</string>
     <string name="title_checkbox_enable_sops">Optimize game settings</string>
     <string name="summary_checkbox_enable_sops">Allow GFE to modify game settings for optimal streaming</string>
     <string name="title_checkbox_host_audio">Play audio on PC</string>
@@ -703,7 +704,7 @@
     <string name="rename">Rename</string>
     <string name="save">Save</string>
     <string name="title_low_latency_frame_balance">LFR (Experimental)</string>
-    <string name="summary_low_latency_frame_balance">Minimizes delay by dropping queued frames. Can increase stutter: on MediaTek Dimensity it was worse than Ultra Low Latency alone.</string>
+    <string name="summary_low_latency_frame_balance">Minimizes delay by dropping queued frames. Sets frame pacing to Lowest latency even if another one is selected above, and can increase stutter: on MediaTek Dimensity it was worse than Ultra Low Latency alone.</string>
     <string name="category_perf_monitor_settings">Performance Monitor</string>
     <string name="title_checkbox_enable_async_decoder">Use async video decoder (experimental)</string>
     <string name="summary_checkbox_enable_async_decoder">Enable MediaCodec callback mode to reduce blocking on the app thread. Recommended on recent Snapdragon devices.</string>
@@ -738,7 +739,7 @@
     <string name="title_import_settings">Import settings</string>
     <string name="summary_import_settings">Loads a file exported by Lunimbo. Replaces the current settings.</string>
     <string name="settings_exported">Settings exported</string>
-    <string name="settings_exported_to">This device has no file picker. Settings saved to %1$s</string>
+    <string name="settings_exported_to">Settings saved. This device has no file picker, so they are in Lunimbo\'s own folder and “Import settings” will load them from there. Uninstalling the app deletes them.\n\n%1$s</string>
     <string name="settings_imported">Settings imported</string>
     <string name="settings_import_no_picker">This device has no file picker. Copy the file to %1$s and try again.</string>
     <string name="title_wol_url">Wake over the Internet: relay URL (optional)</string>
@@ -759,7 +760,7 @@
     <string name="vsync_present_fast">Intermediate</string>
     <string name="vsync_present_on">Always</string>
     <string name="vsync_present_off">Never</string>
-    <string name="perf_overlay_displayed">Shown on screen: %1$.1f FPS · arrival to screen: %2$.1f ms</string>
+    <string name="perf_overlay_displayed">Shown according to Android: %1$.1f FPS · arrival to screen: %2$.1f ms</string>
     <!-- Connection error details: which step failed and what each port is for -->
     <string name="conn_stage_platform">the device could not prepare its network</string>
     <string name="conn_stage_name_resolution">the PC\'s address could not be found</string>

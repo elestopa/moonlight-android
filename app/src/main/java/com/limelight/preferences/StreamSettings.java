@@ -11,6 +11,7 @@ import android.media.MediaCodecInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Vibrator;
@@ -55,6 +56,7 @@ import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.utils.HomeScreenGames;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
+import com.limelight.utils.FilePicker;
 import com.limelight.utils.SettingsBackup;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.UiHelper;
@@ -411,7 +413,7 @@ public class StreamSettings extends AppCompatActivity {
             if (homeContinue != null) {
                 if (!HomeScreenGames.isSupported(getActivity())) {
                     PreferenceCategory category =
-                            (PreferenceCategory) findPreference("category_settings_misc");
+                            (PreferenceCategory) findPreference("category_ui_settings");
                     category.removePreference(homeContinue);
                 }
                 else {
@@ -807,18 +809,7 @@ public class StreamSettings extends AppCompatActivity {
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     intent.setType("application/json");
                     intent.putExtra(Intent.EXTRA_TITLE, SettingsBackup.FILE_NAME);
-                    try {
-                        startActivityForResult(intent, EXPORT_SETTINGS_CODE);
-                    } catch (android.content.ActivityNotFoundException e) {
-                        // No file picker (Fire TV and some TVs): use the app's own folder
-                        java.io.File f = SettingsBackup.fallbackFile(requireContext());
-                        try (java.io.OutputStream out = new java.io.FileOutputStream(f)) {
-                            SettingsBackup.export(requireContext(), out);
-                            Toast.makeText(getActivity(), getString(R.string.settings_exported_to, f.getAbsolutePath()), Toast.LENGTH_LONG).show();
-                        } catch (Exception ex) {
-                            Toast.makeText(getActivity(), getString(R.string.pref_error_occurred) + ex.getMessage(), Toast.LENGTH_LONG).show();
-                        }
-                    }
+                    openSettingsFilePicker(intent, EXPORT_SETTINGS_CODE);
                     return true;
                 });
             }
@@ -829,17 +820,7 @@ public class StreamSettings extends AppCompatActivity {
                     Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     intent.setType("*/*");
-                    try {
-                        startActivityForResult(intent, IMPORT_SETTINGS_CODE);
-                    } catch (android.content.ActivityNotFoundException e) {
-                        java.io.File f = SettingsBackup.fallbackFile(requireContext());
-                        try (java.io.InputStream in = new java.io.FileInputStream(f)) {
-                            SettingsBackup.importFrom(requireContext(), in);
-                            onSettingsImported();
-                        } catch (Exception ex) {
-                            Toast.makeText(getActivity(), getString(R.string.settings_import_no_picker, f.getAbsolutePath()), Toast.LENGTH_LONG).show();
-                        }
-                    }
+                    openSettingsFilePicker(intent, IMPORT_SETTINGS_CODE);
                     return true;
                 });
             }
@@ -898,15 +879,6 @@ public class StreamSettings extends AppCompatActivity {
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
                     com.limelight.utils.ShortcutsHelp.show(requireActivity());
-                    return true;
-                });
-            }
-
-            _pref = findPreference("pref_device_setup");
-            if (_pref != null) {
-                _pref.setOnPreferenceClickListener(preference -> {
-                    // Reload Settings after "Use these" so the screen shows the new values
-                    DeviceSetup.show(requireActivity(), this::reloadSettings);
                     return true;
                 });
             }
@@ -1023,15 +995,8 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_optimized_presets");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    OptimizedPresetsDialog.show(requireActivity(), this::reloadSettings);
-                    return true;
-                });
-            }
-
-            _pref = findPreference("pref_codec_test");
-            if (_pref != null) {
-                _pref.setOnPreferenceClickListener(preference -> {
-                    startActivityForResult(new Intent(requireActivity(), CodecTestActivity.class), CODEC_TEST_CODE);
+                    OptimizedPresetsDialog.show(requireActivity(), this::reloadSettings, () ->
+                            startActivityForResult(new Intent(requireActivity(), CodecTestActivity.class), CODEC_TEST_CODE));
                     return true;
                 });
             }
@@ -1265,6 +1230,51 @@ public class StreamSettings extends AppCompatActivity {
         int FULL_RANGE_TEST_CODE = 1005;
         int CODEC_TEST_CODE = 1006;
 
+        private long settingsPickerOpenedAt;
+
+        private void openSettingsFilePicker(Intent intent, int requestCode) {
+            if (!FilePicker.prepare(requireContext(), intent)) {
+                useSettingsFallbackFile(requestCode);
+                return;
+            }
+            settingsPickerOpenedAt = SystemClock.elapsedRealtime();
+            try {
+                startActivityForResult(intent, requestCode);
+            } catch (android.content.ActivityNotFoundException e) {
+                useSettingsFallbackFile(requestCode);
+            }
+        }
+
+        /** No file picker (Fire TV and most TVs): export to and import from the app's own folder. */
+        private void useSettingsFallbackFile(int requestCode) {
+            File f = SettingsBackup.fallbackFile(requireContext());
+            int message;
+            if (requestCode == EXPORT_SETTINGS_CODE) {
+                try (java.io.OutputStream out = new java.io.FileOutputStream(f)) {
+                    SettingsBackup.export(requireContext(), out);
+                } catch (Exception e) {
+                    Toast.makeText(getActivity(), getString(R.string.pref_error_occurred) + e.getMessage(), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                message = R.string.settings_exported_to;
+            } else if (f.exists()) {
+                try (java.io.InputStream in = new java.io.FileInputStream(f)) {
+                    SettingsBackup.importFrom(requireContext(), in);
+                    onSettingsImported();
+                } catch (Exception e) {
+                    Toast.makeText(getActivity(), getString(R.string.pref_error_occurred) + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+                return;
+            } else {
+                message = R.string.settings_import_no_picker;
+            }
+            // A dialog, because Android 12 and later cut toasts to two lines and the path didn't fit
+            new android.app.AlertDialog.Builder(requireActivity())
+                    .setMessage(getString(message, f.getAbsolutePath()))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        }
+
         private void onSettingsImported() {
             Toast.makeText(getActivity(), getString(R.string.settings_imported), Toast.LENGTH_LONG).show();
             // Reload everything (language, profiles, every preference screen) by opening the screen again,
@@ -1282,14 +1292,9 @@ public class StreamSettings extends AppCompatActivity {
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
             if (requestCode == CODEC_TEST_CODE) {
-                String codec = resultCode == Activity.RESULT_OK && data != null ?
-                        data.getStringExtra(CodecTestActivity.EXTRA_CODEC) : null;
-                ListPreference codecPref = findPreference(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING);
-                if (codec != null && codecPref != null) {
-                    // Through the preference so the list updates and the active profile is written
-                    codecPref.setValue(codec);
-                    Toast.makeText(getActivity(), getString(R.string.codec_test_applied, codecPref.getEntry()),
-                            Toast.LENGTH_LONG).show();
+                // The test already wrote the settings: show the new values
+                if (resultCode == Activity.RESULT_OK) {
+                    reloadSettings();
                 }
                 return;
             }
@@ -1306,6 +1311,13 @@ public class StreamSettings extends AppCompatActivity {
                     Toast.makeText(getActivity(), fullRange ? R.string.full_range_test_enabled
                             : R.string.full_range_test_disabled, Toast.LENGTH_LONG).show();
                 }
+                return;
+            }
+            if ((requestCode == EXPORT_SETTINGS_CODE || requestCode == IMPORT_SETTINGS_CODE) &&
+                    resultCode == Activity.RESULT_CANCELED &&
+                    com.limelight.utils.DeviceClass.isTv(requireContext()) &&
+                    FilePicker.cancelledInstantly(settingsPickerOpenedAt, SystemClock.elapsedRealtime())) {
+                useSettingsFallbackFile(requestCode);
                 return;
             }
             if ((requestCode == EXPORT_SETTINGS_CODE || requestCode == IMPORT_SETTINGS_CODE) &&
