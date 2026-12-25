@@ -184,9 +184,9 @@ Latencies from the moment the picture arrives at the device, not counting the PC
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 at 120 fps, lowest latency, ultra low latency | ~117 fps, 6-7 ms decoding |
 | Fire TV 4K Max (1080p TV) | HEVC 1080p at 120 fps, lowest latency, 28 Mbps | [~34 ms arrival → screen](#120-fps-on-60-hz-screens) (with FG 2x) |
 | TCL G10 TV (Realtek) | HEVC 1440p at 60 fps, Balanced, 51 Mbps | ~55 ms arrival → screen |
-| Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60 fps, Balanced, 50 Mbps | 42-48 ms, with part of the wait for the screen |
+| Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60 fps, Balanced, 50 Mbps | 42-48 ms, without the wait for the screen |
 
-On the Honor, with *lowest latency* Lunimbo shows ~12 ms, but that figure leaves out the wait for the screen: you can't subtract it from the *Balanced* one. With the screen at 60 Hz it skips frames in bursts. Measured on a single tablet.
+On the Honor, *lowest latency* goes down to ~12 ms, measured the same way, but with the screen at 60 Hz it skips frames in bursts. Measured on a single tablet.
 
 ### With data from other people
 

@@ -184,9 +184,9 @@ Latencias desde que llega la imagen al aparato, sin contar el PC ni la red.
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120 fps, menor latencia, latencia ultra baja | ~117 fps, 6-7 ms de decodificación |
 | Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120 fps, menor latencia, 28 Mbps | [~34 ms llegada → pantalla](#120-fps-en-pantallas-de-60-hz) (con FG 2x) |
 | TV TCL G10 (Realtek) | HEVC 1440p a 60 fps, Equilibrado, 51 Mbps | ~55 ms llegada → pantalla |
-| Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms, con parte de la espera a la pantalla |
+| Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60 fps, Equilibrado, 50 Mbps | 42-48 ms, sin la espera a la pantalla |
 
-En la Honor, con *menor latencia* Lunimbo marca ~12 ms, pero esa cifra no incluye la espera a la pantalla: no se puede restar de la de *Equilibrado*. Con la pantalla a 60 Hz se salta fotogramas por rachas. Medido en una sola tablet.
+En la Honor, *menor latencia* baja a ~12 ms, medidos igual, pero con la pantalla a 60 Hz se salta fotogramas por rachas. Medido en una sola tablet.
 
 ### Con datos de otras personas
 
