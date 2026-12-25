@@ -53,6 +53,21 @@ public class PackageMigrationTest {
         assertEquals(LUNIMBO, PackageMigration.installTarget(app(LUNIMBO), null));
     }
 
+    /** Lunimbo 120 lives next to the normal app: own updates, and settings files that go both ways. */
+    @Test
+    public void lunimbo120StaysApart() {
+        String pkg = "com.example.android.apis";
+        assertEquals(pkg, PackageMigration.installTarget(app(pkg), LUNIMBO));
+        assertEquals(LUNIMBO, PackageMigration.importSource(app(pkg)));
+        assertEquals("com.limelight.noirdebug", PackageMigration.importSource(app(LUNIMBO)));
+        assertEquals(pkg + "_preferences",
+                PackageMigration.ownPrefsName(app(pkg), "com.limelight.lunimbo_preferences"));
+        assertEquals("com.limelight.lunimbo_preferences",
+                PackageMigration.ownPrefsName(app(LUNIMBO), pkg + "_preferences"));
+        assertEquals(300, UpdateChecker.build120Of("x\n<!-- lunimbo-120-build: 300 -->\n"));
+        assertEquals(-1, UpdateChecker.build120Of("<!-- diana-package: com.limelight.lunimbo -->"));
+    }
+
     // Settings of a TCL TV in Diana: bitrate raised by hand, test box unlocked and ticked
     private static Map<String, Object> dianaSettings() {
         Map<String, Object> old = new HashMap<>();

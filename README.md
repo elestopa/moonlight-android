@@ -15,12 +15,13 @@ Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → 
 3. [Network and router: if it stutters](#network-and-router-if-it-stutters)
 4. [Playing away from home](#playing-away-from-home)
 5. [120 fps on 60 Hz screens](#120-fps-on-60-hz-screens)
-6. [Shortcuts](#shortcuts)
-7. [Measured](#measured)
-8. [What's new](#whats-new)
-9. [Bugs, reports and stats](#bugs-reports-and-stats)
-10. [Credits](#credits)
-11. [Support Lunimbo](#support-lunimbo)
+6. [Honor tablets at 120 Hz (experimental)](#honor-tablets-at-120-hz-experimental)
+7. [Shortcuts](#shortcuts)
+8. [Measured](#measured)
+9. [What's new](#whats-new)
+10. [Bugs, reports and stats](#bugs-reports-and-stats)
+11. [Credits](#credits)
+12. [Support Lunimbo](#support-lunimbo)
 
 > **Lunimbo gets better with your data.** I make it on my own, not for profit, and I can only test it on my own devices. Turning on the [anonymous stats](#bugs-reports-and-stats) helps me tune it for your phone or TV. They are optional; it works the same without them.
 
@@ -127,6 +128,20 @@ Measured at the developer's home, on a single device of each kind: a Fire TV 4K 
 | **120 fps** | **120 cap + 2x FG** | **~34 ms** | 97 % |
 
 On that same Fire TV, AV1 gave 71 ms: use HEVC. This is one PC and one game, and it doesn't include the latency FG adds. Try it with your gamepad and keep whatever feels more direct.
+
+[↑ Contents](#contents)
+
+---
+
+## Honor tablets at 120 Hz (experimental)
+
+On the Honor Pad X9a, Honor keeps its own list of apps allowed above 60-90 Hz. Lunimbo isn't on it, so the screen stays at 60 Hz even if you ask for 120 fps. **Lunimbo 120** is a separate download that does reach 120 Hz: the same app under the package name of an Android sample app that is on that list (`com.example.android.apis`).
+
+**[Download Lunimbo 120 and read the warnings](https://github.com/elestopa/moonlight-android/releases/tag/lunimbo-120)**
+
+- **Only for Honor tablets that stay at 60 Hz.** Tested on a single one, the Honor Pad X9a. To check yours: *Settings → Recommend settings → Measure this device*.
+- **It installs separately** and copies the PCs and settings from your Lunimbo the first time. It updates on its own and is removed like any app.
+- **It's experimental:** it can't be installed if you already have the sample app (*API Demos*), Android may warn about it or block it, and it will stop reaching 120 Hz if Honor changes its list.
 
 [↑ Contents](#contents)
 
