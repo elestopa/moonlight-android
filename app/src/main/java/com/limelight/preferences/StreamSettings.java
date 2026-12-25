@@ -864,11 +864,6 @@ public class StreamSettings extends AppCompatActivity {
                 hidePreference("checkbox_even_motion");
             }
 
-            // Stuttered on a real phone and its fix is not tested yet: PreferenceConfiguration ignores it too
-            if (!AnonymousStats.isTesterOptionVisible(requireContext())) {
-                hidePreference("checkbox_one_frame_per_refresh");
-            }
-
             ListPreference framePacing = findPreference(PreferenceConfiguration.FRAME_PACING_PREF_STRING);
             showOptionsOfFramePacing(framePacing.getValue());
             framePacing.setOnPreferenceChangeListener((preference, newValue) -> {
@@ -955,6 +950,12 @@ public class StreamSettings extends AppCompatActivity {
                     com.limelight.lunimbo.ui.ShortcutsHelp.show(requireActivity());
                     return true;
                 });
+            }
+
+            // Stuttered on a real phone and its fix is not tested yet: PreferenceConfiguration ignores it too
+            _pref = findPreference("checkbox_one_frame_per_refresh");
+            if (_pref != null) {
+                _pref.setVisible(AnonymousStats.isTesterOptionVisible(requireContext()));
             }
 
             // Stats: suggestions from this device's own sessions, and opt-in anonymous sending

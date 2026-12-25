@@ -2,7 +2,7 @@
 
 [Español](CHANGELOG.es.md) · **English** · [Back to the README](README.md)
 
-Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `diana-N`. On a TV, Downloader code **8141310** always gets the latest one.
+Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
 ## Next version
 
@@ -19,6 +19,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **If the game was already open,** it keeps the resolution it was opened with until you quit it, also when going from mobile data to Wi‑Fi. That now includes opening it from a shortcut.
 - **To turn it off:** *Settings → Resolution by PPI (mobile data)*.
 
+## Lunimbo 434 (December 26, 2026)
+
 ### A guide to get started
 - **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, keep going for a bit even if it runs badly so it can tell you what fails when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
 - **To see it whenever you want:** the book button on the main screen, which replaces the "?". *More help* opens the PC guide the "?" used to open, the settings picked for your device, the measurement and the shortcuts. It is now on Fire TV too.
@@ -33,7 +35,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Those measurements aren't mixed** with the ones that do count the screen when it suggests another frame pacing or 120 fps.
 
 ### Steadier 120 fps on 60 Hz screens (experimental)
-- **New option *Even motion at 120 fps*,** off by default, in *Advanced Settings*, only on 60 Hz screens. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
+- **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
 - **If you leave it off, nothing changes.**
 
 ### Why a session went badly
@@ -46,6 +48,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### If the decoder hangs
 - **Now it tells you.** Lunimbo used to restart it over and over with a frozen picture and no message. Now it also tries a deeper restart and, if the picture doesn't come back, explains what you can do, without ending the session.
+
+### What has been tested and what hasn't
+- **Tested by playing:** on a Poco X6 Pro and a TCL with a Realtek chip; on the Honor Pad X9a, with Lunimbo 120. On a Fire TV 4K Max, only earlier builds with part of these changes.
+- **Not seen on a real device:** the guide showing up by itself on a fresh install, a decoder that really hangs, a real network failure in the notice when you leave, and "Reconnecting…" on a TV. They pass the automated tests, and reconnecting has been seen working on a phone. If something fails there, send a report.
+- **"Even motion at 120 fps"** has only been measured on a Fire TV 4K Max.
+- **One option stays out:** "One frame per refresh", which shipped in the test channel (412), caused stutter and a lot of delay on a Poco X6 Pro. It is hidden and does nothing until its fix is tested.
+- **Whose work it is:** everything new in this version is Lunimbo's own; it brings no fixes from other projects. The base is still Moonlight, Artemis and Artemide.
 
 ## Lunimbo 353 (December 25, 2026)
 

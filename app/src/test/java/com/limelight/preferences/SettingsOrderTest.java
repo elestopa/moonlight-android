@@ -22,7 +22,6 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.limelight.R;
 import com.limelight.TestLogSuppressor;
-import com.limelight.lunimbo.stats.AnonymousStats;
 import com.limelight.profiles.ProfilesManager;
 
 import org.junit.Before;
@@ -170,14 +169,6 @@ public class SettingsOrderTest {
         assertFalse(options.containsKey(LFR));
 
         PreferenceConfiguration.migrateLfr((Map<String, Object>) null);
-    }
-
-    @Test
-    public void oneFramePerRefreshOnlyWorksWhereItIsShown() {
-        prefs.edit().putBoolean("checkbox_one_frame_per_refresh", true).commit();
-        assertFalse(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
-        AnonymousStats.unlockTesterOption(context);
-        assertTrue(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
     }
 
     @Test

@@ -1,12 +1,18 @@
-# Lunimbo
+<div align="center">
+
+<img src="store-assets/banner.es.svg" width="100%" alt="Lunimbo. Streaming time. Los juegos de tu PC en el móvil y la tele, con la menor latencia">
+
+<a href="https://github.com/elestopa/moonlight-android/releases/latest"><img src="store-assets/btn-download.es.svg" height="40" alt="Descargar la última versión"></a>
+<a href="CHANGELOG.es.md"><img src="store-assets/btn-changelog.es.svg" height="40" alt="Lista de cambios"></a>
+<a href="#fallos-informes-y-estadísticas"><img src="store-assets/btn-report.es.svg" height="40" alt="Avisar de un fallo"></a>
 
 **Español** · [English](README.md)
+
+</div>
 
 Lunimbo es una versión de Moonlight para Android centrada en dos cosas: **la menor latencia posible** y **venir ya ajustada para tu aparato**. Está probada en móviles MediaTek Dimensity, Android TV, Google TV y Fire TV, con **Apollo** en el PC.
 
 Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. Se instala aparte (paquete `com.limelight.lunimbo`), así que convive con Moonlight o Artemis.
-
-**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](#fallos-informes-y-estadísticas)
 
 ## Empieza en 4 pasos
 
@@ -27,10 +33,11 @@ Esta guía también está en la app, en el botón del libro.
 6. [Tablets Honor a 120 Hz (experimental)](#tablets-honor-a-120-hz-experimental)
 7. [Atajos](#atajos)
 8. [Medido](#medido)
-9. [Novedades](#novedades)
-10. [Fallos, informes y estadísticas](#fallos-informes-y-estadísticas)
-11. [Créditos](#créditos)
-12. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
+9. [MediaTek y teles TCL](#mediatek-y-teles-tcl)
+10. [Novedades](#novedades)
+11. [Fallos, informes y estadísticas](#fallos-informes-y-estadísticas)
+12. [Créditos](#créditos)
+13. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
 
 > **Lunimbo mejora con vuestros datos.** La hago por mi cuenta, sin ánimo de lucro, y solo puedo probarla en mis aparatos. Si activas las [estadísticas anónimas](#fallos-informes-y-estadísticas) me ayudas a ajustarla para tu móvil o tu tele. Son voluntarias; sin ellas funciona igual.
 
@@ -54,7 +61,7 @@ Esta guía también está en la app, en el botón del libro.
   Escanéalo con la cámara del móvil para bajar la última versión.
 
 - **Actualizar:** Lunimbo avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Deja el canal en **Estable** (viene así). El canal *Pruebas* es solo para quien quiera ayudar a probar arreglos antes de que salgan: puede fallar.
-- **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
+- **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si el botón *Actualizar* de tu Diana no la instala, descárgala como se explica arriba. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
 
 Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 
@@ -70,6 +77,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 - **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). En otros aparatos sube: en una TCL G10, de ~51 a ~246 ms. Si es tu caso, quédate en 60.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
+- **¿Se oye bajo?** Pon *Steam Streaming Speakers* al 100 % en Windows: con una partida abierta, sube del todo el volumen del PC. El sonido llega aquí con ese volumen ya aplicado. Windows suele recordarlo, así que después ajusta el volumen en el móvil o la tele, no en el PC.
 
 ¿Siguen los tirones? Casi siempre es el Wi‑Fi: mira [Red y router](#red-y-router-si-hay-tirones).
 
@@ -123,6 +131,7 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 | Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
 | Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
 
+- **¿Saltitos sueltos a 120 fps, en cualquier pantalla?** Limita el juego a 120 fps en el PC, por ejemplo con RTSS. En una tablet Honor a 120 Hz desaparecieron.
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
 - **¿Tu aparato puede? Mídelo:** *Ajustes → Recomendar ajustes → Medir este aparato*. Sin usar el PC, compara 60 y 120 fps y te dice si los 120 merecen la pena y por qué. Lo definitivo es jugar un rato: si tu tele va peor a 120, Lunimbo te lo dice al salir.
@@ -161,18 +170,39 @@ En la Honor Pad X9a, Honor decide con una lista propia qué apps pueden pasar de
 
 **Mando**
 - **L1 + R1 + Select + Start:** desconectar (el juego sigue abierto en el PC).
+- **L1 + Select + Start** abre un menú de accesos directos (estadísticas, teclado, mando como ratón, menú completo, ayuda, desconectar, cerrar el juego). Mantén L1, luego Select, pulsa Start y suelta los tres.
+- **R1 + Select + Start:** mostrar u ocultar las estadísticas.
 - **Select + Start:** botón Guía (Xbox/PS) si tu mando no lo tiene.
-- **Mantener Start 1 s:** mando como ratón, si activas *Usar el mando como ratón*.
-- **L1 + Select + Start** abre un menú de accesos directos (estadísticas, teclado, ratón, menú completo, ayuda, desconectar, cerrar el juego) y **R1 + Select + Start** muestra u oculta las estadísticas. El PC no recibe estas combinaciones. Se desactivan en Ajustes del mando.
+- **Mantener Start 1 s:** mando como ratón, si está activado *usar el mando como ratón*. Stick para mover, A clic, B clic derecho.
+- **Dos toques en Start, manteniendo el segundo:** menú completo, si está activado el *Menú Atrás*.
+- **Mandos sin Select:** Start + L1 hace de Select y Start + R1 de Guía.
+- **Mando que se hace pasar por uno de PlayStation:** Select + L1 es el clic del panel táctil.
 
-**Teclado**
-- **Ctrl + Alt + Mayús + Q:** desconectar.
-- **Ctrl + Alt + Mayús + Z:** soltar o volver a capturar el ratón.
-- **Ctrl + Alt + Mayús + C:** mostrar u ocultar el cursor.
-- **Ctrl + Alt + Mayús + S:** estadísticas, como en Moonlight para PC.
+El PC no recibe las dos combinaciones con L1 o R1 + Select + Start. Se pueden desactivar en los ajustes del mando.
+
+**Mando de la tele**
+- **Atrás:** menú completo, si está activado el *Menú Atrás*. Si no, sale de la partida.
+
+**Teclado físico**
+
+Los que atiende Lunimbo:
+
+| Teclas | Acción |
+|---|---|
+| **Ctrl + Alt + Mayús + Q** | Desconectar |
+| **Ctrl + Alt + Mayús + S** | Mostrar u ocultar las estadísticas |
+| **Ctrl + Alt + Mayús + Z** | Soltar o volver a capturar el ratón |
+| **Ctrl + Alt + Mayús + C** | Mostrar u ocultar el cursor del móvil |
+
+Las demás teclas y combinaciones van al PC, por ejemplo **Ctrl + Alt + Mayús + F1…F12** para cambiar de monitor (lo hace el PC). Si Android se queda con alguna (tecla Windows, Alt + Tab), activa el servicio de accesibilidad de Lunimbo en los ajustes de Android.
+
+**¿Sin teclado? Envíalas desde el menú** (*Menú avanzado → Enviar teclas especiales*): Esc, F11, Alt + F4, Alt + Intro, Ctrl + V, Win, Win + D, Win + G (Game Bar), Win + Alt + B (HDR), Ctrl + Alt + Tab, Mayús + Tab (overlay de Steam), Win + Mayús + Izquierda (mover la ventana a otra pantalla) y Ctrl + Alt + Mayús + F1 / F12 (monitor). El menú avanzado también abre el Administrador de tareas de Windows.
 
 **Pantalla táctil**
-- 2 dedos: clic derecho. 3 dedos: teclado del sistema. 4 dedos: teclado completo en pantalla.
+- **Tocar con 2 dedos:** clic derecho (modos ratón y panel táctil).
+- **3 dedos:** teclado del sistema. **4 dedos:** teclado completo en pantalla. **5 dedos:** menú completo, si está activado el *Menú Atrás*.
+- En el modo *multitáctil*, que es el de serie, los toques van tal cual al PC: activa *Gestos multitáctiles* para usar los toques de 3, 4 y 5 dedos.
+- **Botón flotante:** abre el menú (se activa en los ajustes de la interfaz).
 
 *Ajustes → Ayuda: atajos y ajustes* los reúne todos, con una línea por cada ajuste importante.
 
@@ -210,6 +240,50 @@ Sacados de las [estadísticas anónimas](https://github.com/elestopa/moonlight-a
 
 ---
 
+## MediaTek y teles TCL
+
+Qué lleva Lunimbo, de dónde viene y hasta dónde está comprobado. Las cifras de latencia están en [Medido](#medido).
+
+### MediaTek (Dimensity, Kompanio, Fire TV 4K Max)
+
+| Qué hace | De dónde viene |
+|---|---|
+| Pide al decodificador la baja latencia propia de MediaTek (`vdec-lowlatency`) | [Moonlight](https://github.com/moonlight-stream/moonlight-android) |
+| Claves del fabricante para decodificar antes y que el chip no baje el reloj. Lunimbo corrige los nombres de varias, que en el Dimensity 8300 no hacían nada | [alonsojr1980](https://github.com/alonsojr1980/moonlight-android-turbo) y [DerFlacco](https://github.com/derflacco/moonlight-android), vía Artemis |
+| *Latencia ultra baja del decodificador*, activada de serie en Dimensity | El ajuste es de [Artemis](https://github.com/ClassicOldSong/moonlight-android); el activarlo solo, de Lunimbo |
+| Avisa al sistema de lo que tarda cada fotograma para que suba la CPU (ADPF, Android 12 o posterior). Fijarlo a los núcleos rápidos es opcional y va apagado | DerFlacco; Lunimbo arregló fallos |
+| Al perder paquetes, recupera el vídeo sin pedir una imagen completa (RFI) | Moonlight y DerFlacco |
+| No usa RFI en HEVC con gráfica PowerVR GE8xxx (Helio P22 a G35), porque cuelga el decodificador | Moonlight lo descubrió |
+| En Fire TV con AV1 no envía las claves de cola, que dan colores incorrectos | Visto por [Nightjar](https://github.com/RamazanKara/nightjar) |
+| Teles MediaTek: *Modo juego del decodificador*, apagado de serie, solo para las que muestran la mitad de fps | Lunimbo |
+
+**Comprobado:**
+- **Poco X6 Pro (Dimensity 8300), AV1:** la decodificación bajó de 11,9 a 7,0 ms y los tirones del 27 % al 2 %. Fue con la primera versión y varios de estos cambios a la vez: no sé cuánto aporta cada uno.
+- **Fire TV 4K Max:** probado con HEVC.
+- **Sin probar:** teles con chip MediaTek (como las TCL C6K a C8K), la regla de PowerVR, la de AV1 en Fire TV y el modo juego del decodificador.
+
+### Teles TCL
+
+Las que he probado llevan chip **Realtek**, no MediaTek. Lo de Realtek es trabajo de Lunimbo:
+
+- En la TCL G10 no pide baja latencia: con ella, el HEVC se atascaba al empezar.
+- *Equilibrado* programa cada fotograma para su refresco. En la G10, los repetidos bajaron del 11 % a menos del 3 % y el retardo de unos 77 a 54 ms.
+- No recomienda HEVC por debajo de 1440p, porque emborrona los colores.
+
+### En preparación (no está en la versión estable)
+
+Para la versión siguiente, en [borrador](https://github.com/elestopa/moonlight-android/pull/119) y **sin probar en aparatos**. El código es de Lunimbo; las ideas, de otros:
+
+| Qué | Idea de |
+|---|---|
+| Que un fotograma enorme no cierre la partida | [Moonlight TCL](https://github.com/pabragin/moonlight-tcl) (Pavel Bragin) y [Moonlight V+](https://github.com/qiin2333/moonlight-vplus) (qiin2333) |
+| En TCL Realtek G15 sin actualizar, no pedir el modo juego por encima de 1080p (corrompe la imagen) | Fallo encontrado por [Moonlight TCL](https://github.com/pabragin/moonlight-tcl/issues/2) |
+| Que el informe diga si un salto nace en el PC o después | [Nova](https://github.com/papi-ux/nova) (papi), a partir del trabajo de [Nonary](https://github.com/Nonary/moonlight-qt) |
+
+[↑ Índice](#índice)
+
+---
+
 ## Novedades
 
 Todo esto está en la [última versión estable](https://github.com/elestopa/moonlight-android/releases/latest).
@@ -228,9 +302,8 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 
 **Para jugar**
 - Ajustes por juego: mantén pulsado un juego para cambiar su resolución, fps, bitrate, códec y ritmo de fotogramas.
-- Recomendar ajustes: mide lo que aguanta tu aparato y ves lo que cambia antes de aplicarlo.
+- Recomendar ajustes: mide lo que aguanta tu aparato, sin necesitar el PC, y ves lo que cambia antes de aplicarlo.
 - Lunimbo aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
-- Prueba de códecs en 1 minuto, sin necesitar el PC: te dice si tu códec va bien o cuál va mejor.
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
 - Estadísticas en una sola línea y más ligeras.
@@ -275,7 +348,7 @@ Lunimbo existe gracias al trabajo de mucha gente. Su código viene, en este orde
 |---|---|---|
 | [Moonlight para Android](https://github.com/moonlight-stream/moonlight-android) (antes *Limelight*) | Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy y los [colaboradores de Moonlight](https://github.com/moonlight-stream/moonlight-android/graphs/contributors) | La base de todo: protocolo de streaming, decodificación, mandos, emparejamiento |
 | [Artemis](https://github.com/ClassicOldSong/moonlight-android) (rama `noir`) | [ClassicOldSong](https://github.com/ClassicOldSong) (Yukino Song), con aportaciones de [Janyger](https://github.com/Janyger), [tobitege](https://github.com/tobitege) y otros | Pantalla virtual, emparejamiento OTP, teclado y trackpad, perfiles, integración con Apollo |
-| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | Ajustes para MediaTek y AV1 (claves del fabricante, RFI), LFR y afinidad de CPU. **Lunimbo es un fork directo de este repo** |
+| [Artemide](https://github.com/derflacco/moonlight-android) | [DerFlacco](https://github.com/derflacco) (IlFlacco) | Ajustes para MediaTek y AV1 (claves del fabricante, RFI), LFR, afinidad de CPU y ADPF. **Lunimbo es un fork directo de este repo** |
 
 En el PC, Lunimbo funciona con [Apollo](https://github.com/ClassicOldSong/Apollo) (ClassicOldSong), [Vibepollo](https://github.com/Nonary/Vibepollo) (Nonary) y [Sunshine](https://github.com/LizardByte/Sunshine) (LizardByte).
 
