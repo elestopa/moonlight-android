@@ -6,6 +6,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### ¿Te convienen los 120 fps? Ahora te lo dice la app
+- **Pedir 120 fps puede bajar el retardo aunque tu tele sea de 60 Hz.** No se ve más fluido, pero cada imagen llega más reciente. En un Fire TV 4K Max pasó de unos 60 ms a unos 34.
+- **En otros aparatos va peor.** En una TCL con chip Realtek, a 120 fps subió a unos 246 ms; a 60 fps (1440p) se queda en unos 51.
+- **Mira cuál es tu caso:** *Ajustes → Recomendar ajustes → Medir este aparato*. Prueba 60 y 120 fps sin usar el PC y te dice si te merece la pena y por qué.
+
+## Versión anterior a esa (poner su número al publicarla)
+
 ### Avisos al salir de una partida
 - **Si la red llega a golpes** y juegas con *Menor latencia*, Lunimbo te propone *Equilibrado*, que reparte mejor los fotogramas. Tú decides y se cambia con un toque.
 - **Si tu tele va peor a 120 fps que a 60,** te lo dice con el retardo medido y te ofrece volver a 60. También avisa al elegir en Ajustes más fps que los Hz de la tele.

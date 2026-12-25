@@ -117,7 +117,7 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
 - **¿Tu aparato puede? Mídelo:** *Ajustes → Recomendar ajustes → Medir este aparato*. Sin usar el PC, compara 60 y 120 fps y te dice si los 120 merecen la pena y por qué. Lo definitivo es jugar un rato: si tu tele va peor a 120, Lunimbo te lo dice al salir.
-- **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal tanto a 1080p120 como a 1440p120: el retardo sube a 230-300 ms y se pierden fotogramas. Ahí va bien 1440p a 60 en *Equilibrado*.
+- **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal tanto a 1080p120 como a 1440p120: el retardo sube a 230-300 ms y se pierden fotogramas. Ahí va bien 1440p a 60 en *Equilibrado*, con 51-66 ms.
 - **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Lunimbo mantiene los fps con los que empezó.
 
 Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max con HEVC y *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):

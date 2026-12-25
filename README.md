@@ -117,7 +117,7 @@ You can ask for 120 fps even if your TV or monitor is 60 Hz. The screen still sh
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
 - **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
 - **Can your device do it? Measure it:** *Settings → Recommend settings → Measure this device*. Without using the PC, it compares 60 and 120 fps and tells you whether 120 is worth it and why. The final word is playing for a while: if your TV does worse at 120, Lunimbo tells you when you leave.
-- **It doesn't work on every device.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) it runs badly at both 1080p120 and 1440p120: latency goes up to 230-300 ms and frames are lost. 1440p at 60 in *Balanced* works well there.
+- **It doesn't work on every device.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) it runs badly at both 1080p120 and 1440p120: latency goes up to 230-300 ms and frames are lost. 1440p at 60 in *Balanced* works well there, with 51-66 ms.
 - **Change the fps with the game and the session closed.** With a game open, Lunimbo keeps the fps it started with.
 
 Measured at the developer's home, on a single device of each kind: a Fire TV 4K Max with HEVC and *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):

@@ -6,6 +6,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Is 120 fps worth it for you? The app now tells you
+- **Asking for 120 fps can lower the latency even if your TV is 60 Hz.** It doesn't look smoother, but each picture arrives fresher. On a Fire TV 4K Max it went from about 60 ms to about 34.
+- **On other devices it gets worse.** On a TCL with a Realtek chip it went up to about 246 ms at 120 fps; at 60 fps (1440p) it stays at about 51.
+- **See which one is yours:** *Settings → Recommend settings → Measure this device*. It tries 60 and 120 fps without using the PC and tells you whether it's worth it and why.
+
+## Version before that one (put its number once published)
+
 ### Notices when you leave a session
 - **If the network is uneven** and you play with *Lowest latency*, Lunimbo suggests *Balanced*, which spaces the frames out better. You decide, and it changes with one press.
 - **If your TV does worse at 120 fps than at 60,** it tells you the measured delay and offers to go back to 60. It also warns you when you choose more fps in Settings than the TV's Hz.
