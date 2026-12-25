@@ -115,6 +115,17 @@ public class SessionVerdictTest {
     }
 
     @Test
+    public void hevcAt1080pNeedsMoreThan60FpsOnRealtek() {
+        SessionStats.Session s = tcl(22);
+        assertTrue(SessionVerdict.hevcBelow1440(s));
+        s.resolution = "2560x1440";
+        assertFalse(SessionVerdict.hevcBelow1440(s));
+        s.resolution = "1920x1080";
+        s.codec = "H.264";
+        assertFalse(SessionVerdict.hevcBelow1440(s));
+    }
+
+    @Test
     public void aBadNetworkIsStillTheNetwork() {
         // Loss with the device keeping up, on a steady and on an uneven network
         SessionStats.Session s = tcl(25);
@@ -141,6 +152,9 @@ public class SessionVerdictTest {
     public void offers120OnlyOnASlowFireTv() {
         assertTrue(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 2), true));
+        SessionStats.Session unseen = s("latency", 60, 60, 61);
+        unseen.toScreen = 0;
+        assertFalse(SessionVerdict.worthTrying120(times(unseen, 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 30), 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), false));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 120, 60, 61), 3), true));

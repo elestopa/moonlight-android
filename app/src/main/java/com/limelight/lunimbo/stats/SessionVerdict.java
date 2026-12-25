@@ -5,6 +5,7 @@ import com.limelight.lunimbo.video.DecoderLoad;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * What the numbers of a finished stream say about it, for the messages in {@link SessionNotices}.
@@ -48,6 +49,12 @@ final class SessionVerdict {
                 (s.lostPercent <= SessionStats.PC_FPS_MAX_LOST || deviceOverloaded(s));
     }
 
+    /** HEVC below 1440p: on Realtek TVs it smears colours, so 60 fps alone isn't a good way back. */
+    static boolean hevcBelow1440(SessionStats.Session s) {
+        int[] size = parse(s.resolution);
+        return s.codec.toUpperCase(Locale.ROOT).contains("HEVC") && size != null && Math.min(size[0], size[1]) < 1440;
+    }
+
     static final int SAME_SESSIONS = 3;
     /** Below this there is little to win. */
     static final float WORTH_TRYING_120_MS = 45;
@@ -64,7 +71,8 @@ final class SessionVerdict {
                 latency.add(s.latencyMs);
             }
         }
-        if (last.fps < 50 || last.fps > 62 || last.displayHz > 62 || latency.size() < SAME_SESSIONS) {
+        // Without the wait for the screen there is no telling whether 120 lowers it
+        if (last.toScreen == 0 || last.fps < 50 || last.fps > 62 || last.displayHz > 62 || latency.size() < SAME_SESSIONS) {
             return false;
         }
         Collections.sort(latency);

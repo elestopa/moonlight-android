@@ -19,7 +19,9 @@ import com.limelight.R;
 import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.video.DeliveryStats;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.RttVariation;
 import com.limelight.lunimbo.video.ScreenHz;
+import com.limelight.lunimbo.video.ScreenTime;
 import com.limelight.lunimbo.video.ShownFps;
 import com.limelight.lunimbo.video.VsyncPresentPolicy;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
@@ -504,10 +506,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // --- What really reaches the screen (OnFrameRenderedListener, Android 6+) ---
     // Our "rendered" counter only says we released a buffer; the system can still drop it.
     // The listener reports the time each frame was actually shown.
-    private static final int RELEASE_RING = 64;
-    private final long[] releaseRingPts = new long[RELEASE_RING];
-    private final long[] releaseRingNs = new long[RELEASE_RING];
-    private int releaseRingPos;
+    // On many devices it only repeats the time we asked for: ScreenTime tells. Guarded by displayStatsLock
+    private final ScreenTime screenTime = new ScreenTime();
     private final long[] queuedPtsByIndex = new long[BUFFER_INFO_SLOTS];
     private final Object displayStatsLock = new Object();
     private int dispFrames, dispRelCount;
@@ -515,6 +515,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int logFrames, logRelCount, logReleased, logAppDrops, logReceived;
     private long logArrivalSumNs, logReleaseSumNs, logStartNs;
     private volatile float lastDisplayedFps = -1f, lastArrivalToDisplayMs = -1f;
+    private volatile boolean screenTimeUnknown;
     /** In the last second the decoder was behind on a steady network: what looks lost is this device's. */
     private volatile boolean fallingBehind;
     private long dispWindowStartNs;
@@ -531,7 +532,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // Network round trip, sampled about once a second on the video thread
     private volatile long sessRttSumMs;
     private volatile int sessRttSamples, sessRttMaxMs;
-    private volatile long sessRttVarSumMs;
+    // Guarded by itself
+    private final RttVariation sessRttVariation = new RttVariation();
     // Real refresh rate of the screen during the stream
     private final ScreenHz screenHz = new ScreenHz();
     // Per-second histograms (1 fps bins) of the frames received and shown, whole stream. The
@@ -547,11 +549,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // Frames received against frames handed to the screen, for the report. Guarded by displayStatsLock
     private final DeliveryStats delivery = new DeliveryStats();
 
-    private void noteRelease(long ptsUs, long nowNs) {
+    /** Just before releasing the frame. askedNs: the timestamp it is released with. */
+    private void noteRelease(long ptsUs, long nowNs, long askedNs) {
         synchronized (displayStatsLock) {
-            releaseRingPts[releaseRingPos] = ptsUs;
-            releaseRingNs[releaseRingPos] = nowNs;
-            releaseRingPos = (releaseRingPos + 1) % RELEASE_RING;
+            screenTime.onRelease(ptsUs, nowNs, askedNs);
             logReleased++;
         }
     }
@@ -572,7 +573,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             logFrames++;
             shownFps.onShown(shownNs);
             // PTS is the monotonic time (ms) the frame was fully received, same clock as nanoTime
-            long arrival = shownNs - ptsUs * 1000L;
+            long reachedNs = screenTime.reached(ptsUs, shownNs);
+            long arrival = reachedNs - ptsUs * 1000L;
             if (arrival > 0 && arrival < 1_000_000_000L) {
                 dispArrivalSumNs += arrival;
                 logArrivalSumNs += arrival;
@@ -583,18 +585,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 sessFirstShownNs = shownNs;
             }
             sessLastShownNs = shownNs;
-            for (int i = 0; i < RELEASE_RING; i++) {
-                if (releaseRingPts[i] == ptsUs && releaseRingNs[i] != 0) {
-                    long rel = shownNs - releaseRingNs[i];
-                    releaseRingNs[i] = 0;
-                    if (rel > 0 && rel < 1_000_000_000L) {
-                        dispReleaseSumNs += rel;
-                        dispRelCount++;
-                        logReleaseSumNs += rel;
-                        logRelCount++;
-                    }
-                    break;
-                }
+            long rel = screenTime.waited(ptsUs, reachedNs);
+            if (rel > 0 && rel < 1_000_000_000L) {
+                dispReleaseSumNs += rel;
+                dispRelCount++;
+                logReleaseSumNs += rel;
+                logRelCount++;
             }
         }
     }
@@ -604,6 +600,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         final long now = System.nanoTime();
         synchronized (displayStatsLock) {
             lastDisplayedFps = shownFps.onWindow(now);
+            screenTimeUnknown = screenTime.unknown();
             if (dispWindowStartNs != 0 && now > dispWindowStartNs) {
                 float secs = (now - dispWindowStartNs) / 1e9f;
                 lastArrivalToDisplayMs = dispFrames > 0 ? (dispArrivalSumNs / 1e6f) / dispFrames : -1f;
@@ -634,13 +631,14 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 int[] counters = policy.takeCounters();
                 LimeLog.info(String.format(java.util.Locale.US,
                         "FramePacing: pacing=%d vsyncTarget=%s received=%.1f/s dropped=%d released=%.1f/s shown=%.1f/s "
-                                + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz margin=%.2fms",
+                                + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz margin=%.2fms screenTime=%s",
                         prefs.framePacing, vsyncTargetedPresent ? (policy.isFast() ? "fast" : "on") : "off",
                         logReceived / secs, logAppDrops, logReleased / secs, logFrames / secs,
                         logFrames > 0 ? (logArrivalSumNs / 1e6f) / logFrames : -1f,
                         logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
                         counters[0], counters[1], vsyncFallbacks,
-                        snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6));
+                        snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6,
+                        screenTimeUnknown ? "unknown" : "real"));
                 delivery.onWindow(secs, logReceived, logReleased, logAppDrops);
                 logStartNs = now;
                 clearLogWindow();
@@ -1763,6 +1761,7 @@ this.initialWidth = invertResolution ? height : width;
             Integer nextOutputBuffer = outputBufferQueue.poll();
             if (nextOutputBuffer != null) {
                 try {
+                    noteRelease(queuedPtsByIndex[nextOutputBuffer % BUFFER_INFO_SLOTS], System.nanoTime(), frameTimeNanos);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         videoDecoder.releaseOutputBuffer(nextOutputBuffer, frameTimeNanos);
                     }
@@ -1780,7 +1779,6 @@ this.initialWidth = invertResolution ? height : width;
                         }
                     }
 
-                    noteRelease(queuedPtsByIndex[nextOutputBuffer % BUFFER_INFO_SLOTS], System.nanoTime());
                     lastRenderedFrameTimeNanos = frameTimeNanos;
                     activeWindowVideoStats.totalFramesRendered++;
                 } catch (IllegalStateException ignored) {
@@ -2068,8 +2066,10 @@ if (preferLowerDelays) {
 
             // Present immediately (boolean path) to avoid timestamp scheduling black screens
             try {
+                long toPresentPtsUs = (toPresent == first) ? firstPtsUs : lfrInfo.presentationTimeUs;
+                // Without a timestamp, Android uses the frame's own time
+                noteRelease(toPresentPtsUs, System.nanoTime(), toPresentPtsUs * 1000L);
                 videoDecoder.releaseOutputBuffer(toPresent, /*render*/ true);
-                noteRelease((toPresent == first) ? firstPtsUs : lfrInfo.presentationTimeUs, System.nanoTime());
                 // Count it, otherwise the overlay under-reports fps with LFR on
                 activeWindowVideoStats.totalFramesRendered++;
             } catch (Throwable ignored) {}
@@ -2183,8 +2183,9 @@ if (preferLowerDelays) {
                                         }
 
 // Present per policy (near-now o TS=0 in smoothness/cap)
+                                        // Without a timestamp, Android uses the frame's own time
+                                        noteRelease(presentationTimeUs, nowNs, presentationTimeUs * 1000L);
                                         releaseWithPolicy(lastIndex, nowNs);
-                                        noteRelease(presentationTimeUs, nowNs);
                                         lastPresentNs = nowNs;
                                         recentDrops = Math.max(0, recentDrops - 1);
 // [STATS] update subito dopo il present
@@ -2217,8 +2218,8 @@ if (preferLowerDelays) {
                                         // (that case is handled above), so the screen would just repeat the previous
                                         // image. After a network hiccup that lost several of 120 fps. With a
                                         // timestamp of now, the system already shows only the newest frame per vsync.
+                                        noteRelease(presentationTimeUs, nowNs, nowNs);
                                         releaseWithPolicy(lastIndex, nowNs);
-                                        noteRelease(presentationTimeUs, nowNs);
                                         lastPresentNs = nowNs;
 
                                         // [STATS] update subito dopo il present
@@ -2273,8 +2274,8 @@ if (preferLowerDelays) {
                                     }
                                 }
                                 if (__target >= 0) {
+                                    noteRelease(presentationTimeUs, System.nanoTime(), __target);
                                     videoDecoder.releaseOutputBuffer(lastIndex, __target);
-                                    noteRelease(presentationTimeUs, System.nanoTime());
                                     activeWindowVideoStats.totalFramesRendered++;
                                 } else {
                                 // Add this buffer
@@ -2735,7 +2736,9 @@ if (preferLowerDelays) {
             sb.append(context.getString(R.string.perf_overlay_dectime, decodeTimeMs));
             if (displayedFps >= 0) {
                 float hz = screenHz.current();
-                sb.append('\n').append(hz > 0 ?
+                sb.append('\n').append(screenTimeUnknown ?
+                        context.getString(R.string.perf_overlay_delivered,
+                                displayedFps, Math.max(0f, arrivalToDisplayMs)) : hz > 0 ?
                         context.getString(R.string.perf_overlay_displayed_hz,
                                 ScreenHz.visibleFps(displayedFps, hz), hz, Math.max(0f, arrivalToDisplayMs)) :
                         context.getString(R.string.perf_overlay_displayed,
@@ -2804,7 +2807,9 @@ if (preferLowerDelays) {
                 int rttMs = (int) (rttInfo >> 32);
                 sessRttSumMs += rttMs;
                 sessRttMaxMs = Math.max(sessRttMaxMs, rttMs);
-                sessRttVarSumMs += (int) rttInfo;
+                synchronized (sessRttVariation) {
+                    sessRttVariation.add((int) rttInfo);
+                }
                 sessRttSamples++;
             }
             // Before the overlay reads it, so its "shown" fps cover the same seconds as the other lines
@@ -3189,7 +3194,17 @@ if (preferLowerDelays) {
         return activeDecoderName;
     }
 
-    /** Average time from a frame fully arriving to it being on screen, whole stream; -1 if unknown. */
+    /** Whether {@link #getSessionArrivalToDisplayMs} includes the wait for the screen. */
+    public boolean isSessionTimeToScreen() {
+        synchronized (displayStatsLock) {
+            return sessArrivalFrames >= 60 && !screenTime.unknown();
+        }
+    }
+
+    /**
+     * Average time from a frame fully arriving to it being on screen or, if {@link #isSessionTimeToScreen}
+     * is false, handed to the system. Whole stream; -1 if unknown.
+     */
     public float getSessionArrivalToDisplayMs() {
         synchronized (displayStatsLock) {
             return sessArrivalFrames >= 60 ? (sessArrivalSumNs / 1e6f) / sessArrivalFrames : -1f;
@@ -3222,10 +3237,11 @@ if (preferLowerDelays) {
         return sessRttSamples > 0 ? sessRttMaxMs : -1;
     }
 
-    /** Average variation of that round trip; -1 if unknown. */
+    /** Usual variation of that round trip; -1 if unknown. A few bad seconds don't change it. */
     public float getSessionRttVarMs() {
-        int n = sessRttSamples;
-        return n > 0 ? (float) sessRttVarSumMs / n : -1f;
+        synchronized (sessRttVariation) {
+            return sessRttVariation.usualMs();
+        }
     }
 
     /** Refresh rate the screen had for most of the stream; -1 if it was too short to measure. */

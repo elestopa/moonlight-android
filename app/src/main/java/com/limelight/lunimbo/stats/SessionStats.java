@@ -85,6 +85,11 @@ public final class SessionStats {
         public boolean overlay;
         /** Arrival to screen when the system reports it (Android 6+), otherwise Moonlight's end-to-end. */
         public float latencyMs;
+        /**
+         * 1 if latencyMs goes all the way to the screen, 0 if Android doesn't say when the frames are
+         * shown and the wait for the screen is missing (see ScreenTime); -1 in older builds.
+         */
+        public int toScreen = -1;
         public int decodeMs;
         public float shownFps;
         /** Frames per second that arrived from the PC; -1 if unknown (older builds). */
@@ -97,7 +102,7 @@ public final class SessionStats {
         public int panelLines;
         /** Network round trip to the PC, average and highest of the samples; -1 if unknown. */
         public int rttMs = -1, rttMaxMs = -1;
-        /** How much that round trip varied, average; -1 if unknown. */
+        /** How much that round trip usually varied (median of the seconds); -1 if unknown. */
         public float rttVarMs = -1;
         public float lostPercent;
         public long durationSec;
@@ -113,14 +118,21 @@ public final class SessionStats {
         /** Same video settings and the same kind of connection, so latencies can be compared. */
         boolean sameContext(Session o) {
             return resolution.equals(o.resolution) && fps == o.fps && codec.equals(o.codec)
-                    && remote == o.remote && network.equals(o.network) && overlay == o.overlay;
+                    && remote == o.remote && network.equals(o.network) && overlay == o.overlay
+                    && (toScreen < 0 || o.toScreen < 0 || toScreen == o.toScreen)
+                    // Aiming at a refresh moves the wait from one side of the measure to the other
+                    && vsyncMode().equals(o.vsyncMode());
+        }
+
+        String vsyncMode() {
+            return vsyncPresent.isEmpty() ? "auto" : vsyncPresent;
         }
 
         JSONObject toJson() throws Exception {
             return new JSONObject()
                     .put("pacing", pacing).put("res", resolution).put("fps", fps).put("codec", codec)
                     .put("kbps", bitrateKbps).put("remote", remote).put("net", network).put("overlay", overlay)
-                    .put("lat", latencyMs).put("dec", decodeMs).put("shown", shownFps)
+                    .put("lat", latencyMs).put("scr", toScreen).put("dec", decodeMs).put("shown", shownFps)
                     .put("rx", rxFps).put("prx", peakRxFps).put("pshown", peakShownFps).put("hz", displayHz)
                     .put("rtt", rttMs).put("rttmax", rttMaxMs).put("rttvar", rttVarMs)
                     .put("hzlow", displayHzLow).put("panel", panelLines)
@@ -141,6 +153,7 @@ public final class SessionStats {
             s.network = j.optString("net", "other");
             s.overlay = j.optBoolean("overlay");
             s.latencyMs = (float) j.optDouble("lat", 0);
+            s.toScreen = j.optInt("scr", -1);
             s.decodeMs = j.optInt("dec");
             s.shownFps = (float) j.optDouble("shown", -1);
             s.rxFps = (float) j.optDouble("rx", -1);
@@ -331,13 +344,14 @@ public final class SessionStats {
         String settings = s.decoder.isEmpty() ? "decoder settings unknown, older version" :
                 String.format(Locale.US, "ull=%b mtk=%b tight=%b lfr=%b async=%b vsync=%s",
                         s.ull, s.mtkGame, s.tight, s.lfr, s.asyncDecoder,
-                        s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent);
+                        s.vsyncMode());
         String flow = s.flow.text();
         return String.format(Locale.US,
-                "- %tF %s@%d %s %s, %.0f Mbps, %s%s, pacing %s: %.0f ms (decode %d), %.1f fps shown / %.1f received, " +
+                "- %tF %s@%d %s %s, %.0f Mbps, %s%s, pacing %s: %.0f ms%s (decode %d), %.1f fps shown / %.1f received, " +
                         "%.2f%% lost, screen %s, network round trip %s, %d min [%s%s]%s",
                 s.when, s.resolution, s.fps, s.codec, s.decoder, s.bitrateKbps / 1000f, s.network,
-                s.remote ? " (remote)" : "", s.pacing, s.latencyMs, s.decodeMs, s.shownFps, s.rxFps,
+                s.remote ? " (remote)" : "", s.pacing, s.latencyMs,
+                s.toScreen == 0 ? " without the wait for the screen" : "", s.decodeMs, s.shownFps, s.rxFps,
                 s.lostPercent, hzText(s.displayHz, s.displayHzLow), rttText(s.rttMs, s.rttMaxMs, s.rttVarMs), Math.round(s.durationSec / 60f),
                 settings, s.overlay ? " overlay" : "", flow.isEmpty() ? "" : "; " + flow);
     }
@@ -736,7 +750,8 @@ public final class SessionStats {
             String fromName = pacingName(activity, advice.from);
             String toName = pacingName(activity, advice.to);
             String msg = advice.measured ?
-                    activity.getString(R.string.session_advice_measured, fromName, advice.fromMs, toName, advice.toMs,
+                    activity.getString(history.get(history.size() - 1).toScreen == 0 ?
+                            R.string.session_advice_measured_unseen : R.string.session_advice_measured, fromName, advice.fromMs, toName, advice.toMs,
                             advice.fromMs - advice.toMs) :
                     activity.getString(R.string.session_advice_try, fromName, advice.fromMs, toName);
 
@@ -855,6 +870,7 @@ public final class SessionStats {
             return true;
         }
         int shown = Math.min(s.fps, s.flow.shownFps > 0 ? s.flow.shownFps : s.flow.receivedFps);
+        final Map<String, String> back = SessionNotices.backTo60(activity, s);
         final boolean backTo60 = result == FirstTry.OVERLOADED && s.fps > 60 &&
                 SessionNotices.inUse(activity, PreferenceConfiguration.FPS_PREF_STRING,
                         PreferenceConfiguration.DEFAULT_FPS, Integer.toString(s.fps));
@@ -863,7 +879,8 @@ public final class SessionStats {
             case TOO_SHORT: msg = activity.getString(R.string.first_try_short); break;
             case OVERLOADED:
                 msg = activity.getString(R.string.first_try_overloaded, s.fps, Math.round(Math.max(s.latencyMs, s.decodeMs))) +
-                        "\n\n" + activity.getString(backTo60 ? R.string.first_try_overloaded_60 : R.string.first_try_overloaded_lower);
+                        "\n\n" + activity.getString(!backTo60 ? R.string.first_try_overloaded_lower :
+                        back.size() > 1 ? R.string.first_try_overloaded_1440 : R.string.first_try_overloaded_60);
                 break;
             case NETWORK:
                 msg = activity.getString("ethernet".equals(s.network) ?
@@ -873,16 +890,16 @@ public final class SessionStats {
             case DEVICE: msg = activity.getString(R.string.first_try_device, shown, s.flow.receivedFps); break;
             case PAUSES: msg = activity.getString(R.string.first_try_pauses, s.flow.pauses, s.flow.longestPauseMs); break;
             case SLOW: msg = activity.getString(R.string.first_try_slow, shown, s.fps, Math.round(s.latencyMs)); break;
-            case GOOD: msg = activity.getString(R.string.first_try_good, shown, s.fps, Math.round(s.latencyMs)); break;
+            case GOOD: msg = activity.getString(s.toScreen == 0 ? R.string.first_try_good_unseen : R.string.first_try_good, shown, s.fps, Math.round(s.latencyMs)); break;
             default: msg = activity.getString(R.string.first_try_uneven, s.flow.sentFps, s.fps); break;
         }
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(result == FirstTry.GOOD ? R.string.first_try_title_good : R.string.first_try_title)
                 .setMessage(msg);
         if (backTo60) {
-            b.setPositiveButton(R.string.first_try_use_60, (d, w) -> {
-                LimeLog.info("SessionStats: first try, fps " + s.fps + " -> 60");
-                CodecTestActivity.apply(activity, Collections.singletonMap(PreferenceConfiguration.FPS_PREF_STRING, "60"));
+            b.setPositiveButton(back.size() > 1 ? R.string.first_try_use_1440_60 : R.string.first_try_use_60, (d, w) -> {
+                LimeLog.info("SessionStats: first try, fps " + s.fps + " -> " + back);
+                CodecTestActivity.apply(activity, back);
             }).setNegativeButton(R.string.session_advice_later, null);
         } else {
             b.setPositiveButton(android.R.string.ok, null);

@@ -142,7 +142,7 @@ On the Honor Pad X9a, Honor keeps its own list of apps allowed above 60-90 Hz. L
 
 - **Only for Honor tablets that stay at 60 Hz.** Tested on a single one, the Honor Pad X9a. To check yours: *Settings → Recommend settings → Measure this device*.
 - **It installs separately** and copies the PCs and settings from your Lunimbo the first time. It updates on its own and is removed like any app.
-- **It's experimental:** it can't be installed if you already have the sample app (*API Demos*), Android may warn about it or block it, and it will stop reaching 120 Hz if Honor changes its list.
+- **It's experimental:** it can't be installed if you already have the sample app (*API Demos*), Android may warn about it or block it (Google Play Protect may ask to scan it), and it will stop reaching 120 Hz if Honor changes its list.
 
 [↑ Contents](#contents)
 
