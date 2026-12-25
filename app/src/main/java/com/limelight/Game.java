@@ -50,6 +50,7 @@ import com.limelight.lunimbo.session.ConnectionErrorText;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
 import com.limelight.lunimbo.ui.MiracastNotice;
+import com.limelight.lunimbo.ui.PerfOverlayText;
 import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
 import com.limelight.lunimbo.stats.DeviceReport;
@@ -243,6 +244,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private TextView performanceOverlayLite;
 
     private TextView performanceOverlayBig;
+    private PerfOverlayText perfOverlayText;
 
     private MediaCodecDecoderRenderer decoderRenderer;
     private boolean reportedCrash;
@@ -573,6 +575,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         performanceOverlayLite = findViewById(R.id.performanceOverlayLite);
 
         performanceOverlayBig = findViewById(R.id.performanceOverlayBig);
+        perfOverlayText = new PerfOverlayText(performanceOverlayView, performanceOverlayLite,
+                performanceOverlayBig, prefConfig);
 
         inputCaptureProvider = InputCaptureManager.getInputCaptureProvider(this, this);
 
@@ -4262,51 +4266,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
-    private String lastPerfText;
-    private final Runnable perfTextUpdater = new Runnable() {
-        @Override
-        public void run() {
-            String text = lastPerfText;
-            if (text != null) {
-                setOverlayTextWithoutRelayout(prefConfig.enablePerfOverlayLite
-                        ? performanceOverlayLite : performanceOverlayBig, text);
-            }
-        }
-    };
-
     @Override
     public void onPerfUpdate(final String text) {
-        // Called about once a second from a background thread. Skip if nothing changed.
-        if (text.equals(lastPerfText)) {
-            return;
-        }
-        lastPerfText = text;
-        performanceOverlayView.removeCallbacks(perfTextUpdater);
-        performanceOverlayView.post(perfTextUpdater);
-    }
-
-    // A wrap_content TextView asks the whole window to lay out again on every setText(),
-    // and on the Fire TV that relayout lands on top of the video. Pin the box to the
-    // widest text seen so far: then a new number only redraws the box itself, and the
-    // window is laid out again only when the text gets wider (or gains a line).
-    private void setOverlayTextWithoutRelayout(TextView tv, String text) {
-        if (tv.getVisibility() != View.VISIBLE) {
-            tv.setText(text);
-            return;
-        }
-        int needed = 0;
-        for (String line : text.split("\n")) {
-            needed = Math.max(needed, (int) Math.ceil(tv.getPaint().measureText(line)));
-        }
-        needed += tv.getCompoundPaddingLeft() + tv.getCompoundPaddingRight();
-
-        ViewGroup.LayoutParams lp = tv.getLayoutParams();
-        if (lp.width == ViewGroup.LayoutParams.WRAP_CONTENT || lp.width < needed) {
-            // A little slack so the box doesn't grow again for one extra digit
-            lp.width = needed + (int) (8 * getResources().getDisplayMetrics().density);
-            tv.setLayoutParams(lp);
-        }
-        tv.setText(text);
+        perfOverlayText.update(text);
     }
 
     @Override
