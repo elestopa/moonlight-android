@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
+import android.os.Build;
+import android.provider.Settings;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
@@ -50,6 +52,24 @@ public final class FirstSteps {
         }
     }
 
+    /**
+     * A name people know this device by ("POCO X6 Pro"), or null if all it gives is a code
+     * ("2311DRK48G", "AFTKA"). The one in Android's own settings comes first: on many phones the
+     * model is only a code.
+     */
+    static String commonName(String deviceName, String model) {
+        for (String name : new String[] {deviceName, model}) {
+            name = name != null ? name.trim() : "";
+            // Codes come as a single word, sometimes after the brand ("Xiaomi 2311DRK48G")
+            boolean code = !name.contains(" ") ||
+                    model != null && !model.trim().contains(" ") && name.endsWith(model.trim());
+            if (!code && name.length() <= 40) {
+                return name;
+            }
+        }
+        return null;
+    }
+
     /** The guide, opened with the book button. */
     public static void show(Activity activity) {
         show(activity, false);
@@ -59,13 +79,16 @@ public final class FirstSteps {
         if (activity == null || activity.isFinishing()) {
             return;
         }
+        String name = commonName(Settings.Global.getString(activity.getContentResolver(), "device_name"), Build.MODEL);
+        String device = name != null ? " (" + name + ")" : "";
+        String video = DeviceSetup.videoInUse(activity);
         SpannableStringBuilder steps = new SpannableStringBuilder();
         for (int i = 0; i < STEPS.length; i++) {
             int start = steps.length();
             steps.append(String.valueOf(i + 1)).append(". ").append(activity.getString(STEPS[i][0]));
             steps.setSpan(new StyleSpan(Typeface.BOLD), start, steps.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            // Only step 2 has a gap to fill in; the others ignore the argument
-            steps.append('\n').append(activity.getString(STEPS[i][1], DeviceSetup.videoInUse(activity))).append("\n\n");
+            // Only step 2 has gaps to fill in; the others ignore the arguments
+            steps.append('\n').append(activity.getString(STEPS[i][1], device, video)).append("\n\n");
         }
         steps.append(activity.getString(R.string.first_steps_again));
 
