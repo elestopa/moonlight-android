@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- "Lunimbo 120" (see the honor120 flavor in app/build.gradle). Unlike the normal app, it
+         doesn't declare itself a game: Honor caps apps of that type at 60 Hz. -->
+    <application android:label="@string/app_label_120">
+        <meta-data
+            android:name="android.game_mode_config"
+            tools:node="remove" />
+    </application>
+</manifest>

@@ -15,12 +15,13 @@ Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [
 3. [Red y router: si hay tirones](#red-y-router-si-hay-tirones)
 4. [Jugar fuera de casa](#jugar-fuera-de-casa)
 5. [120 fps en pantallas de 60 Hz](#120-fps-en-pantallas-de-60-hz)
-6. [Atajos](#atajos)
-7. [Medido](#medido)
-8. [Novedades](#novedades)
-9. [Fallos, informes y estadísticas](#fallos-informes-y-estadísticas)
-10. [Créditos](#créditos)
-11. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
+6. [Tablets Honor a 120 Hz (experimental)](#tablets-honor-a-120-hz-experimental)
+7. [Atajos](#atajos)
+8. [Medido](#medido)
+9. [Novedades](#novedades)
+10. [Fallos, informes y estadísticas](#fallos-informes-y-estadísticas)
+11. [Créditos](#créditos)
+12. [Apoyar a Lunimbo](#apoyar-a-lunimbo)
 
 > **Lunimbo mejora con vuestros datos.** La hago por mi cuenta, sin ánimo de lucro, y solo puedo probarla en mis aparatos. Si activas las [estadísticas anónimas](#fallos-informes-y-estadísticas) me ayudas a ajustarla para tu móvil o tu tele. Son voluntarias; sin ellas funciona igual.
 
@@ -127,6 +128,20 @@ Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max 
 | **120 fps** | **límite 120 + FG 2x** | **~34 ms** | 97 % |
 
 En ese mismo Fire TV, con AV1 el retardo fue de 71 ms: usa HEVC. Es un solo equipo y un solo juego, y no incluye el retardo que añade FG. Pruébalo con el mando y quédate con lo que notes más directo.
+
+[↑ Índice](#índice)
+
+---
+
+## Tablets Honor a 120 Hz (experimental)
+
+En la Honor Pad X9a, Honor decide con una lista propia qué apps pueden pasar de 60-90 Hz. Lunimbo no está, así que la pantalla se queda en 60 Hz aunque pidas 120 fps. **Lunimbo 120** es una descarga aparte que sí llega a 120 Hz: es la misma app con el nombre de paquete de una app de ejemplo de Android que está en esa lista (`com.example.android.apis`).
+
+**[Descargar Lunimbo 120 y leer los avisos](https://github.com/elestopa/moonlight-android/releases/tag/lunimbo-120)**
+
+- **Solo para tablets Honor que se quedan en 60 Hz.** Está probada en una sola, la Honor Pad X9a. Para comprobarlo: *Ajustes → Recomendar ajustes → Medir este aparato*.
+- **Se instala aparte** y copia los PCs y ajustes de tu Lunimbo la primera vez. Se actualiza por su cuenta y se quita como cualquier app.
+- **Es experimental:** no se puede instalar si ya tienes la app de ejemplo (*API Demos*), Android puede avisar o bloquearla, y dejará de llegar a 120 Hz si Honor cambia su lista.
 
 [↑ Índice](#índice)
 

@@ -101,6 +101,28 @@ android {
             dimension "root"
             buildConfigField "boolean", "ROOT_BUILD", "false"
         }
+
+        // "Lunimbo 120", experimental and published apart from the normal app (release tag
+        // lunimbo-120, see build-apk.yml). Honor tablets only let the packages on a list of their
+        // own run at 120 Hz, and Android's sample app com.example.android.apis is on it: with that
+        // package name the screen reaches 120 Hz. Tested only on a Honor Pad X9a.
+        // The package name is set in androidComponents below, without the build type's suffix.
+        honor120 {
+            externalNativeBuild {
+                ndkBuild {
+                    arguments "PRODUCT_FLAVOR=nonRoot"
+                }
+            }
+
+            resValue "string",
+                    "obtainium_app_url",
+                    "https://github.com/elestopa/moonlight-android/releases/tag/lunimbo-120"
+            resValue "string", "app_label_120", "Lunimbo 120"
+
+            versionNameSuffix "-h120"
+            dimension "root"
+            buildConfigField "boolean", "ROOT_BUILD", "false"
+        }
     }
 
     compileOptions {
@@ -179,6 +201,20 @@ android {
 
     testOptions {
         unitTests.includeAndroidResources = true
+    }
+}
+
+androidComponents {
+    // Lunimbo 120 only exists as a release build
+    beforeVariants(selector().withBuildType("debug")) { variant ->
+        if (variant.flavorName == "honor120") {
+            variant.enable = false
+        }
+    }
+    onVariants(selector().withBuildType("release")) { variant ->
+        if (variant.flavorName == "honor120") {
+            variant.applicationId.set("com.example.android.apis")
+        }
     }
 }
 

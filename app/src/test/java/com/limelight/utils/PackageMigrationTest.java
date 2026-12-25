@@ -4,16 +4,22 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.junit.Test;
 
+import java.io.File;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -51,6 +57,41 @@ public class PackageMigrationTest {
     public void newAppUpdatesItself() {
         assertEquals(LUNIMBO, PackageMigration.installTarget(app(LUNIMBO), LUNIMBO));
         assertEquals(LUNIMBO, PackageMigration.installTarget(app(LUNIMBO), null));
+    }
+
+    /** Lunimbo 120 lives next to the normal app: own updates, and settings files that go both ways. */
+    @Test
+    public void lunimbo120StaysApart() {
+        String pkg = "com.example.android.apis";
+        assertEquals(pkg, PackageMigration.installTarget(app(pkg), LUNIMBO));
+        assertEquals(LUNIMBO, PackageMigration.importSource(app(pkg)));
+        assertEquals("com.limelight.noirdebug", PackageMigration.importSource(app(LUNIMBO)));
+        assertEquals(pkg + "_preferences",
+                PackageMigration.ownPrefsName(app(pkg), "com.limelight.lunimbo_preferences"));
+        assertEquals("com.limelight.lunimbo_preferences",
+                PackageMigration.ownPrefsName(app(LUNIMBO), pkg + "_preferences"));
+        assertEquals(300, UpdateChecker.build120Of("x\n<!-- lunimbo-120-build: 300 -->\n"));
+        assertEquals(-1, UpdateChecker.build120Of("<!-- diana-package: com.limelight.lunimbo -->"));
+    }
+
+    @Test
+    public void lunimbo120NeverShowsTheDianaNotice() {
+        Activity activity = mock(Activity.class);
+        when(activity.getPackageName()).thenReturn("com.example.android.apis");
+        PackageMigration.showNoticeIfNeeded(activity);
+        verify(activity, never()).getSharedPreferences(anyString(), anyInt());
+    }
+
+    @Test
+    public void knowsWhetherTheAppHasItsOwnSettings() throws Exception {
+        File dataDir = Files.createTempDirectory("lunimbo").toFile();
+        File prefs = new File(dataDir, "shared_prefs");
+        assertTrue(prefs.mkdir());
+        // Settings just copied from the normal app don't count as own ones
+        assertTrue(new File(prefs, "com.limelight.lunimbo_preferences.xml").createNewFile());
+        assertFalse(PackageMigration.hasSettings(dataDir, "com.example.android.apis"));
+        assertTrue(new File(prefs, "com.example.android.apis_preferences.xml").createNewFile());
+        assertTrue(PackageMigration.hasSettings(dataDir, "com.example.android.apis"));
     }
 
     // Settings of a TCL TV in Diana: bitrate raised by hand, test box unlocked and ticked
