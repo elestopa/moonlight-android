@@ -270,6 +270,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private boolean startedOnMeteredNetwork;
     // Session quality, used to adapt the Internet bitrate cap for the next session
     private long streamStartedAtMs = 0;
+    // When it stopped. A drop leaves the error dialog on screen for as long as the user likes
+    private long streamEndedAtMs = 0;
 
     public static final String EXTRA_HOST = "Host";
     public static final String EXTRA_PORT = "Port";
@@ -438,8 +440,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // On a metered network (mobile data, hotspot) the metered bitrate replaces the normal one,
         // at home or away. Otherwise the same bitrate is used at home and over the Internet.
         if (startedOnMeteredNetwork) {
-            prefConfig.bitrate = prefConfig.meteredBitrate > 0 ? prefConfig.meteredBitrate :
-                    Math.max(500, prefConfig.bitrate / 4);
+            prefConfig.bitrate = com.limelight.lunimbo.session.GameProfiles.meteredBitrate(
+                    prefConfig.bitrate, prefConfig.meteredBitrate, gameProfile);
             LimeLog.info("Metered network: bitrate " + prefConfig.bitrate + " kbps");
         }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
@@ -1925,8 +1927,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             int videoFormat = decoderRenderer.getActiveVideoFormat();
             // Read before stopConnection() resets them
             boolean wasRemoteStream = remoteStream;
-            long streamDurationSec = streamStartedAtMs > 0 ?
-                    (SystemClock.elapsedRealtime() - streamStartedAtMs) / 1000 : 0;
+            long streamEndMs = streamEndedAtMs > 0 ? streamEndedAtMs : SystemClock.elapsedRealtime();
+            long streamDurationSec = streamStartedAtMs > 0 ? (streamEndMs - streamStartedAtMs) / 1000 : 0;
             int streamBitrate = conn.getNegotiatedBitrate() > 0 ? conn.getNegotiatedBitrate() : prefConfig.bitrate;
 
             displayedFailureDialog = true;
@@ -3694,6 +3696,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private void stopConnection() {
         if (connecting || connected) {
             connecting = connected = false;
+            streamEndedAtMs = SystemClock.elapsedRealtime();
             updatePipAutoEnter();
             if (idleDisconnect != null) {
                 idleDisconnect.stop();
@@ -4093,6 +4096,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 remoteStream = conn.isRemoteConnection();
                 connecting = false;
                 streamStartedAtMs = SystemClock.elapsedRealtime();
+                streamEndedAtMs = 0;
 
                 // The activity state could have changed before our runnable was scheduled
                 if (isFinishing() || isDestroyed()) {

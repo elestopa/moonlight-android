@@ -11,6 +11,7 @@ public class SettingsBackupTest {
         assertTrue(SettingsBackup.belongsToDevice("diana_session_history_v1"));
         assertTrue(SettingsBackup.belongsToDevice("diana_anonymous_stats_queue"));
         assertTrue(SettingsBackup.belongsToDevice("diana_session_advice_snooze:pcfps:120"));
+        assertTrue(SettingsBackup.belongsToDevice("lunimbo_notice_last"));
     }
 
     @Test

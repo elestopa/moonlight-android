@@ -17,6 +17,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Stats and reports
 - **Real Hz:** measured during the session, not only when leaving. The on-screen stats no longer say 120 fps if the screen runs at 60 Hz.
 - **Reports:** they hold the time and length of the longest pauses in the last session, and how much the network varied.
+- **Session length:** after a drop, the time with the error on screen no longer counts as played.
+- **Privacy of the report:** the address, user and password used to wake the PC over the Internet are now removed too.
 - **Anonymous stats:** if you have them on, they now also count how many pauses each session had, to know which models it happens on. Only the number, not the time.
 
 ### Network and connection
@@ -26,6 +28,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Settings
 - **Importing the keyboard layout or the special keys** on a TV with no file picker could close the app. It now tells you which folder to put the file in.
+- **Exporting and importing settings:** the session history and what was measured on one device are no longer copied to another. If the file is damaged, nothing changes.
+- **Mobile data:** the bitrate for metered networks can no longer raise the one you set for a game.
+- **Updater:** if GitHub can't be reached properly, it no longer says you are up to date.
+- **USB controller with the app's own driver:** letting go of the quit combination no longer opens the shortcuts menu or the stats.
 
 ## Lunimbo 300 (December 25, 2026)
 

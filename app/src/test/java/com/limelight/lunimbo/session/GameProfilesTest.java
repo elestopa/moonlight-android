@@ -80,4 +80,14 @@ public class GameProfilesTest {
         GameProfiles.save(context, "pc-a", 7, new JSONObject());
         assertNull(GameProfiles.get(context, "pc-a", 7));
     }
+
+    @Test
+    public void meteredBitrateNeverRaisesTheOneOfTheGame() throws Exception {
+        String game = new JSONObject().put(GameProfiles.K_BITRATE, 10000).toString();
+        assertEquals(10000, GameProfiles.meteredBitrate(10000, 20000, game));
+        assertEquals(5000, GameProfiles.meteredBitrate(10000, 5000, game));
+        assertEquals(20000, GameProfiles.meteredBitrate(10000, 20000, null));
+        assertEquals(2500, GameProfiles.meteredBitrate(10000, 0, game));
+        assertEquals(500, GameProfiles.meteredBitrate(1000, 0, null));
+    }
 }
