@@ -24,9 +24,11 @@ import androidx.preference.PreferenceManager;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.lunimbo.setup.DeviceSetup;
+import com.limelight.lunimbo.setup.OptimizedPresets;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
-import com.limelight.utils.DeviceClass;
+import com.limelight.lunimbo.setup.DeviceClass;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;

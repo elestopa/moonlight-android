@@ -15,7 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.limelight.utils.TvFocus;
+import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.EditProfileActivity;
 import com.limelight.R;
 

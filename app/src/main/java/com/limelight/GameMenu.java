@@ -14,13 +14,13 @@ import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
-import com.limelight.utils.TvFocus;
+import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.KeyConfigHelper;
 import com.limelight.utils.KeyMapper;
-import com.limelight.utils.ShortcutsHelp;
+import com.limelight.lunimbo.ui.ShortcutsHelp;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;

@@ -53,11 +53,14 @@ import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.binding.video.MediaCodecHelper;
-import com.limelight.utils.HomeScreenGames;
+import com.limelight.lunimbo.setup.OptimizedPresetsDialog;
+import com.limelight.lunimbo.stats.AnonymousStats;
+import com.limelight.lunimbo.stats.SessionStats;
+import com.limelight.lunimbo.ui.HomeScreenGames;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
-import com.limelight.utils.FilePicker;
-import com.limelight.utils.SettingsBackup;
+import com.limelight.lunimbo.setup.FilePicker;
+import com.limelight.lunimbo.setup.SettingsBackup;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.UiHelper;
 import org.json.JSONObject;
@@ -797,8 +800,8 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("checkbox_mtk_codec2_game_mode");
             if (_pref != null && !getPrefs().getBoolean("checkbox_mtk_codec2_game_mode", false) &&
                     !com.limelight.binding.video.MediaCodecHelper.mtkCodec2GameModeAvailable(
-                            com.limelight.utils.DeviceClass.isTv(requireContext()) &&
-                                    com.limelight.utils.DeviceClass.isMediaTek())) {
+                            com.limelight.lunimbo.setup.DeviceClass.isTv(requireContext()) &&
+                                    com.limelight.lunimbo.setup.DeviceClass.isMediaTek())) {
                 _pref.setVisible(false);
             }
 
@@ -843,7 +846,7 @@ public class StreamSettings extends AppCompatActivity {
             if (_pref != null) {
                 // The log goes inside the report, so there is a single way to send things
                 _pref.setOnPreferenceClickListener(preference -> {
-                    com.limelight.utils.DeviceReport.show(requireActivity());
+                    com.limelight.lunimbo.stats.DeviceReport.show(requireActivity());
                     return true;
                 });
             }
@@ -878,7 +881,7 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_shortcuts_help");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    com.limelight.utils.ShortcutsHelp.show(requireActivity());
+                    com.limelight.lunimbo.ui.ShortcutsHelp.show(requireActivity());
                     return true;
                 });
             }
@@ -966,7 +969,7 @@ public class StreamSettings extends AppCompatActivity {
             // TCL TVs: start the Miracast receiver again after a force stop (experimental)
             _pref = findPreference("pref_miracast_reactivate");
             if (_pref != null) {
-                final Intent miracast = com.limelight.utils.MiracastNotice.reactivateIntent(requireContext());
+                final Intent miracast = com.limelight.lunimbo.ui.MiracastNotice.reactivateIntent(requireContext());
                 if (miracast == null) {
                     if (_pref.getParent() != null) {
                         _pref.getParent().removePreference(_pref);
@@ -1010,9 +1013,9 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            _pref = findPreference(com.limelight.utils.UpdateChecker.PREF_CHANNEL);
+            _pref = findPreference(com.limelight.lunimbo.update.UpdateChecker.PREF_CHANNEL);
             if (_pref != null && com.limelight.BuildConfig.APPLICATION_ID.equals(
-                    com.limelight.utils.PackageMigration.PACKAGE_120)) {
+                    com.limelight.lunimbo.update.PackageMigration.PACKAGE_120)) {
                 // Lunimbo 120 has a single release of its own, without channels
                 _pref.setVisible(false);
             } else if (_pref != null) {
@@ -1020,7 +1023,7 @@ public class StreamSettings extends AppCompatActivity {
                 _pref.setOnPreferenceChangeListener((preference, newValue) -> {
                     new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                         if (isAdded()) {
-                            com.limelight.utils.UpdateChecker.checkNow(requireActivity());
+                            com.limelight.lunimbo.update.UpdateChecker.checkNow(requireActivity());
                         }
                     });
                     return true;
@@ -1058,7 +1061,7 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_device_report");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    com.limelight.utils.DeviceReport.show(requireActivity());
+                    com.limelight.lunimbo.stats.DeviceReport.show(requireActivity());
                     return true;
                 });
             }
@@ -1319,7 +1322,7 @@ public class StreamSettings extends AppCompatActivity {
             }
             if ((requestCode == EXPORT_SETTINGS_CODE || requestCode == IMPORT_SETTINGS_CODE) &&
                     resultCode == Activity.RESULT_CANCELED &&
-                    com.limelight.utils.DeviceClass.isTv(requireContext()) &&
+                    com.limelight.lunimbo.setup.DeviceClass.isTv(requireContext()) &&
                     FilePicker.cancelledInstantly(settingsPickerOpenedAt, SystemClock.elapsedRealtime())) {
                 useSettingsFallbackFile(requestCode);
                 return;

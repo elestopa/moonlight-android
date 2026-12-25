@@ -174,7 +174,7 @@ android {
         }
         // Lunimbo publishes this build type (optimized with R8, not debuggable) as
         // com.limelight.lunimbo, signed with the same "Diana" key as always. Before the rename it was
-        // Diana, com.limelight.noirdebug (from Artemis "noir"); utils.PackageMigration moves those
+        // Diana, com.limelight.noirdebug (from Artemis "noir"); lunimbo.update.PackageMigration moves those
         // installs over with their paired PCs and settings. Debug builds are a separate app.
         release {
             // Without the Diana key (forks, local PCs) sign with the local debug key so the APK

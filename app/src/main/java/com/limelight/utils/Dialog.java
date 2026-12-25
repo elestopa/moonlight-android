@@ -8,6 +8,7 @@ import android.content.DialogInterface;
 import android.widget.Button;
 
 import com.limelight.R;
+import com.limelight.lunimbo.ui.TvFocus;
 
 public class Dialog implements Runnable {
     private final String title;
