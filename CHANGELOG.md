@@ -19,7 +19,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
 - **If you leave it off, nothing changes.**
 
-## Version before that one (put its number once published)
+## Lunimbo 353 (December 25, 2026)
 
 ### Notices when you leave a session
 - **If the network is uneven** and you play with *Lowest latency*, Lunimbo suggests *Balanced*, which spaces the frames out better. You decide, and it changes with one press.

@@ -19,7 +19,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
 - **Si no la activas, nada cambia.**
 
-## Versión anterior a esa (poner su número al publicarla)
+## Lunimbo 353 (25 de diciembre de 2026)
 
 ### Avisos al salir de una partida
 - **Si la red llega a golpes** y juegas con *Menor latencia*, Lunimbo te propone *Equilibrado*, que reparte mejor los fotogramas. Tú decides y se cambia con un toque.

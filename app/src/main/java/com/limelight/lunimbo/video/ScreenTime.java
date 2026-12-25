@@ -1,8 +1,8 @@
 package com.limelight.lunimbo.video;
 
 /**
- * Tells a real "this frame was shown at" from Android repeating the time the app asked for. Codec2
- * decoders (c2.*) usually do the second: a Poco X6 Pro said ~8 ms from arrival to screen, about 30
+ * Tells a real "this frame was shown at" from Android repeating the time the app asked for. Some Codec2
+ * decoders do the second (c2.mtk on a Poco X6 Pro; not c2.realtek on a TCL): it said ~8 ms from arrival to screen, about 30
  * less than what SurfaceFlinger measured, because the wait for the screen wasn't in it.
  * With a repeated time, the frame counts up to when it was handed to the system. That leaves the wait
  * for the screen out in every "Frame pacing" alike, whatever refresh the app aimed at.
