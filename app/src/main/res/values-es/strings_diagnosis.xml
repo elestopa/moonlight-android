@@ -6,7 +6,8 @@
     <string name="diagnosis_now">Ahora mismo</string>
     <string name="diagnosis_which">%1$s · %2$s a %3$d fps</string>
     <string name="diagnosis_short_title">Faltó tiempo para medir</string>
-    <string name="diagnosis_short">Juega unos 20 segundos con la imagen en movimiento y vuelve a mirar. Los menús y las pantallas quietas no cuentan.</string>
+    <string name="diagnosis_short">Juega medio minuto con la imagen en movimiento y vuelve a mirar. Los menús y las pantallas quietas no cuentan.\n\nSi lo cerraste porque iba mal, mide este aparato: no hace falta el PC.</string>
+    <string name="diagnosis_early">La red y este aparato iban bien. Del PC llegaban %1$d de %2$d fps, pero puede ser el juego abriéndose o un menú.\n\nJuega medio minuto y vuelve a mirar.</string>
     <string name="diagnosis_network_title">La red falló en esta partida</string>
     <string name="diagnosis_cuts">Hubo %1$d cortes entre el PC y este aparato. Se notan como tirones.</string>
     <string name="diagnosis_cuts_lost">Hubo %1$d cortes y se perdió un %2$.1f %% de la imagen entre el PC y este aparato.</string>

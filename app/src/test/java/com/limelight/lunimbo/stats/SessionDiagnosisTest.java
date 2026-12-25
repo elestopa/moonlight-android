@@ -241,11 +241,33 @@ public class SessionDiagnosisTest {
     }
 
     @Test
+    public void someoneWhoGivesUpSoon() {
+        // Under 10 seconds nobody is blamed, however bad it looked
+        assertEquals(Cause.TOO_SHORT, sent(9, 40, 40, 9, 9, 20));
+        // From there a network that loses plenty and stops, even if the picture hardly moved...
+        SessionStats.Session s = good(15);
+        s.flow.movingSec = 5;
+        s.flow.sentFps = s.flow.recentSentFps = s.flow.receivedFps = s.flow.shownFps = -1;
+        assertEquals(Cause.TOO_SHORT, SessionDiagnosis.of(s));
+        s.flow.pauses = s.flow.pausesWithLoss = 4;
+        assertEquals(Cause.TOO_SHORT, SessionDiagnosis.of(s));
+        s.lostPercent = 12;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        // ...unless this device is slow as well
+        s.latencyMs = 230;
+        assertEquals(Cause.MIXED, SessionDiagnosis.of(s));
+        // The PC, only after half a minute
+        assertEquals(Cause.EARLY, sent(20, 40, 40, 0, 0, 0));
+        assertEquals(Cause.PC, sent(30, 40, 40, 0, 0, 0));
+        assertEquals(Cause.GOOD, sent(20, 118, 118, 0, 0, 0));
+        assertEquals(Cause.NETWORK, sent(20, 40, 40, 5, 5, 6));
+    }
+
+    @Test
     public void staysQuietWhenThereIsNothingToFix() {
-        for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
+        for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.EARLY, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
             assertFalse(SessionDiagnosis.isFault(c));
         }
-        assertEquals(Cause.TOO_SHORT, sent(11, 40, 40, 9, 9, 20));
         assertEquals(Cause.TOO_SHORT, SessionDiagnosis.of(new SessionStats.Session()));
         assertTrue(SessionDiagnosis.isFault(Cause.UNCLEAR));
     }

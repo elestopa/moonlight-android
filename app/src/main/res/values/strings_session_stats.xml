@@ -16,7 +16,7 @@
     <string name="session_advice_fps_title">This device can\'t keep up with %1$d fps</string>
     <string name="session_advice_fps">In your last sessions at %1$d fps about %2$d fps arrived from the PC, but the screen showed only %3$d: this device dropped the rest. At %4$d fps it can show them all, and the automatic bitrate adjusts on its own.\n\nSwitch to %4$d fps? You can change it back in Settings.</string>
     <string name="session_advice_fps_screen">In your last sessions at %1$d fps the screen was running at %2$d Hz: about %3$d fps arrived from the PC but only %4$d were shown. If your phone has a 120 Hz option in its display settings, turn it on. Otherwise, at %5$d fps nothing is lost, latency drops a little and the automatic bitrate adjusts on its own.\n\nSwitch to %5$d fps? You can change it back in Settings.</string>
-    <string name="first_try_hint">First try: play for about 20 seconds and I\'ll tell you how it runs when you leave.</string>
+    <string name="first_try_hint">First try: play for half a minute and I\'ll tell you how it runs when you leave.</string>
     <string name="first_try_settings">Settings</string>
     <string name="first_try_overloaded_60">Switch to 60 fps? You can change it back in Settings.</string>
     <string name="first_try_overloaded_1440">Switch to 1440p at 60 fps? On TVs with this chip, HEVC at 1080p can mix up the colours, and 1440p looks clean with the same delay. You can change it back in Settings.</string>

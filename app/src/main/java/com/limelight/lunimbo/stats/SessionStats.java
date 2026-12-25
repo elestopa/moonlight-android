@@ -574,6 +574,8 @@ public final class SessionStats {
      */
     static final int PC_FPS_MIN_MOVING_SEC = FrameFlow.MIN_SECONDS;
     static final int PC_FPS_LONG_SEC = 120;
+    /** Before this nobody can tell a PC that falls short from a game that is still opening. */
+    static final int PC_FPS_JUDGE_SEC = 30;
     /** The PC falls clearly short: median sent per second below this share of the requested fps. */
     static final float PC_FALLS_SHORT = 0.75f;
     static final float PC_FALLS_SHORT_BRIEF = 0.6f;
@@ -591,7 +593,7 @@ public final class SessionStats {
      */
     static boolean pcFallsShort(Session s) {
         FrameFlow.Summary f = s.flow;
-        if (s.fps < 60 || f.sentFps <= 0 || f.movingSec < PC_FPS_MIN_MOVING_SEC || s.lostPercent > PC_FPS_MAX_LOST) {
+        if (s.fps < 60 || f.sentFps <= 0 || f.movingSec < PC_FPS_JUDGE_SEC || s.lostPercent > PC_FPS_MAX_LOST) {
             return false;
         }
         if (f.movingSec >= PC_FPS_LONG_SEC) {
@@ -869,11 +871,11 @@ public final class SessionStats {
         }
         SessionDiagnosis.Cause result = SessionDiagnosis.of(s);
         LimeLog.info("SessionStats: first try: " + result + ", " + s.flow.text());
-        if (result != SessionDiagnosis.Cause.TOO_SHORT || state >= FIRST_TRY_MAX) {
+        // Once the answer is closed, whether it went well or badly; not if it was too short to tell
+        final boolean measured = result != SessionDiagnosis.Cause.TOO_SHORT && result != SessionDiagnosis.Cause.EARLY;
+        if (measured || state >= FIRST_TRY_MAX) {
             prefs.edit().putInt(FIRST_TRY_PREF, FIRST_TRY_DONE).apply();
         }
-        // Once the answer is closed, whether it went well or badly; not if nothing was measured
-        final boolean measured = result != SessionDiagnosis.Cause.TOO_SHORT;
         SessionDiagnosisDialog.showFirstTry(activity, s, result, left -> {
             if (measured) {
                 AnonymousStats.askLater(activity);

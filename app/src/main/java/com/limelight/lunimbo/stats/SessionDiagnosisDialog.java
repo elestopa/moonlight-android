@@ -171,6 +171,7 @@ public final class SessionDiagnosisDialog {
 
     private static String title(Context c, SessionStats.Session s, Cause cause, Fix fix) {
         switch (cause) {
+            case EARLY:
             case TOO_SHORT: return c.getString(R.string.diagnosis_short_title);
             case OVERLOADED: return c.getString(R.string.diagnosis_overloaded_title,
                     DeviceSetup.resolutionLabel(s.resolution), s.fps);
@@ -196,6 +197,8 @@ public final class SessionDiagnosisDialog {
         switch (cause) {
             case TOO_SHORT:
                 return c.getString(R.string.diagnosis_short);
+            case EARLY:
+                return c.getString(R.string.diagnosis_early, s.flow.sentFps, s.fps);
             case OVERLOADED:
                 return c.getString(SessionDiagnosis.losesFrames(s) ?
                         R.string.diagnosis_overloaded_lost : R.string.diagnosis_overloaded, slowest) + "\n\n" +
@@ -304,6 +307,12 @@ public final class SessionDiagnosisDialog {
             b.setPositiveButton(R.string.diagnosis_close, null)
                     .setNegativeButton(R.string.diagnosis_pc_fine, (d, w) ->
                             prefs.edit().putLong(topic(s, cause, null), SessionStats.SNOOZE_FOREVER).apply());
+        } else if (cause == Cause.TOO_SHORT && onApplied == null) {
+            // It needs neither the PC nor the network, so it helps whoever gave up at once
+            b.setPositiveButton(R.string.presets_measure, (d, w) -> {
+                left[0] = true;
+                activity.startActivity(new Intent(activity, CodecTestActivity.class));
+            }).setNegativeButton(R.string.diagnosis_close, null);
         } else if (settingsHelp(s, cause) && onApplied == null) {
             b.setPositiveButton(R.string.first_try_settings, (d, w) -> {
                 left[0] = true;

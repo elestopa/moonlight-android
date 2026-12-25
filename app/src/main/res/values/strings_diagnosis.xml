@@ -6,7 +6,8 @@
     <string name="diagnosis_now">Just now</string>
     <string name="diagnosis_which">%1$s · %2$s at %3$d fps</string>
     <string name="diagnosis_short_title">Not enough time to measure</string>
-    <string name="diagnosis_short">Play for about 20 seconds with the picture moving and look again. Menus and still screens don\'t count.</string>
+    <string name="diagnosis_short">Play for half a minute with the picture moving and look again. Menus and still screens don\'t count.\n\nIf you closed it because it ran badly, measure this device: the PC isn\'t needed.</string>
+    <string name="diagnosis_early">The network and this device did fine. The PC was sending %1$d of %2$d fps, but it may be the game opening or a menu.\n\nPlay for half a minute and look again.</string>
     <string name="diagnosis_network_title">The network failed in this session</string>
     <string name="diagnosis_cuts">There were %1$d cuts between the PC and this device. They show as stutter.</string>
     <string name="diagnosis_cuts_lost">There were %1$d cuts and %2$.1f%% of the picture was lost between the PC and this device.</string>

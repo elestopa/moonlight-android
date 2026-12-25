@@ -166,7 +166,9 @@ public class SessionStatsTest {
 
     @Test
     public void pcFallsShortInOneShortSession() {
-        assertTrue(pcShort(120, 58, 61, 12, 0));
+        assertTrue(pcShort(120, 58, 61, 30, 0));
+        // Still opening the game
+        assertFalse(pcShort(120, 58, 61, 29, 0));
         assertTrue(pcShort(60, 32, 33, 45, 0));
         // Less clear: only with enough video
         assertFalse(pcShort(120, 84, 88, 60, 0));
@@ -212,7 +214,7 @@ public class SessionStatsTest {
         assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 118, 60, 34)));
         assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(first(118, 118, 0, 120, 7)));
         assertEquals(SessionDiagnosis.Cause.SLOW, SessionDiagnosis.of(first(118, 118, 117, 120, 105)));
-        assertEquals(SessionDiagnosis.Cause.PC, SessionDiagnosis.of(first(58, 58, 58, 120, 7)));
+        assertEquals(SessionDiagnosis.Cause.EARLY, SessionDiagnosis.of(first(58, 58, 58, 120, 7)));
         assertEquals(SessionDiagnosis.Cause.ALMOST, SessionDiagnosis.of(first(90, 90, 90, 120, 7)));
         assertEquals(SessionDiagnosis.Cause.SCREEN, SessionDiagnosis.of(phone(first(118, 118, 60, 60, 11))));
         assertEquals(SessionDiagnosis.Cause.DEVICE, SessionDiagnosis.of(first(118, 116, 46, 120, 11)));
