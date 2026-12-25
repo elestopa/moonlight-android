@@ -20,8 +20,15 @@ public class StreamModeGuard {
 
     public static class Mode {
         public final int width, height, fps;
+        /** The size isn't the one in the settings: ScreenFit made it smaller. */
+        public final boolean fitted;
 
         public Mode(int width, int height, int fps) {
+            this(width, height, fps, false);
+        }
+
+        Mode(int width, int height, int fps, boolean fitted) {
+            this.fitted = fitted;
             this.width = width;
             this.height = height;
             this.fps = fps;
@@ -32,7 +39,10 @@ public class StreamModeGuard {
         }
 
         public String describe(Context context) {
-            if (PreferenceConfiguration.isNativeResolution(width, height)) {
+            PreferenceConfiguration settings = PreferenceConfiguration.readPreferences(context);
+            // "Native" would be misleading for the smaller size used on a metered network
+            if (PreferenceConfiguration.isNativeResolution(width, height) &&
+                    !ScreenFit.isSmallerCopy(width, height, settings.width, settings.height)) {
                 return context.getString(R.string.mode_guard_native, fps);
             }
             return width + "x" + height + " @ " + fps + " fps";
@@ -43,11 +53,16 @@ public class StreamModeGuard {
         void start(Mode override);
     }
 
-    /** Resolution and frame rate this game would start with: settings plus the game's own ones. */
+    /**
+     * Resolution and frame rate this game would start with: settings plus the game's own ones, and
+     * on a metered network no more resolution than this screen can show (ScreenFit).
+     */
     public static Mode current(Context context, String pcUuid, int appId) {
         PreferenceConfiguration pc = PreferenceConfiguration.readPreferences(context);
         GameProfiles.applyTo(pc, GameProfiles.get(context, pcUuid, appId));
-        return new Mode(pc.width, pc.height, Math.round(pc.fps));
+        int fps = Math.round(pc.fps);
+        int[] fitted = ScreenFit.forNow(context, pc);
+        return fitted != null ? new Mode(fitted[0], fitted[1], fps, true) : new Mode(pc.width, pc.height, fps);
     }
 
     static final String PROTECT_PREF = "checkbox_protect_running_game";
@@ -95,14 +110,20 @@ public class StreamModeGuard {
      */
     public static void check(Activity activity, String pcUuid, boolean resumingSameGame, Mode now,
                              Decision decision) {
-        Mode last = resumingSameGame && isEnabled(activity) ? getLast(activity, pcUuid) : null;
-        if (!shouldKeep(last, now)) {
+        Mode last = toKeep(activity, pcUuid, resumingSameGame, now);
+        if (last == null) {
             decision.start(null);
             return;
         }
         Toast.makeText(activity, activity.getString(R.string.mode_guard_kept,
                 last.describe(activity)), Toast.LENGTH_LONG).show();
         decision.start(last);
+    }
+
+    /** The mode the running game was opened with if it has to be kept, or null to use the current one. */
+    public static Mode toKeep(Context context, String pcUuid, boolean resumingSameGame, Mode now) {
+        Mode last = resumingSameGame && isEnabled(context) ? getLast(context, pcUuid) : null;
+        return shouldKeep(last, now) ? last : null;
     }
 
     static boolean shouldKeep(Mode last, Mode now) {

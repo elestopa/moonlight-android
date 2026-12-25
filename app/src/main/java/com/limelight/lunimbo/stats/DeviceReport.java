@@ -348,6 +348,10 @@ public final class DeviceReport {
                     .append(String.format(Locale.US, " @ %.0f fps", prefs.fps)).append('\n');
             sb.append("- Bitrate: ").append(bitrateMbps(prefs.bitrate)).append(" Mbps")
                     .append('\n');
+            sb.append("- Metered network: ")
+                    .append(prefs.meteredBitrate > 0 ? bitrateMbps(prefs.meteredBitrate) + " Mbps" : "automatic bitrate")
+                    .append(", fit to screen: ")
+                    .append(com.limelight.lunimbo.session.ScreenFit.describe(context, prefs)).append('\n');
             sb.append("- Codec: ").append(videoFormatName(prefs.videoFormat))
                     .append(", HDR: ").append(prefs.enableHdr)
                     .append(", full range: ").append(prefs.fullRange).append('\n');

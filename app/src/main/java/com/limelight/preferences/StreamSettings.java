@@ -819,6 +819,12 @@ public class StreamSettings extends AppCompatActivity {
                 _pref.setVisible(false);
             }
 
+            // TVs always keep their resolution (ScreenFit)
+            _pref = findPreference(PreferenceConfiguration.METERED_FIT_SCREEN_PREF_STRING);
+            if (_pref != null && com.limelight.lunimbo.setup.DeviceClass.isTv(requireContext())) {
+                _pref.setVisible(false);
+            }
+
             _pref = findPreference("pref_export_settings");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {

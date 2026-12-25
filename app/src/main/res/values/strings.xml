@@ -717,9 +717,11 @@
     <string name="title_checkbox_mtk_codec2_game_mode">MediaTek TV decoder game mode</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">Only for MediaTek TVs (TCL, Philips, Sony, Hisense) that show half the frame rate (30 instead of 60). It is not another low-latency option: it removes Android\'s standard low-latency key and uses the decoder\'s own game mode, which may add about one frame of latency. Leave it off unless you see half the fps. Only shown where the decoder supports it.</string>
     <string name="seekbar_automatic">Automatic</string>
-    <string name="seekbar_metered_quarter">¼ of the bitrate</string>
     <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
-    <string name="summary_seekbar_metered_bitrate">Used instead of the normal bitrate on mobile data and hotspots, at home or away. 0: a quarter of the normal bitrate.</string>
+    <string name="summary_seekbar_metered_bitrate">Used instead of the normal bitrate on mobile data and hotspots, at home or away. Automatic (0): a quarter of the normal bitrate, or less if the picture is fitted to your screen.</string>
+    <string name="title_metered_fit_screen">Fit the picture to your screen on mobile data</string>
+    <string name="summary_metered_fit_screen">On mobile data and hotspots, asks the PC only for the resolution your eyes can make out on a screen of this size. It uses less data and the picture barely changes. It never raises your resolution or changes the fps, and nothing changes on Wi‑Fi.</string>
+    <string name="conn_metered_fitted">Mobile data: picture fitted to your screen (%1$s), %2$.1f Mbps, up to about %3$.1f GB per hour</string>
     <string name="miracast_notice_title">Screen mirroring may cause stutter</string>
     <string name="miracast_notice_message">This TV\'s screen mirroring (Miracast) is running and can cause stutter. Press Open and choose Force stop. To use it again, open it on the TV as usual.</string>
     <string name="miracast_notice_open_settings">Open</string>

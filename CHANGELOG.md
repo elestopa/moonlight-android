@@ -6,6 +6,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Less data away from home
+- **On mobile data, Lunimbo fits the picture to your screen:** on a small screen you can't make out every pixel, so it asks the PC only for the ones you can use, going by its size and pixels per inch. A 6.7-inch phone at 2592x1220 and 120 fps goes to 1872x880, and the most it can use drops from about 5.3 to 3.8 GB per hour.
+- **The fps don't change,** everything stays the same on Wi‑Fi and TVs are left alone. When you connect it tells you the resolution and the data per hour. If you had set a bitrate for metered networks, it is kept.
+- **If the game was already open,** it keeps the resolution it was opened with until you quit it, also when going from mobile data to Wi‑Fi. That now includes opening it from a shortcut.
+- **To turn it off:** *Settings → Fit the picture to your screen on mobile data*.
+
 ### A guide to get started
 - **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, keep going for a bit even if it runs badly so it can tell you what fails when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
 - **To see it whenever you want:** the book button on the main screen, which replaces the "?". *More help* opens the PC guide the "?" used to open, the settings picked for your device, the measurement and the shortcuts. It is now on Fire TV too.
