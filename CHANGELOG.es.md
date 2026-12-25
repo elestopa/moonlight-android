@@ -15,7 +15,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **En muchos móviles y tabletas, Android no dice cuándo se ve cada imagen,** solo cuándo se le entregó. Antes Lunimbo lo mostraba como «llegada a pantalla» y parecía menor de lo que es. Ahora pone «retardo sin contar la pantalla». Tu retardo no cambia, solo la cifra.
 - **No se mezclan esas medidas** con las que sí cuentan la pantalla al aconsejarte otro ritmo de fotogramas o los 120 fps.
 
-## Versión anterior a esa (poner su número al publicarla)
+## Lunimbo 353 (25 de diciembre de 2026)
 
 ### Avisos al salir de una partida
 - **Si la red llega a golpes** y juegas con *Menor latencia*, Lunimbo te propone *Equilibrado*, que reparte mejor los fotogramas. Tú decides y se cambia con un toque.
