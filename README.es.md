@@ -1,12 +1,18 @@
-# Lunimbo
+<div align="center">
+
+<img src="store-assets/banner.es.svg" width="100%" alt="Lunimbo. Streaming time. Los juegos de tu PC en el móvil y la tele, con la menor latencia">
+
+<a href="https://github.com/elestopa/moonlight-android/releases/latest"><img src="store-assets/btn-download.es.svg" height="40" alt="Descargar la última versión"></a>
+<a href="CHANGELOG.es.md"><img src="store-assets/btn-changelog.es.svg" height="40" alt="Lista de cambios"></a>
+<a href="#fallos-informes-y-estadísticas"><img src="store-assets/btn-report.es.svg" height="40" alt="Avisar de un fallo"></a>
 
 **Español** · [English](README.md)
+
+</div>
 
 Lunimbo es una versión de Moonlight para Android centrada en dos cosas: **la menor latencia posible** y **venir ya ajustada para tu aparato**. Está probada en móviles MediaTek Dimensity, Android TV, Google TV y Fire TV, con **Apollo** en el PC.
 
 Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. Se instala aparte (paquete `com.limelight.lunimbo`), así que convive con Moonlight o Artemis.
-
-**[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)** · [Lista de cambios](CHANGELOG.es.md) · [Avisar de un fallo](#fallos-informes-y-estadísticas)
 
 ## Índice
 
@@ -152,18 +158,39 @@ En la Honor Pad X9a, Honor decide con una lista propia qué apps pueden pasar de
 
 **Mando**
 - **L1 + R1 + Select + Start:** desconectar (el juego sigue abierto en el PC).
+- **L1 + Select + Start** abre un menú de accesos directos (estadísticas, teclado, mando como ratón, menú completo, ayuda, desconectar, cerrar el juego). Mantén L1, luego Select, pulsa Start y suelta los tres.
+- **R1 + Select + Start:** mostrar u ocultar las estadísticas.
 - **Select + Start:** botón Guía (Xbox/PS) si tu mando no lo tiene.
-- **Mantener Start 1 s:** mando como ratón, si activas *Usar el mando como ratón*.
-- **L1 + Select + Start** abre un menú de accesos directos (estadísticas, teclado, ratón, menú completo, ayuda, desconectar, cerrar el juego) y **R1 + Select + Start** muestra u oculta las estadísticas. El PC no recibe estas combinaciones. Se desactivan en Ajustes del mando.
+- **Mantener Start 1 s:** mando como ratón, si está activado *usar el mando como ratón*. Stick para mover, A clic, B clic derecho.
+- **Dos toques en Start, manteniendo el segundo:** menú completo, si está activado el *Menú Atrás*.
+- **Mandos sin Select:** Start + L1 hace de Select y Start + R1 de Guía.
+- **Mando que se hace pasar por uno de PlayStation:** Select + L1 es el clic del panel táctil.
 
-**Teclado**
-- **Ctrl + Alt + Mayús + Q:** desconectar.
-- **Ctrl + Alt + Mayús + Z:** soltar o volver a capturar el ratón.
-- **Ctrl + Alt + Mayús + C:** mostrar u ocultar el cursor.
-- **Ctrl + Alt + Mayús + S:** estadísticas, como en Moonlight para PC.
+El PC no recibe las dos combinaciones con L1 o R1 + Select + Start. Se pueden desactivar en los ajustes del mando.
+
+**Mando de la tele**
+- **Atrás:** menú completo, si está activado el *Menú Atrás*. Si no, sale de la partida.
+
+**Teclado físico**
+
+Los que atiende Lunimbo:
+
+| Teclas | Acción |
+|---|---|
+| **Ctrl + Alt + Mayús + Q** | Desconectar |
+| **Ctrl + Alt + Mayús + S** | Mostrar u ocultar las estadísticas |
+| **Ctrl + Alt + Mayús + Z** | Soltar o volver a capturar el ratón |
+| **Ctrl + Alt + Mayús + C** | Mostrar u ocultar el cursor del móvil |
+
+Las demás teclas y combinaciones van al PC, por ejemplo **Ctrl + Alt + Mayús + F1…F12** para cambiar de monitor (lo hace el PC). Si Android se queda con alguna (tecla Windows, Alt + Tab), activa el servicio de accesibilidad de Lunimbo en los ajustes de Android.
+
+**¿Sin teclado? Envíalas desde el menú** (*Menú avanzado → Enviar teclas especiales*): Esc, F11, Alt + F4, Alt + Intro, Ctrl + V, Win, Win + D, Win + G (Game Bar), Win + Alt + B (HDR), Ctrl + Alt + Tab, Mayús + Tab (overlay de Steam), Win + Mayús + Izquierda (mover la ventana a otra pantalla) y Ctrl + Alt + Mayús + F1 / F12 (monitor). El menú avanzado también abre el Administrador de tareas de Windows.
 
 **Pantalla táctil**
-- 2 dedos: clic derecho. 3 dedos: teclado del sistema. 4 dedos: teclado completo en pantalla.
+- **Tocar con 2 dedos:** clic derecho (modos ratón y panel táctil).
+- **3 dedos:** teclado del sistema. **4 dedos:** teclado completo en pantalla. **5 dedos:** menú completo, si está activado el *Menú Atrás*.
+- En el modo *multitáctil*, que es el de serie, los toques van tal cual al PC: activa *Gestos multitáctiles* para usar los toques de 3, 4 y 5 dedos.
+- **Botón flotante:** abre el menú (se activa en los ajustes de la interfaz).
 
 *Ajustes → Ayuda: atajos y ajustes* los reúne todos, con una línea por cada ajuste importante.
 
