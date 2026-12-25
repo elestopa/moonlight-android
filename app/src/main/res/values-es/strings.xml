@@ -525,7 +525,7 @@
     <string name="title_checkbox_enforce_display_mode">Forzar modo de pantalla</string>
     <string name="summary_checkbox_enforce_display_mode">Obliga a usar el modo de pantalla óptimo.\nAlgunos sistemas (como ColorOS) lo necesitan para fijar bien frecuencia y resolución.\nNo lo actives en Chromecast 4K: puede dar fallos.</string>
     <string name="title_checkbox_ultra_low_latency">Latencia ultrabaja del decodificador</string>
-    <string name="summary_checkbox_ultra_low_latency">Añade las claves de baja latencia del fabricante (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) aunque el decodificador ya tenga el modo estándar de Android 11. Solo tiene efecto en Android 11 o superior. En un Dimensity 8300 bajó la decodificación de ~12 a ~7 ms, y en una tele MediaTek y una tablet Honor fue claramente más fluido. Viene activada en todos los aparatos donde cambia algo; desactívala si ves artefactos o tirones.</string>
+    <string name="summary_checkbox_ultra_low_latency">Añade las claves de baja latencia del fabricante (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) aunque el decodificador ya tenga el modo estándar de Android 11. Solo tiene efecto en Android 11 o superior. En un Dimensity 8300 bajó la decodificación de ~12 a ~7 ms, y en una tele Realtek y una tablet Honor fue claramente más fluido. Viene activada en todos los aparatos donde cambia algo; desactívala si ves artefactos o tirones.</string>
     <string name="title_checkbox_forceTightThresholds">VSync ajustado (experimental)</string>
     <string name="summary_checkbox_forceTightThresholds">Márgenes de VSync más estrictos para menos latencia; puede perder más fotogramas.</string>
     <string name="title_checkbox_use_virtual_display">Usar pantalla virtual</string>

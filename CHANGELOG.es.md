@@ -191,7 +191,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Ningún valor fuera de rango hace que se pierda la partida entera.
 
 ### Latencia ultra baja donde sirve
-- *Latencia ultra baja del decodificador* viene activada en todos los aparatos donde cambia algo (decodificador con el modo de baja latencia de Android 11), no solo en móviles Dimensity. En una tele MediaTek y una tablet Honor se nota mucho. Se activa una vez al actualizar; puedes quitarla si ves artefactos.
+- *Latencia ultra baja del decodificador* viene activada en todos los aparatos donde cambia algo (decodificador con el modo de baja latencia de Android 11), no solo en móviles Dimensity. En una tele Realtek y una tablet Honor se nota mucho. Se activa una vez al actualizar; puedes quitarla si ves artefactos.
 - *Modo juego del decodificador MediaTek (TV)* solo aparece si tu decodificador lo admite, y el texto explica que es solo para teles que muestran la mitad de fps.
 
 ### Donaciones voluntarias

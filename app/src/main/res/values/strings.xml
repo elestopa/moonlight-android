@@ -542,7 +542,7 @@
     <string name="title_checkbox_enforce_display_mode">Enforce Display Mode</string>
     <string name="summary_checkbox_enforce_display_mode">Force surface to use the optimal display mode.\nRequired by some systems (such as ColorOS) to set refresh rate/resolution properly.\nDo not enable on ChromeCast 4K as it might lead to bugs.</string>
     <string name="title_checkbox_ultra_low_latency">Decoder Ultra Low Latency</string>
-    <string name="summary_checkbox_ultra_low_latency">Also sends the vendor low-latency keys (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) when the decoder already has Android 11\'s standard low-latency mode. Only matters on Android 11 or newer. On a Dimensity 8300 it cut decode time from ~12 to ~7 ms; a MediaTek TV and a Honor tablet also ran clearly smoother. On by default wherever it changes something; turn it off if you see artifacts or stutter.</string>
+    <string name="summary_checkbox_ultra_low_latency">Also sends the vendor low-latency keys (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) when the decoder already has Android 11\'s standard low-latency mode. Only matters on Android 11 or newer. On a Dimensity 8300 it cut decode time from ~12 to ~7 ms; a Realtek TV and a Honor tablet also ran clearly smoother. On by default wherever it changes something; turn it off if you see artifacts or stutter.</string>
    	<string name="title_checkbox_forceTightThresholds">Tight Vsync (Experimental)</string>
     <string name="summary_checkbox_forceTightThresholds">Tighter VSYNC thresholds for lower latency; may increase drops.</string>
     <string name="title_checkbox_use_virtual_display">Use Virtual Display</string>
