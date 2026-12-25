@@ -118,7 +118,11 @@ public final class PackageMigration {
             return;
         }
         String state = null;
-        if (isInstalled(context, importSource(context))) {
+        // Lunimbo 120 shares the device with the app it copies from. Without the marker (a restored
+        // backup doesn't bring it) its own settings must not be replaced by the other app's.
+        boolean keepOwn = isLunimbo120(context) &&
+                hasSettings(new File(context.getApplicationInfo().dataDir), context.getPackageName());
+        if (!keepOwn && isInstalled(context, importSource(context))) {
             state = importBundle(context) ? STATE_IMPORTED : STATE_NOT_IMPORTED;
             restoreLegacySettings(context);
         }
@@ -133,6 +137,11 @@ public final class PackageMigration {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putString(KEY_STATE, state).commit();
         }
+    }
+
+    /** True once the app has saved any setting; false on its very first start. */
+    static boolean hasSettings(File dataDir, String pkg) {
+        return new File(new File(dataDir, "shared_prefs"), defaultPrefsName(pkg) + ".xml").exists();
     }
 
     /** Name Android gives to the file behind PreferenceManager.getDefaultSharedPreferences(). */
@@ -297,6 +306,10 @@ public final class PackageMigration {
 
     /** PcView: once, after the import, say what happened and offer to remove the old app. */
     public static void showNoticeIfNeeded(final Activity activity) {
+        if (isLunimbo120(activity)) {
+            // The pending notice is the normal app's, copied with its data: it is about Diana
+            return;
+        }
         final SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String state = prefs.getString(KEY_STATE, null);
         if (state == null || STATE_SHOWN.equals(state)) {
