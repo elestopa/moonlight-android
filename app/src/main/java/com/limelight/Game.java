@@ -53,7 +53,7 @@ import com.limelight.lunimbo.ui.MiracastNotice;
 import com.limelight.lunimbo.ui.PerfOverlayText;
 import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
-import com.limelight.lunimbo.stats.DeviceReport;
+import com.limelight.lunimbo.stats.EndedSession;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
@@ -1951,73 +1951,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         .putInt("LastNotifiedCrashCount", 0)
                         .apply();
             }
-            // Kept for Settings > Report for GitHub. Only numbers and codec names, nothing about the host.
-            float measuredHz = decoderRenderer.getSessionScreenHz();
-            if (averageDecoderLat > 0) {
-                DeviceReport.saveLastSession(getApplicationContext(), selectedVideoFormat.trim(),
-                        decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
-                        streamBitrate, wasRemoteStream, averageDecoderLat, averageEndToEndLat,
-                        decoderRenderer.getFramesLostPercent(), streamDurationSec,
-                        framePacingName(), com.limelight.lunimbo.stats.SessionStats.networkType(this),
-                        decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
-                        decoderRenderer.getSessionRttVarMs(), measuredHz, decoderRenderer.getSessionLowestScreenHz(),
-                        decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
-                        decoderRenderer.getSessionFrameFlow(), decoderRenderer.getSessionDelivery());
-            }
 
-            // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
-            // anonymously only if the user ticked "Send anonymous stats" (AnonymousStats)
-            if (averageEndToEndLat > 0 || decoderRenderer.getSessionArrivalToDisplayMs() > 0) {
-                com.limelight.lunimbo.stats.SessionStats.Session s = new com.limelight.lunimbo.stats.SessionStats.Session();
-                s.pacing = framePacingName();
-                s.resolution = prefConfig.width + "x" + prefConfig.height;
-                s.fps = Math.round(prefConfig.fps);
-                s.codec = selectedVideoFormat.replace("[", "").replace("]", "").trim();
-                s.bitrateKbps = streamBitrate;
-                s.remote = wasRemoteStream;
-                s.network = com.limelight.lunimbo.stats.SessionStats.networkType(this);
-                s.rttMs = decoderRenderer.getSessionRttMs();
-                s.rttMaxMs = decoderRenderer.getSessionMaxRttMs();
-                s.rttVarMs = decoderRenderer.getSessionRttVarMs();
-                s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
-                float shownLat = decoderRenderer.getSessionArrivalToDisplayMs();
-                s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
-                s.toScreen = decoderRenderer.isSessionTimeToScreen() ? 1 : 0;
-                s.decodeMs = averageDecoderLat;
-                s.shownFps = decoderRenderer.getSessionDisplayedFps();
-                s.rxFps = decoderRenderer.getSessionReceivedFps();
-                s.peakRxFps = decoderRenderer.getSessionPeakReceivedFps();
-                s.peakShownFps = decoderRenderer.getSessionPeakDisplayedFps();
-                s.flow = decoderRenderer.getSessionFrameFlow();
-                try {
-                    // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz). Measured
-                    // while playing; what the system says at the end only if it was too short
-                    Display display = getWindowManager().getDefaultDisplay();
-                    s.displayHz = measuredHz > 0 ? measuredHz : display.getRefreshRate();
-                    s.displayHzLow = decoderRenderer.getSessionLowestScreenHz();
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-                            display.getDisplayId() == Display.DEFAULT_DISPLAY &&
-                            !com.limelight.lunimbo.setup.DeviceClass.isTv(this)) {
-                        Display.Mode mode = display.getMode();
-                        s.panelLines = Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight());
-                    }
-                } catch (Throwable ignored) {
-                }
-                s.lostPercent = decoderRenderer.getFramesLostPercent();
-                s.durationSec = streamDurationSec;
-                s.ull = prefConfig.enableUltraLowLatency;
-                s.mtkGame = prefConfig.mtkCodec2GameMode;
-                s.tight = prefConfig.forceTightThresholds;
-                s.lfr = PreferenceConfiguration.getPreferLowerDelays(this);
-                s.asyncDecoder = prefConfig.enableAsyncDecoder;
-                s.vsyncPresent = prefConfig.vsyncPresentMode;
-                s.evenMotion = decoderRenderer.usedEvenMotion();
-                s.onePerRefresh = decoderRenderer.usedOneFramePerRefresh();
-                String decoderName = decoderRenderer.getActiveDecoderName();
-                s.decoder = decoderName != null ? decoderName : "";
-                s.when = System.currentTimeMillis();
-                com.limelight.lunimbo.stats.SessionStats.record(this, s);
-            }
+            EndedSession ended = new EndedSession();
+            ended.codec = selectedVideoFormat.trim();
+            ended.framePacing = framePacingName();
+            ended.displayWidth = displayWidth;
+            ended.displayHeight = displayHeight;
+            ended.bitrateKbps = streamBitrate;
+            ended.remote = wasRemoteStream;
+            ended.durationSec = streamDurationSec;
+            ended.decoderMs = averageDecoderLat;
+            ended.endToEndMs = averageEndToEndLat;
+            ended.save(this, decoderRenderer, prefConfig);
 
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
                 new PerformanceDataTracker().savePerformanceStatistics(
