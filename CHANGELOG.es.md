@@ -11,6 +11,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **En otros aparatos va peor.** En una TCL con chip Realtek, a 120 fps subió a unos 246 ms; a 60 fps (1440p) se queda en unos 51.
 - **Mira cuál es tu caso:** *Ajustes → Recomendar ajustes → Medir este aparato*. Prueba 60 y 120 fps sin usar el PC y te dice si te merece la pena y por qué.
 
+### Un retardo que no engaña
+- **En muchos móviles y tabletas, Android no dice cuándo se ve cada imagen,** solo cuándo se le entregó. Antes Lunimbo lo mostraba como «llegada a pantalla» y parecía menor de lo que es. Ahora pone «retardo sin contar la pantalla». Tu retardo no cambia, solo la cifra.
+- **No se mezclan esas medidas** con las que sí cuentan la pantalla al aconsejarte otro ritmo de fotogramas o los 120 fps.
+
 ## Versión anterior a esa (poner su número al publicarla)
 
 ### Avisos al salir de una partida

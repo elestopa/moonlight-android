@@ -11,6 +11,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **On other devices it gets worse.** On a TCL with a Realtek chip it went up to about 246 ms at 120 fps; at 60 fps (1440p) it stays at about 51.
 - **See which one is yours:** *Settings → Recommend settings → Measure this device*. It tries 60 and 120 fps without using the PC and tells you whether it's worth it and why.
 
+### A delay figure that doesn't mislead
+- **On many phones and tablets, Android doesn't say when each picture is seen,** only when it was handed over. Lunimbo used to show that as "arrival to screen", so it looked lower than it is. It now says "delay without the screen". Your delay doesn't change, only the figure.
+- **Those measurements aren't mixed** with the ones that do count the screen when it suggests another frame pacing or 120 fps.
+
 ## Version before that one (put its number once published)
 
 ### Notices when you leave a session
