@@ -2,7 +2,7 @@
 
 [Español](CHANGELOG.es.md) · **English** · [Back to the README](README.md)
 
-Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `diana-N`. On a TV, Downloader code **8141310** always gets the latest one.
+Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
 ## Next version
 

@@ -54,7 +54,7 @@ This guide is also in the app, under the book button.
   Scan it with your phone's camera to download the latest version.
 
 - **Updating:** Lunimbo tells you when there's a new version and updates from inside the app (**Update** button), keeping settings and pairing. Leave the channel on **Stable** (the default). The *Testing* channel is only for those who want to help try fixes before they're released: it may break.
-- **Coming from Diana?** Lunimbo is its new name. It installs as a separate app (package `com.limelight.lunimbo`) and, when you open it, brings over your paired PCs and settings; then you can uninstall Diana. If your Diana was too old to hand them over, pair again.
+- **Coming from Diana?** Lunimbo is its new name. It installs as a separate app (package `com.limelight.lunimbo`) and, when you open it, brings over your paired PCs and settings; then you can uninstall Diana. If the *Update* button in your Diana doesn't install it, download it as explained above. If your Diana was too old to hand them over, pair again.
 
 Then have a look at the [key settings](#key-settings).
 
@@ -228,9 +228,8 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 
 **For playing**
 - Per-game settings: long-press a game to change its resolution, fps, bitrate, codec and frame pacing.
-- Recommend settings: measures what your device can do, and you see what changes before applying it.
+- Recommend settings: measures what your device can do, no PC needed, and you see what changes before applying it.
 - Lunimbo learns from your sessions and suggests the fastest frame pacing.
-- 1-minute codec test, no PC needed: it tells you if your codec is fine or which one is better.
 - Automatic reconnect after a short network drop, without going back to the menu.
 - Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
 - Lighter one-line stats.
