@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.update;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -27,6 +27,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.setup.DeviceClass;
 import com.limelight.lunimbo.ui.TvFocus;
+import com.limelight.utils.UpdateInstallReceiver;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -60,7 +61,7 @@ import java.util.Locale;
 public final class SelfUpdater {
     private SelfUpdater() {}
 
-    static final String ACTION_INSTALL_STATUS = "com.limelight.DIANA_UPDATE_STATUS";
+    public static final String ACTION_INSTALL_STATUS = "com.limelight.DIANA_UPDATE_STATUS";
 
     // SHA-256 of the certificate that signs the published Diana releases (CI key "CN=Diana",
     // the same since at least diana-36). An installed Diana signed with another key, such as
@@ -222,7 +223,7 @@ public final class SelfUpdater {
     }
 
     /** Called by UpdateInstallReceiver when Android wants the user to confirm the install. */
-    static void onConfirmNeeded(Context context, int sessionId, Intent confirm) {
+    public static void onConfirmNeeded(Context context, int sessionId, Intent confirm) {
         pendingConfirm = confirm;
         pendingSessionId = sessionId;
         confirmShownSinceResume = false;
@@ -305,7 +306,7 @@ public final class SelfUpdater {
     }
 
     /** The session ended (installed, cancelled or failed): forget its prompt. */
-    static void onSessionFinished(int sessionId) {
+    public static void onSessionFinished(int sessionId) {
         if (sessionId < 0 || sessionId == pendingSessionId) {
             pendingConfirm = null;
             pendingSessionId = -1;
@@ -321,7 +322,7 @@ public final class SelfUpdater {
      * when the session isn't one started since the app opened (such as a leftover dropped by
      * cleanUp), so there is nothing to tell.
      */
-    static boolean onInstallFailed(int sessionId, String message, boolean canRetry) {
+    public static boolean onInstallFailed(int sessionId, String message, boolean canRetry) {
         if (sessionId < 0 || sessionId != committedSessionId) {
             return false;
         }
@@ -342,7 +343,7 @@ public final class SelfUpdater {
      * Cancel says "User rejected permissions"). Install the same APK again, this time with
      * Android's confirmation screen. Returns false when it can't: then the failure is told.
      */
-    static boolean retryIfRefused(Context context, int sessionId, String message) {
+    public static boolean retryIfRefused(Context context, int sessionId, String message) {
         if (sessionId < 0 || sessionId != committedSessionId || !committedSilent ||
                 message == null || !message.contains("Permission denied")) {
             return false;

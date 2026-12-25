@@ -9,14 +9,16 @@ import android.widget.Toast;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.stats.CrashLog;
+import com.limelight.lunimbo.update.PackageMigration;
+import com.limelight.lunimbo.update.SelfUpdater;
 
 /**
  * Gets the result of a Diana self-update session (see SelfUpdater) and shows Android's
  * "install this update?" screen when the system asks for the user's confirmation.
  */
 public class UpdateInstallReceiver extends BroadcastReceiver {
-    static final String EXTRA_TARGET = "diana_install_target";
-    static final String EXTRA_SESSION = "diana_install_session";
+    public static final String EXTRA_TARGET = "diana_install_target";
+    public static final String EXTRA_SESSION = "diana_install_session";
 
 
     @Override

@@ -28,12 +28,12 @@ import java.util.zip.ZipOutputStream;
  * else is refused, because the data holds the client certificate that the PCs trust.
  */
 public class MigrationProvider extends ContentProvider {
-    static final String AUTHORITY_SUFFIX = ".migration";
-    static final String PATH_BUNDLE = "bundle";
+    public static final String AUTHORITY_SUFFIX = ".migration";
+    public static final String PATH_BUNDLE = "bundle";
 
     private static final String[] DIRS = {"files", "databases", "shared_prefs"};
 
-    static boolean isExportedPath(String name) {
+    public static boolean isExportedPath(String name) {
         if (name.contains("..")) {
             return false;
         }

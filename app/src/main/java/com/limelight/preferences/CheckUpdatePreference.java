@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 
-import com.limelight.utils.UpdateChecker;
+import com.limelight.lunimbo.update.UpdateChecker;
 
 /** "Check for updates" entry: looks for a newer Diana now and offers to install it in place. */
 public class CheckUpdatePreference extends Preference {

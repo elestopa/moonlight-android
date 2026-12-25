@@ -1013,9 +1013,9 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            _pref = findPreference(com.limelight.utils.UpdateChecker.PREF_CHANNEL);
+            _pref = findPreference(com.limelight.lunimbo.update.UpdateChecker.PREF_CHANNEL);
             if (_pref != null && com.limelight.BuildConfig.APPLICATION_ID.equals(
-                    com.limelight.utils.PackageMigration.PACKAGE_120)) {
+                    com.limelight.lunimbo.update.PackageMigration.PACKAGE_120)) {
                 // Lunimbo 120 has a single release of its own, without channels
                 _pref.setVisible(false);
             } else if (_pref != null) {
@@ -1023,7 +1023,7 @@ public class StreamSettings extends AppCompatActivity {
                 _pref.setOnPreferenceChangeListener((preference, newValue) -> {
                     new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                         if (isAdded()) {
-                            com.limelight.utils.UpdateChecker.checkNow(requireActivity());
+                            com.limelight.lunimbo.update.UpdateChecker.checkNow(requireActivity());
                         }
                     });
                     return true;

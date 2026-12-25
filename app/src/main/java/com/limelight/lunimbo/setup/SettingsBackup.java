@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 
 import com.limelight.profiles.ProfilesManager;
-import com.limelight.utils.PackageMigration;
+import com.limelight.lunimbo.update.PackageMigration;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
