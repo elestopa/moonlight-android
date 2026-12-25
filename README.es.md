@@ -141,7 +141,7 @@ En la Honor Pad X9a, Honor decide con una lista propia qué apps pueden pasar de
 
 - **Solo para tablets Honor que se quedan en 60 Hz.** Está probada en una sola, la Honor Pad X9a. Para comprobarlo: *Ajustes → Recomendar ajustes → Medir este aparato*.
 - **Se instala aparte** y copia los PCs y ajustes de tu Lunimbo la primera vez. Se actualiza por su cuenta y se quita como cualquier app.
-- **Es experimental:** no se puede instalar si ya tienes la app de ejemplo (*API Demos*), Android puede avisar o bloquearla, y dejará de llegar a 120 Hz si Honor cambia su lista.
+- **Es experimental:** no se puede instalar si ya tienes la app de ejemplo (*API Demos*), Android puede avisar o bloquearla (Google Play Protect puede pedirte analizarla), y dejará de llegar a 120 Hz si Honor cambia su lista.
 
 [↑ Índice](#índice)
 
