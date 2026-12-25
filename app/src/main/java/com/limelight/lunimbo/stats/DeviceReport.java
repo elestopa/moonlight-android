@@ -25,6 +25,7 @@ import android.widget.Toast;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.session.TclGameMode;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.nvstream.jni.MoonBridge;
@@ -324,6 +325,10 @@ public final class DeviceReport {
         sb.append("Device: ").append(getDeviceName()).append(" - ").append(deviceType(context)).append('\n');
         sb.append("SoC: ").append(getSoc()).append('\n');
         sb.append("Android: ").append(getAndroidVersion()).append('\n');
+        String tclFirmware = TclGameMode.firmware();
+        if (!tclFirmware.isEmpty()) {
+            sb.append("TCL firmware: ").append(tclFirmware).append('\n');
+        }
         sb.append("ABI: ").append(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "?")
                 .append(", RAM: ").append(ramInfo(context)).append('\n');
         sb.append("Display: ").append(displayInfo(context)).append('\n');

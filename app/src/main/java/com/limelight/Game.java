@@ -456,7 +456,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
 
         DeviceClass.log(this);
-        StreamWindow.requestMinimalPostProcessing(this, currentDisplay, DeviceClass.isTv(this));
+        StreamWindow.requestMinimalPostProcessing(this, currentDisplay, DeviceClass.isTv(this),
+                prefConfig.width, prefConfig.height);
 
         onExternelDisplay = currentDisplay.getDisplayId() != Display.DEFAULT_DISPLAY;
 
