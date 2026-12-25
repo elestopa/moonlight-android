@@ -70,6 +70,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 - **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). En otros aparatos sube: en una TCL G10, de ~51 a ~246 ms. Si es tu caso, quédate en 60.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
+- **¿Se oye bajo?** Pon *Steam Streaming Speakers* al 100 % en Windows: con una partida abierta, sube del todo el volumen del PC. El sonido llega aquí con ese volumen ya aplicado. Windows suele recordarlo, así que después ajusta el volumen en el móvil o la tele, no en el PC.
 
 ¿Siguen los tirones? Casi siempre es el Wi‑Fi: mira [Red y router](#red-y-router-si-hay-tirones).
 

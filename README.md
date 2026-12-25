@@ -70,6 +70,7 @@ Then have a look at the [key settings](#key-settings).
 - **Is your TV or monitor 60 Hz? Try asking for [120 fps](#120-fps-on-60-hz-screens).** It won't look smoother, but it can cut latency a lot (on a Fire TV 4K Max, from ~60 to ~34 ms). On other devices it goes up: on a TCL G10, from ~51 to ~246 ms. If that's yours, stay at 60.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Lunimbo warns you and takes you to *Force stop*.
+- **Is the sound too quiet?** Set *Steam Streaming Speakers* to 100% in Windows: with a game streaming, turn the PC's volume all the way up. The sound gets here with that volume already applied. Windows usually remembers it, so from then on change the volume on your phone or TV, not on the PC.
 
 Still stuttering? It's almost always the Wi‑Fi: see [Network and router](#network-and-router-if-it-stutters).
 
