@@ -56,7 +56,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 ## Ajustes clave
 
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
-- **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
+- **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y elige los ajustes (resolución, códec, bitrate, ritmo de fotogramas). Puedes verlos en el botón del libro de la pantalla principal, en *Más ayuda*. Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
 - **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). En otros aparatos sube: en una TCL G10, de ~51 a ~246 ms. Si es tu caso, quédate en 60.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.

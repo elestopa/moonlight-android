@@ -56,7 +56,7 @@ Then have a look at the [key settings](#key-settings).
 ## Key settings
 
 - **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
-- **Recommended settings.** On first launch Lunimbo detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
+- **Recommended settings.** On first launch Lunimbo detects the device and picks the settings (resolution, codec, bitrate, frame pacing). You can see them with the book button on the main screen, under *More help*. Anything you change by hand is kept.
 - **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* on Realtek TVs like TCL, where it works better with display sync, or if you see stutter with lowest latency.
 - **Is your TV or monitor 60 Hz? Try asking for [120 fps](#120-fps-on-60-hz-screens).** It won't look smoother, but it can cut latency a lot (on a Fire TV 4K Max, from ~60 to ~34 ms). On other devices it goes up: on a TCL G10, from ~51 to ~246 ms. If that's yours, stay at 60.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.

@@ -6,6 +6,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Una guía para empezar
+- **Al instalar Lunimbo por primera vez, sale una guía corta de 4 pasos:** preparar el PC, jugar sin tocar nada, leer el mensaje al salir y, si va mal, medir el aparato. Si solo actualizas, no te sale.
+- **Para verla cuando quieras:** el botón del libro de la pantalla principal, que sustituye al «?». Desde *Más ayuda* se abren la guía del PC que abría el «?», los ajustes elegidos para tu aparato, la medida y los atajos. Ahora también está en el Fire TV.
+
 ### ¿Te convienen los 120 fps? Ahora te lo dice la app
 - **Pedir 120 fps puede bajar el retardo aunque tu tele sea de 60 Hz.** No se ve más fluido, pero cada imagen llega más reciente. En un Fire TV 4K Max pasó de unos 60 ms a unos 34.
 - **En otros aparatos va peor.** En una TCL con chip Realtek, a 120 fps subió a unos 246 ms; a 60 fps (1440p) se queda en unos 51.

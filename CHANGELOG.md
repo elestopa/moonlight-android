@@ -6,6 +6,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### A guide to get started
+- **When you install Lunimbo for the first time, a short 4-step guide shows up:** get the PC ready, play without changing anything, read the message when you leave and, if it runs badly, measure the device. If you are only updating, you won't see it.
+- **To see it whenever you want:** the book button on the main screen, which replaces the "?". *More help* opens the PC guide the "?" used to open, the settings picked for your device, the measurement and the shortcuts. It is now on Fire TV too.
+
 ### Is 120 fps worth it for you? The app now tells you
 - **Asking for 120 fps can lower the latency even if your TV is 60 Hz.** It doesn't look smoother, but each picture arrives fresher. On a Fire TV 4K Max it went from about 60 ms to about 34.
 - **On other devices it gets worse.** On a TCL with a Realtek chip it went up to about 246 ms at 120 fps; at 60 fps (1440p) it stays at about 51.
