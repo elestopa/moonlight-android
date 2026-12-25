@@ -184,7 +184,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             }
         });
         findViewById(R.id.reportButton).setOnClickListener(v ->
-                com.limelight.lunimbo.stats.DeviceReport.show(PcView.this));
+                com.limelight.lunimbo.stats.SessionDiagnosisDialog.showLast(PcView.this));
         profilesButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {

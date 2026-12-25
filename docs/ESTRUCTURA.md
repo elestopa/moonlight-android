@@ -29,7 +29,7 @@ Lo propio está en `com.limelight.lunimbo`, por temas. Lo nuevo va ahí.
 | Paquete | Clases |
 | --- | --- |
 | `lunimbo.update`: actualizar y traspaso desde Diana | `SelfUpdater`, `UpdateChecker`, `PackageMigration` |
-| `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
+| `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `SessionDiagnosis`, `SessionDiagnosisDialog`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
 | `lunimbo.video`: ritmo y medida del vídeo | `FrameFlow`, `DecoderLoad`, `RttVariation`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `ScreenTime`, `VsyncPresentPolicy`, `EvenSteps`, `OneFramePerRefresh`, `ArrivalLog`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
 | `lunimbo.setup`: tipo de aparato, primeros ajustes y copias | `DeviceSetup`, `DeviceClass`, `OptimizedPresets`, `OptimizedPresetsDialog`, `SettingsBackup`, `FilePicker` |
 | `lunimbo.session`: durante la partida | `AutoReconnect`, `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `StreamWindow`, `ConnectionErrorText`, `GameProfiles` |

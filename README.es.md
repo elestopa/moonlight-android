@@ -243,7 +243,7 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 **Lunimbo es gratuita y sin ánimo de lucro, y mejora con la ayuda de quienes la usan.** Un informe enseña qué ha fallado en tu aparato para poder arreglarlo, a ti y a los demás. Tú decides qué se envía.
 
-**¿Algo va mal?** *Ajustes → Tus partidas → Enviar un informe* (o el botón del bocadillo en la pantalla principal). Son dos pulsaciones, sin cuenta: ves el texto entero antes de enviarlo y al final te da un código.
+**¿Algo va mal?** *Ajustes → Tus partidas → Enviar un informe* (o el botón del bocadillo en la pantalla principal, que antes te dice cómo fue tu última partida). Son unas pocas pulsaciones, sin cuenta: ves el texto entero antes de enviarlo y al final te da un código.
 
 **¿Quieres contar qué tal te va o preguntar algo?** Usa [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device) (con cuenta de GitHub).
 

@@ -1,0 +1,123 @@
+package com.limelight.lunimbo.stats;
+
+import static org.junit.Assert.*;
+
+import com.limelight.lunimbo.stats.SessionDiagnosis.Cause;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+// Robolectric only for org.json, which the plain unit tests don't have
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {33}, application = android.app.Application.class)
+public class SessionDiagnosisTest {
+    /** A stream of 120 fps with everything right. */
+    private static SessionStats.Session good(int seconds) {
+        SessionStats.Session s = new SessionStats.Session();
+        s.pacing = "balanced";
+        s.resolution = "2560x1440";
+        s.fps = 120;
+        s.network = "wifi";
+        s.latencyMs = 18;
+        s.decodeMs = 8;
+        s.displayHz = 120;
+        s.durationSec = s.flow.totalSec = s.flow.movingSec = seconds;
+        s.flow.sentFps = s.flow.recentSentFps = s.flow.receivedFps = s.flow.shownFps = 118;
+        s.flow.pauses = 0;
+        return s;
+    }
+
+    private static Cause sent(int seconds, int fps, int last30, int pauses, int withLoss, float lost) {
+        SessionStats.Session s = good(seconds);
+        s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = fps;
+        s.flow.recentSentFps = last30;
+        s.flow.pauses = pauses;
+        s.flow.pausesWithLoss = withLoss;
+        s.lostPercent = lost;
+        return SessionDiagnosis.of(s);
+    }
+
+    @Test
+    public void cutsAreTheNetworkEvenWithLittleLost() {
+        // The shape of real streams away from home: under 2 % lost, and a stop every few seconds
+        assertEquals(Cause.NETWORK, sent(1880, 96, 92, 92, 47, 0.8f));
+        assertEquals(Cause.NETWORK, sent(490, 102, 100, 17, 11, 0.6f));
+        assertEquals(Cause.NETWORK, sent(330, 99, 95, 138, 57, 6.7f));
+        // A try of 20 seconds is enough
+        assertEquals(Cause.NETWORK, sent(20, 118, 118, 4, 3, 1));
+    }
+
+    @Test
+    public void aFewCutsInALongStreamAreNotAFault() {
+        assertEquals(Cause.GOOD, sent(7200, 118, 118, 3, 3, 0));
+        assertEquals(Cause.GOOD, sent(7200, 118, 118, 6, 0, 0));
+        assertEquals(Cause.NETWORK, sent(360, 118, 118, 3, 3, 0));
+    }
+
+    @Test
+    public void fewFpsFromThePc() {
+        assertEquals(Cause.PC, sent(900, 74, 97, 20, 1, 0));
+        assertEquals(Cause.PC, sent(90, 37, 36, 2, 0, 0));
+        assertEquals(Cause.ALMOST, sent(90, 100, 100, 0, 0, 0));
+    }
+
+    @Test
+    public void pausesWithoutLossAreNotBlamedOnAnyone() {
+        assertEquals(Cause.UNCLEAR, sent(80, 117, 79, 4, 0, 0));
+        assertEquals(Cause.UNCLEAR, sent(68, 104, 103, 5, 0, 0.1f));
+    }
+
+    @Test
+    public void lossOnASlowDeviceIsOnlyTheDeviceIfTheNetworkIsSteady() {
+        SessionStats.Session s = good(60);
+        s.lostPercent = 5;
+        s.latencyMs = 130;
+        s.rttVarMs = 0;
+        assertEquals(Cause.OVERLOADED, SessionDiagnosis.of(s));
+        s.rttVarMs = 20;
+        assertEquals(Cause.MIXED, SessionDiagnosis.of(s));
+        // Unknown
+        s.rttVarMs = -1;
+        assertEquals(Cause.MIXED, SessionDiagnosis.of(s));
+        s.latencyMs = 30;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+    }
+
+    @Test
+    public void unevenNetworkOnlyWhereBalancedHelps() {
+        SessionStats.Session s = good(60);
+        s.rttVarMs = 7;
+        assertEquals(Cause.GOOD, SessionDiagnosis.of(s));
+        s.pacing = "latency";
+        assertEquals(Cause.UNEVEN_NETWORK, SessionDiagnosis.of(s));
+    }
+
+    @Test
+    public void staysQuietWhenThereIsNothingToFix() {
+        for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
+            assertFalse(SessionDiagnosis.isFault(c));
+        }
+        assertEquals(Cause.TOO_SHORT, sent(11, 40, 40, 9, 9, 20));
+        assertEquals(Cause.TOO_SHORT, SessionDiagnosis.of(new SessionStats.Session()));
+        assertTrue(SessionDiagnosis.isFault(Cause.UNCLEAR));
+    }
+
+    @Test
+    public void theLastStreamIsKeptWithWhatTheDiagnosisNeeds() throws Exception {
+        SessionStats.Session s = good(20);
+        s.flow.pauses = 5;
+        s.flow.pausesWithLoss = 4;
+        s.flow.longestPauseMs = 400;
+        s.lostPercent = 2;
+        s = SessionStats.Session.fromJson(s.toJson());
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        assertEquals(400, s.flow.longestPauseMs);
+    }
+
+    @Test
+    public void neverAgainAtThatFrameRate() {
+        assertFalse(SessionStats.snoozeOver(java.util.Collections.nCopies(20, good(60)), SessionStats.SNOOZE_FOREVER));
+    }
+}

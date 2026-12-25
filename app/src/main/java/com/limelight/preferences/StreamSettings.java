@@ -1072,6 +1072,14 @@ public class StreamSettings extends AppCompatActivity {
                 }
             }
 
+            _pref = findPreference("pref_last_session");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    com.limelight.lunimbo.stats.SessionDiagnosisDialog.showLast(requireActivity(), this::reloadSettings);
+                    return true;
+                });
+            }
+
             _pref = findPreference("pref_device_report");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {

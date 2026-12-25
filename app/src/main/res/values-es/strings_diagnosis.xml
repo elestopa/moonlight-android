@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_last_session">Cómo fue tu última partida</string>
+    <string name="summary_last_session">Te dice si el límite fue la red, el PC, este aparato o la pantalla, y qué puedes hacer.</string>
+    <string name="diagnosis_close">Cerrar</string>
+    <string name="diagnosis_which">%1$s · %2$s a %3$d fps</string>
+    <string name="diagnosis_short_title">Faltó tiempo para medir</string>
+    <string name="diagnosis_short">Juega unos 20 segundos con la imagen en movimiento y vuelve a mirar. Los menús y las pantallas quietas no cuentan.</string>
+    <string name="diagnosis_network_title">La red falló en esta partida</string>
+    <string name="diagnosis_cuts">Hubo %1$d cortes entre el PC y este aparato. Se notan como tirones.</string>
+    <string name="diagnosis_cuts_lost">Hubo %1$d cortes y se perdió un %2$.1f %% de la imagen entre el PC y este aparato.</string>
+    <string name="diagnosis_lost">Se perdió un %1$.1f %% de la imagen entre el PC y este aparato.</string>
+    <string name="diagnosis_network_wifi">Prueba el wifi de 5 GHz, acércate al router o usa cable. Mira también cómo está conectado el PC.</string>
+    <string name="diagnosis_network_cable">Ya vas por cable: prueba otro cable u otro puerto del router, y mira cómo está conectado el PC.</string>
+    <string name="diagnosis_network_away">Fuera de casa la conexión cambia mucho. Prueba otra red o baja el bitrate en Ajustes.</string>
+    <string name="diagnosis_network_again_title">La red volvió a fallar</string>
+    <string name="diagnosis_network_again">Se perdió un %1$.1f %% de la imagen, y en otra partida reciente pasó algo parecido.\n\nCon menos bitrate suele perderse menos, aunque se verá algo menos nítido. ¿Lo bajo de %2$d a %3$d Mbps? Vale en casa y fuera, y puedes volver a subirlo en Ajustes.</string>
+    <string name="diagnosis_use_bitrate">Bajar a %1$d Mbps</string>
+    <string name="diagnosis_uneven_title">La red llegaba a golpes</string>
+    <string name="diagnosis_uneven">Su retardo variaba unos %1$d ms, y con \"%2$s\" eso se ve como saltitos.\n\n\"%3$s\" los suaviza, con algo más de retardo.</string>
+    <string name="diagnosis_uneven_switch">¿Cambio? Puedes volver al otro en Ajustes.</string>
+    <string name="diagnosis_pc_title">El PC envió %1$d de %2$d fps</string>
+    <string name="diagnosis_pc">Los que faltan no salieron del PC.\n\nSi lo viste fluido, no toques nada: muchos juegos y vídeos van así a propósito.\n\nSi notaste tirones, mira en el PC el límite de fps, el V-Sync y los Hz de la pantalla, o baja la calidad del juego.</string>
+    <string name="diagnosis_pc_fine">Así está bien</string>
+    <string name="diagnosis_overloaded_title">Este aparato no puede con %1$s a %2$d fps</string>
+    <string name="diagnosis_overloaded">La imagen tardaba unos %1$d ms en verse. La red iba estable.</string>
+    <string name="diagnosis_overloaded_lost">La imagen tardaba unos %1$d ms en verse y se perdían fotogramas. La red iba estable.</string>
+    <string name="diagnosis_device_title">Este aparato no lo mostró todo</string>
+    <string name="diagnosis_device">Llegaban unos %1$d fps y se vieron %2$d.\n\nBaja la resolución o los fps en Ajustes.</string>
+    <string name="diagnosis_screen_title">La pantalla iba a %1$d Hz</string>
+    <string name="diagnosis_screen">Llegaban unos %1$d fps y se vieron %2$d.\n\nSube los Hz en los ajustes de pantalla del aparato, si los tiene, o baja los fps en Ajustes.</string>
+    <string name="diagnosis_mixed_title">Fallaron varias cosas a la vez</string>
+    <string name="diagnosis_mixed">Además, este aparato tardaba unos %1$d ms en mostrar la imagen. No está claro cuál fue primero.</string>
+    <string name="diagnosis_mixed_60">Prueba a 60 fps: alivia a los dos. Puedes volver a cambiarlo en Ajustes.</string>
+    <string name="diagnosis_unclear_title">Hubo parones, y no está claro por qué</string>
+    <string name="diagnosis_unclear">La imagen se paró %1$d veces, hasta %2$.1f segundos, sin perder datos. Puede ser una carga del juego, el PC o el wifi.\n\nPrueba con cable o más cerca del router: si sigue igual, mira el PC. Tu informe ayuda a encontrarlo.</string>
+    <string name="diagnosis_almost_title">Fue casi bien</string>
+    <string name="diagnosis_almost">El PC envió %1$d de %2$d fps. Si lo viste fluido, no toques nada.</string>
+    <string name="diagnosis_slow_title">Fue fluido, pero con retardo</string>
+    <string name="diagnosis_slow">La imagen tardaba unos %1$d ms en este aparato, sin contar la red ni el PC.\n\nPara bajarlo, prueba otra opción de Ritmo de fotogramas en Ajustes.</string>
+    <string name="diagnosis_good_title">Esta partida fue bien</string>
+    <string name="diagnosis_good">Se vieron unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la red ni el PC).\n\nSi notaste algo raro, envía un informe.</string>
+    <string name="diagnosis_good_unseen">Se entregaron a la pantalla unos %1$d de %2$d fps, con unos %3$d ms de retardo en este aparato (sin contar la pantalla, la red ni el PC).\n\nSi notaste algo raro, envía un informe.</string>
+</resources>

@@ -32,8 +32,5 @@
     <string name="report_ask_title">¿Qué tal ha ido?</string>
     <string name="report_ask_message">Es opcional, pero tu informe ayuda mucho a mejorar Lunimbo en aparatos como el tuyo, también si te va bien. Son dos pulsaciones y lo ves todo antes de enviarlo.</string>
     <string name="report_ask_yes">Ver el informe</string>
-    <string name="report_bad_title">Esta partida ha tenido tirones</string>
-    <string name="report_bad_message">Lunimbo es un proyecto gratuito y sin ánimo de lucro, y mejora con la ayuda de quienes lo usan. Tu informe nos enseña qué ha fallado en tu aparato para poder arreglarlo, a ti y a los demás.\n\nTú decides: verás todo lo que se envía antes de enviarlo.</string>
-    <string name="report_bad_yes">Ver y enviar</string>
     <string name="report_ask_never">No volver a preguntar</string>
 </resources>

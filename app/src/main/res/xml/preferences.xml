@@ -1058,6 +1058,12 @@
             app:iconSpaceReserved="false" />
 
         <Preference
+            android:key="pref_last_session"
+            android:summary="@string/summary_last_session"
+            android:title="@string/title_last_session"
+            app:iconSpaceReserved="false" />
+
+        <Preference
             android:key="pref_device_report"
             android:summary="@string/summary_device_report"
             android:title="@string/title_device_report"

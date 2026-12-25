@@ -243,7 +243,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 **Lunimbo is free and non-profit, and it gets better with help from the people who use it.** A report shows what went wrong on your device so it can be fixed, for you and for everyone else. You decide what is sent.
 
-**Something wrong?** *Settings → Your sessions → Send a report* (or the speech-bubble button on the main screen). Two presses, no account: you see the whole text before sending it, and you get a code.
+**Something wrong?** *Settings → Your sessions → Send a report* (or the speech-bubble button on the main screen, which first tells you how your last session went). A few presses, no account: you see the whole text before sending it, and you get a code.
 
 **Want to say how it runs or ask something?** Use [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device) (needs a GitHub account).
 
