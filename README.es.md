@@ -58,7 +58,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y muestra en una ventana los ajustes que pone (resolución, códec, bitrate, ritmo de fotogramas). Lo que cambies a mano se respeta.
 - **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
-- **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). No todos los aparatos pueden.
+- **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). En otros aparatos sube: en una TCL G10, de ~51 a ~246 ms. Si es tu caso, quédate en 60.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
 
@@ -116,7 +116,8 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
-- **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal tanto a 1080p120 como a 1440p120: el retardo sube a 230-300 ms y se pierden fotogramas. Ahí va bien 1440p a 60 en *Equilibrado*.
+- **No vale para todos los aparatos.** En una TCL G10 (chip Realtek, panel 4K a 60 Hz) va mal: a 1080p120 el retardo sube a ~246 ms y se pierden fotogramas, porque el decodificador no da abasto; a 1440p120 pasa lo mismo. Ahí va bien HEVC 1440p a 60 en *Equilibrado*: ~51 ms.
+- **Cómo saber si en el tuyo va mal:** si al pedir 120 fps ves tirones, notas los mandos más lentos o sale *Conexión lenta al PC* aunque la red vaya bien, vuelve a 60.
 - **Cambia los fps con el juego y la sesión cerrados.** Con una partida abierta, Lunimbo mantiene los fps con los que empezó.
 
 Medido en casa del desarrollador, en un solo aparato de cada: un Fire TV 4K Max con HEVC y *Avatar: Frontiers of Pandora* a 1080p en Ultra (RTX 5070, Ryzen 7 5700X, 32 GB a 3600):
@@ -141,7 +142,7 @@ En la Honor Pad X9a, Honor decide con una lista propia qué apps pueden pasar de
 
 - **Solo para tablets Honor que se quedan en 60 Hz.** Está probada en una sola, la Honor Pad X9a. Para comprobarlo: *Ajustes → Recomendar ajustes → Medir este aparato*.
 - **Se instala aparte** y copia los PCs y ajustes de tu Lunimbo la primera vez. Se actualiza por su cuenta y se quita como cualquier app.
-- **Es experimental:** no se puede instalar si ya tienes la app de ejemplo (*API Demos*), Android puede avisar o bloquearla, y dejará de llegar a 120 Hz si Honor cambia su lista.
+- **Es experimental:** no se puede instalar si ya tienes la app de ejemplo (*API Demos*), Android puede avisar o bloquearla (Google Play Protect puede pedirte analizarla), y dejará de llegar a 120 Hz si Honor cambia su lista.
 
 [↑ Índice](#índice)
 
@@ -200,7 +201,14 @@ Sacados de las [estadísticas anónimas](https://github.com/elestopa/moonlight-a
 
 ## Novedades
 
-Todo esto está en la [última versión estable](https://github.com/elestopa/moonlight-android/releases/latest).
+**En Pruebas** (solo con *Ajustes → Canal de actualizaciones → Pruebas*; puede fallar)
+- Si el aparato no puede con los fps elegidos, te lo dice en vez de culpar a la red, y te ofrece volver a 60 con un toque.
+- Al salir de una partida te avisa si la red llegaba a golpes o si un móvil juega en 4K sin necesidad. Un aviso al día como mucho.
+- Si una partida ha tenido tirones, te ofrece enviar un informe. Nunca se envía solo.
+- Los Hz de la pantalla se miden durante la partida: las estadísticas ya no dicen 120 fps en una pantalla a 60 Hz.
+- Menos imágenes congeladas tras un fallo de red y menos cierres al salir pronto.
+
+Todo lo demás está en la [última versión estable](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Lo último**
 - Informes en dos pulsaciones desde la pantalla principal, sin cuenta y viendo el texto antes de enviarlo.
@@ -241,8 +249,8 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 Qué se envía en cada caso:
 
-- **Estadísticas** (voluntarias y desmarcadas por defecto): modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactivan en *Ajustes → Tus partidas*. El [resumen es público](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y el código del receptor está en [`stats-server/`](stats-server/README.md).
-- **Informes** (solo si pulsas *Enviar*): modelo, ajustes, medidas de tus últimas partidas, el código corto del envío y, si algo falla, los errores de la app. Lunimbo quita IPs, nombres y direcciones de tus PC, correos y claves. No son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Lunimbo, y se borran a los 90 días.
+- **Estadísticas** (voluntarias y desmarcadas por defecto): modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, duración y, en la versión de Pruebas, número de parones; si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactivan en *Ajustes → Tus partidas*. El [resumen es público](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y el código del receptor está en [`stats-server/`](stats-server/README.md).
+- **Informes** (solo si pulsas *Enviar*): modelo, ajustes, medidas de tus últimas partidas (en la versión de Pruebas, también a qué hora fueron los parones de la última), el código corto del envío y, si algo falla, los errores de la app. Lunimbo quita IPs, nombres y direcciones de tus PC, correos y claves. No son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Lunimbo, y se borran a los 90 días.
 
 [↑ Índice](#índice)
 
