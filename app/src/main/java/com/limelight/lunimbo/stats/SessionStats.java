@@ -673,7 +673,8 @@ public final class SessionStats {
 
     /** Back from a stream: at most one message (result of the first try,
      * what held the stream back, a better setting, or an offer to send a report), and one a day besides
-     * the first try, however many streams there are. */
+     * the first try, however many streams there are. A clear fault doesn't wait for that day to pass, but
+     * each one is told once a day at most. */
     public static void maybeShowAdvice(final Activity activity) {
         if (activity == null || activity.isFinishing()) {
             return;
@@ -694,7 +695,18 @@ public final class SessionStats {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         if (!asked && !SessionNotices.quietOver(prefs)) {
             if (ended != null) {
-                LimeLog.info("SessionDiagnosis: " + SessionDiagnosis.of(ended) + ", not shown: there was a message in the last hours");
+                SessionDiagnosis.Cause cause = SessionDiagnosis.of(ended);
+                if (!SessionDiagnosis.isClearFault(cause)) {
+                    LimeLog.info("SessionDiagnosis: " + cause + ", not shown: there was a message in the last hours");
+                } else {
+                    try {
+                        if (SessionDiagnosisDialog.maybeShowFault(activity, ended)) {
+                            SessionNotices.markShown(prefs);
+                        }
+                    } catch (Throwable t) {
+                        LimeLog.warning("SessionStats: " + t);
+                    }
+                }
             }
             // Forget it instead of bringing it up tomorrow, when it's no longer about what was just played
             prefs.edit().putBoolean(PENDING_PREF, false).apply();

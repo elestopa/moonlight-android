@@ -42,6 +42,37 @@ public class FrameFlowTest {
     }
 
     @Test
+    public void aStillDesktopWithBigFramesIsNotASlowPc() {
+        // Realtek TCL, 51 Mbps at 60 fps: 106,250 bytes per frame
+        FrameFlow tcl = new FrameFlow(51000, 60);
+        for (int i = 0; i < 161; i++) seconds(tcl, 11, 30000);
+        assertEquals(-1, tcl.summary().sentFps);
+        // A game that really falls to 10 fps fills its frames
+        for (int i = 0; i < 20; i++) seconds(tcl, 10, 90000);
+        assertEquals(10, tcl.summary().sentFps);
+    }
+
+    @Test
+    public void aSimpleAnimationAtFullRateIsMovement() {
+        FrameFlow tcl = new FrameFlow(51000, 60);
+        for (int i = 0; i < 20; i++) seconds(tcl, 60, 3000);
+        assertEquals(20, tcl.summary().movingSec);
+        assertEquals(60, tcl.summary().sentFps);
+        // At half the rate it may be a still picture
+        for (int i = 0; i < 20; i++) seconds(tcl, 30, 3000);
+        assertEquals(20, tcl.summary().movingSec);
+    }
+
+    private void seconds(FrameFlow f, int frames, int bytes) {
+        for (int i = 0; i < frames; i++) {
+            now += 1000 / frames;
+            f.onFrame(0, now);
+            f.onData(bytes);
+        }
+        f.onWindow(1f, frames);
+    }
+
+    @Test
     public void lastSecondsAreKeptApart() {
         for (int i = 0; i < 12; i++) second(118, 30000, 0);
         assertEquals(118, flow.summary().recentSentFps);

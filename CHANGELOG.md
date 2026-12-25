@@ -27,6 +27,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **When you leave, Lunimbo tells you what failed:** the network, the PC, this device or the screen, and what you can do. About 20 seconds with the picture moving are enough. If a setting fixes it, one press changes it.
 - **Whenever you want:** the speech-bubble button on the main screen shows how the last session went, and you can send the report from there. It is also in *Settings → Your sessions*.
 - **Without blaming the wrong thing:** if the numbers aren't enough, it says it isn't clear. And a few cuts in a long session no longer count as a network failure.
+- **No nagging:** a clear fault of the network, the device or the screen is told even if you already saw another notice that day, but each one once a day at most. The rest keep the limit of one notice a day.
 - **If the PC sends few fps** and it looks fine to you, press *It's fine like this* and it won't tell you again at that frame rate.
 - **If the network loses frames in several sessions,** it offers a lower bitrate. It doesn't if you already tried one that low and it lost just as many.
 

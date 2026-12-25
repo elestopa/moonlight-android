@@ -27,6 +27,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Al salir, Lunimbo te dice qué falló:** la red, el PC, este aparato o la pantalla, y qué puedes hacer. Basta con unos 20 segundos de imagen en movimiento. Si se arregla con un ajuste, lo cambia con un toque.
 - **Cuando quieras:** el botón del bocadillo de la pantalla principal enseña cómo fue la última partida, y desde ahí puedes enviar el informe. También está en *Ajustes → Tus partidas*.
 - **Sin culpar a lo que no es:** si los datos no bastan, dice que no está claro. Y unos pocos cortes en una partida larga ya no cuentan como fallo de la red.
+- **Sin insistir:** un fallo claro de la red, el aparato o la pantalla sale aunque ese día ya hayas visto otro aviso, pero cada uno como mucho una vez al día. Los demás siguen con el límite de un aviso al día.
 - **Si el PC envía pocos fps** y tú lo ves bien, pulsa *Así está bien* y no vuelve a avisar con esos fps.
 - **Si la red pierde fotogramas en varias partidas,** te propone un bitrate más bajo. No lo hace si ya probaste uno así de bajo y se perdían igual.
 

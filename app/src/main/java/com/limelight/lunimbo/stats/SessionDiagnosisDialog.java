@@ -52,7 +52,7 @@ public final class SessionDiagnosisDialog {
     /** The answer to the first try: always something, good or bad. */
     static void showFirstTry(Activity activity, SessionStats.Session s, Cause cause, OnClosed onClosed) {
         Fix fix = fix(activity, s, cause);
-        snooze(activity, s, topic(s, cause, fix));
+        snooze(activity, s, cause, topic(s, cause, fix));
         show(activity, s, cause, fix, false, onClosed, null);
     }
 
@@ -69,6 +69,10 @@ public final class SessionDiagnosisDialog {
             // The frame pacing was already changed
             return false;
         }
+        if (!SessionVerdict.quietOver(SessionStats.readSnooze(prefs, dayKey(cause)), System.currentTimeMillis())) {
+            LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told today");
+            return false;
+        }
         String topic = topic(s, cause, fix);
         if (!SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, topic))) {
             LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told recently");
@@ -78,7 +82,7 @@ public final class SessionDiagnosisDialog {
         if (cause == Cause.UNCLEAR && !DeviceReport.takeTurnAfterBadSession(activity)) {
             return false;
         }
-        snooze(activity, s, topic);
+        snooze(activity, s, cause, topic);
         show(activity, s, cause, fix, false, null, null);
         return true;
     }
@@ -117,8 +121,14 @@ public final class SessionDiagnosisDialog {
     }
 
     /** Counts as answered from now on, also if it is closed with Back. */
-    private static void snooze(Context context, SessionStats.Session s, String topic) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit().putLong(topic, s.when).apply();
+    private static void snooze(Context context, SessionStats.Session s, Cause cause, String topic) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit().putLong(topic, s.when)
+                .putLong(dayKey(cause), System.currentTimeMillis()).apply();
+    }
+
+    /** When a cause was last told, whatever was offered with it. */
+    private static String dayKey(Cause cause) {
+        return SessionStats.SNOOZE_PREF_PREFIX + "day:" + cause;
     }
 
     // ---- What to change ----

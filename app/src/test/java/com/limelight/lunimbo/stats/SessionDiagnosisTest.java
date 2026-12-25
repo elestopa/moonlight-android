@@ -158,6 +158,29 @@ public class SessionDiagnosisTest {
     }
 
     @Test
+    public void aNormalTvIsNotSlow() {
+        SessionStats.Session s = good(60);
+        s.latencyMs = 78;
+        assertEquals(Cause.GOOD, SessionDiagnosis.of(s));
+        s.latencyMs = 105;
+        assertEquals(Cause.SLOW, SessionDiagnosis.of(s));
+    }
+
+    @Test
+    public void onlyClearFaultsSkipTheDailyLimit() {
+        for (Cause c : Cause.values()) {
+            if (SessionDiagnosis.isClearFault(c)) {
+                assertTrue(SessionDiagnosis.isFault(c));
+            }
+        }
+        assertTrue(SessionDiagnosis.isClearFault(Cause.OVERLOADED));
+        assertTrue(SessionDiagnosis.isClearFault(Cause.NETWORK));
+        // Often on purpose, or nobody knows why
+        assertFalse(SessionDiagnosis.isClearFault(Cause.PC));
+        assertFalse(SessionDiagnosis.isClearFault(Cause.UNCLEAR));
+    }
+
+    @Test
     public void staysQuietWhenThereIsNothingToFix() {
         for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
             assertFalse(SessionDiagnosis.isFault(c));

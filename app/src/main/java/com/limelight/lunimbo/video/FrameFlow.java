@@ -18,7 +18,7 @@ import java.util.Locale;
  * What the PC sends comes from the frame numbers, so frames lost on the way still count as sent.
  * With a still picture the PC repeats few, almost empty frames on purpose (Apollo and Sunshine:
  * half the requested fps by default, so ~60 at 120 may be just a menu). That's why the per-second
- * numbers only use seconds whose frames are big enough to be a moving picture.
+ * numbers only use seconds with a moving picture, told by the size of the frames and how many come.
  *
  * No Android calls, so it can be unit tested. onFrame() runs for every frame on the video thread
  * and only adds a few numbers; the lock is only taken once a second and on a pause.
@@ -33,6 +33,17 @@ public final class FrameFlow {
      * seconds at 21 fps, the host's minimum for a still picture, still counted as moving.
      */
     static final float MOVING_SIZE_RATIO = 0.2f;
+    /**
+     * From this share of the requested fps, small frames count too: hosts only send that many when the
+     * picture changes. A simple animation at 60 of 60 fps didn't reach the size above in 166 s.
+     */
+    static final float FULL_RATE = 0.9f;
+    /**
+     * Below this share it is what hosts send for a still picture, so the frames have to be clearly big: a
+     * desktop at 11 of 60 fps, at 51 Mbps, passed the size above and looked like a PC that can't keep up.
+     */
+    static final float STILL_RATE = 0.25f;
+    static final float MOVING_SIZE_RATIO_AT_STILL_RATE = 0.5f;
     /** Moving seconds that tell how the session ended up. */
     private static final int RECENT_SECONDS = 30;
     /** A gap this long between two frames is a visible stop. Hosts repeat a still picture more often. */
@@ -42,7 +53,9 @@ public final class FrameFlow {
     /** The longest ones are kept with their time, to compare them with what the PC was doing. */
     static final int PAUSES_KEPT = 8;
 
-    private final float movingBytesPerFrame;
+    private final float fps;
+    /** Bytes of each frame if the whole bitrate went to all the fps. */
+    private final float bytesPerFrame;
 
     // Video thread only
     private int winReceived, winSent;
@@ -63,7 +76,18 @@ public final class FrameFlow {
     private final List<Pause> longestPauses = new ArrayList<>();
 
     public FrameFlow(int bitrateKbps, float fps) {
-        movingBytesPerFrame = fps > 0 ? bitrateKbps * 1000f / 8f / fps * MOVING_SIZE_RATIO : Float.MAX_VALUE;
+        this.fps = fps;
+        bytesPerFrame = fps > 0 ? bitrateKbps * 1000f / 8f / fps : Float.MAX_VALUE;
+    }
+
+    /** Whether the picture moved in the second that ends. */
+    private boolean moving(float secs) {
+        float rate = winSent / secs;
+        if (fps > 0 && rate >= fps * FULL_RATE) {
+            return true;
+        }
+        return winBytes >= bytesPerFrame * winReceived *
+                (rate < fps * STILL_RATE ? MOVING_SIZE_RATIO_AT_STILL_RATE : MOVING_SIZE_RATIO);
     }
 
     /** A new frame number. lost: frame numbers skipped since the previous one. */
@@ -128,7 +152,7 @@ public final class FrameFlow {
             totalSec += secs;
         }
         // Longer windows hold a pause, which is counted on its own
-        if (secs > 0 && secs <= 2f && winReceived > 0 && winBytes >= movingBytesPerFrame * winReceived) {
+        if (secs > 0 && secs <= 2f && winReceived > 0 && moving(secs)) {
             synchronized (this) {
                 sentHist[bin(winSent / secs)]++;
                 recentSent[movingWindows++ % RECENT_SECONDS] = bin(winSent / secs);
