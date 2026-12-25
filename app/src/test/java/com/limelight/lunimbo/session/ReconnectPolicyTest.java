@@ -3,6 +3,8 @@ package com.limelight.lunimbo.session;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.limelight.nvstream.jni.MoonBridge;
+
 import org.junit.Test;
 
 public class ReconnectPolicyTest {
@@ -40,5 +42,19 @@ public class ReconnectPolicyTest {
         assertTrue(ReconnectPolicy.keepWaitingForNetwork(1000, 1000 + 89_000));
         assertFalse(ReconnectPolicy.keepWaitingForNetwork(1000, 1000 + 90_000));
         assertFalse(ReconnectPolicy.keepWaitingForNetwork(-1, 5_000));
+    }
+
+    @Test
+    public void aStreamEndedByTheHostIsNotReconnected() {
+        int noTest = MoonBridge.ML_TEST_RESULT_INCONCLUSIVE;
+        assertFalse(ReconnectPolicy.canHelp(MoonBridge.ML_ERROR_GRACEFUL_TERMINATION, noTest));
+        assertFalse(ReconnectPolicy.canHelp(MoonBridge.ML_ERROR_PROTECTED_CONTENT, noTest));
+        assertTrue(ReconnectPolicy.canHelp(TIMEOUT, noTest));
+        assertTrue(ReconnectPolicy.canHelp(TIMEOUT, 0));
+    }
+
+    @Test
+    public void blockedPortsAreNotRetried() {
+        assertFalse(ReconnectPolicy.canHelp(TIMEOUT, 1));
     }
 }
