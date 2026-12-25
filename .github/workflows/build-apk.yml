@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       canal:
-        description: 'Publicar: "no" solo compila; "pruebas" llega solo a quien lo elige en Ajustes > Canal de actualizaciones; "estable" llega a todos y solo se puede en moonlight-noir; "lunimbo-120" compila la edición experimental para Honor y solo la publica desde moonlight-noir'
+        description: 'Publicar: "no" solo compila; "pruebas" llega solo a quien lo elige en Ajustes > Canal de actualizaciones; "estable" llega a todos y solo se puede en moonlight-noir; "lunimbo-120" compila la edición experimental para Honor y solo la publica desde moonlight-noir, o desde otra rama si marcas publicar_120'
         type: choice
         options: ['no', pruebas, estable, lunimbo-120]
         default: 'no'
@@ -17,6 +17,10 @@ on:
         description: 'Novedades en español para el aviso (separa con ";"). Vacío: se sacan de CHANGELOG.es.md o de los commits'
         type: string
         required: false
+      publicar_120:
+        description: 'Con canal lunimbo-120: publicarla también desde una rama. Les llega a todos los que tienen Lunimbo 120'
+        type: boolean
+        default: false
 
 concurrency:
   # Lunimbo 120 has its own group, so it never cancels a build of the normal app (or the reverse)
@@ -105,7 +109,7 @@ jobs:
       # so the normal app's updater and the cleanup below ignore it. The APK goes up before the
       # notes: Lunimbo 120 reads its build number from them.
       - name: Publicar Lunimbo 120
-        if: env.DIANA_KEYSTORE != '' && inputs.canal == 'lunimbo-120' && github.ref == 'refs/heads/moonlight-noir'
+        if: env.DIANA_KEYSTORE != '' && inputs.canal == 'lunimbo-120' && (github.ref == 'refs/heads/moonlight-noir' || inputs.publicar_120)
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ github.run_number }}

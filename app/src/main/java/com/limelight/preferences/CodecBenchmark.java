@@ -12,6 +12,7 @@ import android.view.Surface;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.lunimbo.video.DecoderLoad;
 
 import java.io.DataInputStream;
 import java.io.EOFException;
@@ -131,8 +132,21 @@ final class CodecBenchmark {
          * at first, it only falls further behind: that is why the rate counts too.
          */
         boolean holds() {
+            return decodesAll() && !tooSlow();
+        }
+
+        /** Every frame comes out in the end, with too much delay to play or not ({@link #tooSlow}). */
+        boolean decodesAll() {
             return supported && !failed && decoded > 0 && lostPercent() <= MAX_LOST_PERCENT &&
                     (decodedFps < 0 || decodedFps >= fps * MIN_DECODED_RATIO);
+        }
+
+        /**
+         * Frames pile up inside the decoder. A Realtek TCL at 1080p120 gave every frame at 120 fps,
+         * but 135 ms late (15 ms at 60 fps); playing, that was 188 ms and dropped frames.
+         */
+        boolean tooSlow() {
+            return DecoderLoad.fallingBehind(avgMs, fps, 0);
         }
 
         /** Percentage of the frames that never came out of the decoder. */

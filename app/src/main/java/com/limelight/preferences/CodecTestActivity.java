@@ -251,6 +251,8 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                 rows.append(getString(R.string.codec_test_row_failed, r.codec.label, r.size.label, r.fps));
             } else if (r.holds()) {
                 rows.append(getString(R.string.codec_test_row_ok, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
+            } else if (r.decodesAll()) {
+                rows.append(getString(R.string.codec_test_row_slow, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
             } else {
                 rows.append(getString(R.string.codec_test_row_short, r.codec.label, r.size.label, r.fps,
                         r.decodedFps > 0 ? number(r.decodedFps) : "?", number(r.lostPercent())));
