@@ -25,6 +25,8 @@
     <string name="diagnosis_pc_try_60">If you noticed stutter, try setting Lunimbo to 60 fps. Or remove the game\'s fps limit or lower its quality, to get closer to %1$d.</string>
     <string name="diagnosis_pc_game">If you noticed stutter, turn off the game\'s fps limit and V-Sync or lower its quality, to get closer to %1$d.</string>
     <string name="diagnosis_pc_at_times">At its best it reached %1$d fps. The stretches with fewer may be loading screens, menus or another window in front of the game.\n\nIf you noticed stutter while playing, try lowering the game\'s quality.</string>
+    <string name="diagnosis_ended_well_title">It ended up going well</string>
+    <string name="diagnosis_ended_well">In the closing stretch the PC was sending %1$d of %2$d fps. There were fewer before, which is usual while opening the game, loading or changing its settings.\n\nIf you noticed stutter while playing, try lowering the game\'s quality.</string>
     <string name="diagnosis_dips_title">It went well, except at times</string>
     <string name="diagnosis_dips">At times %1$d fps or fewer arrived, when about %2$d were usual.\n\nIt may be a loading screen, a menu or another window in front of the game on the PC. If it was while playing, try lowering the game\'s quality.</string>
     <string name="diagnosis_pc_fine">It\'s fine like this</string>

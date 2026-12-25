@@ -24,6 +24,8 @@ final class SessionDiagnosis {
         UNEVEN_NETWORK,
         /** Pauses without lost frames: the game, the PC or the Wi-Fi. */
         UNCLEAR,
+        /** Few frames from the PC for most of it, but enough in the closing stretch: getting the game ready. */
+        ENDED_WELL,
         /** Fine most of the time, with stretches of far fewer frames. */
         DIPS,
         /** A little below the fps requested. */
@@ -71,6 +73,10 @@ final class SessionDiagnosis {
         }
         if (often(f.pauses, f.totalSec)) {
             return Cause.UNCLEAR;
+        }
+        // After the network, the screen and this device: a good ending doesn't hide those
+        if (f.sentFps < s.fps * SessionStats.PC_FALLS_SHORT && SessionStats.endedWell(s)) {
+            return Cause.ENDED_WELL;
         }
         if (f.receivedLowFps > 0 && f.receivedLowFps < f.sentFps * DIP_RATIO) {
             return Cause.DIPS;
@@ -127,6 +133,7 @@ final class SessionDiagnosis {
     static boolean isFault(Cause cause) {
         switch (cause) {
             case TOO_SHORT:
+            case ENDED_WELL:
             case DIPS:
             case ALMOST:
             case SLOW:

@@ -182,6 +182,7 @@ public final class SessionDiagnosisDialog {
             case DEVICE: return c.getString(R.string.diagnosis_device_title);
             case UNEVEN_NETWORK: return c.getString(R.string.diagnosis_uneven_title);
             case UNCLEAR: return c.getString(R.string.diagnosis_unclear_title);
+            case ENDED_WELL: return c.getString(R.string.diagnosis_ended_well_title);
             case DIPS: return c.getString(R.string.diagnosis_dips_title);
             case ALMOST: return c.getString(R.string.diagnosis_almost_title);
             case SLOW: return c.getString(R.string.diagnosis_slow_title);
@@ -226,6 +227,8 @@ public final class SessionDiagnosisDialog {
                         (fix != null ? " " + c.getString(R.string.diagnosis_uneven_switch) : "");
             case UNCLEAR:
                 return c.getString(R.string.diagnosis_unclear, s.flow.pauses, s.flow.longestPauseMs / 1000f);
+            case ENDED_WELL:
+                return c.getString(R.string.diagnosis_ended_well, Math.min(s.fps, s.flow.endingFps()), s.fps);
             case DIPS:
                 return c.getString(R.string.diagnosis_dips, s.flow.receivedLowFps, s.flow.sentFps);
             case ALMOST:

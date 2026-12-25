@@ -157,6 +157,45 @@ public class SessionDiagnosisTest {
         assertFalse(SessionDiagnosis.pcSendsMoreAtTimes(s));
     }
 
+    /** Opened from the desktop, loading and settings first, and then the game itself. */
+    private static SessionStats.Session preparedThenPlayed() {
+        SessionStats.Session s = good(240);
+        s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 58;
+        s.flow.receivedLowFps = 22;
+        s.flow.sentHighFps = s.flow.recentSentFps = 94;
+        return s;
+    }
+
+    @Test
+    public void gettingTheGameReadyIsNotAPcThatFallsShort() {
+        SessionStats.Session s = preparedThenPlayed();
+        assertEquals(Cause.ENDED_WELL, SessionDiagnosis.of(s));
+        assertFalse(SessionDiagnosis.isFault(Cause.ENDED_WELL));
+        // Still too few at the end
+        s.flow.recentSentFps = 80;
+        assertEquals(Cause.PC, SessionDiagnosis.of(s));
+        // Half an hour, of which only the last 30 seconds are known to be good: a menu while leaving
+        s = preparedThenPlayed();
+        s.durationSec = s.flow.totalSec = s.flow.movingSec = 1800;
+        assertEquals(Cause.PC, SessionDiagnosis.of(s));
+    }
+
+    @Test
+    public void aGoodEndingDoesNotHideOtherFaults() {
+        SessionStats.Session s = preparedThenPlayed();
+        s.lostPercent = 6;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        s = preparedThenPlayed();
+        s.flow.pauses = s.flow.pausesWithLoss = 9;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        s = preparedThenPlayed();
+        s.flow.shownFps = 35;
+        assertEquals(Cause.DEVICE, SessionDiagnosis.of(s));
+        s = preparedThenPlayed();
+        s.flow.pauses = 9;
+        assertEquals(Cause.UNCLEAR, SessionDiagnosis.of(s));
+    }
+
     @Test
     public void aMedianOf60DoesNotHideAGameThatGoesHigher() {
         // Loading and slow stretches first, then the game at about 85 with 120 requested
@@ -164,7 +203,7 @@ public class SessionDiagnosisTest {
         s.panelLines = 1220;
         s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 60;
         s.flow.sentHighFps = 86;
-        s.flow.recentSentFps = 85;
+        s.flow.recentSentFps = 58; // ended in a menu
         assertEquals(Cause.PC, SessionDiagnosis.of(s));
         assertTrue(SessionDiagnosis.pcSendsMoreAtTimes(s));
         assertFalse(SessionVerdict.worthTrying60(s));

@@ -585,7 +585,8 @@ public final class SessionStats {
      * stutter at 120 fps: ~57 and ~85 arrived and the phone showed them all. Frames lost on the
      * way count as sent and seconds with a still picture don't count ({@link FrameFlow}). In a
      * short session its last 30 seconds must fall short too: a slow start followed by a game that
-     * keeps up says nothing, and a fast menu before a slow game doesn't hide it. A game capped on purpose looks the same, so the notice says so.
+     * keeps up says nothing, and a fast menu before a slow game doesn't hide it. A long one counts as
+     * fine if its closing stretch did ({@link #endedWell}). A game capped on purpose looks the same, so the notice says so.
      * Pure logic, unit tested.
      */
     static boolean pcFallsShort(Session s) {
@@ -594,9 +595,17 @@ public final class SessionStats {
             return false;
         }
         if (f.movingSec >= PC_FPS_LONG_SEC) {
-            return f.sentFps < s.fps * PC_FALLS_SHORT;
+            return f.sentFps < s.fps * PC_FALLS_SHORT && !endedWell(s);
         }
         return f.sentFps < s.fps * PC_FALLS_SHORT_BRIEF && f.recentSentFps < s.fps * PC_FALLS_SHORT_BRIEF;
+    }
+
+    /**
+     * The PC sent enough in the closing stretch. Opening the game from the desktop, loading and raising its
+     * fps limit can take longer than playing: a session with a median of 60 ended at a steady 91 of 120.
+     */
+    static boolean endedWell(Session s) {
+        return s.flow.endingFps() >= s.fps * PC_FALLS_SHORT;
     }
 
     /** q-quantile of a histogram with 1 fps bins; -1 with fewer than 30 samples. */

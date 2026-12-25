@@ -82,6 +82,24 @@ public class FrameFlowTest {
     }
 
     @Test
+    public void theClosingStretchGrowsWithTheSession() {
+        // Four minutes: the last 30 seconds are enough
+        for (int i = 0; i < 200; i++) second(58, 30000, 0);
+        for (int i = 0; i < 40; i++) second(94, 30000, 0);
+        assertEquals(58, flow.summary().sentFps);
+        assertEquals(94, flow.summary().endingFps());
+        // Half an hour at 58: a fast menu of 40 seconds while leaving isn't the game...
+        for (int i = 0; i < 1600; i++) second(58, 30000, 0);
+        for (int i = 0; i < 40; i++) second(118, 30000, 0);
+        assertEquals(118, flow.summary().recentSentFps);
+        assertEquals(58, flow.summary().endingFps());
+        // ...three more minutes of it are
+        for (int i = 0; i < 180; i++) second(118, 30000, 0);
+        assertEquals(118, flow.summary().endingFps());
+        assertEquals(58, flow.summary().sentFps);
+    }
+
+    @Test
     public void lostFramesCountAsSent() {
         for (int i = 0; i < 40; i++) second(60, 30000, 1);
         FrameFlow.Summary s = flow.summary();
