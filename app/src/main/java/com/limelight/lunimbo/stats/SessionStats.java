@@ -20,7 +20,7 @@ import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.video.FrameFlow;
-import com.limelight.preferences.DeviceSetup;
+import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;

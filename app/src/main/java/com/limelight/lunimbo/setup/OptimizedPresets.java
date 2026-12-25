@@ -1,4 +1,4 @@
-package com.limelight.preferences;
+package com.limelight.lunimbo.setup;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,14 +15,14 @@ import java.util.List;
  * - Fire TV at 120 fps (HIGH_FPS): not measured yet. Only offered when the TV reports a 1080p mode
  *   at 120 Hz and the decoder says it handles HEVC 1080p120; never the default.
  */
-final class OptimizedPresets {
+public final class OptimizedPresets {
     enum Kind { RECOMMENDED, LESS_DELAY, SMOOTHER, SHARPER, HIGH_FPS, WEAK_NETWORK }
 
     static final String PACING_BALANCED = "balanced";
-    static final String PACING_LATENCY = "latency";
+    public static final String PACING_LATENCY = "latency";
     static final String H264 = "neverh265";
-    static final String HEVC = "forceh265";
-    static final String RES_1080P = "1920x1080";
+    public static final String HEVC = "forceh265";
+    public static final String RES_1080P = "1920x1080";
     static final String RES_4K = "3840x2160";
 
     /** What the device can do and what Diana already recommends for it. */

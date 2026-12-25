@@ -1,4 +1,4 @@
-package com.limelight.preferences;
+package com.limelight.lunimbo.setup;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -20,8 +20,9 @@ import com.limelight.lunimbo.stats.SessionStats;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
-import com.limelight.utils.DeviceClass;
 import com.limelight.lunimbo.stats.DeviceReport;
+import com.limelight.preferences.CodecTestActivity;
+import com.limelight.preferences.PreferenceConfiguration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -310,7 +311,7 @@ public final class DeviceSetup {
                 (DeviceClass.isLowEnd(context) ? "\n" + context.getString(R.string.device_setup_low_end) : "");
     }
 
-    static String resolutionLabel(String res) {
+    public static String resolutionLabel(String res) {
         switch (res) {
             case "1280x720": return "720p";
             case "1920x1080": return "1080p";

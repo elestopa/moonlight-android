@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.setup;
 
 import android.content.Context;
 import android.content.Intent;

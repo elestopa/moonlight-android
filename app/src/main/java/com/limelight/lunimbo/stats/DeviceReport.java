@@ -29,7 +29,7 @@ import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
-import com.limelight.utils.DeviceClass;
+import com.limelight.lunimbo.setup.DeviceClass;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.PerformanceDataTracker;
 

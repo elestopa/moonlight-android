@@ -153,7 +153,7 @@ public final class PackageMigration {
      * File a settings group must be written to in this app: the main settings file is named after
      * the package, so one that comes from Diana (or from a debug build) goes to our own.
      */
-    static String ownPrefsName(Context context, String name) {
+    public static String ownPrefsName(Context context, String name) {
         return (name.startsWith("com.limelight") || name.startsWith(PACKAGE_120)) && name.endsWith("_preferences") ?
                 defaultPrefsName(context.getPackageName()) : name;
     }

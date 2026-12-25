@@ -21,6 +21,7 @@ import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.PcView;
 import com.limelight.R;
+import com.limelight.lunimbo.setup.DeviceClass;
 
 /**
  * Phones only: once a day, Android runs this job to look for a new Diana build and, if there is

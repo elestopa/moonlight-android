@@ -446,7 +446,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         UiHelper.showDecoderCrashDialog(this);
 
         // First start: one screen with what was detected and the settings chosen for it
-        com.limelight.preferences.DeviceSetup.maybeShowFirstRun(this);
+        com.limelight.lunimbo.setup.DeviceSetup.maybeShowFirstRun(this);
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
         com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
 

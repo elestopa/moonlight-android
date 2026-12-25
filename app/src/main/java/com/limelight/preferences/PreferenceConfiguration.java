@@ -43,9 +43,9 @@ public class PreferenceConfiguration {
     private static final String LEGACY_STRETCH_PREF_STRING = "checkbox_stretch_video";
     private static final String LEGACY_ENFORCE_REFRESH_RATE_STRING = "checkbox_enforce_refresh_rate";
 
-    static final String RESOLUTION_PREF_STRING = "list_resolution";
+    public static final String RESOLUTION_PREF_STRING = "list_resolution";
     public static final String FPS_PREF_STRING = "list_fps";
-    static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
+    public static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
@@ -55,7 +55,7 @@ public class PreferenceConfiguration {
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
     // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (smoothest on Realtek TV
     // decoders, off elsewhere), fast (intermediate: less delay), on (smoothest), off
-    static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
+    public static final String VSYNC_PRESENT_PREF_STRING = "vsync_present";
     public static final String VSYNC_PRESENT_AUTO = "auto";
     public static final String VSYNC_PRESENT_ON = "on";
     public static final String VSYNC_PRESENT_FAST = "fast";
@@ -76,13 +76,13 @@ public class PreferenceConfiguration {
     private static final String MULTI_CONTROLLER_PREF_STRING = "checkbox_multi_controller";
     static final String AUDIO_CONFIG_PREF_STRING = "list_audio_config";
     private static final String USB_DRIVER_PREF_SRING = "checkbox_usb_driver";
-    static final String VIDEO_FORMAT_PREF_STRING = "video_format";
+    public static final String VIDEO_FORMAT_PREF_STRING = "video_format";
     private static final String ONSCREEN_CONTROLLER_PREF_STRING = "checkbox_show_onscreen_controls";
     private static final String CHECKBOX_HIDE_OSC_WHEN_HAS_GAMEPAD = "checkbox_hide_osc_when_has_gamepad";
     private static final String ONLY_L3_R3_PREF_STRING = "checkbox_only_show_L3R3";
     private static final String SHOW_GUIDE_BUTTON_PREF_STRING = "checkbox_show_guide_button";
     private static final String LEGACY_DISABLE_FRAME_DROP_PREF_STRING = "checkbox_disable_frame_drop";
-    static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
+    public static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
     private static final String CHECKBOX_ENABLE_ASYNC_DECODER = "checkbox_enable_async_decoder";
 
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
@@ -157,7 +157,7 @@ public class PreferenceConfiguration {
 
     private static final String CHECKBOX_ENABLE_COMMIT_TEXT = "checkbox_enable_commit_text";
 
-    static final String DEFAULT_RESOLUTION = "1280x720";
+    public static final String DEFAULT_RESOLUTION = "1280x720";
     public static final String DEFAULT_FPS = "60";
     private static final boolean DEFAULT_ENABLE_ULTRA_LOW_LATENCY = false;
     private static final boolean DEFAULT_ENFORCE_DISPLAY_MODE = false;
@@ -174,7 +174,7 @@ public class PreferenceConfiguration {
     public static final String DEFAULT_LANGUAGE = "default";
     private static final boolean DEFAULT_MULTI_CONTROLLER = true;
     private static final boolean DEFAULT_USB_DRIVER = true;
-    static final String DEFAULT_VIDEO_FORMAT = "auto";
+    public static final String DEFAULT_VIDEO_FORMAT = "auto";
 
     private static final boolean DEFAULT_ONSCREEN_CONTROLLER = false;
     private static final boolean DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD = true;
@@ -205,7 +205,7 @@ public class PreferenceConfiguration {
     // Balanced: measured best on MediaTek Dimensity (117 fps, 1-2% stutter vs 106-110 fps,
     // 7-13% stutter with "latency"). It is also what the app always used before, because the
     // setting was overwritten with Balanced unless LFR was on.
-    static final String DEFAULT_FRAME_PACING = "balanced";
+    public static final String DEFAULT_FRAME_PACING = "balanced";
     // One-time migration flag: the "frame_pacing" value saved before it had any effect
     private static final String FRAME_PACING_MIGRATED_PREF_STRING = "frame_pacing_effective_v1";
     private static final boolean DEFAULT_ABSOLUTE_MOUSE_MODE = false;
@@ -618,12 +618,12 @@ public class PreferenceConfiguration {
     // The user can still pick a higher value by hand.
     public static int capDefaultBitrateForDevice(Context context, int bitrate) {
         try {
-            if (context != null && com.limelight.utils.DeviceClass.isFireTv(context)) {
+            if (context != null && com.limelight.lunimbo.setup.DeviceClass.isFireTv(context)) {
                 return Math.min(bitrate,
-                        com.limelight.utils.DeviceClass.getFireTvTier(context) == com.limelight.utils.DeviceClass.FireTvTier.LOW ? 15000 : 35000);
+                        com.limelight.lunimbo.setup.DeviceClass.getFireTvTier(context) == com.limelight.lunimbo.setup.DeviceClass.FireTvTier.LOW ? 15000 : 35000);
             }
             // Realtek TV decoders declare 40 Mbps at most; 30 is what was measured (1440p60 HEVC)
-            if (context != null && com.limelight.utils.DeviceClass.isTv(context) && isRealtekSoc()) {
+            if (context != null && com.limelight.lunimbo.setup.DeviceClass.isTv(context) && isRealtekSoc()) {
                 return Math.min(bitrate, 30000);
             }
         } catch (Throwable ignored) {}
@@ -705,7 +705,7 @@ public class PreferenceConfiguration {
      * True on MediaTek SoCs (Dimensity phones, Fire TV Stick 4K / 4K Max, MediaTek TVs).
      */
     public static boolean isMediaTekSoc() {
-        return com.limelight.utils.DeviceClass.isMediaTek();
+        return com.limelight.lunimbo.setup.DeviceClass.isMediaTek();
     }
 
     /**
@@ -720,7 +720,7 @@ public class PreferenceConfiguration {
      * per-session suggestions (SessionStats) catch a device where that's slower.
      */
     public static String recommendedFramePacing(Context context) {
-        if (com.limelight.utils.DeviceClass.isTv(context) && isRealtekSoc()) {
+        if (com.limelight.lunimbo.setup.DeviceClass.isTv(context) && isRealtekSoc()) {
             return DEFAULT_FRAME_PACING;
         }
         return "latency";
@@ -732,7 +732,7 @@ public class PreferenceConfiguration {
     }
 
     // For DeviceSetup (kept apart from the private constant so it doesn't collide with other changes)
-    static final String ULTRA_LOW_LATENCY_KEY = ENABLE_ULTRA_LOW_LATENCY_PREF_STRING;
+    public static final String ULTRA_LOW_LATENCY_KEY = ENABLE_ULTRA_LOW_LATENCY_PREF_STRING;
 
     // Set once the per-device defaults below have been considered, so they run a single time
     private static final String DEVICE_DEFAULTS_APPLIED_PREF_STRING = "device_defaults_applied_v2";
@@ -761,7 +761,7 @@ public class PreferenceConfiguration {
     private static final String ULL_AUTO_MIGRATED_PREF_STRING = "diana_ull_auto_migrated";
 
     public static boolean recommendUltraLowLatency(Context context) {
-        return com.limelight.utils.DeviceClass.isDimensity(context) ||
+        return com.limelight.lunimbo.setup.DeviceClass.isDimensity(context) ||
                 com.limelight.binding.video.MediaCodecHelper.ultraLowLatencyHasEffect();
     }
 
@@ -862,23 +862,23 @@ public class PreferenceConfiguration {
      *   117-118 fps with 6-7 ms decode.
      * - Other phones and tablets that aren't low-end: 1080p60.
      */
-    static String[] pickDeviceVideoDefaults(Context context) {
-        if (com.limelight.utils.DeviceClass.isTv(context)) {
+    public static String[] pickDeviceVideoDefaults(Context context) {
+        if (com.limelight.lunimbo.setup.DeviceClass.isTv(context)) {
             String codec = null;
-            if ((com.limelight.utils.DeviceClass.isFireTv(context) || isMediaTekSoc() || isRealtekSoc()) &&
-                    com.limelight.utils.DeviceClass.hasHardwareDecoder("video/hevc")) {
+            if ((com.limelight.lunimbo.setup.DeviceClass.isFireTv(context) || isMediaTekSoc() || isRealtekSoc()) &&
+                    com.limelight.lunimbo.setup.DeviceClass.hasHardwareDecoder("video/hevc")) {
                 codec = "forceh265";
             }
             // TCL with a Realtek RTD6748: HEVC smears colours at 1080p and is clean at 1440p, with the
             // same delay. Another TCL (RTD2875P) was also played at 1440p without trouble.
             if (isRealtekSoc() && codec != null &&
-                    com.limelight.utils.DeviceClass.hardwareDecoderHandles("video/hevc", 2560, 1440, 60)) {
+                    com.limelight.lunimbo.setup.DeviceClass.hardwareDecoderHandles("video/hevc", 2560, 1440, 60)) {
                 return new String[] {RES_1440P, "60", codec};
             }
             return new String[] {RES_1080P, "60", codec};
         }
 
-        if (com.limelight.utils.DeviceClass.isLowEnd(context)) {
+        if (com.limelight.lunimbo.setup.DeviceClass.isLowEnd(context)) {
             return null;
         }
 
@@ -887,14 +887,14 @@ public class PreferenceConfiguration {
             return null;
         }
 
-        if (com.limelight.utils.DeviceClass.isDimensity(context)) {
-            boolean av1 = com.limelight.utils.DeviceClass.hasHardwareDecoder("video/av01");
+        if (com.limelight.lunimbo.setup.DeviceClass.isDimensity(context)) {
+            boolean av1 = com.limelight.lunimbo.setup.DeviceClass.hasHardwareDecoder("video/av01");
             String mime = av1 ? "video/av01" : "video/hevc";
             int maxFps = Math.round(getMaxDisplayRefreshRate(context));
             int fps = 60;
             for (int candidate : new int[] {120, 90}) {
                 if (maxFps >= candidate - 2 &&
-                        com.limelight.utils.DeviceClass.hardwareDecoderHandles(mime, screen[0], screen[1], candidate)) {
+                        com.limelight.lunimbo.setup.DeviceClass.hardwareDecoderHandles(mime, screen[0], screen[1], candidate)) {
                     fps = candidate;
                     break;
                 }
@@ -909,7 +909,7 @@ public class PreferenceConfiguration {
         return null;
     }
 
-    static boolean isRealtekSoc() {
+    public static boolean isRealtekSoc() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Build.SOC_MANUFACTURER != null &&
                     Build.SOC_MANUFACTURER.toLowerCase(java.util.Locale.US).contains("realtek")) {
@@ -927,7 +927,7 @@ public class PreferenceConfiguration {
     }
 
     /** Whether the screen has a mode at least this tall (TVs often run their menus at 1080p). */
-    static boolean hasDisplayMode(Context context, int height) {
+    public static boolean hasDisplayMode(Context context, int height) {
         Display display = getDefaultDisplay(context);
         if (display == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             return false;
@@ -941,7 +941,7 @@ public class PreferenceConfiguration {
     }
 
     /** Whether the screen has a mode at least this tall at this refresh rate or more (1080p120 on a TV). */
-    static boolean hasDisplayMode(Context context, int height, float minHz) {
+    public static boolean hasDisplayMode(Context context, int height, float minHz) {
         Display display = getDefaultDisplay(context);
         if (display == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             return false;
@@ -1282,7 +1282,7 @@ private static int getFramePacingValue(Context context) {
         config.disableWarnings = prefs.getBoolean(DISABLE_TOASTS_PREF_STRING, DEFAULT_DISABLE_TOASTS);
         config.enforceDisplayMode = prefs.getBoolean(ENFORCE_DISPLAY_MODE_PREF_STRING, DEFAULT_ENFORCE_DISPLAY_MODE);
         config.useVirtualDisplay = prefs.getBoolean(USE_VIRTUAL_DISPLAY_PREF_STRING, DEFAULT_USE_VIRTUAL_DISPLAY);
-        config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY || com.limelight.utils.DeviceClass.isDimensity(context));
+        config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY || com.limelight.lunimbo.setup.DeviceClass.isDimensity(context));
         config.mtkCodec2GameMode = prefs.getBoolean(MTK_CODEC2_GAME_MODE_PREF_STRING, false);
         // "Tight Vsync" was shown in settings but never read
         config.forceTightThresholds = prefs.getBoolean(FORCE_TIGHT_THRESHOLDS_PREF_STRING, false);

@@ -13,7 +13,7 @@ import android.provider.Settings;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
-import com.limelight.utils.DeviceClass;
+import com.limelight.lunimbo.setup.DeviceClass;
 
 /**
  * Warns once per stream start, on TVs, when a built-in Miracast / screen mirroring receiver is
