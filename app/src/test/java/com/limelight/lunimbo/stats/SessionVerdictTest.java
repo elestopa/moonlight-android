@@ -115,6 +115,17 @@ public class SessionVerdictTest {
     }
 
     @Test
+    public void hevcAt1080pNeedsMoreThan60FpsOnRealtek() {
+        SessionStats.Session s = tcl(22);
+        assertTrue(SessionVerdict.hevcBelow1440(s));
+        s.resolution = "2560x1440";
+        assertFalse(SessionVerdict.hevcBelow1440(s));
+        s.resolution = "1920x1080";
+        s.codec = "H.264";
+        assertFalse(SessionVerdict.hevcBelow1440(s));
+    }
+
+    @Test
     public void aBadNetworkIsStillTheNetwork() {
         // Loss with the device keeping up, on a steady and on an uneven network
         SessionStats.Session s = tcl(25);

@@ -855,6 +855,7 @@ public final class SessionStats {
             return true;
         }
         int shown = Math.min(s.fps, s.flow.shownFps > 0 ? s.flow.shownFps : s.flow.receivedFps);
+        final Map<String, String> back = SessionNotices.backTo60(activity, s);
         final boolean backTo60 = result == FirstTry.OVERLOADED && s.fps > 60 &&
                 SessionNotices.inUse(activity, PreferenceConfiguration.FPS_PREF_STRING,
                         PreferenceConfiguration.DEFAULT_FPS, Integer.toString(s.fps));
@@ -863,7 +864,8 @@ public final class SessionStats {
             case TOO_SHORT: msg = activity.getString(R.string.first_try_short); break;
             case OVERLOADED:
                 msg = activity.getString(R.string.first_try_overloaded, s.fps, Math.round(Math.max(s.latencyMs, s.decodeMs))) +
-                        "\n\n" + activity.getString(backTo60 ? R.string.first_try_overloaded_60 : R.string.first_try_overloaded_lower);
+                        "\n\n" + activity.getString(!backTo60 ? R.string.first_try_overloaded_lower :
+                        back.size() > 1 ? R.string.first_try_overloaded_1440 : R.string.first_try_overloaded_60);
                 break;
             case NETWORK:
                 msg = activity.getString("ethernet".equals(s.network) ?
@@ -880,9 +882,9 @@ public final class SessionStats {
                 .setTitle(result == FirstTry.GOOD ? R.string.first_try_title_good : R.string.first_try_title)
                 .setMessage(msg);
         if (backTo60) {
-            b.setPositiveButton(R.string.first_try_use_60, (d, w) -> {
-                LimeLog.info("SessionStats: first try, fps " + s.fps + " -> 60");
-                CodecTestActivity.apply(activity, Collections.singletonMap(PreferenceConfiguration.FPS_PREF_STRING, "60"));
+            b.setPositiveButton(back.size() > 1 ? R.string.first_try_use_1440_60 : R.string.first_try_use_60, (d, w) -> {
+                LimeLog.info("SessionStats: first try, fps " + s.fps + " -> " + back);
+                CodecTestActivity.apply(activity, back);
             }).setNegativeButton(R.string.session_advice_later, null);
         } else {
             b.setPositiveButton(android.R.string.ok, null);
