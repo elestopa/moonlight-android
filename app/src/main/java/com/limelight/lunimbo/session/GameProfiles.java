@@ -144,6 +144,24 @@ public class GameProfiles {
         }
     }
 
+    /**
+     * Bitrate for a metered network, in kbps: the one chosen for it, or a quarter of the normal one.
+     * It is there to save data, so it never raises the one set for the game.
+     */
+    public static int meteredBitrate(int normal, int metered, String json) {
+        if (metered <= 0) {
+            return Math.max(500, normal / 4);
+        }
+        int game = 0;
+        if (json != null) {
+            try {
+                game = new JSONObject(json).optInt(K_BITRATE, 0);
+            } catch (JSONException ignored) {
+            }
+        }
+        return game > 0 ? Math.min(game, metered) : metered;
+    }
+
     /** Short text for the toast shown when a game with its own settings starts. */
     public static String describe(Context context, JSONObject o) {
         StringBuilder sb = new StringBuilder();

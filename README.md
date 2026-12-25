@@ -58,7 +58,7 @@ Then have a look at the [key settings](#key-settings).
 - **Use Apollo's virtual display.** The PC renders exactly each device's resolution and fps. Press *Quit* before switching devices and don't change resolution with a game open.
 - **Recommended settings.** On first launch Lunimbo detects the device and shows the settings it applies (resolution, codec, bitrate, frame pacing) in a window. Anything you change by hand is kept.
 - **Video frame pacing:** *Prefer lowest latency* on most devices. *Balanced* on Realtek TVs like TCL, where it works better with display sync, or if you see stutter with lowest latency.
-- **Is your TV or monitor 60 Hz? Try asking for [120 fps](#120-fps-on-60-hz-screens).** It won't look smoother, but it can cut latency a lot (on a Fire TV 4K Max, from ~60 to ~34 ms). Not every device can.
+- **Is your TV or monitor 60 Hz? Try asking for [120 fps](#120-fps-on-60-hz-screens).** It won't look smoother, but it can cut latency a lot (on a Fire TV 4K Max, from ~60 to ~34 ms). On other devices it goes up: on a TCL G10, from ~51 to ~246 ms. If that's yours, stay at 60.
 - **The on-screen stats add about 17 ms.** Use them to measure and turn them off to play. See what was [measured](#measured) on each device.
 - **Turn off Miracast / "screen mirroring" on the TV** if you don't use it: with it on you may get stutter. If it's running, Lunimbo warns you and takes you to *Force stop*.
 
@@ -78,7 +78,7 @@ If the picture freezes now and then (gaps of 100 ms or more with no frames) even
   |---|---|---|
   | Gaps over 30 ms | ~16/min | ~3/min |
   | Max ping to the router | 45 ms | 6 ms |
-  | Arrival → display | 8.3 ms | 5.1 ms |
+  | Delay measured by Lunimbo | 8.3 ms | 5.1 ms |
 
 - **A fixed 5 GHz channel** (not automatic), so the router doesn't switch channels mid-game.
 - **WMM on** (it prioritises game and video traffic).
@@ -116,7 +116,8 @@ You can ask for 120 fps even if your TV or monitor is 60 Hz. The screen still sh
 
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
 - **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
-- **It doesn't work on every device.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) it runs badly at both 1080p120 and 1440p120: latency goes up to 230-300 ms and frames are lost. 1440p at 60 in *Balanced* works well there.
+- **It doesn't work on every device.** On a TCL G10 (Realtek chip, 4K 60 Hz panel) it runs badly: at 1080p120 latency goes up to ~246 ms and frames are lost, because the decoder can't keep up; the same happens at 1440p120. HEVC 1440p at 60 in *Balanced* works well there: ~51 ms.
+- **How to tell if yours does badly:** if asking for 120 fps brings stutter, slower controls or *Slow connection to PC* while your network is fine, go back to 60.
 - **Change the fps with the game and the session closed.** With a game open, Lunimbo keeps the fps it started with.
 
 Measured at the developer's home, on a single device of each kind: a Fire TV 4K Max with HEVC and *Avatar: Frontiers of Pandora* at 1080p Ultra (RTX 5070, Ryzen 7 5700X, 32 GB at 3600):
@@ -141,7 +142,7 @@ On the Honor Pad X9a, Honor keeps its own list of apps allowed above 60-90 Hz. L
 
 - **Only for Honor tablets that stay at 60 Hz.** Tested on a single one, the Honor Pad X9a. To check yours: *Settings → Recommend settings → Measure this device*.
 - **It installs separately** and copies the PCs and settings from your Lunimbo the first time. It updates on its own and is removed like any app.
-- **It's experimental:** it can't be installed if you already have the sample app (*API Demos*), Android may warn about it or block it, and it will stop reaching 120 Hz if Honor changes its list.
+- **It's experimental:** it can't be installed if you already have the sample app (*API Demos*), Android may warn about it or block it (Google Play Protect may ask to scan it), and it will stop reaching 120 Hz if Honor changes its list.
 
 [↑ Contents](#contents)
 
@@ -172,7 +173,9 @@ On the Honor Pad X9a, Honor keeps its own list of apps allowed above 60-90 Hz. L
 
 ## Measured
 
-Latencies from the moment the picture arrives until it is on screen, not counting the PC or the network.
+Latencies from the moment the picture arrives at the device, not counting the PC or the network.
+
+> **Don't compare phones and tablets with TVs.** On the TVs tested, the figure includes the wait for the screen. On many phones and tablets Android only says when it was handed the frame, so the real delay is higher. On the Poco X6 Pro at 120 Hz, add about 30 ms to the ~8 ms Lunimbo shows, going by what Android records (not checked with a camera).
 
 ### Tested by the developer
 
@@ -181,15 +184,15 @@ Latencies from the moment the picture arrives until it is on screen, not countin
 | Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 at 120 fps, lowest latency, ultra low latency | ~117 fps, 6-7 ms decoding |
 | Fire TV 4K Max (1080p TV) | HEVC 1080p at 120 fps, lowest latency, 28 Mbps | [~34 ms arrival → screen](#120-fps-on-60-hz-screens) (with FG 2x) |
 | TCL G10 TV (Realtek) | HEVC 1440p at 60 fps, Balanced, 51 Mbps | ~55 ms arrival → screen |
-| Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60 fps, Balanced, 50 Mbps | 42-48 ms arrival → screen |
+| Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60 fps, Balanced, 50 Mbps | 42-48 ms, without the wait for the screen |
 
-On the Honor, *lowest latency* goes down to ~12 ms, but with the screen at 60 Hz it skips frames in bursts. Measured on a single tablet.
+On the Honor, *lowest latency* goes down to ~12 ms, measured the same way, but with the screen at 60 Hz it skips frames in bursts. Measured on a single tablet.
 
 ### With data from other people
 
 Taken from the [anonymous statistics](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md), as of 24 December 2026 (the summary at that link is updated on Mondays). Few sessions so far: treat them as a guide.
 
-| Device | Settings used | Sessions | Arrival → screen |
+| Device | Settings used | Sessions | Delay, without the wait for the screen |
 |---|---|---|---|
 | Poco X7 (Dimensity 7300) | HEVC 2712x1220, 60 and 120 fps, lowest latency | 19 | ~11 ms |
 | Lenovo Tab P11 Pro 2nd gen (Kompanio 1300T) | HEVC 1080p at 120 fps, lowest latency | 3 | ~6 ms |
@@ -203,8 +206,11 @@ Taken from the [anonymous statistics](https://github.com/elestopa/moonlight-andr
 All of this is in the [latest stable version](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Latest**
-- When you leave a session, if the network was uneven, the TV did worse at 120 fps or the phone was playing at 4K for nothing, it tells you and you change it with one press. One notice a day at most.
+- If the device can't keep up with the chosen fps, it says so instead of blaming the network, and offers to go back to 60 with one press.
+- When you leave a session it tells you if the network was uneven or if a phone is playing at 4K for nothing. One notice a day at most.
 - If a session stuttered, it offers to send a report. It is never sent on its own.
+- The screen's Hz are measured during the session: the stats no longer say 120 fps on a screen running at 60 Hz.
+- Fewer frozen pictures after a network hiccup and fewer crashes when leaving early.
 - Two-press reports from the main screen, with no account, and you see the text before sending.
 - Ultra low latency on by default on every device whose decoder benefits from it, not just Dimensity.
 - One bitrate at home and away (see [Playing away from home](#playing-away-from-home)).
@@ -246,7 +252,7 @@ Full details in the [changelog](CHANGELOG.md).
 What is sent in each case:
 
 - **Stats** (optional, unticked by default): model, chip, versions, settings and measurements of each session (latency, fps, frames lost, number of pauses, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
-- **Reports** (only if you press *Send*): model, settings, measurements of your latest sessions, a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
+- **Reports** (only if you press *Send*): model, settings, measurements of your latest sessions (for the last one, also when its pauses happened), a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
 
 [↑ Contents](#contents)
 

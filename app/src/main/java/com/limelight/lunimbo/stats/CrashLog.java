@@ -6,9 +6,12 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 
+import androidx.preference.PreferenceManager;
+
 import com.limelight.BuildConfig;
 import com.limelight.computers.ComputerDatabaseManager;
 import com.limelight.nvstream.http.ComputerDetails;
+import com.limelight.nvstream.wol.WakeOnLanSender;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -29,7 +32,7 @@ import java.util.regex.Pattern;
  * app closed the last few times (Android 11+), and the latest warnings and errors of the app's
  * own log. Every line goes through {@link #sanitize(String)} so IPs, MAC addresses, e-mails and
  * long hex IDs (UUIDs, keys, certificates) never reach the report, and {@link #redact} takes out
- * the names and addresses (DDNS included) of the PCs added in Diana.
+ * the names and addresses (DDNS included) of the PCs added in Diana and of the device that wakes them.
  */
 public final class CrashLog {
     private CrashLog() {}
@@ -45,11 +48,15 @@ public final class CrashLog {
 
     private static final Pattern IPV4 = Pattern.compile("\\b\\d{1,3}(\\.\\d{1,3}){3}\\b");
     private static final Pattern IPV6 = Pattern.compile(
-            "\\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\\b|\\b[0-9a-fA-F]{1,4}::[0-9a-fA-F:]*[0-9a-fA-F]\\b");
+            "\\b(?:[0-9a-fA-F]{1,4}:){1,6}(?::[0-9a-fA-F]{1,4}){1,6}\\b|" +
+                    "\\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{1,4}\\b");
     private static final Pattern MAC = Pattern.compile("\\b(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}\\b");
     private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+\\.[\\w.-]+");
     private static final Pattern LONG_HEX = Pattern.compile("\\b[0-9a-fA-F-]{16,}\\b");
     private static final Pattern UNRESOLVED_HOST = Pattern.compile("(resolve host:? \"?)[^\"\\s:]+");
+    /** "Failed to connect to name/1.2.3.4:80". Needs a dot or the slash, so "connect to the server" stays. */
+    private static final Pattern CONNECT_HOST = Pattern.compile(
+            "(connect to )(?:[^\\s/:,()]+(?=/)|[^\\s/:,()]+\\.[^\\s/:,()]+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern URL_HOST = Pattern.compile("(https?://)[^/\\s:]+");
 
     /** Keeps the default handler (so Android still closes the app) and saves the trace first. */
@@ -87,6 +94,7 @@ public final class CrashLog {
             return "";
         }
         s = URL_HOST.matcher(s).replaceAll("$1<host>");
+        s = CONNECT_HOST.matcher(s).replaceAll("$1<host>");
         s = UNRESOLVED_HOST.matcher(s).replaceAll("$1<host>");
         s = EMAIL.matcher(s).replaceAll("<email>");
         s = MAC.matcher(s).replaceAll("<mac>");
@@ -107,7 +115,36 @@ public final class CrashLog {
         return s;
     }
 
-    /** Names and addresses of the PCs added in Diana, the longest first. */
+    /** What identifies the home in the "wake the PC over the Internet" address: host, user and password, path. */
+    static List<String> urlSecrets(String url) {
+        List<String> secrets = new ArrayList<>();
+        if (url == null || url.trim().isEmpty()) {
+            return secrets;
+        }
+        String rest = url.trim();
+        secrets.add(rest);
+        int scheme = rest.indexOf("://");
+        if (scheme >= 0) {
+            rest = rest.substring(scheme + 3);
+        }
+        int slash = rest.indexOf('/');
+        // A short path is an ordinary word ("/wol"); a long one may be a private webhook
+        if (slash >= 0 && rest.length() - slash > 8) {
+            secrets.add(rest.substring(slash));
+        }
+        String authority = slash >= 0 ? rest.substring(0, slash) : rest;
+        int at = authority.lastIndexOf('@');
+        if (at >= 0) {
+            String user = authority.substring(0, at);
+            secrets.add(user);
+            secrets.add(user.substring(user.indexOf(':') + 1));
+            authority = authority.substring(at + 1);
+        }
+        secrets.add(authority.replaceFirst(":\\d*$", ""));
+        return secrets;
+    }
+
+    /** Names and addresses of the PCs added in Diana and of what wakes them, the longest first. */
     private static List<String> pcSecrets(Context context) {
         List<String> secrets = new ArrayList<>();
         ComputerDatabaseManager db = new ComputerDatabaseManager(context);
@@ -126,6 +163,9 @@ public final class CrashLog {
         } finally {
             db.close();
         }
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        secrets.add(prefs.getString(WakeOnLanSender.PREF_WOL_HOST, "").trim());
+        secrets.addAll(urlSecrets(prefs.getString(WakeOnLanSender.PREF_WOL_URL, "")));
         Collections.sort(secrets, (a, b) -> b.length() - a.length());
         return secrets;
     }

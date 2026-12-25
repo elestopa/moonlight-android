@@ -23,6 +23,16 @@
     <string name="first_try_good">About %1$d of %2$d fps were shown, with about %3$d ms of latency on this device (network and PC not included).\n\nNothing needs changing.</string>
     <string name="first_try_slow">About %1$d of %2$d fps were shown, but with about %3$d ms of latency on this device.\n\nTo lower it, try another Frame pacing option in Settings.</string>
     <string name="first_try_network">The network is failing: %1$.1f%% of the frames were lost, which shows as stutter.\n\nTry 5 GHz Wi-Fi, moving closer to the router or a cable. If it stays the same, lower the bitrate in Settings.</string>
+    <string name="first_try_overloaded">This device can\'t keep up with %1$d fps: the picture took about %2$d ms to be shown and frames were dropped. Your network is fine.</string>
+    <string name="first_try_overloaded_60">Switch to 60 fps? You can change it back in Settings.</string>
+    <string name="first_try_overloaded_1440">Switch to 1440p at 60 fps? On TVs with this chip, HEVC at 1080p can mix up the colours, and 1440p looks clean with the same delay. You can change it back in Settings.</string>
+    <string name="first_try_overloaded_lower">Lower the resolution or the fps in Settings.</string>
+    <string name="first_try_use_60">Use 60 fps</string>
+    <string name="first_try_use_1440_60">Use 1440p at 60 fps</string>
+    <string name="first_try_network_cable">The network is failing: %1$.1f%% of the frames were lost, which shows as stutter.\n\nYou are already on a cable: lower the bitrate in Settings. If it stays the same, try another cable or router port, and check how the PC is connected.</string>
+    <string name="device_behind_fps_msg">This device can\'t keep up with %1$d fps\nTry 60 fps</string>
+    <string name="device_behind_msg">This device can\'t keep up\nLower the resolution</string>
+    <string name="perf_overlay_devicedrops">Frames dropped because this device can\'t keep up: %1$.2f%%</string>
     <string name="first_try_device">This device can\'t keep up: about %2$d fps arrived from the PC and only %1$d were shown.\n\nTry lowering the resolution or the fps in Settings.</string>
     <string name="first_try_screen">The screen was running at %1$d Hz: about %3$d fps arrived from the PC and only %2$d were shown.\n\nRaise the refresh rate in the device\'s display settings, if it has the option, or lower the fps in Settings.</string>
     <string name="first_try_pauses">There were %1$d pauses, the longest of %2$d ms, with hardly any network loss.\n\nThey usually come from the game loading, the PC or patchy Wi-Fi. If they keep happening, lower the game\'s quality or try a cable.</string>
@@ -45,7 +55,7 @@
     <string name="session_uneven_title">The network was uneven</string>
     <string name="session_uneven">The network delay varied by about %1$d ms, and \"%2$s\" shows each frame as it arrives: that is why you notice small jumps.\n\n\"%3$s\" spaces them out better, for a little more delay.\n\nSwitch to \"%3$s\"? On a steady network you can change it back in Settings.</string>
     <string name="session_tv_fps_title">This TV does worse at %1$d fps</string>
-    <string name="session_tv_fps">You asked for %1$d fps and the screen was running at %2$d Hz. On some TVs that lowers the delay, but on this one frames pile up: they took about %3$d ms to be shown.\n\nSwitch to 60 fps? You can change it back in Settings.</string>
+    <string name="session_tv_fps">You asked for %1$d fps and the screen was running at %2$d Hz. On some TVs that lowers the delay, but on this one frames pile up: they took about %3$d ms to be shown.</string>
     <string name="session_too_big_title">You can have less delay</string>
     <string name="session_too_big">You play at %1$s, but this device\'s screen has %3$d lines: the extra sharpness is barely visible, and decoding it adds delay.\n\nSwitch to %2$s? You can change it back in Settings.</string>
     <string name="session_try_120_title">You may be able to lower the delay</string>

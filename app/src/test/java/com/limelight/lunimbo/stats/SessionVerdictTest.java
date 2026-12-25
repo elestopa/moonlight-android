@@ -86,6 +86,68 @@ public class SessionVerdictTest {
         assertFalse(SessionVerdict.highFpsHurts(s("balanced", 120, 60, 230), false));
     }
 
+    /** TCL (Realtek) at 1080p120 over cable: its decoder falls behind and the drops count as loss. */
+    private static SessionStats.Session tcl(float lost) {
+        SessionStats.Session s = s("balanced", 120, 60, 246.3f);
+        s.network = "ethernet";
+        s.decodeMs = 188;
+        s.rttMs = s.rttMaxMs = 1;
+        s.rttVarMs = 0;
+        s.lostPercent = lost;
+        s.flow.sentFps = s.flow.recentSentFps = 131;
+        s.flow.receivedFps = 102;
+        s.flow.shownFps = 60;
+        s.flow.pauses = s.flow.pausesWithLoss = 5;
+        return s;
+    }
+
+    @Test
+    public void aDeviceThatCannotKeepUpIsNotTheNetwork() {
+        for (float lost : new float[]{0, 21.97f, 25.8f}) {
+            assertTrue(SessionVerdict.deviceOverloaded(tcl(lost)));
+            assertTrue(SessionVerdict.highFpsHurts(tcl(lost), true));
+            assertEquals(SessionStats.FirstTry.OVERLOADED, SessionStats.firstTry(tcl(lost)));
+        }
+        // 4K60 that the decoder can't handle: also the device, though going to 60 fps isn't the way out
+        SessionStats.Session s = tcl(12);
+        s.fps = 60;
+        assertEquals(SessionStats.FirstTry.OVERLOADED, SessionStats.firstTry(s));
+    }
+
+    @Test
+    public void hevcAt1080pNeedsMoreThan60FpsOnRealtek() {
+        SessionStats.Session s = tcl(22);
+        assertTrue(SessionVerdict.hevcBelow1440(s));
+        s.resolution = "2560x1440";
+        assertFalse(SessionVerdict.hevcBelow1440(s));
+        s.resolution = "1920x1080";
+        s.codec = "H.264";
+        assertFalse(SessionVerdict.hevcBelow1440(s));
+    }
+
+    @Test
+    public void aBadNetworkIsStillTheNetwork() {
+        // Loss with the device keeping up, on a steady and on an uneven network
+        SessionStats.Session s = tcl(25);
+        s.fps = 60;
+        s.latencyMs = 66;
+        s.decodeMs = 13;
+        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        s = tcl(25);
+        s.latencyMs = 34;
+        s.decodeMs = 9;
+        s.rttVarMs = 40;
+        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertFalse(SessionVerdict.highFpsHurts(s, true));
+        // Frames that arrive in bunches also wait: with an uneven or unknown network, don't blame the device
+        s = tcl(25);
+        s.rttVarMs = 40;
+        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+        assertFalse(SessionVerdict.highFpsHurts(s, true));
+        s.rttVarMs = -1;
+        assertEquals(SessionStats.FirstTry.NETWORK, SessionStats.firstTry(s));
+    }
+
     @Test
     public void offers120OnlyOnASlowFireTv() {
         assertTrue(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), true));
