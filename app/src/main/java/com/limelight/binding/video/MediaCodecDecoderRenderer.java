@@ -111,12 +111,18 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Returns 0 if this frame's enqueue time is unknown
     private long takeEnqueueTime(long ptsUs) {
+        return enqueueTime(ptsUs, true);
+    }
+
+    private long enqueueTime(long ptsUs, boolean take) {
         synchronized (enqueueNs) {
             for (int i = 1; i <= ENQUEUE_TIMES; i++) {
                 int slot = (enqueueNext - i + ENQUEUE_TIMES) % ENQUEUE_TIMES;
                 if (enqueueNs[slot] != 0 && enqueuePtsUs[slot] == ptsUs) {
                     long ns = enqueueNs[slot];
-                    enqueueNs[slot] = 0;
+                    if (take) {
+                        enqueueNs[slot] = 0;
+                    }
                     return ns;
                 }
             }
@@ -456,7 +462,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Render timestamp for "Prefer lowest latency": now, unless the experimental option moves the
     // frame to a refresh of its own. Renderer thread only.
-    private long lowestLatencyTimestampNs(long nowNs) {
+    private long lowestLatencyTimestampNs(long ptsUs, long nowNs) {
         OneFramePerRefresh policy = onePerRefresh;
         if (policy == null) {
             return nowNs;
@@ -465,6 +471,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         if (snap == null) {
             vsyncFallbacks++;
             return nowNs;
+        }
+        long enqNs = enqueueTime(ptsUs, false);
+        if (enqNs != 0) {
+            policy.decoded(nowNs - enqNs, snap.periodNs);
         }
         long target = policy.pick(nowNs, snap.presentNs, snap.deadlineNs, snap.periodNs);
         // A quarter period early, for the same reason as in pickVsyncTargetNs()
@@ -728,8 +738,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
         OneFramePerRefresh.Counters c = policy.takeWindow();
         return String.format(java.util.Locale.US,
-                " onePerRefresh=on frames=%d moved=%.1f%% replaced=%d givenUp=%d added=%.2fms",
-                c.frames, c.movedPercent(), c.replaced, c.catchups, c.addedMs());
+                " onePerRefresh=on frames=%d moved=%.1f%% replaced=%d givenUp=%d pauses=%d added=%.2fms",
+                c.frames, c.movedPercent(), c.replaced, c.catchups, c.pauses, c.addedMs());
     }
 
     private void clearLogWindow() {
@@ -2345,7 +2355,7 @@ if (preferLowerDelays) {
                                             evenSteps.offer(lastIndex, presentationTimeUs, nowNs);
                                             releaseEvenSteps(evenSteps);
                                         } else {
-                                            final long renderNs = lowestLatencyTimestampNs(nowNs);
+                                            final long renderNs = lowestLatencyTimestampNs(presentationTimeUs, nowNs);
                                             noteRelease(presentationTimeUs, nowNs, renderNs);
                                             releaseWithPolicy(lastIndex, renderNs);
                                         }
@@ -3430,8 +3440,8 @@ if (preferLowerDelays) {
         if (policy != null) {
             OneFramePerRefresh.Counters c = policy.total();
             text += String.format(java.util.Locale.US,
-                    "; one frame per refresh on: %.1f%% moved, +%.1f ms on average, %d replaced, %d given up",
-                    c.movedPercent(), c.addedMs(), c.replaced, c.catchups);
+                    "; one frame per refresh on: %.1f%% moved, +%.1f ms on average, %d replaced, %d given up, %d pauses",
+                    c.movedPercent(), c.addedMs(), c.replaced, c.catchups, c.pauses);
         }
         return text;
     }
