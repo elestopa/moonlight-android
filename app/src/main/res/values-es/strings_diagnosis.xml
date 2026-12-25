@@ -24,6 +24,9 @@
     <string name="diagnosis_pc">Los que faltan no salieron del PC.\n\nSi lo viste fluido, no toques nada.</string>
     <string name="diagnosis_pc_try_60">Si notaste tirones, prueba a poner Lunimbo a 60 fps. O quita el límite de fps del juego o baja su calidad, para acercarte a %1$d.</string>
     <string name="diagnosis_pc_game">Si notaste tirones, quita el límite de fps y el V-Sync del juego o baja su calidad, para acercarte a %1$d.</string>
+    <string name="diagnosis_pc_at_times">A ratos sí se acercaba a %1$d: los bajones pueden ser cargas, menús u otra ventana delante del juego. Si notaste tirones jugando, prueba a bajar la calidad del juego.</string>
+    <string name="diagnosis_dips_title">Fue bien, salvo a ratos</string>
+    <string name="diagnosis_dips">A ratos llegaron %1$d fps o menos, cuando lo normal eran unos %2$d.\n\nPuede ser una carga, un menú u otra ventana delante del juego en el PC. Si fue jugando, prueba a bajar la calidad del juego.</string>
     <string name="diagnosis_pc_fine">Así está bien</string>
     <string name="diagnosis_overloaded_title">Este aparato no puede con %1$s a %2$d fps</string>
     <string name="diagnosis_overloaded">La imagen tardaba unos %1$d ms en verse. La red iba estable.</string>

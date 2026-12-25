@@ -686,6 +686,9 @@ public final class SessionStats {
         }
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         if (!asked && !SessionNotices.quietOver(prefs)) {
+            if (ended != null) {
+                LimeLog.info("SessionDiagnosis: " + SessionDiagnosis.of(ended) + ", not shown: there was a message in the last hours");
+            }
             // Forget it instead of bringing it up tomorrow, when it's no longer about what was just played
             prefs.edit().putBoolean(PENDING_PREF, false).apply();
             endedSessionSec = 0;

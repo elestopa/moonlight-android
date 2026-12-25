@@ -139,6 +139,25 @@ public class SessionDiagnosisTest {
     }
 
     @Test
+    public void stretchesOfFewFpsAreNotAPcThatCannotKeepUp() {
+        // A game at 60 that at times fell to about 20: the average was 48, the median stays at 60
+        SessionStats.Session s = good(300);
+        s.fps = 60;
+        s.flow.sentFps = s.flow.recentSentFps = s.flow.receivedFps = s.flow.shownFps = s.flow.sentHighFps = 60;
+        s.flow.receivedLowFps = 21;
+        assertEquals(Cause.DIPS, SessionDiagnosis.of(s));
+        assertFalse(SessionDiagnosis.isFault(Cause.DIPS));
+        s.flow.receivedLowFps = 55;
+        assertEquals(Cause.GOOD, SessionDiagnosis.of(s));
+        // Most of the time at 20: the PC did send that, but it could do more
+        s.flow.sentFps = s.flow.recentSentFps = s.flow.receivedFps = s.flow.shownFps = 21;
+        assertEquals(Cause.PC, SessionDiagnosis.of(s));
+        assertTrue(SessionDiagnosis.pcReachesAtTimes(s));
+        s.flow.sentHighFps = 30;
+        assertFalse(SessionDiagnosis.pcReachesAtTimes(s));
+    }
+
+    @Test
     public void staysQuietWhenThereIsNothingToFix() {
         for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
             assertFalse(SessionDiagnosis.isFault(c));

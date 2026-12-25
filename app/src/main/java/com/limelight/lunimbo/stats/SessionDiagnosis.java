@@ -24,6 +24,8 @@ final class SessionDiagnosis {
         UNEVEN_NETWORK,
         /** Pauses without lost frames: the game, the PC or the Wi-Fi. */
         UNCLEAR,
+        /** Fine most of the time, with stretches of far fewer frames. */
+        DIPS,
         /** A little below the fps requested. */
         ALMOST,
         SLOW, GOOD
@@ -33,6 +35,11 @@ final class SessionDiagnosis {
     static final int MIN_PAUSES = 3;
     /** ...if there is one this often: a few loading screens in a long stream are normal. */
     static final int SECONDS_PER_PAUSE = 120;
+    /**
+     * The worst 10 % of the seconds against the usual one. The median doesn't notice them: a game that
+     * held 60 fps and at times fell to about 20 averaged 48, and still gave a median of 60.
+     */
+    static final float DIP_RATIO = 0.5f;
     /** Latency from which it's worth trying another "Frame pacing" (same limit as SessionStats.decide()). */
     static final float SLOW_LATENCY_MS = 70;
 
@@ -62,6 +69,9 @@ final class SessionDiagnosis {
         if (often(f.pauses, f.totalSec)) {
             return Cause.UNCLEAR;
         }
+        if (f.receivedLowFps > 0 && f.receivedLowFps < f.sentFps * DIP_RATIO) {
+            return Cause.DIPS;
+        }
         if (f.sentFps < s.fps * 0.9f) {
             return Cause.ALMOST;
         }
@@ -80,10 +90,19 @@ final class SessionDiagnosis {
         return pauses >= MIN_PAUSES && (long) pauses * SECONDS_PER_PAUSE >= totalSec;
     }
 
+    /**
+     * The PC falls short, but part of the time it did reach the requested fps: loading, menus or another
+     * window in front of the game look the same as a PC that can't.
+     */
+    static boolean pcReachesAtTimes(SessionStats.Session s) {
+        return s.flow.sentHighFps >= s.fps * SessionStats.SCREEN_BELOW_FPS;
+    }
+
     /** Worth a message without being asked. The rest is only told on the first try or with the button. */
     static boolean isFault(Cause cause) {
         switch (cause) {
             case TOO_SHORT:
+            case DIPS:
             case ALMOST:
             case SLOW:
             case GOOD:
