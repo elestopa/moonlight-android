@@ -555,6 +555,9 @@ public final class SessionStats {
             // What arrives gets shown, also on a 60 Hz screen: more fps still means less latency
             return null;
         }
+        if (SessionVerdict.highFpsFineOnTv(last)) {
+            return null;
+        }
         // Most sessions with a known refresh rate say the screen ran below the stream
         if (hz.size() * 2 > rx.size()) {
             float hzMed = median(hz);

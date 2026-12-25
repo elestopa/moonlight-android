@@ -95,6 +95,29 @@ public class SessionDiagnosisTest {
     }
 
     @Test
+    public void sixtyHzTvAt120FpsIsNotAFaultIfTheDelayIsFine() {
+        // A system that counts only the frames that come out
+        SessionStats.Session s = good(60);
+        s.displayHz = 60;
+        s.flow.shownFps = 60;
+        s.latencyMs = 35;
+        assertEquals(Cause.GOOD, SessionDiagnosis.of(s));
+        // It drops more than the screen needs to
+        s.flow.shownFps = 40;
+        assertEquals(Cause.SCREEN, SessionDiagnosis.of(s));
+        // The frames pile up
+        s.flow.shownFps = 60;
+        s.latencyMs = 230;
+        assertEquals(Cause.SCREEN, SessionDiagnosis.of(s));
+        s.rttVarMs = 0;
+        assertEquals(Cause.OVERLOADED, SessionDiagnosis.of(s));
+        // A phone left at 60 Hz: its screen may go up to 120
+        s.latencyMs = 11;
+        s.panelLines = 1220;
+        assertEquals(Cause.SCREEN, SessionDiagnosis.of(s));
+    }
+
+    @Test
     public void staysQuietWhenThereIsNothingToFix() {
         for (Cause c : new Cause[]{Cause.TOO_SHORT, Cause.ALMOST, Cause.SLOW, Cause.GOOD}) {
             assertFalse(SessionDiagnosis.isFault(c));

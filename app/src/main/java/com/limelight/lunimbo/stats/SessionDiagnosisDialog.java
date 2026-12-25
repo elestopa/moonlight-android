@@ -216,6 +216,9 @@ public final class SessionDiagnosisDialog {
             case SLOW:
                 return c.getString(R.string.diagnosis_slow, Math.round(s.latencyMs));
             default:
+                if (SessionVerdict.highFpsFineOnTv(s)) {
+                    return c.getString(R.string.diagnosis_good_tv, Math.round(s.displayHz), s.fps, Math.round(s.latencyMs));
+                }
                 return c.getString(s.toScreen == 0 ? R.string.diagnosis_good_unseen : R.string.diagnosis_good,
                         shown, s.fps, Math.round(s.latencyMs));
         }
