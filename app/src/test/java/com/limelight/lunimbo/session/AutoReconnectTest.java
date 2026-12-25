@@ -5,11 +5,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.os.Looper;
 import android.os.SystemClock;
 
 import com.limelight.nvstream.jni.MoonBridge;
@@ -19,8 +17,11 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowActivity;
+import org.robolectric.shadows.ShadowLooper;
 
-import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 
 @Config(sdk = {33}, shadows = {com.limelight.shadows.ShadowMoonBridge.class, com.limelight.shadows.ShadowGameManager.class})
 @RunWith(RobolectricTestRunner.class)
@@ -38,8 +39,10 @@ public class AutoReconnectTest {
 
     private static Intent waitForNewScreen(Activity old, long timeoutMs) throws InterruptedException {
         for (long waited = 0; waited < timeoutMs; waited += 50) {
-            shadowOf(Looper.getMainLooper()).idle();
-            Intent next = shadowOf(old).getNextStartedActivity();
+            ShadowLooper.idleMainLooper();
+            // Shadows.shadowOf() doesn't compile with this SDK: it needs FingerprintManager
+            ShadowActivity shadow = Shadow.extract(old);
+            Intent next = shadow.getNextStartedActivity();
             if (next != null) {
                 return next;
             }
@@ -64,7 +67,7 @@ public class AutoReconnectTest {
         AutoReconnect r = new AutoReconnect(streamScreen(SystemClock.elapsedRealtime()));
         assertTrue(r.isReconnection());
         assertTrue(r.shouldRetryAfterFailedAttempt(TIMEOUT, false));
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ReconnectPolicy.WINDOW_MS));
+        ShadowLooper.idleMainLooper(ReconnectPolicy.WINDOW_MS, TimeUnit.MILLISECONDS);
         assertFalse(r.isInsideWindow());
         assertFalse(r.shouldRetryAfterFailedAttempt(TIMEOUT, false));
         assertTrue(r.gaveUp(TIMEOUT));
