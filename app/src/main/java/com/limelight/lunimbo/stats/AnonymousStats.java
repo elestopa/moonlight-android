@@ -1,4 +1,4 @@
-package com.limelight.preferences;
+package com.limelight.lunimbo.stats;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -13,7 +13,6 @@ import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.utils.DeviceClass;
-import com.limelight.utils.DeviceReport;
 import com.limelight.lunimbo.ui.TvFocus;
 
 import org.json.JSONArray;
@@ -45,8 +44,8 @@ import java.util.Calendar;
 public final class AnonymousStats {
     private AnonymousStats() {}
 
-    static final String PREF_STRING = "checkbox_anonymous_stats";
-    static final String TESTER_PREF_STRING = "checkbox_stats_tester";
+    public static final String PREF_STRING = "checkbox_anonymous_stats";
+    public static final String TESTER_PREF_STRING = "checkbox_stats_tester";
     private static final String PING_DAY_PREF = "diana_stats_ping_day";
     private static final String PING_WEEK_PREF = "diana_stats_ping_week";
     private static final String PING_MONTH_PREF = "diana_stats_ping_month";
@@ -69,7 +68,7 @@ public final class AnonymousStats {
         return isAvailable() && PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PREF_STRING, false);
     }
 
-    static void setEnabled(Context context, boolean enabled) {
+    public static void setEnabled(Context context, boolean enabled) {
         SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(context).edit()
                 .putBoolean(PREF_STRING, enabled)
                 .putBoolean(ASKED_PREF, true);

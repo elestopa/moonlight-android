@@ -1,4 +1,4 @@
-package com.limelight.preferences;
+package com.limelight.lunimbo.stats;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -16,11 +16,13 @@ import android.os.Looper;
 
 import androidx.preference.PreferenceManager;
 
-import com.limelight.utils.DeviceReport;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.preferences.DeviceSetup;
+import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
 
@@ -745,7 +747,7 @@ public final class SessionStats {
     }
 
     /** Whether the next stream still counts as the first try. Also once after updating to this version. */
-    static boolean isFirstTry(Context context) {
+    public static boolean isFirstTry(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         int state = prefs.getInt(FIRST_TRY_PREF, 0);
         return prefs.getBoolean(ADVICE_PREF_STRING, true) && state >= 0 && state < FIRST_TRY_MAX;

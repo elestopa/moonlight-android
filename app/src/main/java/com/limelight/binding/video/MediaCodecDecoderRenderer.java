@@ -3206,14 +3206,14 @@ if (preferLowerDelays) {
     /** 90th percentile of the per-second received fps while video flows; -1 if too few windows. */
     public float getSessionPeakReceivedFps() {
         synchronized (displayStatsLock) {
-            return com.limelight.preferences.SessionStats.histPercentile(sessRxHist, 0.9f);
+            return com.limelight.lunimbo.stats.SessionStats.histPercentile(sessRxHist, 0.9f);
         }
     }
 
     /** 90th percentile of the per-second shown fps, same windows; -1 if too few. */
     public float getSessionPeakDisplayedFps() {
         synchronized (displayStatsLock) {
-            return com.limelight.preferences.SessionStats.histPercentile(sessShownHist, 0.9f);
+            return com.limelight.lunimbo.stats.SessionStats.histPercentile(sessShownHist, 0.9f);
         }
     }
 

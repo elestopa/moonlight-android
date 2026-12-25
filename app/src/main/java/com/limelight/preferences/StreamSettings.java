@@ -53,6 +53,8 @@ import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.lunimbo.stats.AnonymousStats;
+import com.limelight.lunimbo.stats.SessionStats;
 import com.limelight.lunimbo.ui.HomeScreenGames;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
@@ -843,7 +845,7 @@ public class StreamSettings extends AppCompatActivity {
             if (_pref != null) {
                 // The log goes inside the report, so there is a single way to send things
                 _pref.setOnPreferenceClickListener(preference -> {
-                    com.limelight.utils.DeviceReport.show(requireActivity());
+                    com.limelight.lunimbo.stats.DeviceReport.show(requireActivity());
                     return true;
                 });
             }
@@ -1058,7 +1060,7 @@ public class StreamSettings extends AppCompatActivity {
             _pref = findPreference("pref_device_report");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(preference -> {
-                    com.limelight.utils.DeviceReport.show(requireActivity());
+                    com.limelight.lunimbo.stats.DeviceReport.show(requireActivity());
                     return true;
                 });
             }

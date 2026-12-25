@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.stats;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -22,7 +22,8 @@ import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.ui.TvFocus;
-import com.limelight.preferences.AnonymousStats;
+import com.limelight.utils.DeviceClass;
+import com.limelight.utils.HelpLauncher;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;

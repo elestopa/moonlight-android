@@ -1,6 +1,6 @@
 package com.limelight.lunimbo.video;
 
-import com.limelight.preferences.SessionStats;
+import com.limelight.lunimbo.stats.SessionStats;
 
 import org.json.JSONException;
 import org.json.JSONObject;

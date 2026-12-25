@@ -184,7 +184,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             }
         });
         findViewById(R.id.reportButton).setOnClickListener(v ->
-                com.limelight.utils.DeviceReport.show(PcView.this));
+                com.limelight.lunimbo.stats.DeviceReport.show(PcView.this));
         profilesButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -448,7 +448,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // First start: one screen with what was detected and the settings chosen for it
         com.limelight.preferences.DeviceSetup.maybeShowFirstRun(this);
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
-        com.limelight.preferences.SessionStats.maybeShowAdvice(this);
+        com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
 
         // Diana's new package name: say once that the PCs and settings came over from the old one
         com.limelight.utils.PackageMigration.showNoticeIfNeeded(this);
@@ -458,7 +458,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         com.limelight.utils.UpdateChecker.checkInBackground(this, consumeUpdateNotificationTap());
         handleUpdateNotice();
         // Opt-in only: at most one anonymous "used today" a day, to count active installs
-        com.limelight.preferences.AnonymousStats.maybePingInBackground(this);
+        com.limelight.lunimbo.stats.AnonymousStats.maybePingInBackground(this);
         // Back from Settings after allowing "install unknown apps": go on with the update
         com.limelight.utils.SelfUpdater.onResume(this);
 
@@ -471,7 +471,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     @Override
     protected void onPause() {
         super.onPause();
-        com.limelight.preferences.SessionStats.onScreenPaused(this);
+        com.limelight.lunimbo.stats.SessionStats.onScreenPaused(this);
 
         inForeground = false;
         stopComputerUpdates(false);

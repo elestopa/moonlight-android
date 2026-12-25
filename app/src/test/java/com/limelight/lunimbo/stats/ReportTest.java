@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.stats;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

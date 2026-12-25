@@ -52,7 +52,7 @@ import com.limelight.utils.ExternalDisplayControlActivity;
 import com.limelight.lunimbo.ui.MiracastNotice;
 import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
-import com.limelight.utils.DeviceReport;
+import com.limelight.lunimbo.stats.DeviceReport;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
@@ -1979,7 +1979,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
                         streamBitrate, wasRemoteStream, averageDecoderLat, averageEndToEndLat,
                         decoderRenderer.getFramesLostPercent(), streamDurationSec,
-                        framePacingName(), com.limelight.preferences.SessionStats.networkType(this),
+                        framePacingName(), com.limelight.lunimbo.stats.SessionStats.networkType(this),
                         decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
                         decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
                         decoderRenderer.getSessionFrameFlow(), decoderRenderer.getSessionDelivery());
@@ -1988,14 +1988,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
             // anonymously only if the user ticked "Send anonymous stats" (AnonymousStats)
             if (averageEndToEndLat > 0 || decoderRenderer.getSessionArrivalToDisplayMs() > 0) {
-                com.limelight.preferences.SessionStats.Session s = new com.limelight.preferences.SessionStats.Session();
+                com.limelight.lunimbo.stats.SessionStats.Session s = new com.limelight.lunimbo.stats.SessionStats.Session();
                 s.pacing = framePacingName();
                 s.resolution = prefConfig.width + "x" + prefConfig.height;
                 s.fps = Math.round(prefConfig.fps);
                 s.codec = selectedVideoFormat.replace("[", "").replace("]", "").trim();
                 s.bitrateKbps = streamBitrate;
                 s.remote = wasRemoteStream;
-                s.network = com.limelight.preferences.SessionStats.networkType(this);
+                s.network = com.limelight.lunimbo.stats.SessionStats.networkType(this);
                 s.rttMs = decoderRenderer.getSessionRttMs();
                 s.rttMaxMs = decoderRenderer.getSessionMaxRttMs();
                 s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
@@ -2023,7 +2023,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 String decoderName = decoderRenderer.getActiveDecoderName();
                 s.decoder = decoderName != null ? decoderName : "";
                 s.when = System.currentTimeMillis();
-                com.limelight.preferences.SessionStats.record(this, s);
+                com.limelight.lunimbo.stats.SessionStats.record(this, s);
             }
 
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
@@ -4039,7 +4039,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (getIntent().hasExtra(EXTRA_AUTO_RECONNECT_AT)) {
             return;
         }
-        String hint = com.limelight.preferences.SessionStats.announceFirstTry(this);
+        String hint = com.limelight.lunimbo.stats.SessionStats.announceFirstTry(this);
         if (hint != null) {
             final TextView view = findViewById(R.id.firstTryHint);
             view.setText(hint);

@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.stats;
 
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -29,7 +29,9 @@ import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
-import com.limelight.preferences.SessionStats;
+import com.limelight.utils.DeviceClass;
+import com.limelight.utils.HelpLauncher;
+import com.limelight.utils.PerformanceDataTracker;
 
 import org.json.JSONObject;
 

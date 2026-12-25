@@ -10,7 +10,7 @@ public class ArtemisApplication extends Application {
     public void onCreate() {
         super.onCreate();
         // Keeps the last crash for Settings > Send a report > Bug report
-        com.limelight.utils.CrashLog.install(this);
+        com.limelight.lunimbo.stats.CrashLog.install(this);
         // Before anything opens settings or the PC list: bring them over from the old package
         com.limelight.utils.PackageMigration.importFromLegacyIfNeeded(this);
         ProfilesManager profilesManager = ProfilesManager.getInstance();

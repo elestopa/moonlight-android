@@ -44,7 +44,7 @@ public class PreferenceConfiguration {
     private static final String LEGACY_ENFORCE_REFRESH_RATE_STRING = "checkbox_enforce_refresh_rate";
 
     static final String RESOLUTION_PREF_STRING = "list_resolution";
-    static final String FPS_PREF_STRING = "list_fps";
+    public static final String FPS_PREF_STRING = "list_fps";
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
@@ -102,7 +102,7 @@ public class PreferenceConfiguration {
     private static final String FLIP_FACE_BUTTONS_PREF_STRING = "checkbox_flip_face_buttons";
 //    static final String TOUCHSCREEN_TRACKPAD_PREF_STRING = "checkbox_touchscreen_trackpad";
     private static final String LATENCY_TOAST_PREF_STRING = "checkbox_enable_post_stream_toast";
-    static final String FRAME_PACING_PREF_STRING = "frame_pacing";
+    public static final String FRAME_PACING_PREF_STRING = "frame_pacing";
     private static final String LOW_LATENCY_FRAME_BALANCE_PREF_STRING = "pref_low_latency_frame_balance";
     private static final String ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode";
     private static final String ENABLE_AUDIO_FX_PREF_STRING = "checkbox_enable_audiofx";
@@ -158,7 +158,7 @@ public class PreferenceConfiguration {
     private static final String CHECKBOX_ENABLE_COMMIT_TEXT = "checkbox_enable_commit_text";
 
     static final String DEFAULT_RESOLUTION = "1280x720";
-    static final String DEFAULT_FPS = "60";
+    public static final String DEFAULT_FPS = "60";
     private static final boolean DEFAULT_ENABLE_ULTRA_LOW_LATENCY = false;
     private static final boolean DEFAULT_ENFORCE_DISPLAY_MODE = false;
     private static final boolean DEFAULT_USE_VIRTUAL_DISPLAY = false;
@@ -719,7 +719,7 @@ public class PreferenceConfiguration {
      * Other TVs and phones get the same as Fire TV / Dimensity until measured otherwise; the
      * per-session suggestions (SessionStats) catch a device where that's slower.
      */
-    static String recommendedFramePacing(Context context) {
+    public static String recommendedFramePacing(Context context) {
         if (com.limelight.utils.DeviceClass.isTv(context) && isRealtekSoc()) {
             return DEFAULT_FRAME_PACING;
         }
@@ -727,7 +727,7 @@ public class PreferenceConfiguration {
     }
 
     /** Stores a frame pacing choice so the one-time "latency to Balanced" migration leaves it alone. */
-    static void putFramePacing(SharedPreferences.Editor ed, String value) {
+    public static void putFramePacing(SharedPreferences.Editor ed, String value) {
         ed.putString(FRAME_PACING_PREF_STRING, value).putBoolean(FRAME_PACING_MIGRATED_PREF_STRING, true);
     }
 

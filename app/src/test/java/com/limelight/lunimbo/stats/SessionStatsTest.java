@@ -1,4 +1,4 @@
-package com.limelight.preferences;
+package com.limelight.lunimbo.stats;
 
 import static org.junit.Assert.*;
 

@@ -15,11 +15,13 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.limelight.lunimbo.stats.AnonymousStats;
+import com.limelight.lunimbo.stats.SessionStats;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.utils.DeviceClass;
-import com.limelight.utils.DeviceReport;
+import com.limelight.lunimbo.stats.DeviceReport;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -174,7 +176,7 @@ public final class DeviceSetup {
         }
     }
 
-    static void focusPositive(AlertDialog dialog) {
+    public static void focusPositive(AlertDialog dialog) {
         Button ok = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         if (ok != null && !ok.hasFocus()) {
             ok.setFocusable(true);

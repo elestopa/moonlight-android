@@ -1,4 +1,4 @@
-package com.limelight.utils;
+package com.limelight.lunimbo.stats;
 
 import android.app.ActivityManager;
 import android.app.ApplicationExitInfo;
@@ -135,7 +135,7 @@ public final class CrashLog {
     }
 
     /** Why Android didn't install a self-update (PackageInstaller status and its message). */
-    static void saveUpdateFailure(Context context, int status, String message) {
+    public static void saveUpdateFailure(Context context, int status, String message) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString(KEY_UPDATE_FAILURE, time(System.currentTimeMillis()) + ", from build " +
                         BuildConfig.DIANA_BUILD + ", status " + status + ", " + message)

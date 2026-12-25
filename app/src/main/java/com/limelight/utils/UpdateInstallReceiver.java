@@ -8,6 +8,7 @@ import android.widget.Toast;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.stats.CrashLog;
 
 /**
  * Gets the result of a Diana self-update session (see SelfUpdater) and shows Android's

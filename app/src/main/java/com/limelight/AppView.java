@@ -398,7 +398,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
-        com.limelight.preferences.SessionStats.maybeShowAdvice(this);
+        com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
 
         inForeground = true;
         startComputerUpdates();
@@ -421,7 +421,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     @Override
     protected void onPause() {
         super.onPause();
-        com.limelight.preferences.SessionStats.onScreenPaused(this);
+        com.limelight.lunimbo.stats.SessionStats.onScreenPaused(this);
 
         inForeground = false;
         stopComputerUpdates();
