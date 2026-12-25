@@ -54,7 +54,7 @@ This guide is also in the app, under the book button.
   Scan it with your phone's camera to download the latest version.
 
 - **Updating:** Lunimbo tells you when there's a new version and updates from inside the app (**Update** button), keeping settings and pairing. Leave the channel on **Stable** (the default). The *Testing* channel is only for those who want to help try fixes before they're released: it may break.
-- **Coming from Diana?** Lunimbo is its new name. It installs as a separate app (package `com.limelight.lunimbo`) and, when you open it, brings over your paired PCs and settings; then you can uninstall Diana. If your Diana was too old to hand them over, pair again.
+- **Coming from Diana?** Lunimbo is its new name. It installs as a separate app (package `com.limelight.lunimbo`) and, when you open it, brings over your paired PCs and settings; then you can uninstall Diana. If the *Update* button in your Diana doesn't install it, download it as explained above. If your Diana was too old to hand them over, pair again.
 
 Then have a look at the [key settings](#key-settings).
 
@@ -123,6 +123,7 @@ You can ask for 120 fps even if your TV or monitor is 60 Hz. The screen still sh
 | Game | 120 fps cap, Reflex on and the GPU below 95 % |
 | If it can't reach 120 | Lower the graphics or DLSS, or try 2x frame generation (FG) |
 
+- **Occasional small jumps at 120 fps, on any screen?** Cap the game at 120 fps on the PC, for example with RTSS. On a Honor tablet at 120 Hz they went away.
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
 - **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
 - **Can your device do it? Measure it:** *Settings → Recommend settings → Measure this device*. Without using the PC, it compares 60 and 120 fps and tells you whether 120 is worth it and why. The final word is playing for a while: if your TV does worse at 120, Lunimbo tells you when you leave.
@@ -228,9 +229,8 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 
 **For playing**
 - Per-game settings: long-press a game to change its resolution, fps, bitrate, codec and frame pacing.
-- Recommend settings: measures what your device can do, and you see what changes before applying it.
+- Recommend settings: measures what your device can do, no PC needed, and you see what changes before applying it.
 - Lunimbo learns from your sessions and suggests the fastest frame pacing.
-- 1-minute codec test, no PC needed: it tells you if your codec is fine or which one is better.
 - Automatic reconnect after a short network drop, without going back to the menu.
 - Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
 - Lighter one-line stats.

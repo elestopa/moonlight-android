@@ -54,7 +54,7 @@ Esta guía también está en la app, en el botón del libro.
   Escanéalo con la cámara del móvil para bajar la última versión.
 
 - **Actualizar:** Lunimbo avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Deja el canal en **Estable** (viene así). El canal *Pruebas* es solo para quien quiera ayudar a probar arreglos antes de que salgan: puede fallar.
-- **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
+- **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si el botón *Actualizar* de tu Diana no la instala, descárgala como se explica arriba. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
 
 Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 
@@ -123,6 +123,7 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 | Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
 | Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
 
+- **¿Saltitos sueltos a 120 fps, en cualquier pantalla?** Limita el juego a 120 fps en el PC, por ejemplo con RTSS. En una tablet Honor a 120 Hz desaparecieron.
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
 - **¿Tu aparato puede? Mídelo:** *Ajustes → Recomendar ajustes → Medir este aparato*. Sin usar el PC, compara 60 y 120 fps y te dice si los 120 merecen la pena y por qué. Lo definitivo es jugar un rato: si tu tele va peor a 120, Lunimbo te lo dice al salir.
@@ -228,9 +229,8 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 
 **Para jugar**
 - Ajustes por juego: mantén pulsado un juego para cambiar su resolución, fps, bitrate, códec y ritmo de fotogramas.
-- Recomendar ajustes: mide lo que aguanta tu aparato y ves lo que cambia antes de aplicarlo.
+- Recomendar ajustes: mide lo que aguanta tu aparato, sin necesitar el PC, y ves lo que cambia antes de aplicarlo.
 - Lunimbo aprende de tus partidas y te sugiere el ritmo de fotogramas más rápido.
-- Prueba de códecs en 1 minuto, sin necesitar el PC: te dice si tu códec va bien o cuál va mejor.
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
 - Estadísticas en una sola línea y más ligeras.
