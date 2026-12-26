@@ -61,7 +61,7 @@ This guide is also in the app, under the book button.
   Scan it with your phone's camera to download the latest version.
 
 - **Updating:** Lunimbo tells you when there's a new version and updates from inside the app (**Update** button), keeping settings and pairing. Leave the channel on **Stable** (the default). The *Testing* channel is only for those who want to help try fixes before they're released: it may break.
-- **Playing on a TV and no notice?** Up to 454, Lunimbo only checked at startup and every 6 hours, and TVs keep it open. Go to **Settings → Misc → Advanced → Software Update**, or restart the TV and open Lunimbo. You only need to do it once: later versions also check when you come back to the app.
+- **Playing on a TV and no notice?** Up to 454, Lunimbo only checked at startup and every 6 hours, and TVs keep it open. Go to **Settings → Misc → Advanced → Software Update**, or force stop Lunimbo in the TV's settings (or restart the TV) and open it again. You only need to do it once: later versions also check when you come back to the app.
 - **Coming from Diana?** Lunimbo is its new name. It installs as a separate app (package `com.limelight.lunimbo`) and, when you open it, brings over your paired PCs and settings; then you can uninstall Diana. If the *Update* button in your Diana doesn't install it, download it as explained above. If your Diana was too old to hand them over, pair again.
 
 Then have a look at the [key settings](#key-settings).
