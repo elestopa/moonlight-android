@@ -18,6 +18,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.stats.AnonymousStats;
+import com.limelight.lunimbo.ui.PerfOverlayStats;
 import com.limelight.lunimbo.video.ArrivalLog;
 import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
@@ -30,7 +31,6 @@ import com.limelight.lunimbo.video.VsyncPresentPolicy;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
-import com.limelight.utils.TrafficStatsHelper;
 
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
@@ -42,7 +42,6 @@ import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
 import android.media.MediaCodec.BufferInfo;
 import android.media.MediaCodec.CodecException;
-import android.net.TrafficStats;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -270,7 +269,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int consecutiveCrashCount;
     private String glRenderer;
     private boolean foreground = true;
-    private PerfOverlayListener perfListener;
+    private final PerfOverlayStats overlayStats;
 
     private static final int CR_MAX_TRIES = 10;
     private static final int CR_RECOVERY_TYPE_NONE = 0;
@@ -316,10 +315,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int refreshRate;
     private PreferenceConfiguration prefs;
 
-    private volatile float minDecodeTime = Float.MAX_VALUE;
-    private volatile String minDecodeTimeFullLog = "";
-
-    private final com.limelight.lunimbo.video.NetRate netRate = new com.limelight.lunimbo.video.NetRate();
     private LinkedBlockingQueue<Integer> outputBufferQueue = new LinkedBlockingQueue<>();
     private static final int OUTPUT_BUFFER_QUEUE_LIMIT = 3;
     private static final int BUFFER_INFO_SLOTS = 128;
@@ -831,7 +826,7 @@ this.prefs = prefs;
         this.crashListener = crashListener;
         this.consecutiveCrashCount = consecutiveCrashCount;
         this.glRenderer = glRenderer;
-        this.perfListener = perfListener;
+        this.overlayStats = new PerfOverlayStats(context, prefs, perfListener);
         this.invertResolution = invertResolution;
         this.useAsyncCodec =
                 prefs != null && prefs.enableAsyncDecoder && android.os.Build.VERSION.SDK_INT >= 23;
@@ -2346,6 +2341,7 @@ this.initialWidth = invertResolution ? height : width;
         // Let the decoding code know to ignore codec exceptions now
         stopping = true;
         screenHz.stop();
+        overlayStats.stop();
 
         // Halt the rendering thread
         if (rendererThread != null) {
@@ -2385,7 +2381,6 @@ this.initialWidth = invertResolution ? height : width;
     public void stop() {
         // May be called already, but we'll call it now to be safe
         prepareForStop();
-        stopPerfThread();
 
         // Wait for the Choreographer looper to shut down (if we have one)
         if (choreographerHandlerThread != null) {
@@ -2570,110 +2565,34 @@ this.initialWidth = invertResolution ? height : width;
         }
     }
 
-    private HandlerThread perfThread;
-    private Handler perfHandler;
+    // Only copies the numbers: this is the video thread
+    private void postOverlayStats(long rttInfo) {
+        VideoStats lastTwo = new VideoStats();
+        lastTwo.add(lastWindowVideoStats);
+        lastTwo.add(activeWindowVideoStats);
+        VideoStatsFps fps = lastTwo.getFps();
 
-    // Low-priority thread for the stats overlay text, so it never competes with decoding
-    private synchronized Handler getPerfHandler() {
-        if (perfHandler == null && !stopping) {
-            perfThread = new HandlerThread("PerfOverlay", Process.THREAD_PRIORITY_BACKGROUND);
-            perfThread.start();
-            perfHandler = new Handler(perfThread.getLooper());
-        }
-        return perfHandler;
-    }
-
-    private synchronized void stopPerfThread() {
-        if (perfThread != null) {
-            perfThread.quitSafely();
-            perfThread = null;
-            perfHandler = null;
-        }
-    }
-
-    // Runs on the PerfOverlay thread about once a second
-    private void publishPerfStats(VideoStats lastTwo, VideoStatsFps fps, float displayedFps, float arrivalToDisplayMs) {
-        if (stopping) {
-            return;
-        }
-        String decoder;
-
-        if ((videoFormat & MoonBridge.VIDEO_FORMAT_MASK_H264) != 0) {
-            decoder = avcDecoder.getName();
-        } else if ((videoFormat & MoonBridge.VIDEO_FORMAT_MASK_H265) != 0) {
-            decoder = hevcDecoder.getName();
-        } else if ((videoFormat & MoonBridge.VIDEO_FORMAT_MASK_AV1) != 0) {
-            decoder = av1Decoder.getName();
-        } else {
-            decoder = "(unknown)";
-        }
-
-        float decodeTimeMs = (float)lastTwo.decoderTimeMs / lastTwo.totalFramesReceived;
-        long rttInfo = MoonBridge.getEstimatedRttInfo();
-        StringBuilder sb = new StringBuilder();
-        if(prefs.enablePerfOverlayLite){
-            // One short line: "Red 12 ms · Decod. 3.4 ms · Pérdida 0.0% · 60 FPS · 25.3 Mb/s"
-            sb.append(context.getString(R.string.perf_overlay_lite_line,
-                    (int)(rttInfo >> 32), decodeTimeMs,
-                    lastTwo.totalFrames > 0 ? (float)lastTwo.framesLost / lastTwo.totalFrames * 100 : 0f,
-                    fps.totalFps));
-            if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
-                long netData=TrafficStatsHelper.getPackageRxBytes(Process.myUid())+TrafficStatsHelper.getPackageTxBytes(Process.myUid());
-                float bytesPerSec = netRate.update(netData, SystemClock.uptimeMillis());
-                if(bytesPerSec >= 0){
-                    sb.append(" \u00b7 ").append(context.getString(R.string.perf_overlay_lite_mbps, bytesPerSec * 8f / 1e6f));
-                }
-            }
-        }else{
-            sb.append(context.getString(R.string.perf_overlay_streamdetails, initialWidth + "x" + initialHeight, fps.totalFps)).append('\n');
-            sb.append(context.getString(R.string.perf_overlay_decoder, decoder)).append('\n');
-            sb.append(context.getString(R.string.perf_overlay_incomingfps, fps.receivedFps)).append('\n');
-            sb.append(context.getString(R.string.perf_overlay_renderingfps, fps.renderedFps)).append('\n');
-            sb.append(context.getString(fallingBehind ? R.string.perf_overlay_devicedrops : R.string.perf_overlay_netdrops,
-                    (float)lastTwo.framesLost / lastTwo.totalFrames * 100)).append('\n');
-            if(TrafficStatsHelper.getPackageRxBytes(Process.myUid()) != TrafficStats.UNSUPPORTED){
-                long netData=TrafficStatsHelper.getPackageRxBytes(Process.myUid())+TrafficStatsHelper.getPackageTxBytes(Process.myUid());
-                float bytesPerSec = netRate.update(netData, SystemClock.uptimeMillis());
-                if(bytesPerSec >= 0){
-                    sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
-                    float realtimeNetData=bytesPerSec/1024f;
-                    if(realtimeNetData>=1000){
-                        sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\n");
-                    }else{
-                        sb.append(String.format("%.2f", realtimeNetData) +"K/s\n");
-                    }
-                }
-            }
-            sb.append(context.getString(R.string.perf_overlay_netlatency,
-                    (int)(rttInfo >> 32), (int)rttInfo)).append('\n');
-            if (lastTwo.framesWithHostProcessingLatency > 0) {
-                sb.append(context.getString(R.string.perf_overlay_hostprocessinglatency,
-                        (float)lastTwo.minHostProcessingLatency / 10,
-                        (float)lastTwo.maxHostProcessingLatency / 10,
-                        (float)lastTwo.totalHostProcessingLatency / 10 / lastTwo.framesWithHostProcessingLatency)).append('\n');
-            }
-            sb.append(context.getString(R.string.perf_overlay_dectime, decodeTimeMs));
-            if (displayedFps >= 0) {
-                float hz = screenHz.current();
-                sb.append('\n').append(meter.isScreenTimeUnknown() ?
-                        context.getString(R.string.perf_overlay_delivered,
-                                displayedFps, Math.max(0f, arrivalToDisplayMs)) : hz > 0 ?
-                        context.getString(R.string.perf_overlay_displayed_hz,
-                                ScreenHz.visibleFps(displayedFps, hz), hz, Math.max(0f, arrivalToDisplayMs)) :
-                        context.getString(R.string.perf_overlay_displayed,
-                                displayedFps, Math.max(0f, arrivalToDisplayMs)));
-            }
-        }
-        String fullLog = sb.toString();
-        if(prefs.enablePerfOverlay) {
-            perfListener.onPerfUpdate(fullLog);
-        }
-        // Best latency is only met at requested highest fps, rest can be ignored
-        boolean targetFpsMatched = ((int) fps.totalFps == (int) prefs.fps);
-        if(minDecodeTime > decodeTimeMs && targetFpsMatched) {
-            minDecodeTimeFullLog = fullLog;
-            minDecodeTime = decodeTimeMs;
-        }
+        PerfOverlayStats.Numbers n = new PerfOverlayStats.Numbers();
+        n.decoder = activeDecoderName;
+        n.width = initialWidth;
+        n.height = initialHeight;
+        n.totalFps = fps.totalFps;
+        n.receivedFps = fps.receivedFps;
+        n.renderedFps = fps.renderedFps;
+        n.lostPercent = lastTwo.totalFrames > 0 ? (float) lastTwo.framesLost / lastTwo.totalFrames * 100 : 0f;
+        n.fallingBehind = fallingBehind;
+        n.decodeMs = (float) lastTwo.decoderTimeMs / lastTwo.totalFramesReceived;
+        n.rttMs = (int) (rttInfo >> 32);
+        n.rttVariationMs = (int) rttInfo;
+        n.hostMin = lastTwo.minHostProcessingLatency;
+        n.hostMax = lastTwo.maxHostProcessingLatency;
+        n.hostTotal = lastTwo.totalHostProcessingLatency;
+        n.hostSamples = lastTwo.framesWithHostProcessingLatency;
+        n.displayedFps = meter.displayedFps();
+        n.arrivalToDisplayMs = meter.arrivalToDisplayMs();
+        n.screenTimeUnknown = meter.isScreenTimeUnknown();
+        n.screenHz = screenHz.current();
+        overlayStats.post(n);
     }
 
     @SuppressWarnings("deprecation")
@@ -2732,19 +2651,7 @@ this.initialWidth = invertResolution ? height : width;
                         rttInfo != -1 ? (int) rttInfo : -1);
             }
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
-                // Only copy the numbers here: this is the video thread. Text formatting, the
-                // traffic counters and the overlay update run on a low-priority thread.
-                final VideoStats lastTwo = new VideoStats();
-                lastTwo.add(lastWindowVideoStats);
-                lastTwo.add(activeWindowVideoStats);
-                // getFps() reads the clock, so take it now
-                final VideoStatsFps fps = lastTwo.getFps();
-                final float displayedFps = meter.displayedFps();
-                final float arrivalToDisplayMs = meter.arrivalToDisplayMs();
-                Handler h = getPerfHandler();
-                if (h != null) {
-                    h.post(() -> publishPerfStats(lastTwo, fps, displayedFps, arrivalToDisplayMs));
-                }
+                postOverlayStats(rttInfo);
             }
             globalVideoStats.add(activeWindowVideoStats);
             lastWindowVideoStats.copy(activeWindowVideoStats);
@@ -3183,16 +3090,16 @@ this.initialWidth = invertResolution ? height : width;
     }
 
     public Boolean performanceWasTracked() {
-        return minDecodeTime < Float.MAX_VALUE;
+        return overlayStats.bestDecodeMs() < Float.MAX_VALUE;
     }
 
     @SuppressLint("DefaultLocale")
     public String getMinDecoderLatency() {
-        return String.format("%1$.2f", minDecodeTime);
+        return String.format("%1$.2f", overlayStats.bestDecodeMs());
     }
 
     public String getMinDecoderLatencyFullLog() {
-        return minDecodeTimeFullLog;
+        return overlayStats.bestText();
     }
 
     static class DecoderHungException extends RuntimeException {
