@@ -397,13 +397,15 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         // Display a decoder crash notification if we've returned after a crash
         UiHelper.showDecoderCrashDialog(this);
-        // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
-        com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
+        // Just updated: what changed, once. Otherwise, back from a stream: suggest a faster
+        // "Frame pacing" if this device's history shows one
+        if (!com.limelight.lunimbo.update.WhatsNew.maybeShow(this)) {
+            com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
+        }
 
         inForeground = true;
         startComputerUpdates();
 
-        com.limelight.lunimbo.update.WhatsNew.maybeShow(this);
         // TVs keep the app alive and come back straight to this screen, without going through the
         // PC list: look for a new version here too
         com.limelight.lunimbo.update.UpdateChecker.checkInBackground(this);

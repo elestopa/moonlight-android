@@ -444,16 +444,15 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // must be written already, so the very first time completeOnCreate() has to come before.
         firstRunShown = completeOnCreateCalled &&
                 com.limelight.lunimbo.setup.DeviceSetup.maybeShowFirstRun(this);
+        // Just updated: what changed, once. Not together with the messages after a stream.
+        boolean whatsNewShown = !firstRunShown && com.limelight.lunimbo.update.WhatsNew.maybeShow(this);
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
-        com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
+        if (!whatsNewShown) {
+            com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
+        }
 
         // Diana's new package name: say once that the PCs and settings came over from the old one
         com.limelight.lunimbo.update.PackageMigration.showNoticeIfNeeded(this);
-
-        // Just updated: what changed, once
-        if (!firstRunShown) {
-            com.limelight.lunimbo.update.WhatsNew.maybeShow(this);
-        }
 
         // Diana builds: tell the user when a newer build has been published
         // (at once when its phone notification was tapped)
