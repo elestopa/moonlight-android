@@ -4,6 +4,12 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
+## Próxima versión
+
+### Ajustes de imagen de la tele
+- **Un aviso, una sola vez y solo en teles:** si la tele no dice que tenga un modo de baja latencia, Lunimbo te explica al salir de una partida cómo poner el modo *Juego* o apagar a mano el suavizado de movimiento, las mejoras por IA y los demás procesados, que pueden añadir retardo al mando. Lunimbo ya pide a la tele que los quite, pero no puede obligarla.
+- **Sin probar en ninguna tele,** y no está medido cuánto se gana.
+
 ## Lunimbo 454 (26 de diciembre de 2026)
 
 ### Ajustes ordenados
