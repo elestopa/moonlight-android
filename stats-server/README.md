@@ -19,6 +19,11 @@ entero; los campos que el Worker no conoce se ignoran.
 de estadísticas marcada). Sus envíos se guardan, pero el resumen no los cuenta: solo dice cuántos
 hubo. Márcalo en tus teles, el Fire TV y el móvil para que el resumen sea solo de gente de fuera.
 
+**Límites:** unas 30 partidas y 30 avisos por minuto, y 1.000 de cada al día, **entre todos**. Tampoco aquí se
+lee la IP. Al llegar al tope responde 503 y la app guarda la partida para repetir el envío más tarde. Frena una
+avalancha, no unos pocos envíos falsos bien hechos. Si el uso real se acerca a 1.000 al día, sube
+`MAX_ROWS_PER_DAY`.
+
 Mientras no hagas estos pasos, Lunimbo no muestra la casilla y no envía nada.
 
 ## Estado

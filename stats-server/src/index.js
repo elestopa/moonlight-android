@@ -17,6 +17,9 @@
 const MAX_BODY = 2048;
 const MAX_REPORT_BODY = 80 * 1024;
 const MAX_REPORTS_PER_DAY = 200; // con 90 días y 20.000 caracteres cabe en el plan gratuito de D1
+// Partidas y avisos, entre todos: muy por encima del uso real. Con 503 (no 429) la app guarda el
+// envío y lo repite otro día; con un 4xx lo da por hecho y se perdería.
+const MAX_ROWS_PER_DAY = 1000;
 const REPORT_DAYS = 90;
 // Sin 0/O, 1/I/L ni U: el código se lee en una tele y se escribe a mano
 const CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -183,6 +186,13 @@ async function sameText(a, b) {
   return diff === 0;
 }
 
+// Freno a envíos masivos: por minuto y por día, común para todos. No usa la IP ni guarda nada.
+async function tooMany(env, limiter, table, day) {
+  if (limiter && !(await limiter.limit({ key: table })).success) return true;
+  const today = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE day = ?`).bind(day).first();
+  return today.n >= MAX_ROWS_PER_DAY;
+}
+
 async function saveSession(request, env) {
   const body = await readBody(request);
   if (body instanceof Response) return body;
@@ -191,6 +201,7 @@ async function saveSession(request, env) {
   if (row.bad) return json({ error: "bad field", field: row.bad }, 400);
 
   const day = new Date().toISOString().slice(0, 10);
+  if (await tooMany(env, env.SESSION_LIMIT, "sessions", day)) return json({ error: "too many" }, 503);
   const cols = ["day", ...COLUMNS];
   await env.DB.prepare(
     `INSERT INTO sessions (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`
@@ -206,6 +217,7 @@ async function savePing(request, env) {
   if (row.bad) return json({ error: "bad field", field: row.bad }, 400);
 
   const day = new Date().toISOString().slice(0, 10);
+  if (await tooMany(env, env.PING_LIMIT, "pings", day)) return json({ error: "too many" }, 503);
   const cols = ["day", ...PING_COLUMNS];
   await env.DB.prepare(
     `INSERT INTO pings (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`
