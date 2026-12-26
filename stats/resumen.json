@@ -1,9 +1,9 @@
 {
  "days": 90,
- "generated": "2026-12-25",
- "total_sessions": 229,
+ "generated": "2026-12-26",
+ "total_sessions": 240,
  "total_models": 12,
- "tester_sessions": 147,
+ "tester_sessions": 170,
  "groups": [
   {
    "model": "24095PCADG",
@@ -247,17 +247,17 @@
    "codec": "AV1 HDR",
    "network": "wifi",
    "frame_pacing": "balanced",
-   "sessions": 6,
+   "sessions": 7,
    "latency_ms": 15,
-   "shown_fps": 65.3,
-   "rx_fps": 65.9,
+   "shown_fps": 69.5,
+   "rx_fps": 70,
    "decode_ms": 7,
-   "peak_rx_fps": 95.2,
-   "peak_shown_fps": 93.3,
+   "peak_rx_fps": 97.1,
+   "peak_shown_fps": 95.4,
    "display_hz_min": 120,
    "shown_rx_ratio": 0.993,
    "low_ratio_sessions": 0,
-   "lost_pct": 0.15
+   "lost_pct": 0.33
   },
   {
    "model": "2311DRK48G",
@@ -520,17 +520,17 @@
    "codec": "HEVC",
    "network": "wifi",
    "frame_pacing": "latency",
-   "sessions": 3,
-   "latency_ms": 13,
-   "shown_fps": 55.9,
-   "rx_fps": 56.1,
+   "sessions": 5,
+   "latency_ms": 13.1,
+   "shown_fps": 65.3,
+   "rx_fps": 65.4,
    "decode_ms": 12,
-   "peak_rx_fps": 60,
-   "peak_shown_fps": 60.3,
+   "peak_rx_fps": 72,
+   "peak_shown_fps": 72.2,
    "display_hz_min": 90,
-   "shown_rx_ratio": 0.996,
+   "shown_rx_ratio": 0.997,
    "low_ratio_sessions": 0,
-   "lost_pct": 0.02
+   "lost_pct": 0.01
   },
   {
    "model": "TB336FU",
@@ -562,17 +562,17 @@
    "codec": "HEVC",
    "network": "wifi",
    "frame_pacing": "latency",
-   "sessions": 12,
-   "latency_ms": 9.6,
-   "shown_fps": 77.9,
-   "rx_fps": 79.3,
-   "decode_ms": 7.8,
+   "sessions": 19,
+   "latency_ms": 9.8,
+   "shown_fps": 80.3,
+   "rx_fps": 81.3,
+   "decode_ms": 8.1,
    "peak_rx_fps": 90.2,
-   "peak_shown_fps": 90.3,
+   "peak_shown_fps": 90.5,
    "display_hz_min": 60,
-   "shown_rx_ratio": 0.984,
+   "shown_rx_ratio": 0.989,
    "low_ratio_sessions": 0,
-   "lost_pct": 0.49
+   "lost_pct": 1.69
   },
   {
    "model": "moto e15",
@@ -704,6 +704,22 @@
    "rx_fps": 79.4,
    "lost_pct": 0.21,
    "pauses_10_min": null
+  },
+  {
+   "app_build": 353,
+   "model": "2311DRK48G",
+   "device_type": "phone",
+   "resolution": "2592x1220",
+   "fps": 120,
+   "codec": "AV1 HDR",
+   "frame_pacing": "balanced",
+   "perf_overlay": 1,
+   "sessions": 3,
+   "latency_ms": 14.1,
+   "shown_fps": 57.3,
+   "rx_fps": 57.5,
+   "lost_pct": 0.48,
+   "pauses_10_min": 4.2
   },
   {
    "app_build": 241,
@@ -1024,6 +1040,22 @@
    "rx_fps": 79.9,
    "lost_pct": 0.63,
    "pauses_10_min": null
+  },
+  {
+   "app_build": 353,
+   "model": "moto e15",
+   "device_type": "phone",
+   "resolution": "1528x720",
+   "fps": 90,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 7,
+   "latency_ms": 10.2,
+   "shown_fps": 84.5,
+   "rx_fps": 84.7,
+   "lost_pct": 3.77,
+   "pauses_10_min": 68
   },
   {
    "app_build": 263,
@@ -1404,12 +1436,12 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 1,
-   "sessions": 3,
-   "latency_ms": 13,
-   "shown_fps": 55.9,
-   "rx_fps": 56.1,
-   "lost_pct": 0.02,
-   "pauses_10_min": null
+   "sessions": 5,
+   "latency_ms": 13.1,
+   "shown_fps": 65.3,
+   "rx_fps": 65.4,
+   "lost_pct": 0.01,
+   "pauses_10_min": 6.2
   },
   {
    "remote": 0,
@@ -1436,12 +1468,12 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 1,
-   "sessions": 14,
-   "latency_ms": 10,
-   "shown_fps": 78.5,
-   "rx_fps": 79.9,
-   "lost_pct": 0.63,
-   "pauses_10_min": null
+   "sessions": 21,
+   "latency_ms": 10.1,
+   "shown_fps": 80.5,
+   "rx_fps": 81.5,
+   "lost_pct": 1.67,
+   "pauses_10_min": 68
   },
   {
    "remote": 0,
@@ -1486,7 +1518,7 @@
    {
     "week_start": "2026-12-21",
     "installs": 16,
-    "daily_pings": 26
+    "daily_pings": 29
    }
   ],
   "months": [
@@ -1507,6 +1539,6 @@
     "installs": 2
    }
   ],
-  "tester_pings_90_days": 27
+  "tester_pings_90_days": 28
  }
 }

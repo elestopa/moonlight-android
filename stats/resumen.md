@@ -1,8 +1,8 @@
 # Estadísticas anónimas de Lunimbo
 
-Resumen de los últimos 90 días, generado el 2026-12-25: 229 partidas de 12 modelos. Solo se publican grupos con 3 partidas o más. Así se recogen: [stats-server/README.md](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/stats-server/README.md).
+Resumen de los últimos 90 días, generado el 2026-12-26: 240 partidas de 12 modelos. Solo se publican grupos con 3 partidas o más. Así se recogen: [stats-server/README.md](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/stats-server/README.md).
 
-No se cuentan 147 partidas de aparatos de pruebas.
+No se cuentan 170 partidas de aparatos de pruebas.
 
 ## Instalaciones activas
 
@@ -10,7 +10,7 @@ Solo instalaciones con la casilla de estadísticas marcada, sin aparatos de prue
 
 | Semana (lunes) | Instalaciones activas | Días de uso |
 |---|---|---|
-| 2026-12-21 | 16 | 26 |
+| 2026-12-21 | 16 | 29 |
 | 2026-12-14 | 4 | 6 |
 
 | Mes | Instalaciones activas |
@@ -62,7 +62,7 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | 2311DRK48G | 2592x1220@120 | AV1 | wifi | Menor latencia posible | 6 | 9 ms | 65.2 | 62.2 | 5.89 % |
 | 2311DRK48G | 2592x1220@120 | AV1 HDR | wifi | Menor latencia posible | 5 | 10 ms | 59.5 | 54.1 | 0.10 % |
 | 2311DRK48G | 2592x1220@120 | AV1 HDR | wifi | Warp 2 | 3 | 12 ms | 111.3 | 94.5 | 0.25 % |
-| 2311DRK48G | 2592x1220@120 | AV1 HDR | wifi | Equilibrado | 6 | 15 ms | 65.9 | 65.3 | 0.15 % |
+| 2311DRK48G | 2592x1220@120 | AV1 HDR | wifi | Equilibrado | 7 | 15 ms | 70.0 | 69.5 | 0.33 % |
 | 2311DRK48G | 2592x1220@120 | HEVC HDR | wifi | Menor latencia posible | 3 | 10 ms | 73.3 | 68.0 | 0.02 % |
 | 2311DRK48G | 3840x2160@120 | AV1 HDR | datos | Equilibrado | 5 | 22 ms | 95.3 | 94.9 | 1.15 % |
 | 2311DRK48G | 3840x2160@120 | AV1 HDR | wifi | Menor latencia posible | 12 | 14 ms | 69.3 | 60.5 | 0.19 % |
@@ -75,9 +75,9 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | TB132FU | 1920x1080@120 | HEVC | wifi | Menor latencia posible | 13 | 7 ms | 100.9 | 100.7 | 0.00 % |
 | TB132FU | 1920x1080@120 | HEVC | wifi | Warp | 7 | 7 ms | 134.9 | 131.5 | 0.84 % |
 | TB132FU | 1920x1080@120 | HEVC HDR | wifi | Menor latencia posible | 3 | 7 ms | 103.9 | 103.8 | 0.00 % |
-| TB331FC | 1728x1080@90 | HEVC | wifi | Menor latencia posible | 3 | 13 ms | 56.1 | 55.9 | 0.02 % |
+| TB331FC | 1728x1080@90 | HEVC | wifi | Menor latencia posible | 5 | 13 ms | 65.4 | 65.3 | 0.01 % |
 | TB336FU | 1920x1200@90 | HEVC | wifi | Menor latencia posible | 12 | 12 ms | 55.4 | 55.2 | 0.00 % |
-| moto e15 | 1528x720@90 | HEVC | wifi | Menor latencia posible | 12 | 10 ms | 79.3 | 77.9 | 0.49 % |
+| moto e15 | 1528x720@90 | HEVC | wifi | Menor latencia posible | 19 | 10 ms | 81.3 | 80.3 | 1.69 % |
 | moto e15 | 1528x720@90 | HEVC | wifi | Warp | 3 | 10 ms | 103.2 | 97.5 | 2.42 % |
 | p291 | 1920x1080@60 | H&#46;264 | wifi | Menor latencia posible | 3 | 97 ms | 58.3 | 47.6 | 0.15 % |
 
@@ -89,6 +89,7 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | 2311DRK48G | 2560x1440@120 | HEVC HDR | Equilibrado | sí | 263 | 4 | 18 ms | 90.3 | 87.9 | 3.36 % | - |
 | 2311DRK48G | 2592x1220@120 | AV1 | Menor latencia posible | sí | 263 | 5 | 9 ms | 62.8 | 60.1 | 7.07 % | - |
 | 2311DRK48G | 2592x1220@120 | AV1 HDR | Equilibrado | sí | 263 | 4 | 16 ms | 79.4 | 78.6 | 0.21 % | - |
+| 2311DRK48G | 2592x1220@120 | AV1 HDR | Equilibrado | sí | 353 | 3 | 14 ms | 57.5 | 57.3 | 0.48 % | 4.2 |
 | 2311DRK48G | 2592x1220@120 | AV1 HDR | Menor latencia posible | sí | 241 | 5 | 10 ms | 59.5 | 54.1 | 0.10 % | - |
 | 2311DRK48G | 2592x1220@120 | AV1 HDR | Warp 2 | sí | 241 | 3 | 12 ms | 111.3 | 94.5 | 0.25 % | - |
 | 2311DRK48G | 2592x1220@120 | HEVC HDR | Menor latencia posible | sí | 241 | 3 | 10 ms | 73.3 | 68.0 | 0.02 % | - |
@@ -109,6 +110,7 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | TB331FC | 1728x1080@90 | HEVC | Menor latencia posible | sí | 263 | 3 | 13 ms | 56.1 | 55.9 | 0.02 % | - |
 | TB336FU | 1920x1200@90 | HEVC | Menor latencia posible | sí | 263 | 12 | 12 ms | 55.4 | 55.2 | 0.00 % | - |
 | moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | 263 | 14 | 10 ms | 79.9 | 78.5 | 0.63 % | - |
+| moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | 353 | 7 | 10 ms | 84.7 | 84.5 | 3.77 % | 68.0 |
 | moto e15 | 1528x720@90 | HEVC | Warp | sí | 263 | 3 | 10 ms | 103.2 | 97.5 | 2.42 % | - |
 | p291 | 1920x1080@60 | H&#46;264 | Menor latencia posible | sí | 263 | 3 | 97 ms | 58.3 | 47.6 | 0.15 % | - |
 
@@ -137,8 +139,8 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | TB132FU | 1920x1080@120 | HEVC | Menor latencia posible | sí | en casa | 13 | 7 ms | 100.9 | 100.7 | 0.00 % | - |
 | TB132FU | 1920x1080@120 | HEVC | Warp | sí | en casa | 7 | 7 ms | 134.9 | 131.5 | 0.84 % | - |
 | TB132FU | 1920x1080@120 | HEVC HDR | Menor latencia posible | sí | en casa | 3 | 7 ms | 103.9 | 103.8 | 0.00 % | - |
-| TB331FC | 1728x1080@90 | HEVC | Menor latencia posible | sí | en casa | 3 | 13 ms | 56.1 | 55.9 | 0.02 % | - |
+| TB331FC | 1728x1080@90 | HEVC | Menor latencia posible | sí | en casa | 5 | 13 ms | 65.4 | 65.3 | 0.01 % | 6.2 |
 | TB336FU | 1920x1200@90 | HEVC | Menor latencia posible | sí | en casa | 12 | 12 ms | 55.4 | 55.2 | 0.00 % | - |
-| moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | en casa | 14 | 10 ms | 79.9 | 78.5 | 0.63 % | - |
+| moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | en casa | 21 | 10 ms | 81.5 | 80.5 | 1.67 % | 68.0 |
 | moto e15 | 1528x720@90 | HEVC | Warp | sí | en casa | 3 | 10 ms | 103.2 | 97.5 | 2.42 % | - |
 | p291 | 1920x1080@60 | H&#46;264 | Menor latencia posible | sí | en casa | 3 | 97 ms | 58.3 | 47.6 | 0.15 % | - |
