@@ -15,6 +15,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### What's new, inside the app
 - **After an update you get a short summary of what changed,** only once and never during a game. To see it again: *Settings → Misc → What's new*. Idea by elestopa.
 
+### The TV's Game mode
+- **If the TV doesn't say it can turn off its picture processing, Lunimbo tells you how to do it by hand:** Game mode or, if it won't let you, turning off motion smoothing, AI enhancements, noise reduction and dynamic contrast. It appears only once, after a session. An app can ask for it, but the TV decides.
+
 ## Lunimbo 454 (December 26, 2026)
 
 ### Settings put in order
