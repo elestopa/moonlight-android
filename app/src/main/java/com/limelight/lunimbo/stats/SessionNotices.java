@@ -11,6 +11,7 @@ import androidx.preference.PreferenceManager;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.ui.TvFocus;
+import com.limelight.lunimbo.ui.TvPictureNotice;
 import com.limelight.preferences.CodecTestActivity;
 import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -72,6 +73,9 @@ final class SessionNotices {
                     activity.getString(R.string.session_too_big, DeviceSetup.resolutionLabel(ended.resolution),
                             DeviceSetup.resolutionLabel(smaller), ended.panelLines),
                     PreferenceConfiguration.RESOLUTION_PREF_STRING, smaller);
+        }
+        if (TvPictureNotice.maybeShow(activity)) {
+            return true;
         }
         if (!prefs.getBoolean(OFFERED_120_PREF, false) &&
                 SessionVerdict.worthTrying120(history, DeviceClass.isFireTv(activity))) {
