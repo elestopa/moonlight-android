@@ -61,7 +61,7 @@ Esta guía también está en la app, en el botón del libro.
   Escanéalo con la cámara del móvil para bajar la última versión.
 
 - **Actualizar:** Lunimbo avisa cuando hay versión nueva y se actualiza desde la propia app (botón **Actualizar**), sin perder ajustes ni emparejamiento. Deja el canal en **Estable** (viene así). El canal *Pruebas* es solo para quien quiera ayudar a probar arreglos antes de que salgan: puede fallar.
-- **¿Juegas en una tele y no te sale el aviso?** Hasta la 454, Lunimbo solo buscaba al arrancar y cada 6 horas, y las teles lo dejan abierto. Ve a **Ajustes → Otros → Actualizaciones**, o reinicia la tele y abre Lunimbo. Solo hace falta una vez: las versiones posteriores buscan también al volver a la app.
+- **¿Juegas en una tele y no te sale el aviso?** Hasta la 454, Lunimbo solo buscaba al arrancar y cada 6 horas, y las teles lo dejan abierto. Ve a **Ajustes → Otros → Ajustes avanzados → Actualizaciones**, o reinicia la tele y abre Lunimbo. Solo hace falta una vez: las versiones posteriores buscan también al volver a la app.
 - **¿Vienes de Diana?** Lunimbo es su nombre nuevo. Se instala como app aparte (paquete `com.limelight.lunimbo`) y, al abrirla, se trae tus PCs emparejados y tus ajustes; luego puedes desinstalar Diana. Si el botón *Actualizar* de tu Diana no la instala, descárgala como se explica arriba. Si tu Diana era demasiado antigua para traspasarlos, vuelve a emparejar.
 
 Después, echa un vistazo a los [ajustes clave](#ajustes-clave).

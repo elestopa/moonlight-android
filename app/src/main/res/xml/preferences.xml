@@ -1057,8 +1057,21 @@
     <PreferenceCategory
         android:key="category_settings_misc"
         android:title="@string/title_settings_misc"
-        app:initialExpandedChildrenCount="1"
+        app:initialExpandedChildrenCount="3"
         app:iconSpaceReserved="false">
+
+        <!-- Updates and what's new stay out of the collapsed part: a TV may need them by hand -->
+        <com.limelight.preferences.CheckUpdatePreference
+            android:key="option_software_release"
+            android:summary="@string/updater_pref_summary"
+            android:title="@string/title_software_update"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="pref_whats_new"
+            android:summary="@string/summary_whats_new"
+            android:title="@string/title_whats_new"
+            app:iconSpaceReserved="false" />
 
         <com.limelight.preferences.LanguagePreference
             android:defaultValue="default"
@@ -1121,18 +1134,6 @@
             android:defaultValue="true"
             android:summary="@string/summary_update_notifications"
             android:title="@string/title_update_notifications"
-            app:iconSpaceReserved="false" />
-
-        <com.limelight.preferences.CheckUpdatePreference
-            android:key="option_software_release"
-            android:summary="@string/updater_pref_summary"
-            android:title="@string/title_software_update"
-            app:iconSpaceReserved="false" />
-
-        <Preference
-            android:key="pref_whats_new"
-            android:summary="@string/summary_whats_new"
-            android:title="@string/title_whats_new"
             app:iconSpaceReserved="false" />
 
         <!-- Shows the installed version. Pressing it 7 times shows "This is a test device"
