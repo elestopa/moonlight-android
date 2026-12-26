@@ -46,4 +46,7 @@
     <string name="session_try_120_title">You may be able to lower the delay</string>
     <string name="session_try_120">Your sessions here have about %1$d ms of delay. On some Fire TVs, 1080p at 120 fps lowers it even with the TV at 60 Hz.\n\nMeasure it? It plays some test videos, 2 minutes at most, and changes nothing without your permission.</string>
     <string name="perf_overlay_delivered">Handed to the screen: %1$.1f FPS · delay without the screen: %2$.1f ms</string>
+    <string name="tv_picture_notice_title">Is the TV in Game mode?</string>
+    <string name="tv_picture_notice">Lunimbo asks the TV to turn off its picture processing, but this one doesn\'t say it can. That processing can add delay to your controller.\n\nWith Lunimbo open, go to the TV\'s picture settings and choose Game mode. If it won\'t let you, turn off motion smoothing (MEMC), AI enhancements, noise reduction and dynamic contrast.\n\nI won\'t tell you again.</string>
+    <string name="perf_overlay_cost_toast">On-screen stats add some latency: turn them off to play. Reports don\'t need them.</string>
 </resources>

@@ -6,6 +6,24 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Update notices on TVs
+- **Lunimbo now tells you even if you never close it.** TVs keep it open in the background, and the notice nearly always depended on a fresh start. It now looks for a new version when you come back to the PC list or the game list, at most every half hour and never during a game. Reported by elestopa on a TCL.
+- **The *Update to…* button is now on TVs too,** in the PC list, and it stays there if you choose *Later*. Until now only phones and tablets had it.
+- **If the TV has just turned on and has no network yet,** it tries again a few seconds later. Before, that could take six hours.
+- ***Software Update* and *What's new* are now in plain sight in *Settings → Misc*,** without opening *Advanced*.
+- **Playing on a TV and no notice of this version?** Look for it one last time in *Settings → Misc → Advanced → Software Update*, or force stop Lunimbo in the TV's settings (or restart the TV) and open it again. Versions up to 454 only check at startup and every 6 hours.
+
+### What's new, inside the app
+- **After an update you get a short summary of what changed,** only once and never during a game. To see it again: *Settings → Misc → What's new*. Idea by elestopa.
+
+### On-screen stats
+- **It now says that showing them adds some latency,** in their setting and when you turn them on during a session. Use them to measure and turn them off to play. Reports and data don't need them on screen. Measured only with the full ones on a Fire TV (about 17 ms); how much it is on other devices or in Lite mode isn't known. Idea by elestopa.
+
+### The TV's Game mode
+- **If the TV doesn't say it can turn off its picture processing, Lunimbo tells you how to do it by hand:** Game mode or, if it won't let you, turning off motion smoothing, AI enhancements, noise reduction and dynamic contrast. It appears only once, after a session. An app can ask for it, but the TV decides. Not tested on any TV, and how much you gain hasn't been measured.
+
+## Lunimbo 454 (December 26, 2026)
+
 ### Settings put in order
 - ***Video Settings* goes from 28 options to 9:** the ones people really use, *Video codec* included. The rest is in *Picture on the screen*, *PC and virtual display* (it was *Host Settings*) and *Advanced Settings*, with the experiments last. Nobody loses their settings.
 - **If an option can't do anything on your device, it isn't shown.** For example, *Even motion at 120 fps* only appears on 60 Hz screens, and *Sync frames to the screen* only with *Balanced*.

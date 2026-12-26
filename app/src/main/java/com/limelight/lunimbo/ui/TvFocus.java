@@ -2,6 +2,7 @@ package com.limelight.lunimbo.ui;
 
 import android.app.Dialog;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,6 +14,7 @@ import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import com.google.android.material.button.MaterialButton;
 import com.limelight.R;
 
 /**
@@ -95,6 +97,21 @@ public final class TvFocus {
         if (button.isFocused()) {
             zoom(button, true, BUTTON_FOCUS_SCALE);
         }
+    }
+
+    /** Floating buttons keep their own look: a light border and the zoom say which one is focused. */
+    public static void styleFab(MaterialButton button) {
+        if (button == null || Boolean.TRUE.equals(button.getTag(R.id.diana_focus_styled))) {
+            return;
+        }
+        button.setTag(R.id.diana_focus_styled, Boolean.TRUE);
+        int border = Math.round(3 * button.getResources().getDisplayMetrics().density);
+        button.setStrokeColor(ColorStateList.valueOf(Color.WHITE));
+        button.setStrokeWidth(button.isFocused() ? border : 0);
+        button.setOnFocusChangeListener((v, hasFocus) -> {
+            button.setStrokeWidth(hasFocus ? border : 0);
+            zoom(v, hasFocus, BUTTON_FOCUS_SCALE);
+        });
     }
 
     /** Rows of dialog menus: violet rounded highlight, text keeps its colour. */

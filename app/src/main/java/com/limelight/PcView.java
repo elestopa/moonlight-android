@@ -366,14 +366,16 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         if (updateButton == null) {
             return;
         }
-        // TVs keep only the dialog: a new focusable button would change the remote's focus order
-        String name = com.limelight.utils.UpdateCheckJob.isSupported(this) ?
-                com.limelight.lunimbo.update.UpdateChecker.pendingUpdateName(this) : null;
+        // On TVs too: they don't get the notification, and "Later" on the dialog left no way back
+        String name = com.limelight.lunimbo.update.UpdateChecker.pendingUpdateName(this);
         if (name == null) {
             updateButton.setVisibility(View.GONE);
             return;
         }
         updateButton.setText(getString(R.string.updater_button, name));
+        // Without a text at first it shrinks to its icon, and a new text alone doesn't bring it back
+        updateButton.extend();
+        com.limelight.lunimbo.ui.TvFocus.styleFab(updateButton);
         updateButton.setOnClickListener(v -> com.limelight.lunimbo.update.UpdateChecker.checkNow(PcView.this, true));
         updateButton.setVisibility(View.VISIBLE);
     }
@@ -388,7 +390,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         return false;
     }
 
-    /** Phones: daily update check in the background, and the "new version" button */
+    /** The "new version" button and, on phones, the daily update check in the background */
     private void handleUpdateNotice() {
         com.limelight.utils.UpdateCheckJob.sync(this);
 
@@ -445,8 +447,12 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // must be written already, so the very first time completeOnCreate() has to come before.
         firstRunShown = completeOnCreateCalled &&
                 com.limelight.lunimbo.setup.DeviceSetup.maybeShowFirstRun(this);
+        // Just updated: what changed, once. Not together with the messages after a stream.
+        boolean whatsNewShown = !firstRunShown && com.limelight.lunimbo.update.WhatsNew.maybeShow(this);
         // Back from a stream: suggest a faster "Frame pacing" if this device's history shows one
-        com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
+        if (!whatsNewShown) {
+            com.limelight.lunimbo.stats.SessionStats.maybeShowAdvice(this);
+        }
 
         // Diana's new package name: say once that the PCs and settings came over from the old one
         com.limelight.lunimbo.update.PackageMigration.showNoticeIfNeeded(this);
