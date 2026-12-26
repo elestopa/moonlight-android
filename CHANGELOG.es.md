@@ -7,10 +7,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Avisos de actualización en la tele
+- **¿Juegas en una tele y no te sale el aviso de esta versión?** Búscala una última vez en *Ajustes → Otros → Actualizaciones*, o reinicia la tele y abre Lunimbo. Las versiones hasta la 454 solo buscan al arrancar y cada 6 horas.
 - **Lunimbo ya avisa aunque no la cierres.** Las teles la dejan abierta en segundo plano y el aviso casi siempre dependía de abrirla de cero. Ahora mira si hay versión nueva al volver a la lista de PCs o a la de juegos, como mucho cada media hora y nunca durante una partida. Lo avisó elestopa con su TCL.
 - **El botón *Actualizar a…* sale también en las teles,** en la lista de PCs, y sigue ahí si eliges *Más tarde*. Hasta ahora solo salía en móviles y tablets.
 - **Si la tele acaba de encenderse y aún no tiene red,** lo vuelve a intentar a los pocos segundos. Antes podía tardar seis horas.
-- **Para recibir esta versión en la tele,** quizá tengas que buscarla una última vez en *Ajustes → Otros → Actualizaciones*: la que tienes aún avisa como antes.
 
 ### Novedades dentro de la app
 - **Al actualizar sale un resumen corto de lo que ha cambiado,** una sola vez y nunca durante una partida. Para volver a verlo: *Ajustes → Otros → Novedades*. Idea de elestopa.
