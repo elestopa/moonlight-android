@@ -450,6 +450,11 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Diana's new package name: say once that the PCs and settings came over from the old one
         com.limelight.lunimbo.update.PackageMigration.showNoticeIfNeeded(this);
 
+        // Just updated: what changed, once
+        if (!firstRunShown) {
+            com.limelight.lunimbo.update.WhatsNew.maybeShow(this);
+        }
+
         // Diana builds: tell the user when a newer build has been published
         // (at once when its phone notification was tapped)
         com.limelight.lunimbo.update.UpdateChecker.checkInBackground(this, consumeUpdateNotificationTap());

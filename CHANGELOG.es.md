@@ -12,6 +12,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Si la tele acaba de encenderse y aún no tiene red,** lo vuelve a intentar a los pocos segundos. Antes podía tardar seis horas.
 - **Para recibir esta versión en la tele,** quizá tengas que buscarla una última vez en *Ajustes → Otros → Actualizaciones*: la que tienes aún avisa como antes.
 
+### Novedades dentro de la app
+- **Al actualizar sale un resumen corto de lo que ha cambiado,** una sola vez y nunca durante una partida. Para volver a verlo: *Ajustes → Otros → Novedades*. Idea de elestopa.
+
 ## Lunimbo 454 (26 de diciembre de 2026)
 
 ### Ajustes ordenados

@@ -1084,6 +1084,14 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("pref_whats_new");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    com.limelight.lunimbo.update.WhatsNew.show(requireActivity());
+                    return true;
+                });
+            }
+
             _pref = findPreference(com.limelight.lunimbo.update.UpdateChecker.PREF_CHANNEL);
             if (_pref != null && com.limelight.BuildConfig.APPLICATION_ID.equals(
                     com.limelight.lunimbo.update.PackageMigration.PACKAGE_120)) {

@@ -403,6 +403,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         inForeground = true;
         startComputerUpdates();
 
+        com.limelight.lunimbo.update.WhatsNew.maybeShow(this);
         // TVs keep the app alive and come back straight to this screen, without going through the
         // PC list: look for a new version here too
         com.limelight.lunimbo.update.UpdateChecker.checkInBackground(this);

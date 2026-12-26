@@ -50,4 +50,11 @@
     <string name="updater_confirm_title">Actualización lista</string>
     <string name="updater_confirm_message">La descarga ha terminado. Pulsa Instalar para abrir la pantalla de instalación de Android.</string>
     <string name="updater_confirm_install">Instalar</string>
+    <!-- Resumen al actualizar: corto, y al cambiarlo cambia también WhatsNew.EDITION -->
+    <string name="whats_new_title">Novedades de Lunimbo %1$d</string>
+    <string name="whats_new_text">• <b>Avisos en la tele:</b> Lunimbo te avisa de una versión nueva aunque nunca la cierres. En la lista de PCs sale el botón Actualizar.\n\n• <b>Ajustes ordenados:</b> en Ajustes de vídeo quedan los 9 que de verdad se usan; el resto está en sus secciones.\n\n• <b>Menos datos fuera de casa:</b> con datos móviles, la resolución se ajusta a tu pantalla.\n\nPuedes volver a verlo en Ajustes > Otros > Novedades.</string>
+    <string name="whats_new_full_list">Lista completa</string>
+    <string name="whats_new_url">https://github.com/elestopa/moonlight-android/blob/moonlight-noir/CHANGELOG.es.md</string>
+    <string name="title_whats_new">Novedades</string>
+    <string name="summary_whats_new">Lo más importante que ha cambiado en Lunimbo</string>
 </resources>

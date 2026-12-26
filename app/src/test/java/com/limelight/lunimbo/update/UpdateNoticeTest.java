@@ -4,8 +4,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.view.View;
@@ -77,5 +79,23 @@ public class UpdateNoticeTest {
         prefs.edit().putInt("skipped_build", NEWER).commit();
         activity.onUpdateStateChanged();
         assertEquals(View.GONE, button.getVisibility());
+    }
+
+    @Test
+    public void summaryAppearsOnceAfterAnUpdateAndNotOnANewInstall() throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        PackageInfo info = Shadows.shadowOf(context.getPackageManager())
+                .getInternalMutablePackageInfo(context.getPackageName());
+        Activity activity = Robolectric.buildActivity(Activity.class).create().get();
+        SharedPreferences prefs = context.getSharedPreferences(WhatsNew.PREFS, Context.MODE_PRIVATE);
+
+        info.firstInstallTime = 1000;
+        info.lastUpdateTime = 1000;
+        assertFalse(WhatsNew.maybeShow(activity));
+
+        prefs.edit().clear().commit();
+        info.lastUpdateTime = 100_000_000L;
+        assertTrue(WhatsNew.maybeShow(activity));
+        assertFalse(WhatsNew.maybeShow(activity));
     }
 }
