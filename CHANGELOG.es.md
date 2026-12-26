@@ -17,7 +17,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Al actualizar sale un resumen corto de lo que ha cambiado,** una sola vez y nunca durante una partida. Para volver a verlo: *Ajustes → Otros → Novedades*. Idea de elestopa.
 
 ### Estadísticas en pantalla
-- **Avisa de que mostrarlas añade algo de retardo,** en su ajuste y al encenderlas durante una partida. Úsalas para medir y quítalas para jugar. No hace falta mostrarlas para enviar informes ni datos. Medido solo en un Fire TV (unos 17 ms); en otros aparatos no se sabe cuánto es. Idea de elestopa.
+- **Avisa de que mostrarlas añade algo de retardo,** en su ajuste y al encenderlas durante una partida. Úsalas para medir y quítalas para jugar. No hace falta mostrarlas para enviar informes ni datos. Medido solo con las completas en un Fire TV (unos 17 ms); en otros aparatos y en el modo ligero no se sabe cuánto es. Idea de elestopa.
 
 ### Modo Juego de la tele
 - **Si la tele no dice que pueda quitar sus procesados de imagen, Lunimbo te cuenta cómo hacerlo a mano:** modo Juego o, si no te deja, apagar el suavizado de movimiento, las mejoras por IA, la reducción de ruido y el contraste dinámico. Sale una sola vez, después de una partida. Una app puede pedirlo, pero quien decide es la tele. Sin probar en ninguna tele, y no está medido cuánto se gana.

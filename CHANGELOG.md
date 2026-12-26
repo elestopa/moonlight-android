@@ -17,7 +17,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **After an update you get a short summary of what changed,** only once and never during a game. To see it again: *Settings → Misc → What's new*. Idea by elestopa.
 
 ### On-screen stats
-- **It now says that showing them adds some latency,** in their setting and when you turn them on during a session. Use them to measure and turn them off to play. Reports and data don't need them on screen. Measured only on a Fire TV (about 17 ms); how much it is on other devices isn't known. Idea by elestopa.
+- **It now says that showing them adds some latency,** in their setting and when you turn them on during a session. Use them to measure and turn them off to play. Reports and data don't need them on screen. Measured only with the full ones on a Fire TV (about 17 ms); how much it is on other devices or in Lite mode isn't known. Idea by elestopa.
 
 ### The TV's Game mode
 - **If the TV doesn't say it can turn off its picture processing, Lunimbo tells you how to do it by hand:** Game mode or, if it won't let you, turning off motion smoothing, AI enhancements, noise reduction and dynamic contrast. It appears only once, after a session. An app can ask for it, but the TV decides. Not tested on any TV, and how much you gain hasn't been measured.
