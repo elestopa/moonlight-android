@@ -111,12 +111,12 @@ Names vary by brand; they're usually under the advanced or "professional" Wi‑F
 ## Playing away from home
 
 - **It works for playing away from home, on mobile data too.** On a Poco X6 Pro over 5G (test builds), with good coverage it was smooth, with the odd hitch; on an uneven network it came in bursts.
-- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Video bitrate on metered networks*). If the connection is weak, lower *Video bitrate* by hand and raise it again at home.
-- **In progress, not in the stable version: [*Resolution by PPI*](https://github.com/elestopa/moonlight-android/pull/116).** On mobile data it asks only for the pixels your screen lets you tell apart and lowers the bitrate to match. On the X6 Pro, from 2592x1220 to 1872x880 and from 11.8 to 8.5 Mbps (5.3 to 3.8 GB/h). The trade-off: at 8.5 Mbps the picture is blurrier, especially in motion; if you have data to spare, raise the mobile data bitrate. Not used on TVs.
+- **Bitrate:** away from home on Wi‑Fi your normal bitrate is used, with no limit. On mobile data or a hotspot it uses ¼ of the bitrate (*Bitrate on mobile data*). If the connection is weak, lower *Video bitrate* by hand and raise it again at home.
+- **On phones and tablets, the resolution on mobile data drops to the pixels per inch (PPI) you can tell apart** on your screen, and the bitrate to match (*Resolution by PPI (mobile data)*). On the X6 Pro, from 2592x1220 to 1872x880 and from 11.8 to 8.5 Mbps (5.3 to 3.8 GB/h). The trade-off: at 8.5 Mbps the picture is blurrier, especially in motion; if you have data to spare, raise the mobile data bitrate. Not used on TVs, and not tested on tablets.
 - **Internet latency adds on top** of the home latency: don't expect the same numbers as on the [couch](#measured).
 - **The Wi‑Fi where you are** may have the same TWT issue described in [Network and router](#network-and-router-if-it-stutters), and you can't always change it.
 - **VPN:** WireGuard adds 1-2 ms. If you get odd drops, check the MTU (try 1280).
-- **Waking the PC from outside home:** the reliable way is *Settings → Host Settings → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `lunimbo-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
+- **Waking the PC from outside home:** the reliable way is *Settings → PC and virtual display → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi) to wake it. Home Assistant example: a `lunimbo-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`. Adding the PC by DDNS or public IP and forwarding UDP port 9 to it on the router can work too, but many routers forget a powered-off PC after a few minutes.
 
 [↑ Contents](#contents)
 
@@ -271,10 +271,12 @@ The ones I have tested use a **Realtek** chip, not MediaTek. The Realtek work is
 - On the TCL G10 it doesn't ask for low latency: with it, HEVC got stuck at the start.
 - *Balanced* schedules each frame for its own refresh. On the G10, repeated frames went from 11% to under 3% and latency from about 77 to 54 ms.
 - It doesn't recommend HEVC below 1440p, because it smears colors.
+- When you start playing it asks the TV for its low latency mode. The G10 turns it on by itself, and off when you leave.
+- *Lowest latency* isn't worth it on the G10: it goes from 58 to 39 ms, but shows about 56 of 60 fps and looks jumpy.
 
-### In progress (not in the stable version)
+### Ideas brought from other projects
 
-For the next version, as a [draft](https://github.com/elestopa/moonlight-android/pull/119) and **not tested on any device**. The code is Lunimbo's; the ideas are from others:
+The code is Lunimbo's; the ideas are from others. The report part has been used on a Poco X6 Pro and a TCL G10. **The huge frame and TCL G15 parts haven't been tested on any device:**
 
 | What | Idea from |
 |---|---|
@@ -291,6 +293,9 @@ For the next version, as a [draft](https://github.com/elestopa/moonlight-android
 All of this is in the [latest stable version](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Latest**
+- Tidier settings: *Video settings* goes from 28 options to 9, and what does nothing on your device doesn't show up.
+- On mobile data it only asks for the resolution your screen can make use of, to use less data. You can turn it off.
+- The report and the (optional) stats say whether a pause was already there on the PC or came with network loss.
 - When you leave a session that went badly, it tells you what failed (the network, the PC, the device or the screen) and what you can do. If the numbers aren't enough, it says it isn't clear.
 - *Measure this device* tells you whether 120 fps is worth it for you, on a 60 Hz TV too.
 - If the device can't keep up with the chosen fps, it says so instead of blaming the network, and offers to go back to 60 with one press.
@@ -337,7 +342,7 @@ Full details in the [changelog](CHANGELOG.md).
 
 What is sent in each case:
 
-- **Stats** (optional, unticked by default): model, chip, versions, settings and measurements of each session (latency, fps, frames lost, number of pauses, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
+- **Stats** (optional, unticked by default): model, chip, versions, update channel, settings and measurements of each session (latency, fps, frames lost, pauses (how many, the longest and where they come from), network delay, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver code is in [`stats-server/`](stats-server/README.md).
 - **Reports** (only if you press *Send*): model, settings, measurements of your latest sessions (for the last one, also when its pauses happened), a short code for that report and, if something is wrong, the app's errors. Lunimbo takes out IPs, the names and addresses of your PCs, e-mails and keys. They are not public: the developer reads them, with help from Claude (an AI), only to improve Lunimbo, and they are deleted after 90 days.
 
 [↑ Contents](#contents)

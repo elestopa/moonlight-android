@@ -146,6 +146,28 @@ public class FrameFlowTest {
     }
 
     @Test
+    public void aStillPictureHasNoPauses() {
+        // TCL with Apollo: a still desktop at 11 fps, with gaps of 93 ms and some of 101
+        for (int i = 0; i < 100; i++) {
+            now += i % 5 == 4 ? 101 : 93;
+            flow.onFrame(0, now);
+        }
+        assertEquals(0, flow.summary().pauses);
+        // The PC stops for real, and then a second time right behind it
+        now += 400;
+        flow.onFrame(0, now);
+        for (int i = 0; i < 5; i++) {
+            now += 16;
+            flow.onFrame(0, now);
+        }
+        now += 314;
+        flow.onFrame(0, now);
+        now += 112;
+        flow.onFrame(0, now);
+        assertEquals(3, flow.summary().pauses);
+    }
+
+    @Test
     public void shownFramesToldInBatches() {
         // Poco X6 Pro: 62 fps arrive, "79 shown" one second and "45" the next
         for (int i = 0; i < 20; i++) second(62, 30000, 0, i % 2 == 0 ? 45 : 79);

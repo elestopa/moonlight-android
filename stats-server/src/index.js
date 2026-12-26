@@ -17,6 +17,9 @@
 const MAX_BODY = 2048;
 const MAX_REPORT_BODY = 80 * 1024;
 const MAX_REPORTS_PER_DAY = 200; // con 90 días y 20.000 caracteres cabe en el plan gratuito de D1
+// Partidas y avisos, entre todos: muy por encima del uso real. Con 503 (no 429) la app guarda el
+// envío y lo repite otro día; con un 4xx lo da por hecho y se perdería.
+const MAX_ROWS_PER_DAY = 1000;
 const REPORT_DAYS = 90;
 // Sin 0/O, 1/I/L ni U: el código se lee en una tele y se escribe a mano
 const CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -61,6 +64,14 @@ const FIELDS = {
   vsync_present: { type: "enum", values: ["auto", "fast", "on", "off"], optional: true, missing: null },
   decoder:       { type: "text", maxLen: 64, pattern: /^[A-Za-z0-9._-]+$/, optional: true, missing: null },
   pauses:        { type: "int", min: -1, max: 1e5, optional: true, missing: null }, // parones de 100 ms o más (migración 006)
+  // De dónde vienen los parones y retardo de la red con el PC (migración 007). -1 = no se sabe
+  pauses_lost:   { type: "int", min: -1, max: 1e5, optional: true, missing: null }, // con fotogramas perdidos
+  pauses_pc:     { type: "int", min: -1, max: 1e5, optional: true, missing: null }, // ya venían del PC
+  pause_max_ms:  { type: "int", min: -1, max: 1e4, optional: true, missing: null }, // el más largo
+  rtt_ms:        { type: "int", min: -1, max: 6e4, optional: true, missing: null },
+  rtt_max_ms:    { type: "int", min: -1, max: 6e4, optional: true, missing: null },
+  rtt_var_ms:    { type: "num", min: -1, max: 6e4, optional: true, missing: null },
+  channel:       { type: "enum", values: ["stable", "testing", "lunimbo120"], optional: true, missing: null },
 };
 const COLUMNS = Object.keys(FIELDS);
 
@@ -155,7 +166,8 @@ async function listTesterSessions(request, env) {
     `SELECT day, app_build, model, soc, device_type, android_sdk, resolution, fps, codec, bitrate_kbps,
             frame_pacing, network, remote, perf_overlay, latency_ms, decode_ms, shown_fps, rx_fps,
             peak_rx_fps, peak_shown_fps, display_hz, lost_pct, duration_min,
-            ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder, pauses
+            ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder, pauses,
+            pauses_lost, pauses_pc, pause_max_ms, rtt_ms, rtt_max_ms, rtt_var_ms, channel
        FROM sessions
       WHERE tester = 1 AND day >= date('now', '-30 days')
       ORDER BY rowid DESC
@@ -183,6 +195,13 @@ async function sameText(a, b) {
   return diff === 0;
 }
 
+// Freno a envíos masivos: por minuto y por día, común para todos. No usa la IP ni guarda nada.
+async function tooMany(env, limiter, table, day) {
+  if (limiter && !(await limiter.limit({ key: table })).success) return true;
+  const today = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE day = ?`).bind(day).first();
+  return today.n >= MAX_ROWS_PER_DAY;
+}
+
 async function saveSession(request, env) {
   const body = await readBody(request);
   if (body instanceof Response) return body;
@@ -191,6 +210,7 @@ async function saveSession(request, env) {
   if (row.bad) return json({ error: "bad field", field: row.bad }, 400);
 
   const day = new Date().toISOString().slice(0, 10);
+  if (await tooMany(env, env.SESSION_LIMIT, "sessions", day)) return json({ error: "too many" }, 503);
   const cols = ["day", ...COLUMNS];
   await env.DB.prepare(
     `INSERT INTO sessions (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`
@@ -206,6 +226,7 @@ async function savePing(request, env) {
   if (row.bad) return json({ error: "bad field", field: row.bad }, 400);
 
   const day = new Date().toISOString().slice(0, 10);
+  if (await tooMany(env, env.PING_LIMIT, "pings", day)) return json({ error: "too many" }, 503);
   const cols = ["day", ...PING_COLUMNS];
   await env.DB.prepare(
     `INSERT INTO pings (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`
@@ -360,19 +381,29 @@ async function summary(env) {
             ROUND(AVG(CASE WHEN rx_fps > 0 THEN rx_fps END), 1) AS rx_fps,
             ROUND(AVG(lost_pct), 2) AS lost_pct,
             ROUND(SUM(CASE WHEN pauses >= 0 THEN pauses END) * 10.0 /
-                  SUM(CASE WHEN pauses >= 0 THEN duration_min END), 1) AS pauses_10_min
+                  SUM(CASE WHEN pauses >= 0 THEN duration_min END), 1) AS pauses_10_min,
+            -- De esos parones, qué parte llegó con fotogramas perdidos y qué parte ya venía del PC.
+            -- Solo con las partidas que lo saben; el resto es retraso por el camino
+            ROUND(SUM(CASE WHEN pauses_lost >= 0 THEN pauses_lost END) * 100.0 /
+                  NULLIF(SUM(CASE WHEN pauses_lost >= 0 THEN pauses END), 0), 0) AS pauses_lost_pct,
+            ROUND(SUM(CASE WHEN pauses_pc >= 0 THEN pauses_pc END) * 100.0 /
+                  NULLIF(SUM(CASE WHEN pauses_pc >= 0 THEN pauses END), 0), 0) AS pauses_pc_pct,
+            MAX(CASE WHEN pause_max_ms >= 0 THEN pause_max_ms END) AS pause_max_ms,
+            ROUND(AVG(CASE WHEN rtt_ms >= 0 THEN rtt_ms END), 1) AS rtt_ms,
+            ROUND(AVG(CASE WHEN rtt_var_ms >= 0 THEN rtt_var_ms END), 1) AS rtt_var_ms
        FROM sessions
-      WHERE day >= date('now', '-90 days') AND tester = 0
+      WHERE day >= date('now', '-90 days') AND tester = 0 AND ${column} IS NOT NULL
       GROUP BY ${column}, model, device_type, resolution, fps, codec, frame_pacing, perf_overlay
      HAVING COUNT(*) >= 3
       ORDER BY model, resolution, fps, codec, frame_pacing, perf_overlay, ${column}`
   ).all()).results;
-  let byVersion = [], byRemote = [];
+  let byVersion = [], byRemote = [], byChannel = [];
   try {
     byVersion = await splitBy("app_build");
     byRemote = await splitBy("remote");
+    byChannel = await splitBy("channel");
   } catch {
-    // Base de datos sin la migración 006
+    // Base de datos sin las migraciones 006 y 007
   }
   let active = null;
   try {
@@ -391,6 +422,7 @@ async function summary(env) {
     by_settings: bySettings,
     by_version: byVersion,
     by_remote: byRemote,
+    by_channel: byChannel,
     active,
   });
 }

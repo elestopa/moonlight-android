@@ -14,6 +14,8 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.setup.DeviceClass;
 import com.limelight.lunimbo.ui.TvFocus;
+import com.limelight.lunimbo.update.PackageMigration;
+import com.limelight.lunimbo.update.UpdateChecker;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -287,6 +289,15 @@ public final class AnonymousStats {
                 .put("display_hz", num(s.displayHz, -1, 480, 10))
                 // How many stops of 100 ms or more, not when they happened; -1 if unknown
                 .put("pauses", clamp(s.flow.pauses, -1, 100_000))
+                // Where they come from: with lost frames, already on the PC (-1 if unknown), and the longest
+                .put("pauses_lost", s.flow.pauses < 0 ? -1 : clamp(s.flow.pausesWithLoss, 0, 100_000))
+                .put("pauses_pc", s.flow.pauses < 0 ? -1 : clamp(s.flow.pausesFromPc, -1, 100_000))
+                .put("pause_max_ms", s.flow.pauses < 0 ? -1 : clamp(s.flow.longestPauseMs, 0, 10_000))
+                // Network round trip to the PC, only how long it takes; -1 if unknown
+                .put("rtt_ms", clamp(s.rttMs, -1, 60_000))
+                .put("rtt_max_ms", clamp(s.rttMaxMs, -1, 60_000))
+                .put("rtt_var_ms", num(s.rttVarMs, -1, 60_000, 10))
+                .put("channel", channel(context))
                 .put("lost_pct", num(s.lostPercent, 0, 100, 100))
                 .put("duration_min", clamp(Math.round(s.durationSec / 60f), 1, 24 * 60))
                 // Decoder settings of the session (optional for the receiver, like tester)
@@ -312,6 +323,12 @@ public final class AnonymousStats {
             return min;
         }
         return Math.max(min, Math.min(max, Math.round(v * scale) / (double) scale));
+    }
+
+    /** Which builds this device gets. Lunimbo 120 has no channels. */
+    private static String channel(Context context) {
+        return PackageMigration.isLunimbo120(context) ? "lunimbo120" :
+                UpdateChecker.isTestingChannel(context) ? "testing" : "stable";
     }
 
     private static String pacing(String v) {

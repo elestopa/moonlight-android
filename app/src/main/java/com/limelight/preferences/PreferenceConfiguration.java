@@ -13,7 +13,6 @@ import com.limelight.profiles.ProfilesManager;
 public class PreferenceConfiguration {
 
     public boolean enableAsyncDecoder = false;
-    public boolean snappyInput = false;
 
     public enum ScaleMode {
         FIT,
@@ -48,10 +47,9 @@ public class PreferenceConfiguration {
     public static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
+    public static final String METERED_FIT_SCREEN_PREF_STRING = "checkbox_metered_fit_screen";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String MTK_CODEC2_GAME_MODE_PREF_STRING = "checkbox_mtk_codec2_game_mode";
-    private static final String FORCE_TIGHT_THRESHOLDS_PREF_STRING = "checkbox_forceTightThresholds";
-    private static final String SNAPPY_INPUT_PREF_STRING = "checkbox_snappy_input";
     private static final String PREFER_BIG_CORES_PREF_STRING = "checkbox_prefer_big_cores";
     // Vsync-targeted presentation in Balanced pacing (Android 13+): auto (smoothest on Realtek TV
     // decoders, off elsewhere), fast (intermediate: less delay), on (smoothest), off
@@ -107,6 +105,7 @@ public class PreferenceConfiguration {
 //    static final String TOUCHSCREEN_TRACKPAD_PREF_STRING = "checkbox_touchscreen_trackpad";
     private static final String LATENCY_TOAST_PREF_STRING = "checkbox_enable_post_stream_toast";
     public static final String FRAME_PACING_PREF_STRING = "frame_pacing";
+    // LFR, removed: only read to migrate it
     private static final String LOW_LATENCY_FRAME_BALANCE_PREF_STRING = "pref_low_latency_frame_balance";
     private static final String ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode";
     private static final String ENABLE_AUDIO_FX_PREF_STRING = "checkbox_enable_audiofx";
@@ -184,7 +183,6 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD = true;
     private static final boolean ONLY_L3_R3_DEFAULT = false;
     private static final boolean SHOW_GUIDE_BUTTON_DEFAULT = true;
-    private static final boolean DEFAULT_SNAPPY_INPUT = false;
     private static final boolean DEFAULT_ENABLE_HDR = false;
     private static final boolean DEFAULT_ENABLE_PIP = false;
     private static final String DEFAULT_IDLE_DISCONNECT = "30";
@@ -261,7 +259,6 @@ public class PreferenceConfiguration {
     public int width, height, bitrate;
     public float fps;
 //    public String customBitrate;
-    public boolean forceTightThresholds = false; // default off
     public boolean enableUltraLowLatency;
     // MediaTek Codec2 "game mode" (vendor.mtk-codec2.game-mode / low-latency-mode) for MediaTek TVs
     public boolean mtkCodec2GameMode;
@@ -269,6 +266,8 @@ public class PreferenceConfiguration {
     public String customRefreshRate;
     // Kbps on metered networks (mobile data, hotspots), or 0 for a quarter of the stream's bitrate
     public int meteredBitrate;
+    // On metered networks, no more resolution than the eye can use on this screen (ScreenFit)
+    public boolean meteredFitScreen;
     public FormatOption videoFormat;
     public int framePacingWarpFactor = 0;
     public int deadzonePercentage;
@@ -395,7 +394,6 @@ public class PreferenceConfiguration {
     public String vsyncPresentMode = VSYNC_PRESENT_AUTO;
     public boolean evenMotion;
     public boolean oneFramePerRefresh;
-    public boolean preferLowerDelays;
 
     public boolean vibrateOsc;
     public boolean vibrateFallbackToDevice;
@@ -1016,12 +1014,44 @@ public class PreferenceConfiguration {
         return new int[] {w & ~1, h & ~1};
     }
 
-    public static boolean getPreferLowerDelays(Context context) {
-        SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
-        // default true: favor lower delay unless user opts out
-        return prefs.getBoolean(LOW_LATENCY_FRAME_BALANCE_PREF_STRING, false);
+    /**
+     * LFR always used lowest-latency pacing whatever was chosen: keep that for whoever had it on.
+     * @return the frame pacing to store, or null if it doesn't change
+     */
+    private static String framePacingWithoutLfr(Object lfr, Object framePacing) {
+        if (!Boolean.TRUE.equals(lfr) || "warp".equals(framePacing) || "warp2".equals(framePacing)) {
+            return null;
+        }
+        return "latency";
     }
-private static int getFramePacingValue(Context context) {
+
+    private static void migrateLfr(SharedPreferences prefs) {
+        if (!prefs.contains(LOW_LATENCY_FRAME_BALANCE_PREF_STRING)) {
+            return;
+        }
+        SharedPreferences.Editor ed = prefs.edit().remove(LOW_LATENCY_FRAME_BALANCE_PREF_STRING);
+        String framePacing = framePacingWithoutLfr(prefs.getBoolean(LOW_LATENCY_FRAME_BALANCE_PREF_STRING, false),
+                prefs.getString(FRAME_PACING_PREF_STRING, null));
+        if (framePacing != null) {
+            putFramePacing(ed, framePacing);
+        }
+        ed.apply();
+    }
+
+    /** Same migration for the options stored in a settings profile. */
+    public static void migrateLfr(java.util.Map<String, Object> profileOptions) {
+        if (profileOptions == null || !profileOptions.containsKey(LOW_LATENCY_FRAME_BALANCE_PREF_STRING)) {
+            return;
+        }
+        String framePacing = framePacingWithoutLfr(profileOptions.remove(LOW_LATENCY_FRAME_BALANCE_PREF_STRING),
+                profileOptions.get(FRAME_PACING_PREF_STRING));
+        if (framePacing != null) {
+            profileOptions.put(FRAME_PACING_PREF_STRING, framePacing);
+            profileOptions.put(FRAME_PACING_MIGRATED_PREF_STRING, true);
+        }
+    }
+
+    private static int getFramePacingValue(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
 
         // Migrate legacy never drop frames option to the new location
@@ -1112,6 +1142,7 @@ private static int getFramePacingValue(Context context) {
     }
 
     public static PreferenceConfiguration readPreferences(Context context, SharedPreferences prefs) {
+        migrateLfr(androidx.preference.PreferenceManager.getDefaultSharedPreferences(context));
         if (prefs == null) {
             prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         }
@@ -1246,6 +1277,7 @@ private static int getFramePacingValue(Context context) {
 
         // 0 (the default): a quarter of the bitrate, worked out in Game once per-game settings apply
         config.meteredBitrate = prefs.getInt(METERED_BITRATE_PREF_STRING, 0);
+        config.meteredFitScreen = prefs.getBoolean(METERED_FIT_SCREEN_PREF_STRING, true);
 
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
         config.audioConfigAuto = audioConfig.equals("auto");
@@ -1263,7 +1295,6 @@ private static int getFramePacingValue(Context context) {
 
         config.videoFormat = getVideoFormatValue(context);
         config.framePacing = getFramePacingValue(context);
-        config.preferLowerDelays = getPreferLowerDelays(context);
         // Big cores preference (non-root)
         config.preferBigCores = prefs.getBoolean(PREFER_BIG_CORES_PREF_STRING, false);
         config.vsyncPresentMode = prefs.getString(VSYNC_PRESENT_PREF_STRING, VSYNC_PRESENT_AUTO);
@@ -1294,8 +1325,6 @@ private static int getFramePacingValue(Context context) {
         config.useVirtualDisplay = prefs.getBoolean(USE_VIRTUAL_DISPLAY_PREF_STRING, DEFAULT_USE_VIRTUAL_DISPLAY);
         config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY || com.limelight.lunimbo.setup.DeviceClass.isDimensity(context));
         config.mtkCodec2GameMode = prefs.getBoolean(MTK_CODEC2_GAME_MODE_PREF_STRING, false);
-        // "Tight Vsync" was shown in settings but never read
-        config.forceTightThresholds = prefs.getBoolean(FORCE_TIGHT_THRESHOLDS_PREF_STRING, false);
         config.enableAsyncDecoder = prefs.getBoolean(CHECKBOX_ENABLE_ASYNC_DECODER, false);
         config.enableSops = prefs.getBoolean(SOPS_PREF_STRING, DEFAULT_SOPS);
         config.playHostAudio = prefs.getBoolean(HOST_AUDIO_PREF_STRING, DEFAULT_HOST_AUDIO);
@@ -1367,7 +1396,7 @@ private static int getFramePacingValue(Context context) {
 
         config.enableKeyboardVibrate = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD_VIBRATE,false);
         //兼容joycon手柄
-        config.enableJoyConFix = prefs.getBoolean("checkbox_joycon_fix",false);
+        config.enableJoyConFix = prefs.getBoolean("checkbox_enable_joyconfix",false);
         //全键盘透明度
         config.oscKeyboardOpacity = prefs.getInt("seekbar_keyboard_axi_opacity",DEFAULT_OPACITY);
 
@@ -1440,7 +1469,6 @@ private static int getFramePacingValue(Context context) {
         config.forceMotionSensorsFallbackToDevice = prefs.getBoolean(FORCE_MOTION_SENSORS_FALLBACK_PREF_STRING, DEFAULT_FORCE_MOTION_SENSORS_FALLBACK);
         config.enableRumble = prefs.getBoolean(ENABLE_RUMBLE_PREF_STRING, DEFAULT_ENABLE_RUMBLE);
         config.preventPacketLoss = prefs.getBoolean(PREVENT_PACKET_LOSS_PREF_STRING, DEFAULT_PREVENT_PACKET_LOSS);
-        config.snappyInput = prefs.getBoolean(SNAPPY_INPUT_PREF_STRING, DEFAULT_SNAPPY_INPUT);
 
         // Read custom values
         config.customResolution = prefs.getString(CUSTOM_RESOLUTION_PREF_STRING, null);

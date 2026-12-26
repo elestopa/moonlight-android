@@ -81,6 +81,7 @@ public class ProfilesManager {
                 if (data != null && data.profiles != null) {
                     profiles.clear();
                     for (SettingsProfile p : data.profiles) {
+                        com.limelight.preferences.PreferenceConfiguration.migrateLfr(p.getOptions());
                         profiles.put(p.getUuid(), p);
                     }
                     activeProfileId = data.activeProfileId;

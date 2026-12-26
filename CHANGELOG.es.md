@@ -4,6 +4,41 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
+## Próxima versión
+
+### Ajustes ordenados
+- ***Ajustes de vídeo* pasa de 28 opciones a 9:** las que de verdad se usan, con el *Códec de vídeo* entre ellas. El resto está en *Imagen en la pantalla*, *PC y pantalla virtual* (antes *Configuración de servidor*) y *Configuración avanzada*, con lo experimental al final. Nadie pierde sus ajustes.
+- **Si una opción no puede hacer nada en tu aparato, no sale.** Por ejemplo, *Movimiento parejo a 120 fps* solo aparece en pantallas de 60 Hz, y *Sincronizar fotogramas con la pantalla*, solo con *Equilibrado*.
+- **Textos más cortos:** qué hace cada una, a quién le sirve y si conviene tocarla.
+- **Se quitan tres:** *VSync ajustado*, que no hacía nada; *Entrada ágil*, que solo tocaba los clics del ratón con el mando, y *LFR*, que no bajaba el retardo. Quien usaba *LFR* pasa a *Menor latencia*, que es el ritmo que ya ponía.
+- **Arreglos:** la casilla de los Joy-Con de Switch no se tenía en cuenta, y *Recordar modo de ratón* se quedaba en gris sin motivo.
+
+### Menos datos fuera de casa
+- **Con datos móviles, la resolución se ajusta a los PPP de tu pantalla:** en una pantalla pequeña no se distinguen todos los píxeles, así que pide al PC solo los que aprovechas, según su tamaño y sus píxeles por pulgada. En un móvil de 6,7 pulgadas a 2592x1220 y 120 fps pasa a 1872x880, y el gasto máximo baja de unos 5,3 a 3,8 GB por hora.
+- **Los fps no cambian,** con Wi‑Fi todo sigue igual y en las teles no actúa. Al conectar te dice la resolución y los datos por hora. Si ya tenías puesto un bitrate para redes limitadas, se respeta.
+- **Si el juego ya estaba abierto,** conserva la resolución con la que se abrió hasta que lo cierres, también al pasar de datos a Wi‑Fi. Ahora también al abrirlo desde un acceso directo.
+- **Para apagarlo:** *Ajustes → Resolución según los PPP (datos móviles)*.
+
+### Fotogramas enormes, teles TCL y red
+- **Un fotograma demasiado grande ya no cierra la partida.** Podía pasar en 4K con un bitrate muy alto. Ahora hay un corte breve y sigue. Idea de Moonlight TCL (Pavel Bragin) y Moonlight V+ (qiin2333).
+- **Teles TCL Realtek de la plataforma G15 sin actualizar** (algunas C6K, P8K, P8L y A400M): por encima de 1080p ya no se pide el modo juego, que corrompe la imagen con ese firmware. Las demás siguen igual. Fallo encontrado por Moonlight TCL.
+- **El informe dice de dónde salen los saltitos:** si ya venían así del PC o se retrasaron por el camino. Solo mide. Idea de Nova (papi), a partir del trabajo de Nonary.
+- **Dos arreglos de Moonlight:** al recuperar paquetes perdidos ya no se meten ceros en la imagen si el PC los manda más pequeños de lo pedido (Kainan Zhu), y medir el retardo de la red ya no espera al envío de órdenes (Cameron Gutman).
+
+### Estadísticas que dicen de dónde vienen los parones
+- **Si activaste las estadísticas anónimas, ahora mandan también** cuántos parones llegaron con fotogramas perdidos, cuántos venían ya del PC, cuánto duró el más largo, el retardo de la red con el PC y si usas el canal Estable o el de Pruebas. Hasta ahora solo se sabía cuántos parones había, y no si eran del wifi, del PC o de Lunimbo.
+- **Siguen siendo voluntarias y anónimas:** nunca el PC, los juegos ni a qué hora juegas. Se desactivan en *Ajustes → Tus partidas*.
+- **El informe** también dice cuántos parones venían ya del PC, y de los más largos, cuánto se debía al PC.
+- **La imagen quieta ya no cuenta como parón.** Con un menú o el escritorio sin moverse, el PC manda pocos fotogramas, y alguno pasaba el límite por poco. Por eso saldrán menos parones que en versiones anteriores.
+- **El aviso al salir dice si los parones venían del PC o del camino** cuando está claro, y ya no aconseja probar con cable a quien va por cable.
+
+### Lo que está probado y lo que no
+- **Probado:** los ajustes ordenados, en un Poco X6 Pro y en una tele TCL G10. La resolución según los PPP, en el mismo móvil por 5G: con buena cobertura fue fluido, a 119 fps y sin perder datos.
+- **Se ve más borroso que por Wi‑Fi,** sobre todo al moverse: con datos se gasta mucho menos. Si te sobran gigas, pon a mano un bitrate más alto para redes limitadas y se respeta.
+- **Jugado con esta versión en la TCL G10,** a 1440p y 60 fps en *Equilibrado*: 59,8 fps y 58 ms, sin fotogramas perdidos. El informe ya separa los parones del PC de los del camino.
+- **Sin aclarar:** otra partida en esa tele, justo después de actualizar, tuvo varios cortes de 0,1 a 0,6 segundos. No volvieron en las dos siguientes, que fueron cortas, y no se sabe la causa. Si te pasa, envía un informe.
+- **Sin probar en un aparato:** la resolución según los PPP en una tableta, los fotogramas enormes, las TCL G15, los dos arreglos de Moonlight por separado y los avisos nuevos sobre parones. Los GB por hora son un cálculo.
+
 ## Lunimbo 434 (26 de diciembre de 2026)
 
 ### Una guía para empezar
@@ -191,7 +226,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - Ningún valor fuera de rango hace que se pierda la partida entera.
 
 ### Latencia ultra baja donde sirve
-- *Latencia ultra baja del decodificador* viene activada en todos los aparatos donde cambia algo (decodificador con el modo de baja latencia de Android 11), no solo en móviles Dimensity. En una tele MediaTek y una tablet Honor se nota mucho. Se activa una vez al actualizar; puedes quitarla si ves artefactos.
+- *Latencia ultra baja del decodificador* viene activada en todos los aparatos donde cambia algo (decodificador con el modo de baja latencia de Android 11), no solo en móviles Dimensity. En una tele Realtek y una tablet Honor se nota mucho. Se activa una vez al actualizar; puedes quitarla si ves artefactos.
 - *Modo juego del decodificador MediaTek (TV)* solo aparece si tu decodificador lo admite, y el texto explica que es solo para teles que muestran la mitad de fps.
 
 ### Donaciones voluntarias

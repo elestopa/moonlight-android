@@ -59,7 +59,7 @@ public final class PackageMigration {
     private static final String STATE_NOT_IMPORTED = "not_imported";
     private static final String STATE_SHOWN = "shown";
 
-    static boolean isLunimbo120(Context context) {
+    public static boolean isLunimbo120(Context context) {
         return PACKAGE_120.equals(context.getPackageName());
     }
 

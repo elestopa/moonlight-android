@@ -12,6 +12,6 @@
     <string name="game_profile_applied">%1$s: %2$s</string>
 
     <string name="title_protect_running_game">Protect the open game</string>
-    <string name="summary_protect_running_game">When resuming a game that is still open on the PC, keep the resolution and frame rate it was opened with. Changing them with the game open can crash the PC\'s video driver (blue screen with NVIDIA and Apollo).</string>
+    <string name="summary_protect_running_game">When resuming a game that is still open on the PC, keep the resolution and frame rate it was opened with. That way Apollo doesn\'t resize its virtual display while you play.</string>
     <string name="mode_guard_kept">The game is still open: resuming at %1$s, as it was opened. To use the new settings, quit the game and start it again.</string>
 </resources>

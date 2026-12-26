@@ -25,6 +25,7 @@ import android.widget.Toast;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.session.TclGameMode;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.nvstream.jni.MoonBridge;
@@ -324,6 +325,10 @@ public final class DeviceReport {
         sb.append("Device: ").append(getDeviceName()).append(" - ").append(deviceType(context)).append('\n');
         sb.append("SoC: ").append(getSoc()).append('\n');
         sb.append("Android: ").append(getAndroidVersion()).append('\n');
+        String tclFirmware = TclGameMode.firmware();
+        if (!tclFirmware.isEmpty()) {
+            sb.append("TCL firmware: ").append(tclFirmware).append('\n');
+        }
         sb.append("ABI: ").append(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "?")
                 .append(", RAM: ").append(ramInfo(context)).append('\n');
         sb.append("Display: ").append(displayInfo(context)).append('\n');
@@ -348,6 +353,10 @@ public final class DeviceReport {
                     .append(String.format(Locale.US, " @ %.0f fps", prefs.fps)).append('\n');
             sb.append("- Bitrate: ").append(bitrateMbps(prefs.bitrate)).append(" Mbps")
                     .append('\n');
+            sb.append("- Metered network: ")
+                    .append(prefs.meteredBitrate > 0 ? bitrateMbps(prefs.meteredBitrate) + " Mbps" : "automatic bitrate")
+                    .append(", fit to screen: ")
+                    .append(com.limelight.lunimbo.session.ScreenFit.describe(context, prefs)).append('\n');
             sb.append("- Codec: ").append(videoFormatName(prefs.videoFormat))
                     .append(", HDR: ").append(prefs.enableHdr)
                     .append(", full range: ").append(prefs.fullRange).append('\n');
@@ -356,8 +365,7 @@ public final class DeviceReport {
                     .append(", MTK game mode: ").append(prefs.mtkCodec2GameMode).append('\n');
             sb.append("- Unlock FPS: ").append(prefs.unlockFps)
                     .append(", reduce refresh rate: ").append(prefs.reduceRefreshRate)
-                    .append(", big cores: ").append(prefs.preferBigCores)
-                    .append(", lower delays: ").append(prefs.preferLowerDelays).append('\n');
+                    .append(", big cores: ").append(prefs.preferBigCores).append('\n');
             sb.append("- Audio: ").append(audioName(prefs.audioConfiguration))
                     .append(", scale: ").append(prefs.videoScaleMode).append('\n');
         } catch (Throwable t) {
@@ -402,6 +410,10 @@ public final class DeviceReport {
             String flow = summary.text();
             if (!flow.isEmpty()) {
                 sb.append("- Smoothness: ").append(flow).append('\n');
+            }
+            String pace = summary.paceText();
+            if (!pace.isEmpty()) {
+                sb.append("- Pace: ").append(pace).append('\n');
             }
             String pauseTimes = summary.pauseTimes();
             if (!pauseTimes.isEmpty()) {

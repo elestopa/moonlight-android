@@ -79,7 +79,7 @@ public final class SessionDiagnosisDialog {
             return false;
         }
         // This one mostly asks for a report, so it keeps the same pace as those questions
-        if (cause == Cause.UNCLEAR && !DeviceReport.takeTurnAfterBadSession(activity)) {
+        if (askedForReport(cause) && !DeviceReport.takeTurnAfterBadSession(activity)) {
             return false;
         }
         snooze(activity, s, cause, topic);
@@ -183,6 +183,8 @@ public final class SessionDiagnosisDialog {
             case DEVICE: return c.getString(R.string.diagnosis_device_title);
             case UNEVEN_NETWORK: return c.getString(R.string.diagnosis_uneven_title);
             case UNCLEAR: return c.getString(R.string.diagnosis_unclear_title);
+            case PC_PAUSES: return c.getString(R.string.diagnosis_pc_pauses_title);
+            case LATE_NETWORK: return c.getString(R.string.diagnosis_late_network_title);
             case ENDED_WELL: return c.getString(R.string.diagnosis_ended_well_title);
             case DIPS: return c.getString(R.string.diagnosis_dips_title);
             case ALMOST: return c.getString(R.string.diagnosis_almost_title);
@@ -212,9 +214,7 @@ public final class SessionDiagnosisDialog {
                     return c.getString(R.string.diagnosis_network_again, s.lostPercent, Math.round(s.bitrateKbps / 1000f),
                             (Integer) fix.values.get(PreferenceConfiguration.BITRATE_PREF_STRING) / 1000);
                 }
-                return lost(c, s) + "\n\n" + c.getString(s.remote || "mobile".equals(s.network) ?
-                        R.string.diagnosis_network_away : "ethernet".equals(s.network) ?
-                        R.string.diagnosis_network_cable : R.string.diagnosis_network_wifi);
+                return lost(c, s) + "\n\n" + networkAdvice(c, s);
             case PC:
                 return c.getString(R.string.diagnosis_pc) + "\n\n" + (SessionDiagnosis.pcSendsMoreAtTimes(s) ?
                         c.getString(R.string.diagnosis_pc_at_times, Math.min(s.fps, s.flow.sentHighFps)) :
@@ -229,7 +229,14 @@ public final class SessionDiagnosisDialog {
                         SessionStats.pacingName(c, "latency"), SessionStats.pacingName(c, "balanced")) +
                         (fix != null ? " " + c.getString(R.string.diagnosis_uneven_switch) : "");
             case UNCLEAR:
-                return c.getString(R.string.diagnosis_unclear, s.flow.pauses, s.flow.longestPauseMs / 1000f);
+                return c.getString(R.string.diagnosis_unclear, s.flow.pauses, s.flow.longestPauseMs / 1000f) + "\n\n" +
+                        c.getString("ethernet".equals(s.network) ?
+                                R.string.diagnosis_unclear_cable : R.string.diagnosis_unclear_wifi);
+            case PC_PAUSES:
+                return c.getString(R.string.diagnosis_pc_pauses, s.flow.pauses, s.flow.longestPauseMs / 1000f);
+            case LATE_NETWORK:
+                return c.getString(R.string.diagnosis_late_network, s.flow.pauses, s.flow.longestPauseMs / 1000f) + "\n\n" +
+                        networkAdvice(c, s);
             case ENDED_WELL:
                 return c.getString(R.string.diagnosis_ended_well, Math.min(s.fps, s.flow.endingFps()), s.fps);
             case DIPS:
@@ -245,6 +252,17 @@ public final class SessionDiagnosisDialog {
                 return c.getString(s.toScreen == 0 ? R.string.diagnosis_good_unseen : R.string.diagnosis_good,
                         shown, s.fps, Math.round(s.latencyMs));
         }
+    }
+
+    private static String networkAdvice(Context c, SessionStats.Session s) {
+        return c.getString(s.remote || "mobile".equals(s.network) ?
+                R.string.diagnosis_network_away : "ethernet".equals(s.network) ?
+                R.string.diagnosis_network_cable : R.string.diagnosis_network_wifi);
+    }
+
+    /** Pauses without lost frames: the message mostly asks for a report. */
+    private static boolean askedForReport(Cause cause) {
+        return cause == Cause.UNCLEAR || cause == Cause.PC_PAUSES || cause == Cause.LATE_NETWORK;
     }
 
     /** What went missing. A small percentage sounds harmless when it came in cuts, so then only the cuts. */
@@ -298,7 +316,7 @@ public final class SessionDiagnosisDialog {
                     onApplied.run();
                 }
             }).setNegativeButton(R.string.diagnosis_close, null);
-        } else if (cause == Cause.UNCLEAR && !asked) {
+        } else if (askedForReport(cause) && !asked) {
             b.setPositiveButton(R.string.title_device_report, (d, w) -> {
                 left[0] = true;
                 DeviceReport.showStutter(activity);

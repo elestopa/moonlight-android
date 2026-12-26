@@ -73,7 +73,7 @@ Después, echa un vistazo a los [ajustes clave](#ajustes-clave).
 
 - **Usa la pantalla virtual de Apollo.** El PC genera justo la resolución y los fps de cada aparato. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Ajustes recomendados.** La primera vez, Lunimbo detecta el aparato y elige los ajustes (resolución, códec, bitrate, ritmo de fotogramas). Puedes verlos en el botón del libro de la pantalla principal, en *Más ayuda*. Lo que cambies a mano se respeta.
-- **Ritmo de fotogramas:** *Preferir la menor latencia posible* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
+- **Ritmo de fotogramas:** *Menor latencia* en la mayoría de aparatos. *Equilibrado* en TVs Realtek como la TCL, donde va mejor con la sincronización con la pantalla, o si ves tirones con menor latencia.
 - **¿Tu tele o monitor es de 60 Hz? Prueba a pedir [120 fps](#120-fps-en-pantallas-de-60-hz).** No se ve más fluido, pero puede bajar mucho el retardo (en un Fire TV 4K Max, de ~60 a ~34 ms). En otros aparatos sube: en una TCL G10, de ~51 a ~246 ms. Si es tu caso, quédate en 60.
 - **Las estadísticas en pantalla añaden unos 17 ms.** Úsalas para medir y desactívalas para jugar. Mira lo que se ha [medido](#medido) en cada aparato.
 - **Desactiva Miracast / "duplicar pantalla" en la TV** si no lo usas: con él activo puede haber tirones. Si está funcionando, Lunimbo avisa y te lleva a *Forzar detención*.
@@ -111,12 +111,12 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 ## Jugar fuera de casa
 
 - **Sirve para jugar fuera de casa, también con datos móviles.** En un Poco X6 Pro con 5G (versiones de prueba), con buena cobertura fue fluido, con algún saltito; con la red irregular, a ráfagas.
-- **Bitrate:** fuera de casa, con Wi‑Fi, se usa tu bitrate normal, sin límite. Con datos móviles o compartiendo datos se usa ¼ del bitrate (*Bitrate en redes de datos limitados*). Si la conexión es floja, baja a mano el *Bitrate de vídeo* y vuelve a subirlo en casa.
-- **En preparación, no está en la versión estable: [*Resolución según los PPP*](https://github.com/elestopa/moonlight-android/pull/116).** Con datos móviles pide solo los píxeles que se distinguen en tu pantalla y baja el bitrate en proporción. En el X6 Pro, de 2592x1220 a 1872x880 y de 11,8 a 8,5 Mbps (de 5,3 a 3,8 GB/h). A cambio, a 8,5 Mbps se ve más borroso, sobre todo en movimiento; si te sobran gigas, sube el bitrate de datos. No se usa en teles.
+- **Bitrate:** fuera de casa, con Wi‑Fi, se usa tu bitrate normal, sin límite. Con datos móviles o compartiendo datos se usa ¼ del bitrate (*Bitrate con datos móviles*). Si la conexión es floja, baja a mano el *Bitrate de vídeo* y vuelve a subirlo en casa.
+- **En móviles y tabletas, la resolución con datos baja a los píxeles por pulgada (PPP) que se distinguen** en tu pantalla, y el bitrate en proporción (*Resolución según los PPP (datos móviles)*). En el X6 Pro, de 2592x1220 a 1872x880 y de 11,8 a 8,5 Mbps (de 5,3 a 3,8 GB/h). A cambio, a 8,5 Mbps se ve más borroso, sobre todo en movimiento; si te sobran gigas, sube el bitrate de datos. No se usa en teles, y en tabletas está sin probar.
 - **La latencia de Internet se suma** a la de casa: no esperes los mismos números que en el [salón](#medido).
 - **El Wi‑Fi de donde estés** puede tener el mismo problema de TWT que se explica en [Red y router](#red-y-router-si-hay-tirones), y no siempre podrás cambiarlo.
 - **VPN:** WireGuard añade 1-2 ms. Si hay cortes raros, revisa el MTU (prueba con 1280).
-- **Encender el PC desde fuera:** lo fiable es *Ajustes → Configuración de servidor → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `lunimbo-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. También puede valer añadir el PC por DDNS o IP pública y reenviarle el puerto UDP 9 en el router, pero muchos routers olvidan el PC apagado a los pocos minutos.
+- **Encender el PC desde fuera:** lo fiable es *Ajustes → PC y pantalla virtual → Encender por Internet: URL de ayuda*, que pide a un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi) que lo encienda. Ejemplo para Home Assistant: un webhook `lunimbo-encender` que llame a `wake_on_lan.send_magic_packet` con `{{ trigger.json.mac }}`. También puede valer añadir el PC por DDNS o IP pública y reenviarle el puerto UDP 9 en el router, pero muchos routers olvidan el PC apagado a los pocos minutos.
 
 [↑ Índice](#índice)
 
@@ -128,7 +128,7 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 
 | Dónde | Ajuste |
 |---|---|
-| Lunimbo | *Mostrar todas las opciones de fps* → **120 fps**, *Preferir la menor latencia posible* |
+| Lunimbo | *Mostrar todas las opciones de fps* → **120 fps**, *Menor latencia* |
 | Apollo | *Virtual Desktop* (pantalla virtual) |
 | Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
 | Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
@@ -271,10 +271,12 @@ Las que he probado llevan chip **Realtek**, no MediaTek. Lo de Realtek es trabaj
 - En la TCL G10 no pide baja latencia: con ella, el HEVC se atascaba al empezar.
 - *Equilibrado* programa cada fotograma para su refresco. En la G10, los repetidos bajaron del 11 % a menos del 3 % y el retardo de unos 77 a 54 ms.
 - No recomienda HEVC por debajo de 1440p, porque emborrona los colores.
+- Al empezar a jugar pide a la tele su modo de baja latencia. La G10 lo activa sola y lo quita al salir.
+- *Menor latencia* no compensa en la G10: baja de 58 a 39 ms, pero enseña unos 56 de 60 fps y se ve a saltos.
 
-### En preparación (no está en la versión estable)
+### Ideas traídas de otros proyectos
 
-Para la versión siguiente, en [borrador](https://github.com/elestopa/moonlight-android/pull/119) y **sin probar en aparatos**. El código es de Lunimbo; las ideas, de otros:
+El código es de Lunimbo; las ideas, de otros. Lo del informe se ha usado en un Poco X6 Pro y en una TCL G10. **Lo del fotograma enorme y lo de las TCL G15 está sin probar en aparatos:**
 
 | Qué | Idea de |
 |---|---|
@@ -291,6 +293,9 @@ Para la versión siguiente, en [borrador](https://github.com/elestopa/moonlight-
 Todo esto está en la [última versión estable](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Lo último**
+- Ajustes ordenados: *Ajustes de vídeo* pasa de 28 opciones a 9, y lo que no sirve en tu aparato no sale.
+- Con datos móviles pide solo la resolución que tu pantalla aprovecha, para gastar menos. Se puede apagar.
+- El informe y las estadísticas (voluntarias) dicen si un parón venía ya del PC o llegó con pérdidas de red.
 - Al salir de una partida que ha ido mal, te dice qué falló (la red, el PC, el aparato o la pantalla) y qué puedes hacer. Si los datos no bastan, dice que no está claro.
 - *Medir este aparato* te dice si te convienen los 120 fps, también en una tele de 60 Hz.
 - Si el aparato no puede con los fps elegidos, te lo dice en vez de culpar a la red, y te ofrece volver a 60 con un toque.
@@ -337,7 +342,7 @@ Todo el detalle en la [lista de cambios](CHANGELOG.es.md).
 
 Qué se envía en cada caso:
 
-- **Estadísticas** (voluntarias y desmarcadas por defecto): modelo, chip, versiones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, número de parones, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactivan en *Ajustes → Tus partidas*. El [resumen es público](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y el código del receptor está en [`stats-server/`](stats-server/README.md).
+- **Estadísticas** (voluntarias y desmarcadas por defecto): modelo, chip, versiones, canal de actualizaciones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, parones (cuántos, el más largo y de dónde vienen), retardo de la red, duración, si va por wifi, cable o datos y si juegas fuera de casa), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactivan en *Ajustes → Tus partidas*. El [resumen es público](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y el código del receptor está en [`stats-server/`](stats-server/README.md).
 - **Informes** (solo si pulsas *Enviar*): modelo, ajustes, medidas de tus últimas partidas (de la última, también a qué hora fueron los parones), el código corto del envío y, si algo falla, los errores de la app. Lunimbo quita IPs, nombres y direcciones de tus PC, correos y claves. No son públicos: los lee el desarrollador, con ayuda de Claude (una IA), solo para mejorar Lunimbo, y se borran a los 90 días.
 
 [↑ Índice](#índice)

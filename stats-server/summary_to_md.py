@@ -89,15 +89,16 @@ def split_table(out, title, label, value, groups):
     out.append(title)
     out.append("")
     out.append(f"| Modelo | Vídeo | Códec | Ritmo | Estad. en pantalla | {label} | Partidas | Latencia "
-               "| FPS del PC | FPS mostrados | Perdidos | Parones cada 10 min |")
-    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+               "| FPS del PC | FPS mostrados | Perdidos | Parones cada 10 min | Con pérdida | Ya del PC | Red |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for g in groups:
         out.append(
             f"| {g['model']} | {g['resolution']}@{g['fps']} | {g['codec']} "
             f"| {PACING.get(g['frame_pacing'], g['frame_pacing'])} | {'sí' if g['perf_overlay'] else 'no'} "
             f"| {value(g)} | {g['sessions']} | {num(g['latency_ms'])} ms | {num(g.get('rx_fps'), '{:.1f}')} "
             f"| {num(g['shown_fps'], '{:.1f}')} | {num(g['lost_pct'], '{:.2f}')} % "
-            f"| {num(g.get('pauses_10_min'), '{:.1f}')} |"
+            f"| {num(g.get('pauses_10_min'), '{:.1f}')} | {num(g.get('pauses_lost_pct'))} % "
+            f"| {num(g.get('pauses_pc_pct'))} % | {num(g.get('rtt_ms'))} ms |"
         )
 
 

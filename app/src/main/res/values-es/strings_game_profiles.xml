@@ -12,6 +12,6 @@
     <string name="game_profile_applied">%1$s: %2$s</string>
 
     <string name="title_protect_running_game">Proteger la partida abierta</string>
-    <string name="summary_protect_running_game">Al reanudar un juego que sigue abierto en el PC, mantener la resolución y los fps con los que se abrió. Cambiarlos con el juego abierto puede colgar el driver de vídeo del PC (pantallazo azul con NVIDIA y Apollo).</string>
+    <string name="summary_protect_running_game">Al reanudar un juego que sigue abierto en el PC, mantener la resolución y los fps con los que se abrió. Así Apollo no cambia el tamaño de la pantalla virtual en plena partida.</string>
     <string name="mode_guard_kept">El juego sigue abierto: se reanuda a %1$s, como se abrió. Para usar los ajustes nuevos, cierra el juego y vuelve a abrirlo.</string>
 </resources>

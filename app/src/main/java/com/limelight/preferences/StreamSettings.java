@@ -361,6 +361,31 @@ public class StreamSettings extends AppCompatActivity {
             initializePreferences();
         }
 
+        private void hidePreference(String key) {
+            Preference pref = findPreference(key);
+            if (pref != null) {
+                pref.setVisible(false);
+            }
+        }
+
+        // 59.94 and 60 Hz screens can report slightly above 60
+        private boolean screenGoesAbove60Hz() {
+            return PreferenceConfiguration.getMaxDisplayRefreshRate(requireContext()) > 62;
+        }
+
+        /** Two options only act with Balanced frame pacing: they come and go with it. */
+        private void showOptionsOfFramePacing(String framePacing) {
+            boolean balanced = "balanced".equals(framePacing);
+            Preference pref = findPreference("vsync_present");
+            if (pref != null) {
+                pref.setVisible(balanced && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU);
+            }
+            pref = findPreference("checkbox_reduce_refresh_rate");
+            if (pref != null) {
+                pref.setVisible(balanced && screenGoesAbove60Hz());
+            }
+        }
+
         public void initializePreferences() {
             addPreferencesFromResource(R.xml.preferences);
             PreferenceScreen screen = getPreferenceScreen();
@@ -375,6 +400,10 @@ public class StreamSettings extends AppCompatActivity {
                     screen.removePreference(category);
                 }
                 category = findPreference("category_special_key_layout");
+                if (category != null) {
+                    screen.removePreference(category);
+                }
+                category = findPreference("category_virtual_trackpad_settings");
                 if (category != null) {
                     screen.removePreference(category);
                 }
@@ -804,9 +833,8 @@ public class StreamSettings extends AppCompatActivity {
 
             _pref = findPreference("checkbox_ultra_low_latency");
             if (_pref != null && !com.limelight.binding.video.MediaCodecHelper.ultraLowLatencyHasEffect()) {
-                // Nothing to change on this decoder: say so instead of offering a dead switch
-                _pref.setEnabled(false);
-                _pref.setSummary(R.string.summary_ull_no_effect);
+                // Nothing to change on this decoder
+                _pref.setVisible(false);
             }
 
             // MediaTek game mode: a fix for MediaTek TVs that show half the frame rate. Only shown
@@ -818,6 +846,35 @@ public class StreamSettings extends AppCompatActivity {
                                     com.limelight.lunimbo.setup.DeviceClass.isMediaTek())) {
                 _pref.setVisible(false);
             }
+
+            // TVs always keep their resolution (ScreenFit) and don't rotate
+            if (com.limelight.lunimbo.setup.DeviceClass.isTv(requireContext())) {
+                hidePreference(PreferenceConfiguration.METERED_FIT_SCREEN_PREF_STRING);
+                hidePreference("checkbox_auto_orientation");
+                hidePreference("checkbox_auto_invert_video_resolution");
+            }
+
+            // Before Android 12 the display mode is always enforced
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                hidePreference("checkbox_enforce_display_mode");
+            }
+
+            // Only does something at 120 fps on a 60 Hz screen. Still shown if it was already turned on
+            if (screenGoesAbove60Hz() && !getPrefs().getBoolean("checkbox_even_motion", false)) {
+                hidePreference("checkbox_even_motion");
+            }
+
+            // Stuttered on a real phone and its fix is not tested yet: PreferenceConfiguration ignores it too
+            if (!AnonymousStats.isTesterOptionVisible(requireContext())) {
+                hidePreference("checkbox_one_frame_per_refresh");
+            }
+
+            ListPreference framePacing = findPreference(PreferenceConfiguration.FRAME_PACING_PREF_STRING);
+            showOptionsOfFramePacing(framePacing.getValue());
+            framePacing.setOnPreferenceChangeListener((preference, newValue) -> {
+                showOptionsOfFramePacing((String) newValue);
+                return true;
+            });
 
             _pref = findPreference("pref_export_settings");
             if (_pref != null) {
@@ -898,12 +955,6 @@ public class StreamSettings extends AppCompatActivity {
                     com.limelight.lunimbo.ui.ShortcutsHelp.show(requireActivity());
                     return true;
                 });
-            }
-
-            // Stuttered on a real phone and its fix is not tested yet: PreferenceConfiguration ignores it too
-            _pref = findPreference("checkbox_one_frame_per_refresh");
-            if (_pref != null) {
-                _pref.setVisible(AnonymousStats.isTesterOptionVisible(requireContext()));
             }
 
             // Stats: suggestions from this device's own sessions, and opt-in anonymous sending

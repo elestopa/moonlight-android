@@ -42,7 +42,13 @@
     <string name="diagnosis_mixed">Además, este aparato tardaba unos %1$d ms en mostrar la imagen. No está claro cuál fue primero.</string>
     <string name="diagnosis_mixed_60">Prueba a 60 fps: alivia a los dos. Puedes volver a cambiarlo en Ajustes.</string>
     <string name="diagnosis_unclear_title">Hubo parones, y no está claro por qué</string>
-    <string name="diagnosis_unclear">La imagen se paró %1$d veces, hasta %2$.1f segundos, sin perder datos. Puede ser una carga del juego, el PC o el wifi.\n\nPrueba con cable o más cerca del router: si sigue igual, mira el PC. Tu informe ayuda a encontrarlo.</string>
+    <string name="diagnosis_unclear">La imagen se paró %1$d veces, hasta %2$.1f segundos, sin perder datos. Puede ser una carga del juego, el PC o la red. Tu informe ayuda a encontrarlo.</string>
+    <string name="diagnosis_unclear_wifi">Prueba con cable o más cerca del router: si sigue igual, mira el PC.</string>
+    <string name="diagnosis_unclear_cable">Ya vas por cable, así que mira primero el PC: otros programas abiertos o el juego al límite de la gráfica.</string>
+    <string name="diagnosis_pc_pauses_title">El PC se paró a ratos</string>
+    <string name="diagnosis_pc_pauses">La imagen se paró %1$d veces, hasta %2$.1f segundos, y casi siempre ya venía así del PC. La red y este aparato no fueron.\n\nPuede ser una carga del juego. Si fue jugando, cierra otros programas o baja la calidad del juego.</string>
+    <string name="diagnosis_late_network_title">La imagen se retrasó por el camino</string>
+    <string name="diagnosis_late_network">La imagen se paró %1$d veces, hasta %2$.1f segundos. Casi siempre había salido a tiempo del PC y llegó tarde, sin perderse.</string>
     <string name="diagnosis_almost_title">Fue casi bien</string>
     <string name="diagnosis_almost">El PC envió %1$d de %2$d fps. Si lo viste fluido, no toques nada.</string>
     <string name="diagnosis_slow_title">Fue bien, pero con retardo</string>

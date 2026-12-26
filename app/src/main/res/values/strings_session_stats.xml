@@ -3,9 +3,9 @@
     <string name="title_session_advice">Suggest settings after playing</string>
     <string name="summary_session_advice">Lunimbo keeps the latency and frame rate of each session on this device and tells you when another option would be clearly faster. Nothing is sent.</string>
     <string name="title_anonymous_stats">Send anonymous stats to improve Lunimbo</string>
-    <string name="summary_anonymous_stats">Optional, and a great help: it shows us what works and what fails on each model. Sent after each session: device model and chip, Android and Lunimbo versions, video and decoder settings, latency, frame rate, frames lost, number of pauses, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home. And at most one note a day that Lunimbo was used (version and device type), to count installs in use. Never your PC name, games or any ID, and your IP is neither read nor stored.</string>
-    <string name="title_stats_tester">This is a test device</string>
-    <string name="summary_stats_tester">For Lunimbo\'s development: its sends don\'t count in the public summary.</string>
+    <string name="summary_anonymous_stats">Optional, and a great help: it shows us what works and what fails on each model. Sent after each session: device model and chip, Android and Lunimbo versions, update channel, video and decoder settings, latency, frame rate, frames lost, pauses (how many, the longest and where they come from), network delay, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home. And at most one note a day that Lunimbo was used (version and device type), to count installs in use. Never your PC name, games or any ID, and your IP is neither read nor stored.</string>
+    <string name="title_stats_tester">Don\'t count my sessions (developer only)</string>
+    <string name="summary_stats_tester">Marks this device\'s sessions as tests, so they stay out of the statistics. If you don\'t develop Lunimbo, leave it off: your sessions help improve it.</string>
     <string name="title_clear_session_stats">Forget saved measurements</string>
     <string name="summary_clear_session_stats">Deletes the session history kept on this device.</string>
     <string name="session_stats_cleared">Measurements deleted</string>
@@ -32,9 +32,9 @@
     <string name="title_miracast_reactivate">Turn screen mirroring back on (experimental)</string>
     <string name="summary_miracast_reactivate">Starts the TV\'s screen mirroring (Miracast) again if you stopped it after the notice. Not yet tested mirroring a phone.</string>
     <string name="title_app_version">Version</string>
-    <string name="stats_tester_steps_left">%d more presses to show the test device option</string>
-    <string name="stats_tester_unlocked">Test device option visible (above, under the anonymous stats)</string>
-    <string name="stats_tester_already_unlocked">The test device option is already visible</string>
+    <string name="stats_tester_steps_left">%d more presses to show “Don\'t count my sessions”</string>
+    <string name="stats_tester_unlocked">“Don\'t count my sessions” is now visible (above, under the anonymous stats)</string>
+    <string name="stats_tester_already_unlocked">“Don\'t count my sessions” is already visible</string>
     <string name="stats_ask_title">Will you help me improve Lunimbo?</string>
     <string name="stats_ask_message">Lunimbo is free and non-profit, and it gets better with help from the people who use it. I can only test it on my own devices: to know how it runs on yours I need data: model, chip, versions, settings and measurements of each session, and at most one usage note a day. Your PC name, your games and any ID are not sent, and your IP is neither read nor stored. It’s optional: Lunimbo works the same if you say no. You can change it at any time in Settings.</string>
     <string name="stats_ask_yes">Yes, send</string>

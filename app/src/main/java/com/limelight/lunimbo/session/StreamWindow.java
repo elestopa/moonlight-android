@@ -20,14 +20,25 @@ public final class StreamWindow {
      * The manifest already sets preferMinimalPostProcessing, but some TV ROMs only react to the
      * runtime call, and logging support helps tell why a TV doesn't enter game mode.
      */
-    public static void requestMinimalPostProcessing(Activity activity, Display display, boolean isTv) {
+    public static void requestMinimalPostProcessing(Activity activity, Display display, boolean isTv,
+                                                    int videoWidth, int videoHeight) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             if (isTv) {
                 LimeLog.info("ALLM: needs Android 11+ (Fire OS 8); enable the TV's game mode by hand");
             }
             return;
         }
+        String tclFirmware = TclGameMode.firmware();
+        if (!tclFirmware.isEmpty()) {
+            LimeLog.info("TCL firmware: " + tclFirmware);
+        }
         try {
+            if (TclGameMode.corrupts(tclFirmware, videoWidth, videoHeight)) {
+                // Also undoes what the manifest asks for
+                activity.getWindow().setPreferMinimalPostProcessing(false);
+                LimeLog.info("ALLM: not requested, this TCL firmware corrupts video above 1080p with it");
+                return;
+            }
             activity.getWindow().setPreferMinimalPostProcessing(true);
             LimeLog.info("ALLM: requested; display supports minimal post-processing: " +
                     (display != null && display.isMinimalPostProcessingSupported()));

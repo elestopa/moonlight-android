@@ -244,7 +244,7 @@ public class UpdateChecker {
         return prefs.getString(KEY_AVAILABLE_NAME, TAG_PREFIX + build);
     }
 
-    static boolean isTestingChannel(Context context) {
+    public static boolean isTestingChannel(Context context) {
         return !PackageMigration.isLunimbo120(context) && CHANNEL_TESTING.equals(PreferenceManager.getDefaultSharedPreferences(context)
                 .getString(PREF_CHANNEL, CHANNEL_STABLE));
     }

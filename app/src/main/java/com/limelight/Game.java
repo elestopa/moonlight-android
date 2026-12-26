@@ -53,7 +53,7 @@ import com.limelight.lunimbo.ui.MiracastNotice;
 import com.limelight.lunimbo.ui.PerfOverlayText;
 import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
-import com.limelight.lunimbo.stats.DeviceReport;
+import com.limelight.lunimbo.stats.EndedSession;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
@@ -270,6 +270,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     };
 
     private boolean startedOnMeteredNetwork;
+    // Resolution in the settings. ScreenFit may ask the PC for less, but the screen is set up for this one
+    private int settingsWidth, settingsHeight;
     // Session quality, used to adapt the Internet bitrate cap for the next session
     private long streamStartedAtMs = 0;
     // When it stopped. A drop leaves the error dialog on screen for as long as the user likes
@@ -427,13 +429,24 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         int overrideWidth = getIntent().getIntExtra(EXTRA_OVERRIDE_WIDTH, 0);
         int overrideHeight = getIntent().getIntExtra(EXTRA_OVERRIDE_HEIGHT, 0);
         int overrideFps = getIntent().getIntExtra(EXTRA_OVERRIDE_FPS, 0);
+        settingsWidth = prefConfig.width;
+        settingsHeight = prefConfig.height;
         if (overrideWidth > 0 && overrideHeight > 0) {
+            if (!com.limelight.lunimbo.session.ScreenFit.isSmallerCopy(
+                    overrideWidth, overrideHeight, settingsWidth, settingsHeight)) {
+                settingsWidth = overrideWidth;
+                settingsHeight = overrideHeight;
+            }
             prefConfig.width = overrideWidth;
             prefConfig.height = overrideHeight;
         }
         if (overrideFps > 0) {
             prefConfig.fps = overrideFps;
         }
+        // Here and not where the intent is made, so that shortcuts count too
+        com.limelight.lunimbo.session.StreamModeGuard.saveLast(this, getIntent().getStringExtra(EXTRA_PC_UUID),
+                new com.limelight.lunimbo.session.StreamModeGuard.Mode(
+                        prefConfig.width, prefConfig.height, Math.round(prefConfig.fps)));
         startedOnMeteredNetwork = ((ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE))
                 .isActiveNetworkMetered();
         // On a metered network (mobile data, hotspot) the metered bitrate replaces the normal one,
@@ -441,7 +454,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (startedOnMeteredNetwork) {
             prefConfig.bitrate = com.limelight.lunimbo.session.GameProfiles.meteredBitrate(
                     prefConfig.bitrate, prefConfig.meteredBitrate, gameProfile);
-            LimeLog.info("Metered network: bitrate " + prefConfig.bitrate + " kbps");
+            if (prefConfig.meteredFitScreen && prefConfig.meteredBitrate <= 0) {
+                prefConfig.bitrate = com.limelight.lunimbo.session.ScreenFit.bitrate(prefConfig.bitrate,
+                        prefConfig.width, prefConfig.height, settingsWidth, settingsHeight);
+            }
+            LimeLog.info("Metered network: bitrate " + prefConfig.bitrate + " kbps, " +
+                    prefConfig.width + "x" + prefConfig.height);
         }
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
@@ -456,7 +474,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
 
         DeviceClass.log(this);
-        StreamWindow.requestMinimalPostProcessing(this, currentDisplay, DeviceClass.isTv(this));
+        StreamWindow.requestMinimalPostProcessing(this, currentDisplay, DeviceClass.isTv(this),
+                prefConfig.width, prefConfig.height);
 
         onExternelDisplay = currentDisplay.getDisplayId() != Display.DEFAULT_DISPLAY;
 
@@ -468,6 +487,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             displayHeight = currentMode.getPhysicalHeight();
             prefConfig.width = displayWidth;
             prefConfig.height = displayHeight;
+            settingsWidth = displayWidth;
+            settingsHeight = displayHeight;
             prefConfig.fps = currentMode.getRefreshRate();
             prefConfig.videoScaleMode = PreferenceConfiguration.ScaleMode.STRETCH;
             prefConfig.enableFloatingButton = false;
@@ -495,7 +516,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         if (
                 prefConfig.videoScaleMode == PreferenceConfiguration.ScaleMode.STRETCH ||
-                        shouldIgnoreInsetsForResolution(displayWidth, displayHeight)
+                        shouldIgnoreInsetsForResolution(settingsWidth, settingsHeight)
         ) {
             // Allow the activity to layout under notches if the fill-screen option
             // was turned on by the user or it's a full-screen native resolution
@@ -595,7 +616,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         ConnectivityManager connMgr = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         boolean isMetered = connMgr.isActiveNetworkMetered();
         if (isMetered) {
-            displayTransientMessage(getResources().getString(R.string.conn_metered));
+            boolean smaller = prefConfig.width < settingsWidth && prefConfig.height < settingsHeight;
+            displayTransientMessage(smaller ?
+                    getString(R.string.conn_metered_fitted, prefConfig.width + "x" + prefConfig.height,
+                            prefConfig.bitrate / 1000f,
+                            com.limelight.lunimbo.session.ScreenFit.gigabytesPerHour(prefConfig.bitrate)) :
+                    getString(R.string.conn_metered));
         }
 
         // Make sure Wi-Fi is fully powered up
@@ -714,10 +740,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                         // We must use commit because the app will crash when we return from this function
                         tombstonePrefs.edit().putInt("CrashCount", tombstonePrefs.getInt("CrashCount", 0) + 1).commit();
-                        // --- Conservative latency policy (imported from GOOD behavior) ---
-                        try {
-                            decoderRenderer.applyLatencyProfile(false);
-                        } catch (Throwable ignored) {}
 
                         reportedCrash = true;
                     }
@@ -728,24 +750,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 shouldInvertDecoderResolution,
                 glPrefs.glRenderer,
                 this);
-
-// --- Force tight thresholds (opzionale, via prefConfig.forceTightThresholds) ---
-        try {
-            boolean forceTight = false;
-            if (prefConfig != null) {
-                try {
-                    java.lang.reflect.Field f = prefConfig.getClass().getDeclaredField("forceTightThresholds");
-                    f.setAccessible(true);
-                    Object v = f.get(prefConfig);
-                    if (v instanceof Boolean) forceTight = (Boolean) v;
-                } catch (Throwable ignored) {}
-            }
-            try { decoderRenderer.setForceTightThresholds(forceTight);
-                applyLatencyPolicy(decoderRenderer, prefConfig);} catch (Throwable ignored) {}
-            if (forceTight) {
-                LimeLog.info("ForceTightThresholds enabled: using vsync-based thresholds on all devices");
-            }
-        } catch (Throwable ignored) {}
 
         // Don't stream HDR if the decoder can't support it
         if (willStreamHdr && !decoderRenderer.isHevcMain10Hdr10Supported() && !decoderRenderer.isAv1Main10Supported()) {
@@ -1161,7 +1165,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
 
             // For native resolution, we will lock the orientation to the one that matches the specified resolution
-            if (PreferenceConfiguration.isNativeResolution(prefConfig.width, prefConfig.height)) {
+            if (PreferenceConfiguration.isNativeResolution(settingsWidth, settingsHeight)) {
                 if (displayWidth > displayHeight) {
                     desiredOrientation = Configuration.ORIENTATION_LANDSCAPE;
                 }
@@ -1543,7 +1547,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // On M, we can explicitly set the optimal display mode
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Display.Mode bestMode = currentDisplay.getMode();
-            boolean isNativeResolutionStream = PreferenceConfiguration.isNativeResolution(prefConfig.width, prefConfig.height);
+            boolean isNativeResolutionStream = PreferenceConfiguration.isNativeResolution(settingsWidth, settingsHeight);
             boolean refreshRateIsGood = isRefreshRateGoodMatch(bestMode.getRefreshRate());
             boolean refreshRateIsEqual = isRefreshRateEqualMatch(bestMode.getRefreshRate());
 
@@ -1561,19 +1565,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 boolean refreshRateReduced = candidate.getRefreshRate() < bestMode.getRefreshRate();
                 boolean resolutionReduced = candidate.getPhysicalWidth() < bestMode.getPhysicalWidth() ||
                         candidate.getPhysicalHeight() < bestMode.getPhysicalHeight();
-                boolean resolutionFitsStream = candidate.getPhysicalWidth() >= prefConfig.width &&
-                        candidate.getPhysicalHeight() >= prefConfig.height;
+                boolean resolutionFitsStream = candidate.getPhysicalWidth() >= settingsWidth &&
+                        candidate.getPhysicalHeight() >= settingsHeight;
 
                 LimeLog.info("Examining display mode: "+candidate.getPhysicalWidth()+"x"+
                         candidate.getPhysicalHeight()+"x"+candidate.getRefreshRate());
 
-                if (candidate.getPhysicalWidth() > 4096 && prefConfig.width <= 4096) {
+                if (candidate.getPhysicalWidth() > 4096 && settingsWidth <= 4096) {
                     // Avoid resolutions options above 4K to be safe
                     continue;
                 }
 
                 if (Uhd4kMode.isNeedlesslyWide(candidate.getPhysicalWidth(), candidate.getRefreshRate(),
-                        prefConfig.width, prefConfig.height, bestUhdHz)) {
+                        settingsWidth, settingsHeight, bestUhdHz)) {
                     // A 4K stream is 3840x2160, not 4096x2160
                     continue;
                 }
@@ -1581,7 +1585,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 // On non-4K streams, we force the resolution to never change unless it's above
                 // 60 FPS, which may require a resolution reduction due to HDMI bandwidth limitations,
                 // or it's a native resolution stream.
-                if (prefConfig.width < 3840 && prefConfig.fps <= 60 && !isNativeResolutionStream) {
+                if (settingsWidth < 3840 && prefConfig.fps <= 60 && !isNativeResolutionStream) {
                     if (currentDisplay.getMode().getPhysicalWidth() != candidate.getPhysicalWidth() ||
                             currentDisplay.getMode().getPhysicalHeight() != candidate.getPhysicalHeight()) {
                         continue;
@@ -1951,73 +1955,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         .putInt("LastNotifiedCrashCount", 0)
                         .apply();
             }
-            // Kept for Settings > Report for GitHub. Only numbers and codec names, nothing about the host.
-            float measuredHz = decoderRenderer.getSessionScreenHz();
-            if (averageDecoderLat > 0) {
-                DeviceReport.saveLastSession(getApplicationContext(), selectedVideoFormat.trim(),
-                        decoderRenderer.getActiveDecoderName(), displayWidth, displayHeight, prefConfig.fps,
-                        streamBitrate, wasRemoteStream, averageDecoderLat, averageEndToEndLat,
-                        decoderRenderer.getFramesLostPercent(), streamDurationSec,
-                        framePacingName(), com.limelight.lunimbo.stats.SessionStats.networkType(this),
-                        decoderRenderer.getSessionRttMs(), decoderRenderer.getSessionMaxRttMs(),
-                        decoderRenderer.getSessionRttVarMs(), measuredHz, decoderRenderer.getSessionLowestScreenHz(),
-                        decoderRenderer.getSessionReceivedFps(), decoderRenderer.getSessionDisplayedFps(),
-                        decoderRenderer.getSessionFrameFlow(), decoderRenderer.getSessionDelivery());
-            }
 
-            // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
-            // anonymously only if the user ticked "Send anonymous stats" (AnonymousStats)
-            if (averageEndToEndLat > 0 || decoderRenderer.getSessionArrivalToDisplayMs() > 0) {
-                com.limelight.lunimbo.stats.SessionStats.Session s = new com.limelight.lunimbo.stats.SessionStats.Session();
-                s.pacing = framePacingName();
-                s.resolution = prefConfig.width + "x" + prefConfig.height;
-                s.fps = Math.round(prefConfig.fps);
-                s.codec = selectedVideoFormat.replace("[", "").replace("]", "").trim();
-                s.bitrateKbps = streamBitrate;
-                s.remote = wasRemoteStream;
-                s.network = com.limelight.lunimbo.stats.SessionStats.networkType(this);
-                s.rttMs = decoderRenderer.getSessionRttMs();
-                s.rttMaxMs = decoderRenderer.getSessionMaxRttMs();
-                s.rttVarMs = decoderRenderer.getSessionRttVarMs();
-                s.overlay = prefConfig.enablePerfOverlay || prefConfig.enablePerfOverlayLite;
-                float shownLat = decoderRenderer.getSessionArrivalToDisplayMs();
-                s.latencyMs = shownLat > 0 ? shownLat : averageEndToEndLat;
-                s.toScreen = decoderRenderer.isSessionTimeToScreen() ? 1 : 0;
-                s.decodeMs = averageDecoderLat;
-                s.shownFps = decoderRenderer.getSessionDisplayedFps();
-                s.rxFps = decoderRenderer.getSessionReceivedFps();
-                s.peakRxFps = decoderRenderer.getSessionPeakReceivedFps();
-                s.peakShownFps = decoderRenderer.getSessionPeakDisplayedFps();
-                s.flow = decoderRenderer.getSessionFrameFlow();
-                try {
-                    // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz). Measured
-                    // while playing; what the system says at the end only if it was too short
-                    Display display = getWindowManager().getDefaultDisplay();
-                    s.displayHz = measuredHz > 0 ? measuredHz : display.getRefreshRate();
-                    s.displayHzLow = decoderRenderer.getSessionLowestScreenHz();
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-                            display.getDisplayId() == Display.DEFAULT_DISPLAY &&
-                            !com.limelight.lunimbo.setup.DeviceClass.isTv(this)) {
-                        Display.Mode mode = display.getMode();
-                        s.panelLines = Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight());
-                    }
-                } catch (Throwable ignored) {
-                }
-                s.lostPercent = decoderRenderer.getFramesLostPercent();
-                s.durationSec = streamDurationSec;
-                s.ull = prefConfig.enableUltraLowLatency;
-                s.mtkGame = prefConfig.mtkCodec2GameMode;
-                s.tight = prefConfig.forceTightThresholds;
-                s.lfr = PreferenceConfiguration.getPreferLowerDelays(this);
-                s.asyncDecoder = prefConfig.enableAsyncDecoder;
-                s.vsyncPresent = prefConfig.vsyncPresentMode;
-                s.evenMotion = decoderRenderer.usedEvenMotion();
-                s.onePerRefresh = decoderRenderer.usedOneFramePerRefresh();
-                String decoderName = decoderRenderer.getActiveDecoderName();
-                s.decoder = decoderName != null ? decoderName : "";
-                s.when = System.currentTimeMillis();
-                com.limelight.lunimbo.stats.SessionStats.record(this, s);
-            }
+            EndedSession ended = new EndedSession();
+            ended.codec = selectedVideoFormat.trim();
+            ended.framePacing = framePacingName();
+            ended.displayWidth = displayWidth;
+            ended.displayHeight = displayHeight;
+            ended.bitrateKbps = streamBitrate;
+            ended.remote = wasRemoteStream;
+            ended.durationSec = streamDurationSec;
+            ended.decoderMs = averageDecoderLat;
+            ended.endToEndMs = averageEndToEndLat;
+            ended.save(this, decoderRenderer, prefConfig);
 
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
                 new PerformanceDataTracker().savePerformanceStatistics(
@@ -4692,27 +4641,4 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         return null;
     }
-
-
-    // Apply low-latency vs smooth policy to the decoder renderer
-    // Notes (EN):
-    // - In low-latency modes we enforce non-blocking dequeue (0 µs) and tight VSYNC pacing.
-    // - In smooth/balanced modes we allow a small timeout to stabilize pacing.
-    private void applyLatencyPolicy(com.limelight.binding.video.MediaCodecDecoderRenderer decoderRenderer,
-                                    com.limelight.preferences.PreferenceConfiguration prefConfig) {
-        try {
-            final boolean lfrOn = (prefConfig != null && prefConfig.preferLowerDelays);
-            final boolean tightOn = (prefConfig != null && prefConfig.forceTightThresholds);
-
-            // LFR needs minimum-latency pacing. Otherwise keep the user's "Frame pacing" choice:
-            // it used to be overwritten with Balanced here, so the setting had no effect.
-            if (prefConfig != null && lfrOn) {
-                prefConfig.framePacing = PreferenceConfiguration.FRAME_PACING_MIN_LATENCY;
-            }
-
-            decoderRenderer.applyLatencyProfile(lfrOn);
-            // "Tight Vsync" applies on its own too, not only together with LFR
-            decoderRenderer.setForceTightThresholds(lfrOn || tightOn);
-        } catch (Throwable ignored) {}
-        }
-    }
+}

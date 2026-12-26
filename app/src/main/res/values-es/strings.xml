@@ -102,10 +102,10 @@
     <string name="summary_language_list">Idioma de la app</string>
     <string name="title_checkbox_small_icon_mode">Usar iconos pequeños</string>
     <string name="summary_checkbox_small_icon_mode">Iconos más pequeños para que quepan más PCs y juegos en pantalla.</string>
-    <string name="category_host_settings">Configuración de servidor</string>
+    <string name="category_host_settings">PC y pantalla virtual</string>
     <string name="category_my_sessions">Tus partidas</string>
-    <string name="title_checkbox_enable_sops">Optimizar ajustes del juego (solo GFE)</string>
-    <string name="summary_checkbox_enable_sops">Permite que GeForce Experience cambie los ajustes gráficos del juego para la transmisión. Apollo y Sunshine no lo usan.</string>
+    <string name="title_checkbox_enable_sops">Optimizar ajustes del juego</string>
+    <string name="summary_checkbox_enable_sops">Deja que el PC cambie su resolución al conectar, si Apollo o Sunshine están configurados para eso. Déjalo encendido.</string>
     <string name="title_checkbox_host_audio">Reproducir audio en PC</string>
     <string name="summary_checkbox_host_audio">El sonido se oye en el PC y también en este dispositivo.</string>
     <string name="category_advanced_settings">Configuración avanzada</string>
@@ -148,9 +148,9 @@
     <string name="no_video_received_error">No se recibe video desde el equipo anfitrión.</string>
     <string name="applist_details_id">ID de Aplicación:</string>
     <string name="title_checkbox_mouse_emulation">Usar el mando como ratón</string>
-    <string name="pacing_latency">Preferir la menor latencia posible</string>
+    <string name="pacing_latency">Menor latencia</string>
     <string name="pacing_balanced">Equilibrado</string>
-    <string name="pacing_smoothness">Preferir mayor fluidez de video (puede incrementar significativamente la latencia)</string>
+    <string name="pacing_smoothness">Mayor fluidez (más retardo)</string>
     <string name="perf_overlay_decoder">Decodificador: %1$s</string>
     <string name="perf_overlay_incomingfps">Tasa de cuadros obtenida de la red: %1$.2f FPS</string>
     <string name="perf_overlay_renderingfps">Tasa de Cuadros Renderizada: %1$.2f FPS</string>
@@ -173,8 +173,8 @@
     <string name="audioconf_71surround">7.1 Sonido Envolvente</string>
     <string name="title_troubleshooting">Guía de Solución de Errores</string>
     <string name="resolution_1080p">1080p</string>
-    <string name="summary_frame_pacing">Elige el equilibrio entre menor latencia y una imagen más fluida.</string>
-    <string name="pacing_balanced_alt">Equilibrado con limitador de FPS (Cuadros por Segundo)</string>
+    <string name="summary_frame_pacing">Menor latencia: responde antes. Equilibrado: más regular, con algo más de retardo; pruébalo si ves saltitos. Los dos Warp son experimentos: donde se han medido, no bajan el retardo.</string>
+    <string name="pacing_balanced_alt">Equilibrado con límite de fps</string>
     <string name="audioconf_51surround">5.1 Sonido Envolvente</string>
     <string name="audioconf_auto">Automático (5.1 si la tele o la barra lo admiten)</string>
     <string name="audioconf_stereo">Estéreo</string>
@@ -262,7 +262,7 @@
 \n
 \nIntenta deshabilitar el modo HDR, cambiar la resolución de la transmisión, o cambiar la resolución de pantalla del PC anfitrión.</string>
     <string name="resolution_prefix_native_landscape">(Panorama)</string>
-    <string name="summary_checkbox_reduce_refresh_rate">Ahorra batería: con vídeo a 60 fps, una pantalla de 120 Hz se queda en 60 Hz, con algo más de retardo. Solo cuenta si «Ritmo de fotogramas» está en «Equilibrado». «Equilibrado con limitador de FPS» y «Preferir mayor fluidez» ya reducen los Hz siempre; los demás modos, nunca.</string>
+    <string name="summary_checkbox_reduce_refresh_rate">Ahorra batería: con vídeo a 60 fps, una pantalla de 120 Hz se queda en 60 Hz, con algo más de retardo.</string>
     <string name="title_checkbox_reduce_refresh_rate">Permitir reducción de la tasa de refresco</string>
     <string name="title_full_range">Forzar vídeo de rango completo (experimental)</string>
     <string name="summary_full_range">Si tu pantalla no muestra bien el rango completo, perderás detalle en zonas muy claras y muy oscuras.</string>
@@ -301,9 +301,11 @@
     <string name="title_checkbox_mtk_codec2_game_mode">Modo juego del decodificador MediaTek (TV)</string>
     <string name="summary_checkbox_mtk_codec2_game_mode">Solo para teles MediaTek (TCL, Philips, Sony, Hisense) que muestran la mitad de fps (30 en vez de 60). No es otra opción de baja latencia: quita la clave estándar de baja latencia de Android y usa el modo juego del propio decodificador, que puede añadir alrededor de un frame de latencia. Déjalo apagado salvo que veas la mitad de fps. Solo aparece si el decodificador lo admite.</string>
     <string name="seekbar_automatic">Automático</string>
-    <string name="seekbar_metered_quarter">¼ del bitrate</string>
-    <string name="title_seekbar_metered_bitrate">Bitrate en redes de datos limitados</string>
-    <string name="summary_seekbar_metered_bitrate">Se usa en lugar del bitrate normal con datos móviles o compartiendo datos, en casa o fuera. 0: una cuarta parte del bitrate normal.</string>
+    <string name="title_seekbar_metered_bitrate">Bitrate con datos móviles</string>
+    <string name="summary_seekbar_metered_bitrate">Se usa en lugar del normal con datos móviles o compartiendo datos. Automático: una cuarta parte, o menos si la resolución baja, para gastar poco. Súbelo si tienes gigas y la imagen se ve borrosa.</string>
+    <string name="title_metered_fit_screen">Resolución según los PPP (datos móviles)</string>
+    <string name="summary_metered_fit_screen">Con datos móviles, pide solo los píxeles que se distinguen en esta pantalla, para gastar menos. No afecta al Wi‑Fi. Si abriste el juego con datos, ciérralo para volver a la resolución normal.</string>
+    <string name="conn_metered_fitted">Datos móviles: %1$s por PPP · %2$.1f Mbps · %3$.1f GB/h</string>
     <string name="miracast_notice_title">La duplicación de pantalla puede causar tirones</string>
     <string name="miracast_notice_message">La duplicación de pantalla (Miracast) de esta tele está activa y puede causar tirones. Pulsa Abrir y elige Forzar detención. Para volver a usarla, ábrela en la tele como siempre.</string>
     <string name="miracast_notice_open_settings">Abrir</string>
@@ -340,6 +342,7 @@
     <string name="applist_menu_quit_and_start_primarydisplay">Cerrar el juego actual e iniciar en pantalla principal</string>
     <string name="applist_menu_export_launcher">Exportar acceso directo</string>
     <string name="category_general_settings">Ajustes generales</string>
+    <string name="category_picture_settings">Imagen en la pantalla</string>
     <string name="category_video_settings">Ajustes de vídeo</string>
     <string name="title_resolution_scale_factor">Factor de escala de resolución</string>
     <string name="summary_resolution_scale_factor">La resolución de la pantalla virtual que se pide al servidor se multiplica por este factor. No cambia la resolución de la transmisión.\nPor ejemplo, 120% convierte 2000x1000 en 2400x1200.\nUn factor mayor mejora la imagen en algunos juegos.\nRequiere Apollo.</string>
@@ -362,7 +365,7 @@
     <string name="title_show_guide_button">Mostrar botón Guía</string>
     <string name="summary_show_guide_button">Muestra el botón Guía en pantalla</string>
     <string name="title_prevent_packet_loss">Evitar pérdida de paquetes</string>
-    <string name="summary_prevent_packet_loss">Prueba a activarlo si tu dispositivo pierde paquetes sin motivo aparente.</string>
+    <string name="summary_prevent_packet_loss">Mantiene el Wi‑Fi despierto. Actívalo si pierdes paquetes aunque la señal sea buena.</string>
     <string name="title_special_key_help">Ayuda de teclas personalizadas</string>
     <string name="summary_special_key_help">Cómo configurar teclas especiales personalizadas</string>
     <string name="summary_performance_link">Rendimiento de otros dispositivos.\nDatos gestionados por la comunidad, no por Lunimbo.</string>
@@ -523,11 +526,9 @@
     <string name="title_checkbox_gamepad_enable_battery_report">Informar de la batería del mando</string>
     <string name="summary_checkbox_gamepad_enable_battery_report">Informa de la batería del mando cuando se pueda.\nDesactívalo si notas tirones ocasionales con táctil, panel táctil, lápiz o ratón.</string>
     <string name="title_checkbox_enforce_display_mode">Forzar modo de pantalla</string>
-    <string name="summary_checkbox_enforce_display_mode">Obliga a usar el modo de pantalla óptimo.\nAlgunos sistemas (como ColorOS) lo necesitan para fijar bien frecuencia y resolución.\nNo lo actives en Chromecast 4K: puede dar fallos.</string>
+    <string name="summary_checkbox_enforce_display_mode">Actívalo si la pantalla no pasa a 120 Hz al jugar. No lo uses en Chromecast 4K.</string>
     <string name="title_checkbox_ultra_low_latency">Latencia ultrabaja del decodificador</string>
-    <string name="summary_checkbox_ultra_low_latency">Añade las claves de baja latencia del fabricante (MediaTek, Snapdragon, Kirin, Exynos, Amlogic) aunque el decodificador ya tenga el modo estándar de Android 11. Solo tiene efecto en Android 11 o superior. En un Dimensity 8300 bajó la decodificación de ~12 a ~7 ms, y en una tele MediaTek y una tablet Honor fue claramente más fluido. Viene activada en todos los aparatos donde cambia algo; desactívala si ves artefactos o tirones.</string>
-    <string name="title_checkbox_forceTightThresholds">VSync ajustado (experimental)</string>
-    <string name="summary_checkbox_forceTightThresholds">Márgenes de VSync más estrictos para menos latencia; puede perder más fotogramas.</string>
+    <string name="summary_checkbox_ultra_low_latency">Ya está encendida si a tu aparato le sirve. Apágala solo si ves manchas o cortes en la imagen.</string>
     <string name="title_checkbox_use_virtual_display">Usar pantalla virtual</string>
     <string name="summary_checkbox_use_virtual_display">Usa la pantalla virtual por defecto.\nSe adapta a la resolución y los fps de este dispositivo para una transmisión sin cortes.\nRequiere Apollo en el PC.</string>
     <string name="title_checkbox_resume_without_confirm">Reanudar rápido</string>
@@ -667,19 +668,11 @@
     <string name="profile_manager_active_profile">Perfil activo: %s</string>
     <string name="rename">Renombrar</string>
     <string name="save">Guardar</string>
-    <string name="title_low_latency_frame_balance">LFR (experimental)</string>
-    <string name="summary_low_latency_frame_balance">Reduce el retardo descartando fotogramas en cola. Pone el ritmo en Menor latencia aunque arriba tengas otro, y puede dar más tirones: en MediaTek Dimensity fue peor que solo Latencia ultrabaja.</string>
     <string name="category_perf_monitor_settings">Monitor de rendimiento</string>
     <string name="title_checkbox_enable_async_decoder">Decodificador asíncrono (experimental)</string>
-    <string name="summary_checkbox_enable_async_decoder">Usa el modo callback de MediaCodec para bloquear menos el hilo de la app. Recomendado en Snapdragon recientes.</string>
-    <string name="title_prefer_big_cores">Preferir núcleos grandes (sin root)</string>
-    <string name="summary_prefer_big_cores">Experimental. Intenta fijar los hilos críticos en los núcleos grandes y usa pistas de rendimiento. Puede gastar más batería y calentar más.</string>
-    <string name="title_checkbox_snappy_input">Entrada ágil</string>
-    <string name="summary_checkbox_snappy_input">Procesa la entrada en otro hilo e ignora cambios mínimos de ejes y gatillos para una respuesta más suave.</string>
-    <string name="mode_guard_title">El juego sigue abierto</string>
-    <string name="mode_guard_msg">El juego se abrió con %1$s y ahora tienes %2$s.\n\nCambiar la resolución de la pantalla virtual con un juego abierto puede colgar el driver de vídeo del PC (pantallazo azul con NVIDIA).\n\nLo más seguro es reanudar con la resolución anterior. Para usar la nueva, cierra el juego y vuelve a abrirlo.</string>
-    <string name="mode_guard_keep">Reanudar con la anterior</string>
-    <string name="mode_guard_change">Cambiar igualmente</string>
+    <string name="summary_checkbox_enable_async_decoder">Otra forma de recoger los fotogramas del decodificador, con menos esperas en la app. No está medido si mejora algo: pruébalo solo si tienes tirones.</string>
+    <string name="title_prefer_big_cores">Preferir núcleos grandes (experimental)</string>
+    <string name="summary_prefer_big_cores">Intenta llevar los hilos del vídeo a los núcleos rápidos del procesador, sin root. No está medido si mejora algo; puede gastar más batería y calentar más.</string>
     <string name="title_export_settings">Exportar ajustes</string>
     <string name="summary_export_settings">Guarda en un archivo todos los ajustes, perfiles, controles en pantalla y teclas. Los PCs emparejados no se incluyen.</string>
     <string name="title_import_settings">Importar ajustes</string>
@@ -690,7 +683,6 @@
     <string name="settings_import_no_picker">Este dispositivo no tiene selector de archivos. Copia el archivo a %1$s y vuelve a intentarlo.</string>
     <string name="title_wol_url">Encender por Internet: URL de ayuda (opcional)</string>
     <string name="summary_wol_url">La forma más fiable de encender el PC desde fuera. Dirección de un aparato siempre encendido en casa (Home Assistant, router, Raspberry Pi…) que enciende el PC por Lunimbo, por ejemplo http://100.64.0.5:8123/api/webhook/diana-encender. Lunimbo le manda la MAC del PC. Déjalo vacío si no lo usas.</string>
-    <string name="summary_ull_no_effect">No cambia nada en este dispositivo: su decodificador no tiene el modo de baja latencia de Android 11, así que Lunimbo ya le envía siempre las claves del fabricante.</string>
     <string name="toast_hdr_display_unsupported">Esta pantalla no admite HDR10</string>
     <string name="toast_hdr_needs_android7">HDR necesita Android 7.0 o superior</string>
     <string name="toast_hdr_decoder_unsupported">El decodificador no admite el perfil HDR10</string>
@@ -702,7 +694,7 @@
     <string name="mode_guard_native">nativa @ %1$d fps</string>
     <string name="export_launcher_computer_details_incomplete">No se puede exportar: faltan datos del PC.</string>
     <string name="title_vsync_present">Sincronizar fotogramas con la pantalla (Equilibrado)</string>
-    <string name="summary_vsync_present">Android 13 o superior. Cada fotograma se asigna a su propio refresco de pantalla en cuanto se decodifica, así el sistema no tira fotogramas y llegan antes a la pantalla. Intermedio: menos retardo, con algún salto suelto. Siempre: lo más fluido. Automático usa Siempre en las TV con Realtek y nada en el resto.</string>
+    <string name="summary_vsync_present">Para saltitos en Equilibrado. Déjalo en Automático salvo que los notes. Siempre: lo más fluido. Intermedio: menos retardo, con algún salto suelto.</string>
     <string name="vsync_present_auto">Automático</string>
     <string name="vsync_present_fast">Intermedio</string>
     <string name="vsync_present_on">Siempre</string>
