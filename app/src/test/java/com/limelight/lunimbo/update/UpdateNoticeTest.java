@@ -27,8 +27,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
-import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowPackageManager;
 import org.robolectric.util.ReflectionHelpers;
 
 /** New versions must be told on devices that never close the app, such as TVs, without nagging. */
@@ -40,6 +41,11 @@ public class UpdateNoticeTest {
     @BeforeClass
     public static void suppressInvalidIdLogs() {
         TestLogSuppressor.install();
+    }
+
+    // Not Shadows.shadowOf(): its overloads need classes that aren't in the test classpath
+    private static ShadowPackageManager packageManager(Context context) {
+        return Shadow.extract(context.getPackageManager());
     }
 
     // DeviceClass remembers its answer, also for the other tests
@@ -61,7 +67,7 @@ public class UpdateNoticeTest {
     @Test
     public void tvShowsTheUpdateButtonUntilSkipped() {
         Context context = ApplicationProvider.getApplicationContext();
-        Shadows.shadowOf(context.getPackageManager()).setSystemFeature(PackageManager.FEATURE_LEANBACK, true);
+        packageManager(context).setSystemFeature(PackageManager.FEATURE_LEANBACK, true);
         assertTrue(DeviceClass.isTv(context));
         // Without a cached renderer PcView first shows an OpenGL screen and has no button yet
         GlPreferences gl = GlPreferences.readPreferences(context);
@@ -84,7 +90,7 @@ public class UpdateNoticeTest {
     @Test
     public void summaryAppearsOnceAfterAnUpdateAndNotOnANewInstall() throws Exception {
         Context context = ApplicationProvider.getApplicationContext();
-        PackageInfo info = Shadows.shadowOf(context.getPackageManager())
+        PackageInfo info = packageManager(context)
                 .getInternalMutablePackageInfo(context.getPackageName());
         Activity activity = Robolectric.buildActivity(Activity.class).create().get();
         SharedPreferences prefs = context.getSharedPreferences(WhatsNew.PREFS, Context.MODE_PRIVATE);
