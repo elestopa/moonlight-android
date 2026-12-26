@@ -19,16 +19,13 @@ import com.limelight.R;
 import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.stats.AnonymousStats;
 import com.limelight.lunimbo.video.ArrivalLog;
-import com.limelight.lunimbo.video.DeliveryStats;
 import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.lunimbo.video.InputBufferSize;
 import com.limelight.lunimbo.video.OneFramePerRefresh;
 import com.limelight.lunimbo.video.OutputStall;
-import com.limelight.lunimbo.video.RttVariation;
 import com.limelight.lunimbo.video.ScreenHz;
-import com.limelight.lunimbo.video.ScreenTime;
-import com.limelight.lunimbo.video.ShownFps;
+import com.limelight.lunimbo.video.StreamMeter;
 import com.limelight.lunimbo.video.VsyncPresentPolicy;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.jni.MoonBridge;
@@ -366,7 +363,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile VsyncSnapshot vsyncSnapshot;
     private Object vsyncCallback; // Choreographer.VsyncCallback, API 33+
     private volatile VsyncPresentPolicy vsyncPolicy = new VsyncPresentPolicy(false);
-    private volatile int vsyncFallbacks;
     // "Prefer lowest latency" with two frames per refresh, like 120 fps on a 60 Hz TV: measures how
     // even the steps are and, with the experimental option, evens them out. Null in any other case
     private volatile EvenSteps evenSteps;
@@ -413,7 +409,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         int index;
         long nowNs;
         while ((index = steps.poll(nowNs = System.nanoTime())) >= 0) {
-            noteRelease(steps.polledPtsUs(), nowNs, nowNs);
+            meter.onRelease(steps.polledPtsUs(), nowNs, nowNs);
             releaseWithPolicy(index, nowNs);
         }
     }
@@ -434,7 +430,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
         VsyncSnapshot snap = freshVsyncSnapshot(nowNs);
         if (snap == null) {
-            vsyncFallbacks++;
+            meter.onVsyncFallback();
             return nowNs;
         }
         long enqNs = enqueueTime(ptsUs, false);
@@ -531,156 +527,40 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 
-    // --- What really reaches the screen (OnFrameRenderedListener, Android 6+) ---
-    // Our "rendered" counter only says we released a buffer; the system can still drop it.
-    // The listener reports the time each frame was actually shown.
-    // On many devices it only repeats the time we asked for: ScreenTime tells. Guarded by displayStatsLock
-    private final ScreenTime screenTime = new ScreenTime();
+    // What arrives, what is handed over and what really reaches the screen
+    private final StreamMeter meter;
     private final long[] queuedPtsByIndex = new long[BUFFER_INFO_SLOTS];
-    private final Object displayStatsLock = new Object();
-    private int dispFrames, dispRelCount;
-    private long dispArrivalSumNs, dispReleaseSumNs;
-    private int logFrames, logRelCount, logReleased, logAppDrops, logReceived;
-    private long logArrivalSumNs, logReleaseSumNs, logStartNs;
-    private volatile float lastDisplayedFps = -1f, lastArrivalToDisplayMs = -1f;
-    private volatile boolean screenTimeUnknown;
     /** In the last second the decoder was behind on a steady network: what looks lost is this device's. */
     private volatile boolean fallingBehind;
-    private long dispWindowStartNs;
-    // The overlay's "shown" fps. Guarded by displayStatsLock
-    private final ShownFps shownFps = new ShownFps();
-    // Whole-stream totals of the same measure, for the per-session stats (SessionStats)
-    private int sessShownFrames, sessArrivalFrames;
-    private long sessArrivalSumNs, sessFirstShownNs, sessLastShownNs;
-    // Frames that reached the client whole (distinct frame numbers), whole stream. Compared with
-    // the frames shown it says whether missing fps come from the PC/network (few arrive) or from
-    // this device (they arrive but are dropped or not shown). Only the decode-unit thread writes.
-    private volatile int sessRxFrames;
-    private volatile long sessRxFirstNs, sessRxLastNs;
-    // Network round trip, sampled about once a second on the video thread
-    private volatile long sessRttSumMs;
-    private volatile int sessRttSamples, sessRttMaxMs;
-    // Guarded by itself
-    private final RttVariation sessRttVariation = new RttVariation();
     // Real refresh rate of the screen during the stream
     private final ScreenHz screenHz = new ScreenHz();
-    // Per-second histograms (1 fps bins) of the frames received and shown, whole stream. The
-    // session averages above include menus and still scenes, where the PC sends little; the 90th
-    // percentile of the one-second windows says what the PC and the screen really reach while the
-    // game moves. A screen stuck at 60 Hz shows ~60 here even when 120 arrive.
-    private static final int FPS_HIST_MAX = 240;
-    private final int[] sessRxHist = new int[FPS_HIST_MAX + 1];
-    private final int[] sessShownHist = new int[FPS_HIST_MAX + 1];
-    private int winRxFrames;
     // What the PC sends, the worst seconds and the pauses, for the report and the low-fps notice
     private final FrameFlow frameFlow;
     private final InputBufferSize inputBufferSize = new InputBufferSize();
-    // Frames received against frames handed to the screen, for the report. Guarded by displayStatsLock
-    private final DeliveryStats delivery = new DeliveryStats();
-
-    /** Just before releasing the frame. askedNs: the timestamp it is released with. */
-    private void noteRelease(long ptsUs, long nowNs, long askedNs) {
-        synchronized (displayStatsLock) {
-            screenTime.onRelease(ptsUs, nowNs, askedNs);
-            logReleased++;
-        }
-    }
-
-    // A decoded frame that this app discarded instead of handing it to the screen
-    private void noteAppDrop() {
-        synchronized (displayStatsLock) {
-            logAppDrops++;
-        }
-    }
 
     private void onFrameShown(long ptsUs, long shownNs) {
         if (vsyncTargetedPresent) {
             vsyncPolicy.onShown(ptsUs, shownNs);
         }
-        synchronized (displayStatsLock) {
-            dispFrames++;
-            logFrames++;
-            shownFps.onShown(shownNs);
-            // PTS is the monotonic time (ms) the frame was fully received, same clock as nanoTime
-            long reachedNs = screenTime.reached(ptsUs, shownNs);
-            EvenSteps steps = evenSteps;
-            if (steps != null && reachedNs == shownNs && !screenTimeUnknown) {
-                steps.onShown(ptsUs, shownNs);
-            }
-            long arrival = reachedNs - ptsUs * 1000L;
-            if (arrival > 0 && arrival < 1_000_000_000L) {
-                dispArrivalSumNs += arrival;
-                logArrivalSumNs += arrival;
-                sessArrivalSumNs += arrival;
-                sessArrivalFrames++;
-            }
-            if (sessShownFrames++ == 0) {
-                sessFirstShownNs = shownNs;
-            }
-            sessLastShownNs = shownNs;
-            long rel = screenTime.waited(ptsUs, reachedNs);
-            if (rel > 0 && rel < 1_000_000_000L) {
-                dispReleaseSumNs += rel;
-                dispRelCount++;
-                logReleaseSumNs += rel;
-                logRelCount++;
-            }
-        }
+        meter.onShown(ptsUs, shownNs, evenSteps);
     }
 
-    // Called once per stats window (about every second) from the decode-unit thread
-    private void flipDisplayStatsWindow() {
-        final long now = System.nanoTime();
-        synchronized (displayStatsLock) {
-            lastDisplayedFps = shownFps.onWindow(now);
-            screenTimeUnknown = screenTime.unknown();
-            if (dispWindowStartNs != 0 && now > dispWindowStartNs) {
-                float secs = (now - dispWindowStartNs) / 1e9f;
-                lastArrivalToDisplayMs = dispFrames > 0 ? (dispArrivalSumNs / 1e6f) / dispFrames : -1f;
-                // Only windows where the PC really sent video (not idle menus or a paused game)
-                if (secs <= 2f && winRxFrames >= 10) {
-                    sessRxHist[Math.min(FPS_HIST_MAX, Math.round(winRxFrames / secs))]++;
-                    sessShownHist[Math.min(FPS_HIST_MAX, Math.round(dispFrames / secs))]++;
-                }
-            }
-            // 0 seconds: the first window has no known start, so it is only cleared
-            frameFlow.onWindow(dispWindowStartNs != 0 ? (now - dispWindowStartNs) / 1e9f : 0f, dispFrames);
-            logReceived += winRxFrames;
-            winRxFrames = 0;
-            dispWindowStartNs = now;
-            dispFrames = 0;
-            dispArrivalSumNs = 0;
-            dispReleaseSumNs = 0;
-            dispRelCount = 0;
-
-            if (logStartNs == 0) {
-                // The frames before the first window have no known duration
-                logStartNs = now;
-                clearLogWindow();
-            } else if (now - logStartNs >= 5_000_000_000L) {
-                float secs = (now - logStartNs) / 1e9f;
-                VsyncSnapshot snap = vsyncSnapshot;
-                VsyncPresentPolicy policy = vsyncPolicy;
-                int[] counters = policy.takeCounters();
-                LimeLog.info(String.format(java.util.Locale.US,
-                        "FramePacing: pacing=%d vsyncTarget=%s received=%.1f/s dropped=%d released=%.1f/s shown=%.1f/s "
-                                + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz margin=%.2fms screenTime=%s",
-                        prefs.framePacing, vsyncTargetedPresent ? (policy.isFast() ? "fast" : "on") : "off",
-                        logReceived / secs, logAppDrops, logReleased / secs, logFrames / secs,
-                        logFrames > 0 ? (logArrivalSumNs / 1e6f) / logFrames : -1f,
-                        logRelCount > 0 ? (logReleaseSumNs / 1e6f) / logRelCount : -1f,
-                        counters[0], counters[1], vsyncFallbacks,
-                        snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6,
-                        screenTimeUnknown ? "unknown" : "real") + evenStepsLog() + onePerRefreshLog());
-                ArrivalLog arrivals = arrivalLog;
-                if (arrivals != null) {
-                    for (String line : arrivals.takeLines()) {
-                        LimeLog.info(line);
-                    }
-                }
-                delivery.onWindow(secs, logReceived, logReleased, logAppDrops);
-                logStartNs = now;
-                clearLogWindow();
+    private void logFramePacing(StreamMeter.LogWindow w) {
+        VsyncSnapshot snap = vsyncSnapshot;
+        VsyncPresentPolicy policy = vsyncPolicy;
+        int[] counters = policy.takeCounters();
+        LimeLog.info(String.format(java.util.Locale.US,
+                "FramePacing: pacing=%d vsyncTarget=%s received=%.1f/s dropped=%d released=%.1f/s shown=%.1f/s "
+                        + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz margin=%.2fms screenTime=%s",
+                prefs.framePacing, vsyncTargetedPresent ? (policy.isFast() ? "fast" : "on") : "off",
+                w.received / w.secs, w.dropped, w.released / w.secs, w.shown / w.secs,
+                w.arrivalToScreenMs, w.releaseToScreenMs, counters[0], counters[1], w.vsyncFallbacks,
+                snap != null ? 1e9 / snap.periodNs : -1.0, policy.getMarginNs() / 1e6,
+                meter.isScreenTimeUnknown() ? "unknown" : "real") + evenStepsLog() + onePerRefreshLog());
+        ArrivalLog arrivals = arrivalLog;
+        if (arrivals != null) {
+            for (String line : arrivals.takeLines()) {
+                LimeLog.info(line);
             }
         }
     }
@@ -706,17 +586,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         return String.format(java.util.Locale.US,
                 " onePerRefresh=on frames=%d moved=%.1f%% replaced=%d givenUp=%d pauses=%d added=%.2fms",
                 c.frames, c.movedPercent(), c.replaced, c.catchups, c.pauses, c.addedMs());
-    }
-
-    private void clearLogWindow() {
-        logFrames = 0;
-        logRelCount = 0;
-        logReleased = 0;
-        logAppDrops = 0;
-        logReceived = 0;
-        logArrivalSumNs = 0;
-        logReleaseSumNs = 0;
-        vsyncFallbacks = 0;
     }
 
     private void logDisplayDiagnostics() {
@@ -971,6 +840,7 @@ this.prefs = prefs;
         this.lastWindowVideoStats = new VideoStats();
         this.globalVideoStats = new VideoStats();
         this.frameFlow = new FrameFlow(prefs.bitrate, prefs.fps);
+        this.meter = new StreamMeter(frameFlow);
 
         avcDecoder = findAvcDecoder();
         if (avcDecoder != null) {
@@ -1294,14 +1164,14 @@ this.prefs = prefs;
                                      if (newPtsNs - oldPtsNs >= minDeltaNs) {
                                              Integer oldIdx = asyncOutputQueue.poll();
                                             if (oldIdx != null && oldIdx >= 0) {
-                                                   try { codec.releaseOutputBuffer(oldIdx, false); } catch (Throwable ignored) {} noteAppDrop();
+                                                   try { codec.releaseOutputBuffer(oldIdx, false); } catch (Throwable ignored) {} meter.onDropped();
                                                 }
                                             if (!asyncOutputQueue.offer(index)) {
-                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {} noteAppDrop();
+                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {} meter.onDropped();
                                                 }
                                         } else {
                                              // Keep the current queue; drop the newcomer to avoid thrash
-                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {} noteAppDrop();
+                                                    try { codec.releaseOutputBuffer(index, false); } catch (Throwable ignored) {} meter.onDropped();
                                         }
                                 }
 
@@ -1863,7 +1733,7 @@ this.initialWidth = invertResolution ? height : width;
             Integer nextOutputBuffer = outputBufferQueue.poll();
             if (nextOutputBuffer != null) {
                 try {
-                    noteRelease(queuedPtsByIndex[nextOutputBuffer % BUFFER_INFO_SLOTS], System.nanoTime(), frameTimeNanos);
+                    meter.onRelease(queuedPtsByIndex[nextOutputBuffer % BUFFER_INFO_SLOTS], System.nanoTime(), frameTimeNanos);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         videoDecoder.releaseOutputBuffer(nextOutputBuffer, frameTimeNanos);
                     }
@@ -2173,7 +2043,7 @@ this.initialWidth = invertResolution ? height : width;
                                         if (__idxOnce >= 0) {
                                             videoDecoder.releaseOutputBuffer(lastIndex, false);
                                             frameDropped = true; // coalesce one older frame only (justified)
-                                            noteAppDrop();
+                                            meter.onDropped();
                                             if (evenSteps != null) {
                                                 evenSteps.skip(presentationTimeUs, nowNs);
                                             }
@@ -2210,7 +2080,7 @@ this.initialWidth = invertResolution ? height : width;
                                         final long __vsyncNs = (vsyncPeriodNs > 0 ? vsyncPeriodNs : periodNs);
                                         final boolean __allowSoftDrop = (recentDrops == 0) || (frameAgeNs >= __vsyncNs);
                                         if ((tooOldHard || (isLate && backlogLikely && dropCooldownOk)) && __allowSoftDrop) {
-                                            videoDecoder.releaseOutputBuffer(lastIndex, /* render */ false); noteAppDrop();
+                                            videoDecoder.releaseOutputBuffer(lastIndex, /* render */ false); meter.onDropped();
                                             frameDropped = true;
                                             lastDropNs = nowNs;
                                             recentDrops = Math.min(10, recentDrops + 1);
@@ -2219,7 +2089,7 @@ this.initialWidth = invertResolution ? height : width;
 
 // Present per policy (near-now o TS=0 in smoothness/cap)
                                         // Without a timestamp, Android uses the frame's own time
-                                        noteRelease(presentationTimeUs, nowNs, presentationTimeUs * 1000L);
+                                        meter.onRelease(presentationTimeUs, nowNs, presentationTimeUs * 1000L);
                                         releaseWithPolicy(lastIndex, nowNs);
                                         lastPresentNs = nowNs;
                                         recentDrops = Math.max(0, recentDrops - 1);
@@ -2258,7 +2128,7 @@ this.initialWidth = invertResolution ? height : width;
                                             releaseEvenSteps(evenSteps);
                                         } else {
                                             final long renderNs = lowestLatencyTimestampNs(presentationTimeUs, nowNs);
-                                            noteRelease(presentationTimeUs, nowNs, renderNs);
+                                            meter.onRelease(presentationTimeUs, nowNs, renderNs);
                                             releaseWithPolicy(lastIndex, renderNs);
                                         }
                                         lastPresentNs = nowNs;
@@ -2299,7 +2169,7 @@ this.initialWidth = invertResolution ? height : width;
                                 // refresh rate).
                                 if (outputBufferQueue.size() == OUTPUT_BUFFER_QUEUE_LIMIT) {
                                     try {
-                                        videoDecoder.releaseOutputBuffer(outputBufferQueue.take(), false); noteAppDrop();
+                                        videoDecoder.releaseOutputBuffer(outputBufferQueue.take(), false); meter.onDropped();
                                         frameDropped = true;
                                     } catch (InterruptedException e) {
                                         return;
@@ -2311,11 +2181,11 @@ this.initialWidth = invertResolution ? height : width;
                                 if (vsyncTargetedPresent && outputBufferQueue.isEmpty()) {
                                     __target = pickVsyncTargetNs(presentationTimeUs, System.nanoTime());
                                     if (__target < 0) {
-                                        vsyncFallbacks++;
+                                        meter.onVsyncFallback();
                                     }
                                 }
                                 if (__target >= 0) {
-                                    noteRelease(presentationTimeUs, System.nanoTime(), __target);
+                                    meter.onRelease(presentationTimeUs, System.nanoTime(), __target);
                                     videoDecoder.releaseOutputBuffer(lastIndex, __target);
                                     activeWindowVideoStats.totalFramesRendered++;
                                 } else {
@@ -2785,7 +2655,7 @@ this.initialWidth = invertResolution ? height : width;
             sb.append(context.getString(R.string.perf_overlay_dectime, decodeTimeMs));
             if (displayedFps >= 0) {
                 float hz = screenHz.current();
-                sb.append('\n').append(screenTimeUnknown ?
+                sb.append('\n').append(meter.isScreenTimeUnknown() ?
                         context.getString(R.string.perf_overlay_delivered,
                                 displayedFps, Math.max(0f, arrivalToDisplayMs)) : hz > 0 ?
                         context.getString(R.string.perf_overlay_displayed_hz,
@@ -2837,12 +2707,7 @@ this.initialWidth = invertResolution ? height : width;
         }
 
         if (frameNumber != lastFrameNumber) {
-            long rxNs = System.nanoTime();
-            if (sessRxFrames++ == 0) {
-                sessRxFirstNs = rxNs;
-            }
-            sessRxLastNs = rxNs;
-            winRxFrames++;
+            meter.onReceived(System.nanoTime());
             frameFlow.onFrame(lastFrameNumber == 0 ? 0 : frameNumber - lastFrameNumber - 1, receiveTimeMs,
                     presentationTimeMs, frameHostProcessingLatency / 10);
         }
@@ -2854,19 +2719,16 @@ this.initialWidth = invertResolution ? height : width;
         if (SystemClock.uptimeMillis() >= activeWindowVideoStats.measurementStartTimestamp + 1000) {
             long rttInfo = MoonBridge.getEstimatedRttInfo();
             if (rttInfo != -1) {
-                int rttMs = (int) (rttInfo >> 32);
-                sessRttSumMs += rttMs;
-                sessRttMaxMs = Math.max(sessRttMaxMs, rttMs);
-                synchronized (sessRttVariation) {
-                    sessRttVariation.add((int) rttInfo);
-                }
-                sessRttSamples++;
+                meter.onRtt((int) (rttInfo >> 32), (int) rttInfo);
             }
             // Before the overlay reads it, so its "shown" fps cover the same seconds as the other lines
-            flipDisplayStatsWindow();
+            StreamMeter.LogWindow log = meter.onWindow(System.nanoTime());
+            if (log != null) {
+                logFramePacing(log);
+            }
             if (activeWindowVideoStats.totalFramesReceived > 0) {
                 float decodeMs = (float) activeWindowVideoStats.decoderTimeMs / activeWindowVideoStats.totalFramesReceived;
-                fallingBehind = DecoderLoad.fallingBehind(Math.max(decodeMs, lastArrivalToDisplayMs), refreshRate,
+                fallingBehind = DecoderLoad.fallingBehind(Math.max(decodeMs, meter.arrivalToDisplayMs()), refreshRate,
                         rttInfo != -1 ? (int) rttInfo : -1);
             }
             if (prefs.enablePerfOverlay || prefs.enablePerfLogging) {
@@ -2877,8 +2739,8 @@ this.initialWidth = invertResolution ? height : width;
                 lastTwo.add(activeWindowVideoStats);
                 // getFps() reads the clock, so take it now
                 final VideoStatsFps fps = lastTwo.getFps();
-                final float displayedFps = lastDisplayedFps;
-                final float arrivalToDisplayMs = lastArrivalToDisplayMs;
+                final float displayedFps = meter.displayedFps();
+                final float arrivalToDisplayMs = meter.arrivalToDisplayMs();
                 Handler h = getPerfHandler();
                 if (h != null) {
                     h.post(() -> publishPerfStats(lastTwo, fps, displayedFps, arrivalToDisplayMs));
@@ -3254,54 +3116,9 @@ this.initialWidth = invertResolution ? height : width;
         return activeDecoderName;
     }
 
-    /** Whether {@link #getSessionArrivalToDisplayMs} includes the wait for the screen. */
-    public boolean isSessionTimeToScreen() {
-        synchronized (displayStatsLock) {
-            return sessArrivalFrames >= 60 && !screenTime.unknown();
-        }
-    }
-
-    /**
-     * Average time from a frame fully arriving to it being on screen or, if {@link #isSessionTimeToScreen}
-     * is false, handed to the system. Whole stream; -1 if unknown.
-     */
-    public float getSessionArrivalToDisplayMs() {
-        synchronized (displayStatsLock) {
-            return sessArrivalFrames >= 60 ? (sessArrivalSumNs / 1e6f) / sessArrivalFrames : -1f;
-        }
-    }
-
-    /** Frames per second the system really showed, whole stream; -1 if unknown. */
-    public float getSessionDisplayedFps() {
-        synchronized (displayStatsLock) {
-            long ns = sessLastShownNs - sessFirstShownNs;
-            return sessShownFrames >= 60 && ns > 0 ? (sessShownFrames - 1) * 1e9f / ns : -1f;
-        }
-    }
-
-    /** Frames per second that arrived from the PC, whole stream; -1 if unknown. */
-    public float getSessionReceivedFps() {
-        int n = sessRxFrames;
-        long ns = sessRxLastNs - sessRxFirstNs;
-        return n >= 60 && ns > 0 ? (n - 1) * 1e9f / ns : -1f;
-    }
-
-    /** Average network round trip to the PC, whole stream; -1 if unknown. */
-    public int getSessionRttMs() {
-        int n = sessRttSamples;
-        return n > 0 ? Math.round((float) sessRttSumMs / n) : -1;
-    }
-
-    /** Highest of the once-a-second round trip samples; -1 if unknown. */
-    public int getSessionMaxRttMs() {
-        return sessRttSamples > 0 ? sessRttMaxMs : -1;
-    }
-
-    /** Usual variation of that round trip; -1 if unknown. A few bad seconds don't change it. */
-    public float getSessionRttVarMs() {
-        synchronized (sessRttVariation) {
-            return sessRttVariation.usualMs();
-        }
+    /** Frames received, handed over and shown, with their times. */
+    public StreamMeter getMeter() {
+        return meter;
     }
 
     /** Refresh rate the screen had for most of the stream; -1 if it was too short to measure. */
@@ -3314,20 +3131,6 @@ this.initialWidth = invertResolution ? height : width;
         return screenHz.lowest();
     }
 
-    /** 90th percentile of the per-second received fps while video flows; -1 if too few windows. */
-    public float getSessionPeakReceivedFps() {
-        synchronized (displayStatsLock) {
-            return com.limelight.lunimbo.stats.SessionStats.histPercentile(sessRxHist, 0.9f);
-        }
-    }
-
-    /** 90th percentile of the per-second shown fps, same windows; -1 if too few. */
-    public float getSessionPeakDisplayedFps() {
-        synchronized (displayStatsLock) {
-            return com.limelight.lunimbo.stats.SessionStats.histPercentile(sessShownHist, 0.9f);
-        }
-    }
-
     /** What the PC sent, the worst seconds and the pauses between frames, whole stream. */
     public FrameFlow.Summary getSessionFrameFlow() {
         return frameFlow.summary();
@@ -3335,10 +3138,7 @@ this.initialWidth = invertResolution ? height : width;
 
     /** Frames handed to the screen of those received, and the worst stretch. Empty if too short. */
     public String getSessionDelivery() {
-        String text;
-        synchronized (displayStatsLock) {
-            text = delivery.text();
-        }
+        String text = meter.deliveryText();
         if (text.isEmpty()) {
             return text;
         }
