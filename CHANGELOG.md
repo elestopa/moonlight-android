@@ -35,8 +35,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### What has been tested and what hasn't
 - **Tested:** the settings in their new order, on a Poco X6 Pro and a TCL G10 TV. The resolution that follows the PPI, on the same phone over 5G: with good coverage it was smooth, at 119 fps and with no data lost.
 - **It looks blurrier than on Wi‑Fi,** above all when moving: on mobile data it uses much less. If you have data to spare, set a higher bitrate for metered networks yourself and it is kept.
-- **Not tested on a device:** the resolution that follows the PPI on a tablet, everything in *Huge frames, TCL TVs and network*, and the new messages about pauses. The GB per hour are a calculation.
-- **Under the hood:** what is saved when a session ends has moved to another place in the code. It should work the same, but it hasn't been tested on a device either.
+- **Played with this version on the TCL G10,** at 1440p and 60 fps with *Balanced*: 59.8 fps and 58 ms, with no lost frames. The report now tells pauses from the PC apart from those on the way.
+- **Not explained yet:** another session on that TV, right after updating, had several cuts of 0.1 to 0.6 seconds. They didn't come back in the next two, which were short, and the cause isn't known. If it happens to you, send a report.
+- **Not tested on a device:** the resolution that follows the PPI on a tablet, huge frames, TCL G15 TVs, the two Moonlight fixes on their own, and the new messages about pauses. The GB per hour are a calculation.
 
 ## Lunimbo 434 (December 26, 2026)
 

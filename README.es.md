@@ -271,10 +271,12 @@ Las que he probado llevan chip **Realtek**, no MediaTek. Lo de Realtek es trabaj
 - En la TCL G10 no pide baja latencia: con ella, el HEVC se atascaba al empezar.
 - *Equilibrado* programa cada fotograma para su refresco. En la G10, los repetidos bajaron del 11 % a menos del 3 % y el retardo de unos 77 a 54 ms.
 - No recomienda HEVC por debajo de 1440p, porque emborrona los colores.
+- Al empezar a jugar pide a la tele su modo de baja latencia. La G10 lo activa sola y lo quita al salir.
+- *Menor latencia* no compensa en la G10: baja de 58 a 39 ms, pero enseña unos 56 de 60 fps y se ve a saltos.
 
-### En preparación (no está en la versión estable)
+### Ideas traídas de otros proyectos
 
-Para la versión siguiente, en [borrador](https://github.com/elestopa/moonlight-android/pull/119) y **sin probar en aparatos**. El código es de Lunimbo; las ideas, de otros:
+El código es de Lunimbo; las ideas, de otros. Lo del informe se ha usado en un Poco X6 Pro y en una TCL G10. **Lo del fotograma enorme y lo de las TCL G15 está sin probar en aparatos:**
 
 | Qué | Idea de |
 |---|---|
@@ -291,6 +293,9 @@ Para la versión siguiente, en [borrador](https://github.com/elestopa/moonlight-
 Todo esto está en la [última versión estable](https://github.com/elestopa/moonlight-android/releases/latest).
 
 **Lo último**
+- Ajustes ordenados: *Ajustes de vídeo* pasa de 28 opciones a 9, y lo que no sirve en tu aparato no sale.
+- Con datos móviles pide solo la resolución que tu pantalla aprovecha, para gastar menos. Se puede apagar.
+- El informe y las estadísticas (voluntarias) dicen si un parón venía ya del PC o llegó con pérdidas de red.
 - Al salir de una partida que ha ido mal, te dice qué falló (la red, el PC, el aparato o la pantalla) y qué puedes hacer. Si los datos no bastan, dice que no está claro.
 - *Medir este aparato* te dice si te convienen los 120 fps, también en una tele de 60 Hz.
 - Si el aparato no puede con los fps elegidos, te lo dice en vez de culpar a la red, y te ofrece volver a 60 con un toque.

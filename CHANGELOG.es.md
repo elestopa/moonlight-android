@@ -35,8 +35,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Lo que está probado y lo que no
 - **Probado:** los ajustes ordenados, en un Poco X6 Pro y en una tele TCL G10. La resolución según los PPP, en el mismo móvil por 5G: con buena cobertura fue fluido, a 119 fps y sin perder datos.
 - **Se ve más borroso que por Wi‑Fi,** sobre todo al moverse: con datos se gasta mucho menos. Si te sobran gigas, pon a mano un bitrate más alto para redes limitadas y se respeta.
-- **Sin probar en un aparato:** la resolución según los PPP en una tableta todo lo de *Fotogramas enormes, teles TCL y red* y los avisos nuevos sobre parones. Los GB por hora son un cálculo.
-- **Por dentro:** lo que se guarda al acabar una partida ha cambiado de sitio en el código. Debe funcionar igual, pero tampoco se ha probado en un aparato.
+- **Jugado con esta versión en la TCL G10,** a 1440p y 60 fps en *Equilibrado*: 59,8 fps y 58 ms, sin fotogramas perdidos. El informe ya separa los parones del PC de los del camino.
+- **Sin aclarar:** otra partida en esa tele, justo después de actualizar, tuvo varios cortes de 0,1 a 0,6 segundos. No volvieron en las dos siguientes, que fueron cortas, y no se sabe la causa. Si te pasa, envía un informe.
+- **Sin probar en un aparato:** la resolución según los PPP en una tableta, los fotogramas enormes, las TCL G15, los dos arreglos de Moonlight por separado y los avisos nuevos sobre parones. Los GB por hora son un cálculo.
 
 ## Lunimbo 434 (26 de diciembre de 2026)
 
