@@ -6,8 +6,9 @@ partida. El plan gratuito de Cloudflare basta de sobra.
 
 **Qué se guarda:** el día (no la hora), versión de Lunimbo, fabricante, modelo y chip, tipo de
 aparato, versión de Android, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos,
-si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados y recibidos (del PC), % de fotogramas perdidos, número
-de parones (no cuándo) y duración en minutos, y si el aparato está marcado *de pruebas*. Con la misma casilla, como mucho
+si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados y recibidos (del PC), % de fotogramas perdidos, parones
+(cuántos, el más largo y cuántos llegaron con fotogramas perdidos o ya venían del PC; no cuándo), retardo de la red
+con el PC, canal de actualizaciones y duración en minutos, y si el aparato está marcado *de pruebas*. Con la misma casilla, como mucho
 **un aviso al día** de que Lunimbo se ha usado (`POST /v1/ping`): versión de Lunimbo, tipo de aparato,
 si es el primero de esta instalación en la semana o en el mes, y si es de pruebas. Con eso se
 cuentan las instalaciones activas por semana y por mes sin ningún identificador. **Qué no:** la IP
@@ -69,23 +70,23 @@ npx --yes wrangler@4 deploy
 Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/reports -Headers @{Authorization="Bearer <TESTER_TOKEN>"}
 ```
 
-## Actualización pendiente (parones, versión y juego fuera de casa)
+## Actualización del 26/12/2026 (origen de los parones, retardo de red, canal y tope de envíos)
 
 **Antes de publicar** la versión de la app que trae esta sección. En PowerShell:
 
 ```powershell
 cd C:\moonlight\stats-server
 git pull
-# 1. Primero la base de datos: columna pauses
-npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/006-parones.sql --yes
-# 2. Después el Worker nuevo
+# 1. Primero la base de datos: siete columnas
+npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/007-origen-parones.sql --yes
+# 2. Después el Worker nuevo (crea también los dos límites por minuto)
 npx --yes wrangler@4 deploy
-# 3. Comprobar: deben salir "by_version" y "by_remote"
+# 3. Comprobar: debe salir "by_channel"
 Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/summary | ConvertTo-Json -Depth 5
 ```
 
-En ese orden: el Worker nuevo guarda la columna nueva y fallaría en una base sin migrar. El Worker
-actual ignora el campo, así que la app nueva funciona con él, pero los parones de esos días se pierden.
+En ese orden: el Worker nuevo guarda las columnas nuevas y fallaría en una base sin migrar. El anterior ignora
+los campos nuevos, así que la app nueva funciona con él, pero esos datos se pierden.
 
 ## Actualización del 21/12/2026 (ajustes por partida y vista de pruebas)
 

@@ -22,13 +22,18 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Huge frames, TCL TVs and network
 - **A frame that is too big no longer ends the session.** It could happen at 4K with a very high bitrate. Now there is a short break and it goes on. Idea from Moonlight TCL (Pavel Bragin) and Moonlight V+ (qiin2333).
 - **TCL Realtek TVs on the G15 platform that haven't been updated** (some C6K, P8K, P8L and A400M): above 1080p, game mode is no longer requested, because it corrupts the picture with that firmware. The rest stay the same. Bug found by Moonlight TCL.
-- **The report says where small jumps come from:** whether they were already there on the PC or were delayed on the way. It only measures, and the anonymous stats send nothing new. Idea from Nova (papi), based on Nonary's work.
+- **The report says where small jumps come from:** whether they were already there on the PC or were delayed on the way. It only measures. Idea from Nova (papi), based on Nonary's work.
 - **Two fixes from Moonlight:** recovering lost packets no longer puts zeros in the picture if the PC sends them smaller than requested (Kainan Zhu), and measuring the network delay no longer waits for commands being sent (Cameron Gutman).
+
+### Stats that say where pauses come from
+- **If you turned on the anonymous stats, they now also send** how many pauses came with lost frames, how many were already there on the PC, how long the longest one was, the network delay to the PC, and whether you are on the Stable or the Testing channel. Until now they only said how many pauses there were, not whether they were due to the Wi‑Fi, the PC or Lunimbo.
+- **They are still optional and anonymous:** never your PC, your games or what time you play. Turn them off in *Settings → Your sessions*.
+- **The report** also says how many pauses were already there on the PC.
 
 ### What has been tested and what hasn't
 - **Tested:** the settings in their new order, on a Poco X6 Pro. The resolution that follows the PPI, on the same phone over 5G: with good coverage it was smooth, at 119 fps and with no data lost.
 - **It looks blurrier than on Wi‑Fi,** above all when moving: on mobile data it uses much less. If you have data to spare, set a higher bitrate for metered networks yourself and it is kept.
-- **Not tested on a device:** the new order of the settings on a TV, the resolution that follows the PPI on a tablet, and everything in *Huge frames, TCL TVs and network*. The GB per hour are a calculation.
+- **Not tested on a device:** the new order of the settings on a TV, the resolution that follows the PPI on a tablet, everything in *Huge frames, TCL TVs and network*, and the new stats. The GB per hour are a calculation.
 - **Under the hood:** what is saved when a session ends has moved to another place in the code. It should work the same, but it hasn't been tested on a device either.
 
 ## Lunimbo 434 (December 26, 2026)

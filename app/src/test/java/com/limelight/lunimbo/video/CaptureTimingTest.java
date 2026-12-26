@@ -66,6 +66,48 @@ public class CaptureTimingTest {
     }
 
     @Test
+    public void pausesAlreadyOnThePcAreToldApart() {
+        FrameFlow flow = new FrameFlow(20_000, 60);
+        int pc = 7_000;
+        long here = 500_000;
+        for (int sec = 0; sec < 20; sec++) {
+            for (int i = 0; i < 60; i++) {
+                int extraPc = 0, extraWay = 0, lost = 0;
+                if (i == 10 && sec < 3) extraPc = 200;          // nothing new on the PC: 3
+                if (i == 10 && sec == 5) extraWay = 200;        // held on the way: 1
+                if (i == 10 && sec == 7) { extraPc = 200; lost = 4; } // lost frames: not the PC's
+                pc += 16 + extraPc;
+                here += 16 + extraPc + extraWay + i % 2 * 2 - (i + 1) % 2 * 2;
+                flow.onFrame(lost, here, pc);
+                flow.onData(40_000);
+            }
+            flow.onWindow(1f, 60);
+        }
+        FrameFlow.Summary s = flow.summary();
+        assertEquals(5, s.pauses);
+        assertEquals(1, s.pausesWithLoss);
+        assertEquals(3, s.pausesFromPc);
+        assertTrue(s.text().contains("1 with lost frames, 3 already on the PC)"));
+    }
+
+    @Test
+    public void pausesOfHostsWithoutTimesAreUnknown() {
+        FrameFlow flow = new FrameFlow(20_000, 60);
+        long here = 500_000;
+        for (int sec = 0; sec < 20; sec++) {
+            for (int i = 0; i < 60; i++) {
+                here += i == 10 ? 216 : 16;
+                flow.onFrame(0, here, (int) here);
+                flow.onData(40_000);
+            }
+            flow.onWindow(1f, 60);
+        }
+        FrameFlow.Summary s = flow.summary();
+        assertEquals(20, s.pauses);
+        assertEquals(-1, s.pausesFromPc);
+    }
+
+    @Test
     public void hostsWithoutTimesSayNothing() {
         // The library fills in the time of arrival
         for (int i = 0; i < 20; i++) second(16, 0);

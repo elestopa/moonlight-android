@@ -57,6 +57,8 @@ public final class FrameFlow {
     static final int PAUSE_MS = 100;
     /** Longer than this is not a hitch: the app was left or the connection dropped. */
     static final int PAUSE_MAX_MS = 10_000;
+    /** A pause comes from the PC when at least this share of it was already between the two captures. */
+    static final float FROM_PC_SHARE = 0.75f;
     /** The longest ones are kept with their time, to compare them with what the PC was doing. */
     static final int PAUSES_KEPT = 8;
 
@@ -68,6 +70,7 @@ public final class FrameFlow {
     private int winReceived, winSent;
     private long winBytes;
     private long lastArrivalMs;
+    private int lastCaptureMs;
     private int prevShown;
     private float prevShownSecs;
 
@@ -81,7 +84,7 @@ public final class FrameFlow {
     private int movingWindows;
     private long movingReceived, movingShown;
     private float movingSec, totalSec;
-    private int pauses, pausesWithLoss, longestPauseMs;
+    private int pauses, pausesWithLoss, pausesFromPc, longestPauseMs;
     private final List<Pause> longestPauses = new ArrayList<>();
 
     public FrameFlow(int bitrateKbps, float fps) {
@@ -102,7 +105,20 @@ public final class FrameFlow {
     /** The same, with the time the PC captured the frame, in the PC's own clock. */
     public void onFrame(int lost, long arrivalMs, int captureMs) {
         captureTiming.onFrame(lost, captureMs, arrivalMs);
+        // Both clocks advanced about the same: the PC had nothing to send in that time. Lost frames are
+        // the network's, whatever the PC did
+        long gap = arrivalMs - lastArrivalMs;
+        if (lastArrivalMs != 0 && lost <= 0 && isPause(gap) && captureMs - lastCaptureMs >= gap * FROM_PC_SHARE) {
+            synchronized (this) {
+                pausesFromPc++;
+            }
+        }
+        lastCaptureMs = captureMs;
         onFrame(lost, arrivalMs);
+    }
+
+    private static boolean isPause(long gap) {
+        return gap >= PAUSE_MS && gap <= PAUSE_MAX_MS;
     }
 
     /** A new frame number. lost: frame numbers skipped since the previous one. */
@@ -112,7 +128,7 @@ public final class FrameFlow {
         winSent += 1 + lost;
         if (lastArrivalMs != 0) {
             long gap = arrivalMs - lastArrivalMs;
-            if (gap >= PAUSE_MS && gap <= PAUSE_MAX_MS) {
+            if (isPause(gap)) {
                 synchronized (this) {
                     pauses++;
                     if (lost > 0) {
@@ -230,6 +246,8 @@ public final class FrameFlow {
         s.longestPauseMs = longestPauseMs;
         s.longestPauses = new ArrayList<>(longestPauses);
         s.capture = captureTiming.summary();
+        // Without the PC's times (old hosts) every pause would look like its own
+        s.pausesFromPc = s.capture.frames > 0 ? pausesFromPc : -1;
         return s;
     }
 
@@ -253,6 +271,8 @@ public final class FrameFlow {
         public int shownLowFps = -1;
         /** Gaps of PAUSE_MS or more between frames, and how many came with lost frames. */
         public int pauses = -1, pausesWithLoss, longestPauseMs;
+        /** Pauses without lost frames that were already there when the PC captured; -1 if unknown. */
+        public int pausesFromPc = -1;
         /** The longest pauses in the order they happened. Only for the report of the last stream. */
         List<Pause> longestPauses = new ArrayList<>();
         /** Whether uneven frames come from the PC or from the way here. Only for the report too. */
@@ -268,7 +288,7 @@ public final class FrameFlow {
                     .put("sentlast", recentSentFps).put("sentend", endingSentFps)
                     .put("rx", receivedFps).put("sh", shownFps)
                     .put("rxmin", receivedMinFps).put("rxlow", receivedLowFps).put("shlow", shownLowFps)
-                    .put("pauses", pauses).put("ploss", pausesWithLoss).put("pmax", longestPauseMs);
+                    .put("pauses", pauses).put("ploss", pausesWithLoss).put("ppc", pausesFromPc).put("pmax", longestPauseMs);
         }
 
         /** toJson() plus the time of the longest pauses and the pace, which the history of sessions doesn't need. */
@@ -297,6 +317,7 @@ public final class FrameFlow {
                 s.shownLowFps = j.optInt("shlow", -1);
                 s.pauses = j.optInt("pauses", -1);
                 s.pausesWithLoss = j.optInt("ploss");
+                s.pausesFromPc = j.optInt("ppc", -1);
                 s.longestPauseMs = j.optInt("pmax");
                 s.capture = CaptureTiming.Summary.fromJson(j.optJSONObject("capture"));
                 JSONArray list = j.optJSONArray("plist");
@@ -347,7 +368,11 @@ public final class FrameFlow {
                 sb.append(pauses).append(" pauses of ").append(PAUSE_MS).append(" ms or more");
                 if (pauses > 0) {
                     sb.append(" (longest ").append(longestPauseMs).append(" ms, ")
-                            .append(pausesWithLoss).append(" with lost frames)");
+                            .append(pausesWithLoss).append(" with lost frames");
+                    if (pausesFromPc >= 0) {
+                        sb.append(", ").append(pausesFromPc).append(" already on the PC");
+                    }
+                    sb.append(')');
                 }
             }
             return sb.toString();

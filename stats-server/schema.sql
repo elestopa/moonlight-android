@@ -35,7 +35,14 @@ CREATE TABLE IF NOT EXISTS sessions (
   async_dec     INTEGER,
   vsync_present TEXT,
   decoder       TEXT,
-  pauses        INTEGER                      -- parones de 100 ms o más (migración 006); NULL o -1 = no se sabe
+  pauses        INTEGER,                     -- parones de 100 ms o más (migración 006); NULL o -1 = no se sabe
+  pauses_lost   INTEGER,                     -- de ellos, con fotogramas perdidos (migración 007)
+  pauses_pc     INTEGER,                     -- de ellos, los que ya venían del PC
+  pause_max_ms  INTEGER,                     -- el más largo
+  rtt_ms        INTEGER,                     -- ida y vuelta de la red con el PC: media, máxima y variación
+  rtt_max_ms    INTEGER,
+  rtt_var_ms    REAL,
+  channel       TEXT                         -- stable, testing o lunimbo120
 );
 CREATE INDEX IF NOT EXISTS sessions_model ON sessions (model, frame_pacing);
 CREATE INDEX IF NOT EXISTS sessions_day ON sessions (day);
