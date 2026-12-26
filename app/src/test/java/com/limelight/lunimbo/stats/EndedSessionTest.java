@@ -10,6 +10,7 @@ import android.app.Activity;
 
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.StreamMeter;
 import com.limelight.preferences.PreferenceConfiguration;
 
 import org.junit.Before;
@@ -23,6 +24,7 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 public class EndedSessionTest {
     private final MediaCodecDecoderRenderer decoder = mock(MediaCodecDecoderRenderer.class);
+    private final StreamMeter meter = mock(StreamMeter.class);
     private final EndedSession ended = new EndedSession();
     private Activity activity;
     private PreferenceConfiguration prefs;
@@ -45,9 +47,10 @@ public class EndedSessionTest {
         ended.decoderMs = 12;
         ended.endToEndMs = 20;
 
+        when(decoder.getMeter()).thenReturn(meter);
         when(decoder.getSessionFrameFlow()).thenReturn(new FrameFlow.Summary());
         when(decoder.getSessionLowestScreenHz()).thenReturn(59.9f);
-        when(decoder.getSessionReceivedFps()).thenReturn(118f);
+        when(meter.sessionReceivedFps()).thenReturn(118f);
         when(decoder.getFramesLostPercent()).thenReturn(0.5f);
     }
 
@@ -80,8 +83,8 @@ public class EndedSessionTest {
         assertEquals(20f, stats(60f).latencyMs, 0.01f);
         assertEquals(0, stats(60f).toScreen);
 
-        when(decoder.getSessionArrivalToDisplayMs()).thenReturn(34.3f);
-        when(decoder.isSessionTimeToScreen()).thenReturn(true);
+        when(meter.sessionArrivalToDisplayMs()).thenReturn(34.3f);
+        when(meter.isSessionTimeToScreen()).thenReturn(true);
         assertEquals(34.3f, stats(60f).latencyMs, 0.01f);
         assertEquals(1, stats(60f).toScreen);
     }
@@ -98,7 +101,7 @@ public class EndedSessionTest {
         assertTrue(ended.hasLatency(decoder));
         ended.endToEndMs = 0;
         assertFalse(ended.hasLatency(decoder));
-        when(decoder.getSessionArrivalToDisplayMs()).thenReturn(9f);
+        when(meter.sessionArrivalToDisplayMs()).thenReturn(9f);
         assertTrue(ended.hasLatency(decoder));
     }
 }
