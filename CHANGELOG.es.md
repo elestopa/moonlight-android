@@ -4,7 +4,7 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
-## Próxima versión
+## Lunimbo 454 (26 de diciembre de 2026)
 
 ### Ajustes ordenados
 - ***Ajustes de vídeo* pasa de 28 opciones a 9:** las que de verdad se usan, con el *Códec de vídeo* entre ellas. El resto está en *Imagen en la pantalla*, *PC y pantalla virtual* (antes *Configuración de servidor*) y *Configuración avanzada*, con lo experimental al final. Nadie pierde sus ajustes.
