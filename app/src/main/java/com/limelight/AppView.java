@@ -403,6 +403,11 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         inForeground = true;
         startComputerUpdates();
 
+        // TVs keep the app alive and come back straight to this screen, without going through the
+        // PC list: look for a new version here too
+        com.limelight.lunimbo.update.UpdateChecker.checkInBackground(this);
+        com.limelight.lunimbo.update.SelfUpdater.onResume(this);
+
         ExtendedFloatingActionButton profilesButton = findViewById(R.id.profilesButton);
         // User report Samsung and Xiaomi devices have this problem
         // Why just these two brands have the most problems?

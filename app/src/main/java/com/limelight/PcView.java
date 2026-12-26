@@ -366,9 +366,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         if (updateButton == null) {
             return;
         }
-        // TVs keep only the dialog: a new focusable button would change the remote's focus order
-        String name = com.limelight.utils.UpdateCheckJob.isSupported(this) ?
-                com.limelight.lunimbo.update.UpdateChecker.pendingUpdateName(this) : null;
+        // On TVs too: they don't get the notification, and "Later" on the dialog left no way back
+        String name = com.limelight.lunimbo.update.UpdateChecker.pendingUpdateName(this);
         if (name == null) {
             updateButton.setVisibility(View.GONE);
             return;
@@ -388,7 +387,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         return false;
     }
 
-    /** Phones: daily update check in the background, and the "new version" button */
+    /** The "new version" button and, on phones, the daily update check in the background */
     private void handleUpdateNotice() {
         com.limelight.utils.UpdateCheckJob.sync(this);
 

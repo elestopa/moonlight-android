@@ -32,7 +32,7 @@ import com.limelight.lunimbo.update.UpdateChecker;
  * JobScheduler with other apps' work, only with a network and (Android 8+) not on low battery.
  * No service stays running and nothing wakes the phone up on its own.
  *
- * TVs don't get it: Diana is opened there every time it is used, and the in-app notice is enough.
+ * TVs don't get it: the PC list and the game list check every time they come back (UpdateChecker).
  */
 public class UpdateCheckJob extends JobService {
     // Unique in the app: no other code here uses JobScheduler
