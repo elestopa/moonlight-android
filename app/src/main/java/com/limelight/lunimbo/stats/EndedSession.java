@@ -6,6 +6,7 @@ import android.view.Display;
 
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
 import com.limelight.lunimbo.setup.DeviceClass;
+import com.limelight.lunimbo.video.StreamMeter;
 import com.limelight.preferences.PreferenceConfiguration;
 
 /** What is kept of a stream when it ends: the numbers for the error report and for the stats. */
@@ -21,6 +22,7 @@ public final class EndedSession {
     public int decoderMs, endToEndMs;
 
     public void save(Activity activity, MediaCodecDecoderRenderer decoder, PreferenceConfiguration prefs) {
+        StreamMeter meter = decoder.getMeter();
         float measuredHz = decoder.getSessionScreenHz();
 
         // Kept for Settings > Report for GitHub. Only numbers and codec names, nothing about the host.
@@ -30,9 +32,9 @@ public final class EndedSession {
                     bitrateKbps, remote, decoderMs, endToEndMs,
                     decoder.getFramesLostPercent(), durationSec,
                     framePacing, SessionStats.networkType(activity),
-                    decoder.getSessionRttMs(), decoder.getSessionMaxRttMs(),
-                    decoder.getSessionRttVarMs(), measuredHz, decoder.getSessionLowestScreenHz(),
-                    decoder.getSessionReceivedFps(), decoder.getSessionDisplayedFps(),
+                    meter.sessionRttMs(), meter.sessionMaxRttMs(),
+                    meter.sessionRttVarMs(), measuredHz, decoder.getSessionLowestScreenHz(),
+                    meter.sessionReceivedFps(), meter.sessionDisplayedFps(),
                     decoder.getSessionFrameFlow(), decoder.getSessionDelivery());
         }
 
@@ -44,11 +46,12 @@ public final class EndedSession {
     }
 
     boolean hasLatency(MediaCodecDecoderRenderer decoder) {
-        return endToEndMs > 0 || decoder.getSessionArrivalToDisplayMs() > 0;
+        return endToEndMs > 0 || decoder.getMeter().sessionArrivalToDisplayMs() > 0;
     }
 
     SessionStats.Session toStats(Activity activity, MediaCodecDecoderRenderer decoder,
                                  PreferenceConfiguration prefs, float measuredHz) {
+        StreamMeter meter = decoder.getMeter();
         SessionStats.Session s = new SessionStats.Session();
         s.pacing = framePacing;
         s.resolution = prefs.width + "x" + prefs.height;
@@ -57,18 +60,18 @@ public final class EndedSession {
         s.bitrateKbps = bitrateKbps;
         s.remote = remote;
         s.network = SessionStats.networkType(activity);
-        s.rttMs = decoder.getSessionRttMs();
-        s.rttMaxMs = decoder.getSessionMaxRttMs();
-        s.rttVarMs = decoder.getSessionRttVarMs();
+        s.rttMs = meter.sessionRttMs();
+        s.rttMaxMs = meter.sessionMaxRttMs();
+        s.rttVarMs = meter.sessionRttVarMs();
         s.overlay = prefs.enablePerfOverlay || prefs.enablePerfOverlayLite;
-        float shownLat = decoder.getSessionArrivalToDisplayMs();
+        float shownLat = meter.sessionArrivalToDisplayMs();
         s.latencyMs = shownLat > 0 ? shownLat : endToEndMs;
-        s.toScreen = decoder.isSessionTimeToScreen() ? 1 : 0;
+        s.toScreen = meter.isSessionTimeToScreen() ? 1 : 0;
         s.decodeMs = decoderMs;
-        s.shownFps = decoder.getSessionDisplayedFps();
-        s.rxFps = decoder.getSessionReceivedFps();
-        s.peakRxFps = decoder.getSessionPeakReceivedFps();
-        s.peakShownFps = decoder.getSessionPeakDisplayedFps();
+        s.shownFps = meter.sessionDisplayedFps();
+        s.rxFps = meter.sessionReceivedFps();
+        s.peakRxFps = meter.sessionPeakReceivedFps();
+        s.peakShownFps = meter.sessionPeakDisplayedFps();
         s.flow = decoder.getSessionFrameFlow();
         try {
             // What the system really gave the stream (HyperOS/MIUI may keep 60 Hz). Measured
