@@ -20,6 +20,8 @@ import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.stats.AnonymousStats;
 import com.limelight.lunimbo.ui.PerfOverlayStats;
 import com.limelight.lunimbo.video.ArrivalLog;
+import com.limelight.lunimbo.video.DecodeHints;
+import com.limelight.lunimbo.video.EnqueueTimes;
 import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.lunimbo.video.InputBufferSize;
@@ -72,50 +74,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private static final long DEFAULT_VSYNC_NS = 16_666_667L; // 60 Hz
     private volatile long vsyncPeriodNsCached = DEFAULT_VSYNC_NS;
 
-    // ADPF (Android 12+): performance hint session for the renderer thread (and, on Android 14+,
-    // the native thread that submits decode units). We report the real decode time of each frame
-    // (enqueue -> dequeue) against a target of one stream frame period, so the scheduler raises
-    // CPU clocks when MediaTek/low-power decoders fall behind instead of letting them idle down.
-    private volatile android.os.PerformanceHintManager.Session hintSession;
-    private volatile int hintRendererTid = -1;
-    private volatile boolean hintSubmitThreadAdded = false;
     private volatile long streamPeriodNsCached = DEFAULT_VSYNC_NS;
-    // Decode latency tracking: map PTS(us) -> enqueue time (ns)
-    // Written by the receive thread and read by the renderer thread. Frames that never come out of
-    // the decoder are simply overwritten later. An enqueue time of 0 means the slot is free.
-    private static final int ENQUEUE_TIMES = 256;
-    private final long[] enqueuePtsUs = new long[ENQUEUE_TIMES];
-    private final long[] enqueueNs = new long[ENQUEUE_TIMES];
-    private int enqueueNext;
-
-    private void rememberEnqueueTime(long ptsUs, long nowNs) {
-        synchronized (enqueueNs) {
-            enqueuePtsUs[enqueueNext] = ptsUs;
-            enqueueNs[enqueueNext] = nowNs;
-            enqueueNext = (enqueueNext + 1) % ENQUEUE_TIMES;
-        }
-    }
-
-    // Returns 0 if this frame's enqueue time is unknown
-    private long takeEnqueueTime(long ptsUs) {
-        return enqueueTime(ptsUs, true);
-    }
-
-    private long enqueueTime(long ptsUs, boolean take) {
-        synchronized (enqueueNs) {
-            for (int i = 1; i <= ENQUEUE_TIMES; i++) {
-                int slot = (enqueueNext - i + ENQUEUE_TIMES) % ENQUEUE_TIMES;
-                if (enqueueNs[slot] != 0 && enqueuePtsUs[slot] == ptsUs) {
-                    long ns = enqueueNs[slot];
-                    if (take) {
-                        enqueueNs[slot] = 0;
-                    }
-                    return ns;
-                }
-            }
-        }
-        return 0;
-    }
+    private final EnqueueTimes enqueueTimes = new EnqueueTimes();
+    private final DecodeHints decodeHints = new DecodeHints();
 
     // How long to wait for a decoded frame
     private static final int OUTPUT_DEQUEUE_TIMEOUT_US = 2000;
@@ -145,27 +106,17 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Update stats using real decode time: enqueue->dequeue, instead of uptime - PTS
     private void updateDecodeLatencyStats(long presentationTimeUs) {
-        long enqNs = takeEnqueueTime(presentationTimeUs);
+        long enqNs = enqueueTimes.take(presentationTimeUs);
         if (enqNs != 0) {
             long decNs = System.nanoTime() - enqNs;
             long decMs = decNs / 1_000_000L;
-            reportHintWorkDuration(decNs);
+            decodeHints.report(decNs);
             if (decMs >= 0 && decMs < 1000) {
                 activeWindowVideoStats.decoderTimeMs += decMs;
                 if (!USE_FRAME_RENDER_TIME) {
                     activeWindowVideoStats.totalTimeMs += decMs;
                 }
             }
-        }
-    }
-
-    private void reportHintWorkDuration(long actualNs) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return;
-        }
-        android.os.PerformanceHintManager.Session hs = hintSession;
-        if (hs != null && actualNs > 0 && actualNs < 1_000_000_000L) {
-            try { hs.reportActualWorkDuration(actualNs); } catch (Throwable ignored) {}
         }
     }
 
@@ -184,30 +135,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             LimeLog.info("Video receive thread priority: " + android.os.Process.getThreadPriority(tid));
         } catch (Throwable t) {
             LimeLog.warning("Could not raise the video receive thread priority: " + t);
-        }
-    }
-
-    // Called on the native decode-unit submit thread. Android 14+ can add a thread to an
-    // existing hint session; on older versions only the renderer thread is covered.
-    private void addSubmitThreadToHintSession() {
-        if (hintSubmitThreadAdded || Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            return;
-        }
-        android.os.PerformanceHintManager.Session hs = hintSession;
-        int rendererTid = hintRendererTid;
-        if (hs == null || rendererTid <= 0) {
-            return;
-        }
-        hintSubmitThreadAdded = true;
-        int submitTid = android.os.Process.myTid();
-        if (submitTid == rendererTid) {
-            return;
-        }
-        try {
-            hs.setThreads(new int[]{ rendererTid, submitTid });
-            LimeLog.info("PHM: added submit thread tid=" + submitTid);
-        } catch (Throwable t) {
-            LimeLog.info("PHM: setThreads failed: " + t);
         }
     }
 
@@ -428,7 +355,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             meter.onVsyncFallback();
             return nowNs;
         }
-        long enqNs = enqueueTime(ptsUs, false);
+        long enqNs = enqueueTimes.get(ptsUs);
         if (enqNs != 0) {
             policy.decoded(nowNs - enqNs, snap.periodNs);
         }
@@ -1879,39 +1806,7 @@ this.initialWidth = invertResolution ? height : width;
                     }
                 } catch (Throwable ignored) {}
 
-                android.os.PerformanceHintManager.Session __hs = null;
-
-// Performance Hint session (API 30+): guide scheduler to budget for our frame work
-                if (android.os.Build.VERSION.SDK_INT >= 31 && context != null) {
-                    try {
-                        final long targetWorkNs = (long) (1_000_000_000L / Math.max(1, (targetFps > 0 ? targetFps : 60)));
-                        android.os.PerformanceHintManager phm =
-                                context.getSystemService(android.os.PerformanceHintManager.class);
-                        if (phm != null) {
-                            long rateNs = 0L;
-                            try { rateNs = phm.getPreferredUpdateRateNanos(); } catch (Throwable ignored) {}
-                            if (rateNs <= 0L) {
-                                LimeLog.info("PHM: performance hints not supported on this device");
-                            }
-                            else {
-                                int tid = android.os.Process.myTid();
-                                android.os.PerformanceHintManager.Session hs =
-                                        phm.createHintSession(new int[]{ tid }, targetWorkNs);
-                                if (hs != null) {
-                                    try { hs.updateTargetWorkDuration(targetWorkNs); } catch (Throwable ignored) {}
-                                    // Keep the session so frames are reported to it and it gets closed on exit
-                                    __hs = hs;
-                                    hintRendererTid = tid;
-                                    hintSubmitThreadAdded = false;
-                                    hintSession = hs;
-                                    LimeLog.info("PHM: session active (tid=" + tid + ", targetNs=" + targetWorkNs + ", rateNs=" + rateNs + ")");
-                                }
-                            }
-                        }
-                    } catch (Throwable ignored) {}
-                }
-
-
+                decodeHints.open(context, targetFps);
 
                 // Compute display refresh and vsync period once (fallback 60 Hz if unavailable)
                 long vsyncPeriodNs;
@@ -2223,9 +2118,8 @@ this.initialWidth = invertResolution ? height : width;
                 // flush a decoder on its way out and log a false alarm. Hangs while streaming are
                 // caught by checkOutputStall().)
 
-// Close PHM session if created and restore affinity
-                hintSession = null;
-                try { if (__hs != null) __hs.close(); } catch (Throwable ignored) {}
+                decodeHints.close();
+                // Restore affinity
                 try {
                     com.limelight.utils.CpuAffinity.clearAllThreadsAffinityAllOnline();
 
@@ -2510,7 +2404,7 @@ this.initialWidth = invertResolution ? height : width;
             outputStall.onInput(System.nanoTime());
 
             // Track enqueue time for this PTS
-            rememberEnqueueTime(timestampUs, System.nanoTime());
+            enqueueTimes.add(timestampUs, System.nanoTime());
 
             // We need a new buffer now
             nextInputBufferIndex = -1;
@@ -2606,7 +2500,7 @@ this.initialWidth = invertResolution ? height : width;
         }
 
         boostReceiveThread();
-        addSubmitThreadToHintSession();
+        decodeHints.addSubmitThread();
 
         if (lastFrameNumber == 0) {
             activeWindowVideoStats.measurementStartTimestamp = SystemClock.uptimeMillis();
