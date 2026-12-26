@@ -4,7 +4,7 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
-## Próxima versión
+## Lunimbo 475 (26 de diciembre de 2026)
 
 ### Avisos de actualización en la tele
 - **Lunimbo ya avisa aunque no la cierres.** Las teles la dejan abierta en segundo plano y el aviso casi siempre dependía de abrirla de cero. Ahora mira si hay versión nueva al volver a la lista de PCs o a la de juegos, como mucho cada media hora y nunca durante una partida. Lo avisó elestopa con su TCL.
