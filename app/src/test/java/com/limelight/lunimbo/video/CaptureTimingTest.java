@@ -78,7 +78,7 @@ public class CaptureTimingTest {
                 if (i == 10 && sec == 7) { extraPc = 200; lost = 4; } // lost frames: not the PC's
                 pc += 16 + extraPc;
                 here += 16 + extraPc + extraWay + i % 2 * 2 - (i + 1) % 2 * 2;
-                flow.onFrame(lost, here, pc);
+                flow.onFrame(lost, here, pc, 4);
                 flow.onData(40_000);
             }
             flow.onWindow(1f, 60);
@@ -91,13 +91,35 @@ public class CaptureTimingTest {
     }
 
     @Test
+    public void aSlowEncoderIsThePcToo() {
+        FrameFlow flow = new FrameFlow(20_000, 60);
+        int pc = 7_000;
+        long here = 500_000;
+        for (int sec = 0; sec < 20; sec++) {
+            for (int i = 0; i < 60; i++) {
+                // Captured on time and sent 300 ms late; the ones behind it wait less and less
+                boolean slow = sec == 5 && i == 10;
+                pc += 16;
+                here += slow ? 316 : 16 + i % 2 * 2 - (i + 1) % 2 * 2;
+                flow.onFrame(0, here, pc, slow ? 304 : 4);
+                flow.onData(40_000);
+            }
+            flow.onWindow(1f, 60);
+        }
+        FrameFlow.Summary s = flow.summary();
+        assertEquals(1, s.pauses);
+        assertEquals(1, s.pausesFromPc);
+        assertTrue(s.pauseTimes(), s.pauseTimes().endsWith(" 316 ms (PC: 16 captured, 316 sent)"));
+    }
+
+    @Test
     public void pausesOfHostsWithoutTimesAreUnknown() {
         FrameFlow flow = new FrameFlow(20_000, 60);
         long here = 500_000;
         for (int sec = 0; sec < 20; sec++) {
             for (int i = 0; i < 60; i++) {
                 here += i == 10 ? 216 : 16;
-                flow.onFrame(0, here, (int) here);
+                flow.onFrame(0, here, (int) here, 0);
                 flow.onData(40_000);
             }
             flow.onWindow(1f, 60);

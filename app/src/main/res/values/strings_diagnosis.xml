@@ -42,7 +42,13 @@
     <string name="diagnosis_mixed">This device also took about %1$d ms to show the picture. It\'s not clear which came first.</string>
     <string name="diagnosis_mixed_60">Try 60 fps: it helps with both. You can change it back in Settings.</string>
     <string name="diagnosis_unclear_title">There were pauses, and it\'s not clear why</string>
-    <string name="diagnosis_unclear">The picture stopped %1$d times, for up to %2$.1f seconds, with no data lost. It may be the game loading, the PC or the Wi-Fi.\n\nTry a cable or move closer to the router: if it stays the same, check the PC. Your report helps to find out.</string>
+    <string name="diagnosis_unclear">The picture stopped %1$d times, for up to %2$.1f seconds, with no data lost. It may be the game loading, the PC or the network. Your report helps to find out.</string>
+    <string name="diagnosis_unclear_wifi">Try a cable or move closer to the router: if it stays the same, check the PC.</string>
+    <string name="diagnosis_unclear_cable">You are already on a cable, so check the PC first: other programs open, or the game pushing the graphics card to its limit.</string>
+    <string name="diagnosis_pc_pauses_title">The PC stopped at times</string>
+    <string name="diagnosis_pc_pauses">The picture stopped %1$d times, for up to %2$.1f seconds, and it nearly always left the PC that way. It wasn\'t the network or this device.\n\nIt may be the game loading. If you were playing, close other programs or lower the game\'s quality.</string>
+    <string name="diagnosis_late_network_title">The picture was held up on the way</string>
+    <string name="diagnosis_late_network">The picture stopped %1$d times, for up to %2$.1f seconds. It nearly always left the PC on time and arrived late, with nothing lost.</string>
     <string name="diagnosis_almost_title">It went almost well</string>
     <string name="diagnosis_almost">The PC sent %1$d of %2$d fps. If it looked smooth, leave it as it is.</string>
     <string name="diagnosis_slow_title">It went well, but with delay</string>

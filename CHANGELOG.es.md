@@ -28,12 +28,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Estadísticas que dicen de dónde vienen los parones
 - **Si activaste las estadísticas anónimas, ahora mandan también** cuántos parones llegaron con fotogramas perdidos, cuántos venían ya del PC, cuánto duró el más largo, el retardo de la red con el PC y si usas el canal Estable o el de Pruebas. Hasta ahora solo se sabía cuántos parones había, y no si eran del wifi, del PC o de Lunimbo.
 - **Siguen siendo voluntarias y anónimas:** nunca el PC, los juegos ni a qué hora juegas. Se desactivan en *Ajustes → Tus partidas*.
-- **El informe** también dice cuántos parones venían ya del PC.
+- **El informe** también dice cuántos parones venían ya del PC, y de los más largos, cuánto se debía al PC.
+- **La imagen quieta ya no cuenta como parón.** Con un menú o el escritorio sin moverse, el PC manda pocos fotogramas, y alguno pasaba el límite por poco. Por eso saldrán menos parones que en versiones anteriores.
+- **El aviso al salir dice si los parones venían del PC o del camino** cuando está claro, y ya no aconseja probar con cable a quien va por cable.
 
 ### Lo que está probado y lo que no
-- **Probado:** los ajustes ordenados, en un Poco X6 Pro. La resolución según los PPP, en el mismo móvil por 5G: con buena cobertura fue fluido, a 119 fps y sin perder datos.
+- **Probado:** los ajustes ordenados, en un Poco X6 Pro y en una tele TCL G10. La resolución según los PPP, en el mismo móvil por 5G: con buena cobertura fue fluido, a 119 fps y sin perder datos.
 - **Se ve más borroso que por Wi‑Fi,** sobre todo al moverse: con datos se gasta mucho menos. Si te sobran gigas, pon a mano un bitrate más alto para redes limitadas y se respeta.
-- **Sin probar en un aparato:** los ajustes ordenados en una tele, la resolución según los PPP en una tableta todo lo de *Fotogramas enormes, teles TCL y red* y las estadísticas nuevas. Los GB por hora son un cálculo.
+- **Sin probar en un aparato:** la resolución según los PPP en una tableta todo lo de *Fotogramas enormes, teles TCL y red* y los avisos nuevos sobre parones. Los GB por hora son un cálculo.
 - **Por dentro:** lo que se guarda al acabar una partida ha cambiado de sitio en el código. Debe funcionar igual, pero tampoco se ha probado en un aparato.
 
 ## Lunimbo 434 (26 de diciembre de 2026)

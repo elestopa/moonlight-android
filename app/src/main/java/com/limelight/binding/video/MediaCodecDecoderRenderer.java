@@ -2844,7 +2844,7 @@ this.initialWidth = invertResolution ? height : width;
             sessRxLastNs = rxNs;
             winRxFrames++;
             frameFlow.onFrame(lastFrameNumber == 0 ? 0 : frameNumber - lastFrameNumber - 1, receiveTimeMs,
-                    presentationTimeMs);
+                    presentationTimeMs, frameHostProcessingLatency / 10);
         }
         frameFlow.onData(decodeUnitLength);
 

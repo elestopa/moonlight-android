@@ -70,6 +70,26 @@ public class SessionDiagnosisTest {
     }
 
     @Test
+    public void pausesAreBlamedOnWhoeverHadMostOfThem() {
+        assertEquals(Cause.PC_PAUSES, pauses(11, 1, 9));
+        assertEquals(Cause.LATE_NETWORK, pauses(11, 1, 1));
+        // The TCL of report R983HA: half and half
+        assertEquals(Cause.UNCLEAR, pauses(11, 1, 5));
+        // Old hosts don't tell
+        assertEquals(Cause.UNCLEAR, pauses(11, 1, -1));
+        assertTrue(SessionDiagnosis.isFault(Cause.PC_PAUSES));
+        assertTrue(SessionDiagnosis.isFault(Cause.LATE_NETWORK));
+    }
+
+    private static Cause pauses(int all, int withLoss, int fromPc) {
+        SessionStats.Session s = good(426);
+        s.flow.pauses = all;
+        s.flow.pausesWithLoss = withLoss;
+        s.flow.pausesFromPc = fromPc;
+        return SessionDiagnosis.of(s);
+    }
+
+    @Test
     public void lossOnASlowDeviceIsOnlyTheDeviceIfTheNetworkIsSteady() {
         SessionStats.Session s = good(60);
         s.lostPercent = 5;

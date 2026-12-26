@@ -53,12 +53,19 @@ public final class FrameFlow {
     private static final int ENDING_MAX_SECONDS = 600;
     /** Up to these moving seconds, the closing stretch is the same as the last RECENT_SECONDS. */
     static final int ENDING_IS_RECENT_SEC = RECENT_SECONDS * 10;
-    /** A gap this long between two frames is a visible stop. Hosts repeat a still picture more often. */
+    /** A gap this long between two frames is a visible stop, unless it is the usual one of a still picture. */
     static final int PAUSE_MS = 100;
     /** Longer than this is not a hitch: the app was left or the connection dropped. */
     static final int PAUSE_MAX_MS = 10_000;
-    /** A pause comes from the PC when at least this share of it was already between the two captures. */
+    /** A pause comes from the PC when at least this share of it had passed there before the frame left. */
     static final float FROM_PC_SHARE = 0.75f;
+    /**
+     * A pause is also this much longer than the gaps just before it. Apollo sent a still desktop at 11 fps
+     * to a TCL, some 93 ms apart, and any of them that reached 101 counted as a pause.
+     */
+    static final float PAUSE_RATIO = 1.75f;
+    /** How many gaps before it are looked at. The shortest counts, so two pauses in a row are still two. */
+    private static final int GAPS_BEFORE = 4;
     /** The longest ones are kept with their time, to compare them with what the PC was doing. */
     static final int PAUSES_KEPT = 8;
 
@@ -70,7 +77,9 @@ public final class FrameFlow {
     private int winReceived, winSent;
     private long winBytes;
     private long lastArrivalMs;
-    private int lastCaptureMs;
+    private int lastCaptureMs, lastHostMs;
+    private final long[] gapsBefore = new long[GAPS_BEFORE];
+    private int gapCount;
     private int prevShown;
     private float prevShownSecs;
 
@@ -102,27 +111,39 @@ public final class FrameFlow {
                 (rate < fps * STILL_RATE ? MOVING_SIZE_RATIO_AT_STILL_RATE : MOVING_SIZE_RATIO);
     }
 
-    /** The same, with the time the PC captured the frame, in the PC's own clock. */
-    public void onFrame(int lost, long arrivalMs, int captureMs) {
+    /**
+     * The same, with the time the PC captured the frame, in the PC's own clock, and how long it took from
+     * there to sending it (encoding, mostly; 0 if the PC doesn't tell).
+     */
+    public void onFrame(int lost, long arrivalMs, int captureMs, int hostMs) {
         captureTiming.onFrame(lost, captureMs, arrivalMs);
-        // Both clocks advanced about the same: the PC had nothing to send in that time. Lost frames are
-        // the network's, whatever the PC did
-        long gap = arrivalMs - lastArrivalMs;
-        if (lastArrivalMs != 0 && lost <= 0 && isPause(gap) && captureMs - lastCaptureMs >= gap * FROM_PC_SHARE) {
-            synchronized (this) {
-                pausesFromPc++;
-            }
-        }
+        int capture = captureMs - lastCaptureMs;
+        // The gap between the two frames when they left the PC
+        int sent = hostMs > 0 && lastHostMs > 0 ? capture + hostMs - lastHostMs : capture;
         lastCaptureMs = captureMs;
-        onFrame(lost, arrivalMs);
+        lastHostMs = hostMs;
+        arrived(lost, arrivalMs, Math.max(0, capture), Math.max(0, sent));
     }
 
-    private static boolean isPause(long gap) {
-        return gap >= PAUSE_MS && gap <= PAUSE_MAX_MS;
+    /** Whether the gap is a stop of the picture, and not the usual one of a still picture. */
+    private boolean isPause(long gap) {
+        if (gap < PAUSE_MS || gap > PAUSE_MAX_MS) {
+            return false;
+        }
+        long before = Long.MAX_VALUE;
+        for (int i = 0; i < Math.min(gapCount, GAPS_BEFORE); i++) {
+            before = Math.min(before, gapsBefore[i]);
+        }
+        return gapCount == 0 || gap >= before * PAUSE_RATIO;
     }
 
     /** A new frame number. lost: frame numbers skipped since the previous one. */
     public void onFrame(int lost, long arrivalMs) {
+        arrived(lost, arrivalMs, -1, -1);
+    }
+
+    /** captureGap, sentGap: what had passed on the PC between the two frames; -1 if unknown. */
+    private void arrived(int lost, long arrivalMs, int captureGap, int sentGap) {
         lost = Math.max(0, lost);
         winReceived++;
         winSent += 1 + lost;
@@ -131,13 +152,17 @@ public final class FrameFlow {
             if (isPause(gap)) {
                 synchronized (this) {
                     pauses++;
+                    // Lost frames are the network's, whatever the PC did
                     if (lost > 0) {
                         pausesWithLoss++;
+                    } else if (sentGap >= gap * FROM_PC_SHARE) {
+                        pausesFromPc++;
                     }
                     longestPauseMs = Math.max(longestPauseMs, (int) gap);
-                    keepPause(new Pause(System.currentTimeMillis() - gap, (int) gap, lost > 0));
+                    keepPause(new Pause(System.currentTimeMillis() - gap, (int) gap, lost > 0, captureGap, sentGap));
                 }
             }
+            gapsBefore[gapCount++ % GAPS_BEFORE] = gap;
         }
         lastArrivalMs = arrivalMs;
     }
@@ -160,11 +185,15 @@ public final class FrameFlow {
         final long startedAt;
         final int ms;
         final boolean withLoss;
+        /** What had passed on the PC between the two frames, when captured and when sent; -1 if unknown. */
+        final int captureMs, sentMs;
 
-        Pause(long startedAt, int ms, boolean withLoss) {
+        Pause(long startedAt, int ms, boolean withLoss, int captureMs, int sentMs) {
             this.startedAt = startedAt;
             this.ms = ms;
             this.withLoss = withLoss;
+            this.captureMs = captureMs;
+            this.sentMs = sentMs;
         }
     }
 
@@ -271,7 +300,7 @@ public final class FrameFlow {
         public int shownLowFps = -1;
         /** Gaps of PAUSE_MS or more between frames, and how many came with lost frames. */
         public int pauses = -1, pausesWithLoss, longestPauseMs;
-        /** Pauses without lost frames that were already there when the PC captured; -1 if unknown. */
+        /** Pauses without lost frames that were already there when they left the PC; -1 if unknown. */
         public int pausesFromPc = -1;
         /** The longest pauses in the order they happened. Only for the report of the last stream. */
         List<Pause> longestPauses = new ArrayList<>();
@@ -295,7 +324,7 @@ public final class FrameFlow {
         public JSONObject toJsonWithTimes() throws JSONException {
             JSONArray list = new JSONArray();
             for (Pause p : longestPauses) {
-                list.put(new JSONArray().put(p.startedAt).put(p.ms).put(p.withLoss));
+                list.put(new JSONArray().put(p.startedAt).put(p.ms).put(p.withLoss).put(p.captureMs).put(p.sentMs));
             }
             JSONObject o = toJson().put("plist", list);
             return capture.frames > 0 ? o.put("capture", capture.toJson()) : o;
@@ -324,20 +353,22 @@ public final class FrameFlow {
                 for (int i = 0; list != null && i < list.length(); i++) {
                     JSONArray p = list.optJSONArray(i);
                     if (p != null) {
-                        s.longestPauses.add(new Pause(p.optLong(0), p.optInt(1), p.optBoolean(2)));
+                        s.longestPauses.add(new Pause(p.optLong(0), p.optInt(1), p.optBoolean(2),
+                                p.optInt(3, -1), p.optInt(4, -1)));
                     }
                 }
             }
             return s;
         }
 
-        /** "21:58:30 412 ms (lost frames), 22:01:07 150 ms", in the device's time; "" without pauses. */
+        /** "21:58:30 412 ms (lost frames), 22:01:07 150 ms (PC: 148 captured, 150 sent)", in the device's time; "" without pauses. */
         public String pauseTimes() {
             StringBuilder sb = new StringBuilder();
             for (Pause p : longestPauses) {
                 sb.append(sb.length() > 0 ? ", " : "")
                         .append(String.format(Locale.US, "%tT %d ms", p.startedAt, p.ms))
-                        .append(p.withLoss ? " (lost frames)" : "");
+                        .append(p.withLoss ? " (lost frames)" : pausesFromPc >= 0 && p.captureMs >= 0 ?
+                                String.format(Locale.US, " (PC: %d captured, %d sent)", p.captureMs, p.sentMs) : "");
             }
             return sb.toString();
         }

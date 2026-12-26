@@ -28,12 +28,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Stats that say where pauses come from
 - **If you turned on the anonymous stats, they now also send** how many pauses came with lost frames, how many were already there on the PC, how long the longest one was, the network delay to the PC, and whether you are on the Stable or the Testing channel. Until now they only said how many pauses there were, not whether they were due to the Wi‑Fi, the PC or Lunimbo.
 - **They are still optional and anonymous:** never your PC, your games or what time you play. Turn them off in *Settings → Your sessions*.
-- **The report** also says how many pauses were already there on the PC.
+- **The report** also says how many pauses were already there on the PC and, for the longest ones, how much of it was due to the PC.
+- **A still picture no longer counts as a pause.** With a menu or a desktop that doesn't move, the PC sends few frames, and some went just over the limit. That is why you'll see fewer pauses than in earlier versions.
+- **The message when you leave says whether the pauses came from the PC or happened on the way** when it is clear, and no longer suggests a cable to people already using one.
 
 ### What has been tested and what hasn't
-- **Tested:** the settings in their new order, on a Poco X6 Pro. The resolution that follows the PPI, on the same phone over 5G: with good coverage it was smooth, at 119 fps and with no data lost.
+- **Tested:** the settings in their new order, on a Poco X6 Pro and a TCL G10 TV. The resolution that follows the PPI, on the same phone over 5G: with good coverage it was smooth, at 119 fps and with no data lost.
 - **It looks blurrier than on Wi‑Fi,** above all when moving: on mobile data it uses much less. If you have data to spare, set a higher bitrate for metered networks yourself and it is kept.
-- **Not tested on a device:** the new order of the settings on a TV, the resolution that follows the PPI on a tablet, everything in *Huge frames, TCL TVs and network*, and the new stats. The GB per hour are a calculation.
+- **Not tested on a device:** the resolution that follows the PPI on a tablet, everything in *Huge frames, TCL TVs and network*, and the new messages about pauses. The GB per hour are a calculation.
 - **Under the hood:** what is saved when a session ends has moved to another place in the code. It should work the same, but it hasn't been tested on a device either.
 
 ## Lunimbo 434 (December 26, 2026)

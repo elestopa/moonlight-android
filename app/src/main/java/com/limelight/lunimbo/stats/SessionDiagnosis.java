@@ -26,6 +26,10 @@ final class SessionDiagnosis {
         UNEVEN_NETWORK,
         /** Pauses without lost frames: the game, the PC or the Wi-Fi. */
         UNCLEAR,
+        /** The same, but most of them were already there when the frames left the PC... */
+        PC_PAUSES,
+        /** ...or came up on the way. */
+        LATE_NETWORK,
         /** Few frames from the PC for most of it, but enough in the closing stretch: getting the game ready. */
         ENDED_WELL,
         /** Fine most of the time, with stretches of far fewer frames. */
@@ -82,7 +86,7 @@ final class SessionDiagnosis {
             return Cause.UNEVEN_NETWORK;
         }
         if (often(f.pauses, f.totalSec)) {
-            return Cause.UNCLEAR;
+            return pauseCause(f);
         }
         // After the network, the screen and this device: a good ending doesn't hide those
         if (f.sentFps < s.fps * SessionStats.PC_FALLS_SHORT) {
@@ -100,6 +104,20 @@ final class SessionDiagnosis {
             return Cause.ALMOST;
         }
         return s.latencyMs >= SLOW_LATENCY_MS ? Cause.SLOW : Cause.GOOD;
+    }
+
+    /** Most of the pauses without lost frames have to come from the same side to name it. */
+    static final float CLEAR_SHARE = 0.75f;
+
+    private static Cause pauseCause(FrameFlow.Summary f) {
+        int withoutLoss = f.pauses - f.pausesWithLoss;
+        if (f.pausesFromPc < 0 || withoutLoss < MIN_PAUSES) {
+            return Cause.UNCLEAR;
+        }
+        if (f.pausesFromPc >= withoutLoss * CLEAR_SHARE) {
+            return Cause.PC_PAUSES;
+        }
+        return withoutLoss - f.pausesFromPc >= withoutLoss * CLEAR_SHARE ? Cause.LATE_NETWORK : Cause.UNCLEAR;
     }
 
     /** A slow device loses frames too, and then nothing tells which came first. */
