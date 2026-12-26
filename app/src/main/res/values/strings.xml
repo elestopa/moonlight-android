@@ -303,7 +303,7 @@
     <string name="title_prevent_packet_loss">Prevent Packet Loss</string>
     <string name="summary_prevent_packet_loss">Keeps the Wi‑Fi awake. Turn it on if you lose packets even with a good signal.</string>
     <string name="title_enable_perf_overlay">Show performance stats while streaming</string>
-    <string name="summary_enable_perf_overlay">Display real-time stream performance information while streaming.\nNote: drawing it adds some latency (about 17 ms measured on a Fire TV). Turn it off to play.</string>
+    <string name="summary_enable_perf_overlay">Display real-time stream performance information while streaming.\nIt adds some latency (measured only on a Fire TV: about 17 ms). Use it to measure and turn it off to play. Reports and data don\'t need it on screen.</string>
     <string name="title_enable_post_stream_toast">Show latency when the stream ends</string>
     <string name="summary_enable_post_stream_toast">Display a latency information message after the stream ends</string>
 

@@ -48,4 +48,5 @@
     <string name="perf_overlay_delivered">Entregados a la pantalla: %1$.1f FPS · retardo sin contar la pantalla: %2$.1f ms</string>
     <string name="tv_picture_notice_title">¿Está la tele en modo Juego?</string>
     <string name="tv_picture_notice">Lunimbo le pide a la tele que quite los procesados de imagen, pero esta no dice que pueda hacerlo. Pueden añadir retardo al mando.\n\nCon Lunimbo abierto, entra en los ajustes de imagen de la tele y pon el modo Juego. Si no te deja, apaga el suavizado de movimiento (MEMC), las mejoras por IA, la reducción de ruido y el contraste dinámico.\n\nNo volveré a avisarte.</string>
+    <string name="perf_overlay_cost_toast">Las estadísticas en pantalla añaden algo de retardo: quítalas para jugar. Los informes no las necesitan.</string>
 </resources>
