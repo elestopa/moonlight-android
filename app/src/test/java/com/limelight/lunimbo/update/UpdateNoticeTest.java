@@ -14,6 +14,7 @@ import android.view.View;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.TestLogSuppressor;
@@ -78,9 +79,11 @@ public class UpdateNoticeTest {
         prefs.edit().putInt("available_build", NEWER).putString("available_name", "Lunimbo " + NEWER).commit();
 
         PcView activity = Robolectric.buildActivity(PcView.class).create().get();
-        View button = activity.findViewById(R.id.updateButton);
+        ExtendedFloatingActionButton button = activity.findViewById(R.id.updateButton);
         activity.onUpdateStateChanged();
         assertEquals(View.VISIBLE, button.getVisibility());
+        // With its text, not only the icon
+        assertTrue(button.isExtended());
 
         prefs.edit().putInt("skipped_build", NEWER).commit();
         activity.onUpdateStateChanged();

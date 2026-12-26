@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="updater_available_message">Build %1$s is available (installed: %2$d). Lunimbo downloads it and Android asks you to confirm the install. Your settings and paired PCs are kept, and the downloaded file is deleted afterwards.</string>
+    <string name="updater_available_message">Build %1$s is available (installed: %2$d). Lunimbo downloads and installs it; Android may ask you to confirm. It closes when done: open it again. Your settings and paired PCs are kept, and the downloaded file is deleted afterwards.</string>
     <string name="updater_whats_new">What\'s new:</string>
     <string name="updater_testing_title">New Lunimbo test build</string>
     <string name="updater_testing_warning">This is a test build: it may have bugs. To get only finished versions, set Settings > Update channel > Stable.</string>

@@ -7,11 +7,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Update notices on TVs
-- **Playing on a TV and no notice of this version?** Look for it one last time in *Settings → Misc → Advanced → Software Update*, or force stop Lunimbo in the TV's settings (or restart the TV) and open it again. Versions up to 454 only check at startup and every 6 hours.
 - **Lunimbo now tells you even if you never close it.** TVs keep it open in the background, and the notice nearly always depended on a fresh start. It now looks for a new version when you come back to the PC list or the game list, at most every half hour and never during a game. Reported by elestopa on a TCL.
 - **The *Update to…* button is now on TVs too,** in the PC list, and it stays there if you choose *Later*. Until now only phones and tablets had it.
 - **If the TV has just turned on and has no network yet,** it tries again a few seconds later. Before, that could take six hours.
 - ***Software Update* and *What's new* are now in plain sight in *Settings → Misc*,** without opening *Advanced*.
+- **Playing on a TV and no notice of this version?** Look for it one last time in *Settings → Misc → Advanced → Software Update*, or force stop Lunimbo in the TV's settings (or restart the TV) and open it again. Versions up to 454 only check at startup and every 6 hours.
 
 ### What's new, inside the app
 - **After an update you get a short summary of what changed,** only once and never during a game. To see it again: *Settings → Misc → What's new*. Idea by elestopa.

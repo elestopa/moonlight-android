@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="updater_available_message">Está disponible %1$s (tienes la %2$d). Lunimbo la descarga y Android te pide confirmar la instalación. Se conservan tus ajustes y PCs emparejados, y el archivo descargado se borra después.</string>
+    <string name="updater_available_message">Está disponible %1$s (tienes la %2$d). Lunimbo la descarga y la instala; Android puede pedirte que lo confirmes. Al terminar se cierra: vuelve a abrirla. Se conservan tus ajustes y PCs emparejados, y el archivo descargado se borra después.</string>
     <string name="updater_whats_new">Novedades:</string>
     <string name="updater_testing_title">Nueva versión de pruebas de Lunimbo</string>
     <string name="updater_testing_warning">Es una versión de pruebas: puede tener fallos. Para recibir solo versiones terminadas, elige Ajustes > Canal de actualizaciones > Estable.</string>
