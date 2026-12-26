@@ -4487,9 +4487,16 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
+    private boolean overlayCostTold;
+
     public void toggleHUD() {
         prefConfig.enablePerfOverlay = !prefConfig.enablePerfOverlay;
         if (prefConfig.enablePerfOverlay) {
+            if (!overlayCostTold) {
+                // Once per stream
+                overlayCostTold = true;
+                Toast.makeText(this, R.string.perf_overlay_cost_toast, Toast.LENGTH_LONG).show();
+            }
             performanceOverlayView.setVisibility(View.VISIBLE);
             if(prefConfig.enablePerfOverlayLite){
                 performanceOverlayLite.setVisibility(View.VISIBLE);

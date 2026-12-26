@@ -28,12 +28,12 @@ Lo propio está en `com.limelight.lunimbo`, por temas. Lo nuevo va ahí.
 
 | Paquete | Clases |
 | --- | --- |
-| `lunimbo.update`: actualizar y traspaso desde Diana | `SelfUpdater`, `UpdateChecker`, `PackageMigration` |
+| `lunimbo.update`: actualizar y traspaso desde Diana | `SelfUpdater`, `UpdateChecker`, `WhatsNew`, `PackageMigration` |
 | `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `SessionDiagnosis`, `SessionDiagnosisDialog`, `EndedSession`, `AnonymousStats`, `DeviceReport`, `ReportSender`, `CrashLog` |
 | `lunimbo.video`: ritmo y medida del vídeo | `FrameFlow`, `DecoderLoad`, `RttVariation`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `ScreenTime`, `VsyncPresentPolicy`, `EvenSteps`, `OneFramePerRefresh`, `ArrivalLog`, `CaptureTiming`, `InputBufferSize`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
 | `lunimbo.setup`: tipo de aparato, primeros ajustes, guía y copias | `DeviceSetup`, `FirstSteps`, `DeviceClass`, `OptimizedPresets`, `OptimizedPresetsDialog`, `SettingsBackup`, `FilePicker` |
 | `lunimbo.session`: durante la partida | `AutoReconnect`, `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `StreamWindow`, `TclGameMode`, `ConnectionErrorText`, `GameProfiles` |
-| `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `PerfOverlayText`, `HomeScreenGames` |
+| `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `TvPictureNotice`, `PerfOverlayText`, `HomeScreenGames` |
 
 Estas también son nuestras, pero se quedan donde estaban:
 

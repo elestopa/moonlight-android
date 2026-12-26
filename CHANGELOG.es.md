@@ -4,6 +4,24 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
+## Próxima versión
+
+### Avisos de actualización en la tele
+- **Lunimbo ya avisa aunque no la cierres.** Las teles la dejan abierta en segundo plano y el aviso casi siempre dependía de abrirla de cero. Ahora mira si hay versión nueva al volver a la lista de PCs o a la de juegos, como mucho cada media hora y nunca durante una partida. Lo avisó elestopa con su TCL.
+- **El botón *Actualizar a…* sale también en las teles,** en la lista de PCs, y sigue ahí si eliges *Más tarde*. Hasta ahora solo salía en móviles y tablets.
+- **Si la tele acaba de encenderse y aún no tiene red,** lo vuelve a intentar a los pocos segundos. Antes podía tardar seis horas.
+- ***Actualizaciones* y *Novedades* quedan a la vista en *Ajustes → Otros*,** sin tener que desplegar *Ajustes avanzados*.
+- **¿Juegas en una tele y no te sale el aviso de esta versión?** Búscala una última vez en *Ajustes → Otros → Ajustes avanzados → Actualizaciones*, o fuerza el cierre de Lunimbo en los ajustes de la tele (o reinicia la tele) y vuelve a abrirlo. Las versiones hasta la 454 solo buscan al arrancar y cada 6 horas.
+
+### Novedades dentro de la app
+- **Al actualizar sale un resumen corto de lo que ha cambiado,** una sola vez y nunca durante una partida. Para volver a verlo: *Ajustes → Otros → Novedades*. Idea de elestopa.
+
+### Estadísticas en pantalla
+- **Avisa de que mostrarlas añade algo de retardo,** en su ajuste y al encenderlas durante una partida. Úsalas para medir y quítalas para jugar. No hace falta mostrarlas para enviar informes ni datos. Medido solo con las completas en un Fire TV (unos 17 ms); en otros aparatos y en el modo ligero no se sabe cuánto es. Idea de elestopa.
+
+### Modo Juego de la tele
+- **Si la tele no dice que pueda quitar sus procesados de imagen, Lunimbo te cuenta cómo hacerlo a mano:** modo Juego o, si no te deja, apagar el suavizado de movimiento, las mejoras por IA, la reducción de ruido y el contraste dinámico. Sale una sola vez, después de una partida. Una app puede pedirlo, pero quien decide es la tele. Sin probar en ninguna tele, y no está medido cuánto se gana.
+
 ## Lunimbo 454 (26 de diciembre de 2026)
 
 ### Ajustes ordenados

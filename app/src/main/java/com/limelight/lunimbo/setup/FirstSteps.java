@@ -43,7 +43,7 @@ public final class FirstSteps {
     };
 
     /** False for whoever updates, or comes from Diana: they already know their way around. */
-    static boolean isNewInstall(Context context) {
+    public static boolean isNewInstall(Context context) {
         try {
             PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
             return info.firstInstallTime == info.lastUpdateTime && !PackageMigration.hadOldApp(context);

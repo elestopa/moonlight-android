@@ -7,6 +7,9 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.PreferenceManager;
 import android.widget.Toast;
 
@@ -58,7 +61,6 @@ public class UpdateChecker {
     // app's skipped and pending versions out
     private static final String PREFS = PackageMigration.PACKAGE_120.equals(BuildConfig.APPLICATION_ID) ?
             "diana_update_checker_120" : "diana_update_checker";
-    private static final String KEY_LAST_CHECK_MS = "last_check_ms";
     private static final String KEY_SKIPPED_BUILD = "skipped_build";
     // Newest build seen by any check (in-app or the phones' daily job), for the PC list button
     private static final String KEY_AVAILABLE_BUILD = "available_build";
@@ -73,7 +75,15 @@ public class UpdateChecker {
     public interface Listener {
         void onUpdateStateChanged();
     }
-    private static final long CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000; // at most every 6 hours
+    // TVs keep the app alive for days, so its start can't be the only time we look: every return to
+    // the PC list or the game list checks again, at most this often (GitHub allows 60 an hour)
+    static final long CHECK_INTERVAL_MS = 30L * 60 * 1000;
+    // A TV that has just woken up may not have a network yet
+    static final long RETRY_MS = 20L * 1000;
+    static final int MAX_QUICK_RETRIES = 3;
+    static final long FAILED_INTERVAL_MS = 60L * 1000;
+    // "Later" was pressed: don't bring the same version up again before this. The button stays.
+    static final long SAME_BUILD_NOTICE_MS = 6L * 60 * 60 * 1000;
     private static final String TAG_PREFIX = "diana-";
     // Lunimbo 120: one release, replaced in place, with its build number in a marker in the notes
     private static final String TAG_120 = "lunimbo-120";
@@ -89,7 +99,13 @@ public class UpdateChecker {
     // The notice must fit on a TV screen, where the dialog text can't be scrolled with the remote
     private static final int MAX_NOTES_CHARS = 700;
 
+    // Main thread only. elapsedRealtime() counts standby and can't jump when a TV sets its clock.
     private static boolean checkedThisProcess = false;
+    private static boolean checking = false;
+    private static long nextCheckAt = 0;
+    private static int failuresInARow = 0;
+    private static int offeredBuild = -1;
+    private static long offeredAt = 0;
 
     public static void checkInBackground(final Activity activity) {
         checkInBackground(activity, false);
@@ -97,46 +113,88 @@ public class UpdateChecker {
 
     /** @param force true when the update notification was tapped: check even if one ran just now */
     public static void checkInBackground(final Activity activity, boolean force) {
+        failuresInARow = 0;
+        check(activity, force);
+    }
+
+    private static void check(final Activity activity, final boolean force) {
         if (BuildConfig.UPDATE_REPO == null || BuildConfig.UPDATE_REPO.isEmpty()) {
             return;
         }
 
         final SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        long now = System.currentTimeMillis();
-        // Check on every app start, and otherwise at most every CHECK_INTERVAL_MS
-        if (!force && checkedThisProcess && now - prefs.getLong(KEY_LAST_CHECK_MS, 0) < CHECK_INTERVAL_MS) {
+        // Check on every app start, and otherwise when nextCheckAt says so
+        if (!force && (checking || (checkedThisProcess && SystemClock.elapsedRealtime() < nextCheckAt))) {
             return;
         }
+        checking = true;
         boolean firstThisProcess = !checkedThisProcess;
         checkedThisProcess = true;
-        prefs.edit().putLong(KEY_LAST_CHECK_MS, now).apply();
 
         if (firstThisProcess) {
             // Once per app start: drop what an unfinished update may have left on the device
             SelfUpdater.cleanUp(activity);
         }
 
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    final Release release = fetchLatestRelease(activity);
-                    remember(activity, prefs, release);
-                    if (release == null || release.build <= BuildConfig.DIANA_BUILD ||
-                            release.build == prefs.getInt(KEY_SKIPPED_BUILD, -1)) {
-                        return;
-                    }
-                    new Handler(Looper.getMainLooper()).post(new Runnable() {
-                        @Override
-                        public void run() {
-                            showDialog(activity, prefs, release);
-                        }
-                    });
-                } catch (Exception e) {
-                    LimeLog.info("UpdateChecker: check failed: " + e);
-                }
+        new Thread(() -> {
+            Release found = null;
+            boolean ok = false;
+            try {
+                found = fetchLatestRelease(activity);
+                remember(activity, prefs, found);
+                ok = true;
+            } catch (Exception e) {
+                LimeLog.info("UpdateChecker: check failed: " + e);
             }
+            final Release release = found;
+            final boolean finalOk = ok;
+            new Handler(Looper.getMainLooper()).post(() ->
+                    onChecked(activity, prefs, release, finalOk, force));
         }, "UpdateChecker").start();
+    }
+
+    private static void onChecked(Activity activity, SharedPreferences prefs, Release release,
+                                  boolean ok, boolean force) {
+        checking = false;
+        long now = SystemClock.elapsedRealtime();
+        if (!ok) {
+            failuresInARow++;
+            nextCheckAt = now + FAILED_INTERVAL_MS;
+            if (failuresInARow <= MAX_QUICK_RETRIES) {
+                nextCheckAt = now + RETRY_MS;
+                new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                    if (isInFront(activity)) {
+                        check(activity, force);
+                    }
+                }, RETRY_MS);
+            }
+            return;
+        }
+        failuresInARow = 0;
+        nextCheckAt = now + CHECK_INTERVAL_MS;
+        if (release == null || release.build <= BuildConfig.DIANA_BUILD ||
+                release.build == prefs.getInt(KEY_SKIPPED_BUILD, -1)) {
+            return;
+        }
+        if (!force && !shouldOffer(release.build, offeredBuild, now - offeredAt)) {
+            return;
+        }
+        if (!isInFront(activity)) {
+            // A game or another screen was opened meanwhile: tell it when one of ours comes back
+            nextCheckAt = 0;
+            return;
+        }
+        showDialog(activity, prefs, release);
+    }
+
+    /** Whether to show the notice by itself, or leave it to the button until some hours go by. */
+    static boolean shouldOffer(int build, int lastOfferedBuild, long sinceOfferedMs) {
+        return build != lastOfferedBuild || sinceOfferedMs >= SAME_BUILD_NOTICE_MS;
+    }
+
+    private static boolean isInFront(Activity activity) {
+        return !activity.isFinishing() && (!(activity instanceof LifecycleOwner) ||
+                ((LifecycleOwner) activity).getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED));
     }
 
     /** "Check for updates" in Settings: checks now and says so when Diana is up to date. */
@@ -493,6 +551,8 @@ public class UpdateChecker {
         if (activity.isFinishing() || (Build.VERSION.SDK_INT >= 17 && activity.isDestroyed())) {
             return;
         }
+        offeredBuild = release.build;
+        offeredAt = SystemClock.elapsedRealtime();
         // The notice is on screen now: the phone notification for it is no longer needed
         UpdateCheckJob.cancelNotification(activity);
 
