@@ -50,6 +50,23 @@ public class OptimizedPresetsTest {
     }
 
     @Test
+    public void oneFramePerRefreshIsOfferedButNeverTheDefault() {
+        OptimizedPresets.Device d = device("2592x1220", "forceav1", OptimizedPresets.PACING_LATENCY, 47000);
+        d.fps = "120";
+        for (OptimizedPresets.Preset p : OptimizedPresets.forDevice(d)) {
+            assertEquals(null, p.onePerRefresh); // it can't act here
+        }
+        d.onePerRefresh = true;
+        List<OptimizedPresets.Preset> presets = OptimizedPresets.forDevice(d);
+        assertEquals(OptimizedPresets.Kind.RECOMMENDED, presets.get(0).kind);
+        assertEquals(Boolean.FALSE, presets.get(0).onePerRefresh);
+        assertEquals(OptimizedPresets.Kind.ONE_PER_REFRESH, presets.get(1).kind);
+        assertEquals(Boolean.TRUE, presets.get(1).onePerRefresh);
+        assertEquals(presets.get(0).fps, presets.get(1).fps);
+        assertEquals(presets.get(0).pacing, presets.get(1).pacing);
+    }
+
+    @Test
     public void fourKOnlyWhereItPlaysAndWithinTheLimit() {
         OptimizedPresets.Device d = device("1920x1080", OptimizedPresets.HEVC, OptimizedPresets.PACING_LATENCY, 20000);
         assertFalse(kinds(OptimizedPresets.forDevice(d)).contains(OptimizedPresets.Kind.SHARPER));

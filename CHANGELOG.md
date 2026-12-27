@@ -4,6 +4,31 @@
 
 Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
+## Next version
+
+### Smoother *Prefer lowest latency* (experimental)
+- **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
+- **What you gain and what you lose:** a smoother picture, for about 3-4 ms more delay. If you want the lowest delay, leave it off.
+- **It is also offered in *Recommend settings*,** on devices where it can act. It never turns itself on: it's up to you.
+- **Only measured on a Poco X6 Pro,** over Wi‑Fi, at 120 fps on its 120 Hz screen. On the desktop, the frames Android throws away went from 7% to 0.1-0.2% (44-second sessions), and in a game, from 7.7% to 0.3% (one 40-second session with the option and one without). The delay went from about 30.5 ms to 33.6-35.4 ms, not counting the network or decoding.
+- **The problem in 412 has not come back:** on that same phone the option caused stutter and a lot of delay, which is why it was hidden. With the fix, the delay did not build up in those tests, which were short.
+- **Not tested:** long sessions and any other device. If it gives you stutter or delay, turn it off and send a report.
+- **When it does nothing:** with any other frame pacing, or if you play at more fps than your screen has Hz, like 120 fps on a 60 Hz TV.
+- **If you turned it on in an old test build,** you will find it off: it does not come back by itself with the update. Only those who can see the testing checkbox keep it.
+- **Sessions with this option are left out of the anonymous stats,** so their figures don't mix with those of the normal *Prefer lowest latency*.
+- **Whose work it is:** it was made for Lunimbo; it brings no code from other projects. elestopa tried it and decided to offer it to everybody.
+
+### False message on some TVs
+- **Lunimbo no longer says "This device didn't show everything" without knowing it.** On elestopa's TCL (Realtek), Android only tells which frames it showed while something is drawn over the video. Without the on-screen stats it stopped telling, and the message blamed the TV: it said 41 of 54 fps when nobody knew.
+- **Now, if Android stays silent for more than 10% of the session,** the shown fps are left as unknown, also in the report and in the anonymous stats. If Android does tell, the message still appears when it should.
+- **What it does not fix:** on those TVs the delay to the screen only comes from the moments when Android tells, so there it can't be trusted without the on-screen stats.
+- **Checked** with automatic tests that repeat what was seen on that TCL. Not tested on any device yet.
+- **Whose work it is:** made for Lunimbo, from the test sessions on elestopa's TCL.
+
+### Tidier code inside
+- **The video measurements, the on-screen stats texts and the settings for each chip move out of the decoder** into Lunimbo's own classes. You should not notice anything: it makes fixes less risky and makes it easier to bring in what's new from Moonlight and Artemis.
+- **Measured on a TCL (Realtek)** against 475, in 8 alternating runs with an animation: 0 dropped frames in both and the same delay (48-54 ms). Not tested yet with a game or on other devices.
+
 ## Lunimbo 475 (December 26, 2026)
 
 ### Update notices on TVs

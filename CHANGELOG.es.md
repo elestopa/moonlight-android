@@ -4,6 +4,31 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
+## Próxima versión
+
+### Más fluidez en *Menor latencia* (experimental)
+- **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.
+- **Qué ganas y qué pierdes:** más fluidez, a cambio de unos 3-4 ms más de retardo. Si lo que buscas es el mínimo retardo, déjala apagada.
+- **También se propone en *Recomendar ajustes*,** en los aparatos donde puede actuar. No se enciende sola: decides tú.
+- **Medido solo en un Poco X6 Pro,** por Wi‑Fi y a 120 fps en su pantalla de 120 Hz. En el escritorio, los fotogramas que tira Android bajaron de un 7 % a un 0,1-0,2 % (partidas de 44 segundos), y en un juego, del 7,7 % al 0,3 % (una partida de 40 segundos con la opción y otra sin ella). El retardo subió de unos 30,5 ms a 33,6-35,4 ms, sin contar la red ni la decodificación.
+- **El fallo de la 412 no ha vuelto a salir:** en ese mismo móvil la opción daba tirones y mucho retardo, y por eso se ocultó. Con el arreglo, el retardo no se acumuló en esas pruebas, que fueron cortas.
+- **Sin probar:** partidas largas y cualquier otro aparato. Si te da tirones o retardo, apágala y envía un informe.
+- **Cuándo no hace nada:** con otros ritmos, o si juegas a más fps que Hz tiene la pantalla, como 120 fps en una tele de 60 Hz.
+- **Si la encendiste en una versión de Pruebas antigua,** la verás apagada: no vuelve sola al actualizar. Solo la conserva quien tenga a la vista la casilla de pruebas.
+- **Las partidas con esta opción no entran en las estadísticas anónimas,** para no mezclar sus cifras con las de *Menor latencia* normal.
+- **De quién es:** está hecha para Lunimbo; no trae código de otro proyecto. elestopa la probó y decidió ofrecerla a todos.
+
+### Aviso falso en algunas teles
+- **Lunimbo ya no dice «Este aparato no lo mostró todo» sin saberlo.** En la TCL de elestopa (Realtek), Android solo cuenta qué fotogramas mostró mientras hay algo dibujado encima del vídeo. Sin las estadísticas en pantalla dejaba de contar, y el aviso culpaba a la tele: decía 41 de 54 fps sin que se supiera.
+- **Ahora, si Android calla durante más del 10 % de la partida,** los fps mostrados quedan como desconocidos, también en el informe y en las estadísticas anónimas. Si Android los cuenta bien, el aviso sigue saliendo cuando toca.
+- **Lo que no arregla:** en esas teles, el retardo hasta la pantalla sale solo de los ratos en los que Android informa, así que ahí no es fiable sin las estadísticas en pantalla.
+- **Comprobado** con pruebas automáticas que repiten lo visto en esa TCL. Sin probar todavía en ningún aparato.
+- **De quién es:** hecho para Lunimbo, a partir de las partidas de prueba en la TCL de elestopa.
+
+### Código ordenado por dentro
+- **Las medidas del vídeo, los textos de las estadísticas en pantalla y las claves de cada chip salen del decodificador** a clases propias de Lunimbo. No debería notarse nada: sirve para arreglar fallos con menos riesgo y traer mejor las novedades de Moonlight y Artemis.
+- **Medido en una TCL (Realtek)** contra la 475, en 8 tandas alternas con una animación: 0 fotogramas descartados en las dos y el mismo retardo (48-54 ms). Sin probar todavía con un juego ni en otros aparatos.
+
 ## Lunimbo 475 (26 de diciembre de 2026)
 
 ### Avisos de actualización en la tele

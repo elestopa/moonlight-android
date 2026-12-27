@@ -217,6 +217,9 @@ public class StreamMeter {
 
     /** Frames per second the system really showed; -1 if unknown. */
     public synchronized float sessionDisplayedFps() {
+        if (frameFlow.shownUnknown()) {
+            return -1f;
+        }
         long ns = lastShownNs - firstShownNs;
         return shownFrames >= MIN_FRAMES && ns > 0 ? (shownFrames - 1) * 1e9f / ns : -1f;
     }
@@ -235,7 +238,7 @@ public class StreamMeter {
 
     /** 90th percentile of the per-second shown fps, same windows; -1 if too few. */
     public synchronized float sessionPeakDisplayedFps() {
-        return SessionStats.histPercentile(shownHist, 0.9f);
+        return frameFlow.shownUnknown() ? -1f : SessionStats.histPercentile(shownHist, 0.9f);
     }
 
     /** Average network round trip to the PC; -1 if unknown. */

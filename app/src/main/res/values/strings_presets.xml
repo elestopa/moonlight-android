@@ -10,6 +10,8 @@
     <string name="presets_use">Use this one</string>
     <string name="preset_recommended">Default for this device</string>
     <string name="preset_recommended_info">The settings Lunimbo starts with on a device like this, without measuring it.</string>
+    <string name="preset_one_per_refresh">One frame per refresh (experimental)</string>
+    <string name="preset_one_per_refresh_info">The default settings, but smoother: when two frames arrive for the same screen refresh, the second one waits instead of being lost. It adds about 3 ms of delay. Only measured on a Poco X6 Pro at 120 fps: try it and keep it if you like it.</string>
     <string name="preset_less_delay">Less delay</string>
     <string name="preset_less_delay_info">The controller responds sooner. The picture may skip more often.</string>
     <string name="preset_smoother">Smoother</string>

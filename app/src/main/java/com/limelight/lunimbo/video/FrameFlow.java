@@ -66,6 +66,12 @@ public final class FrameFlow {
     static final float PAUSE_RATIO = 1.75f;
     /** How many gaps before it are looked at. The shortest counts, so two pauses in a row are still two. */
     private static final int GAPS_BEFORE = 4;
+    /**
+     * From this share of moving seconds in which the system said nothing about the frames shown, what it said
+     * in the rest is worth nothing. A TCL (Realtek) only tells while something is drawn over the video, so a
+     * stream at 58 fps without the stats on screen counted 41 and the message blamed the TV.
+     */
+    static final float SILENT_SHARE = 0.1f;
     /** The longest ones are kept with their time, to compare them with what the PC was doing. */
     static final int PAUSES_KEPT = 8;
 
@@ -92,6 +98,7 @@ public final class FrameFlow {
     private final int[] recentSent = new int[ENDING_MAX_SECONDS];
     private int movingWindows;
     private long movingReceived, movingShown;
+    private int silentWindows;
     private float movingSec, totalSec;
     private int pauses, pausesWithLoss, pausesFromPc, longestPauseMs;
     private final List<Pause> longestPauses = new ArrayList<>();
@@ -222,6 +229,10 @@ public final class FrameFlow {
                 shownHist[bin((shown + prevShown) / (secs + prevShownSecs))]++;
                 movingReceived += winReceived;
                 movingShown += shown;
+                // Some systems tell in batches: one second alone may be waiting for the next
+                if (shown == 0 && prevShown == 0) {
+                    silentWindows++;
+                }
                 movingSec += secs;
             }
         }
@@ -231,6 +242,11 @@ public final class FrameFlow {
         winReceived = 0;
         winSent = 0;
         winBytes = 0;
+    }
+
+    /** The system didn't tell which frames it showed, or only at times. */
+    public synchronized boolean shownUnknown() {
+        return silentWindows > movingWindows * SILENT_SHARE;
     }
 
     private static int bin(float fps) {
@@ -259,10 +275,14 @@ public final class FrameFlow {
         }
         s.receivedFps = Math.round(SessionStats.histPercentile(receivedHist, 0.5f, MIN_SECONDS));
         if (s.receivedFps >= 0 && movingReceived > 0) {
-            s.shownFps = Math.round(s.receivedFps * Math.min(1f, (float) movingShown / movingReceived));
+            s.shownFps = shownUnknown() ? 0 :
+                    Math.round(s.receivedFps * Math.min(1f, (float) movingShown / movingReceived));
         }
         s.receivedLowFps = Math.round(SessionStats.histPercentile(receivedHist, 0.1f, MIN_SECONDS));
         s.shownLowFps = Math.round(SessionStats.histPercentile(shownHist, 0.1f, MIN_SECONDS));
+        if (s.shownLowFps > 0 && shownUnknown()) {
+            s.shownLowFps = 0;
+        }
         if (s.receivedLowFps >= 0) {
             int min = 0;
             while (receivedHist[min] == 0) {
