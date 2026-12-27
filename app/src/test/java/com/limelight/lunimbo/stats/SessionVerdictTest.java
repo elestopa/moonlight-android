@@ -140,6 +140,7 @@ public class SessionVerdictTest {
         s.resolution = "2560x1440";
         s.network = "ethernet";
         s.bitrateKbps = 51_000;
+        s.lostPercent = latency > 100 ? 8 : 0; // What piles up is dropped in the end
         s.rttVarMs = 0;
         s.when = when;
         return s;

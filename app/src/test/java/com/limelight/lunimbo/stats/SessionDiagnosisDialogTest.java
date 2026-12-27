@@ -67,6 +67,7 @@ public class SessionDiagnosisDialogTest {
         s.codec = "HEVC";
         s.pacing = "balanced";
         s.latencyMs = latency;
+        s.lostPercent = latency > 100 ? 8 : 0; // What piles up is dropped in the end
         s.rttVarMs = 0;
         s.displayHz = 60;
         s.durationSec = s.flow.totalSec = s.flow.movingSec = 200;
