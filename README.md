@@ -14,6 +14,14 @@ Lunimbo is a Moonlight build for Android focused on two things: **the lowest pos
 
 Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. It installs separately (package `com.limelight.lunimbo`), so it can live alongside Moonlight or Artemis.
 
+> [!IMPORTANT]
+> ### Running an old version, or Diana?
+> - **Old Lunimbo:** *Settings → Misc → Advanced → Software Update*, or download [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) and install it over the old one, without uninstalling.
+> - **Diana:** to Android it's a different app. Install Lunimbo, open it so it brings over your PCs and settings, and remove Diana afterwards if you like. Very old Dianas can't do this with their *Update* button, and you may have to pair again.
+> - **On a TV:** *Downloader* app, code **8141310**.
+>
+> **[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)**
+
 ## Get started in 4 steps
 
 1. **Get your PC ready.** Install [Apollo](https://github.com/ClassicOldSong/Apollo) (recommended) or [Sunshine](https://github.com/LizardByte/Sunshine) on it, and [Lunimbo](#install) on your phone or TV, on the same network. When the PC shows up in Lunimbo, choose it and type the PIN you see into Apollo's web page. If it doesn't show up, add it with the **+** button.
