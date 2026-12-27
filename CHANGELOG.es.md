@@ -17,6 +17,17 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Las partidas con esta opción no entran en las estadísticas anónimas,** para no mezclar sus cifras con las de *Menor latencia* normal.
 - **De quién es:** está hecha para Lunimbo; no trae código de otro proyecto. elestopa la probó y decidió ofrecerla a todos.
 
+### Aviso falso en algunas teles
+- **Lunimbo ya no dice «Este aparato no lo mostró todo» sin saberlo.** En la TCL de elestopa (Realtek), Android solo cuenta qué fotogramas mostró mientras hay algo dibujado encima del vídeo. Sin las estadísticas en pantalla dejaba de contar, y el aviso culpaba a la tele: decía 41 de 54 fps sin que se supiera.
+- **Ahora, si Android calla durante más del 10 % de la partida,** los fps mostrados quedan como desconocidos, también en el informe y en las estadísticas anónimas. Si Android los cuenta bien, el aviso sigue saliendo cuando toca.
+- **Lo que no arregla:** en esas teles, el retardo hasta la pantalla sale solo de los ratos en los que Android informa, así que ahí no es fiable sin las estadísticas en pantalla.
+- **Comprobado** con pruebas automáticas que repiten lo visto en esa TCL. Sin probar todavía en ningún aparato.
+- **De quién es:** hecho para Lunimbo, a partir de las partidas de prueba en la TCL de elestopa.
+
+### Código ordenado por dentro
+- **Las medidas del vídeo, los textos de las estadísticas en pantalla y las claves de cada chip salen del decodificador** a clases propias de Lunimbo. No debería notarse nada: sirve para arreglar fallos con menos riesgo y traer mejor las novedades de Moonlight y Artemis.
+- **Medido en una TCL (Realtek)** contra la 475, en 8 tandas alternas con una animación: 0 fotogramas descartados en las dos y el mismo retardo (48-54 ms). Sin probar todavía con un juego ni en otros aparatos.
+
 ## Lunimbo 475 (26 de diciembre de 2026)
 
 ### Avisos de actualización en la tele

@@ -17,6 +17,17 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Sessions with this option are left out of the anonymous stats,** so their figures don't mix with those of the normal *Prefer lowest latency*.
 - **Whose work it is:** it was made for Lunimbo; it brings no code from other projects. elestopa tried it and decided to offer it to everybody.
 
+### False message on some TVs
+- **Lunimbo no longer says "This device didn't show everything" without knowing it.** On elestopa's TCL (Realtek), Android only tells which frames it showed while something is drawn over the video. Without the on-screen stats it stopped telling, and the message blamed the TV: it said 41 of 54 fps when nobody knew.
+- **Now, if Android stays silent for more than 10% of the session,** the shown fps are left as unknown, also in the report and in the anonymous stats. If Android does tell, the message still appears when it should.
+- **What it does not fix:** on those TVs the delay to the screen only comes from the moments when Android tells, so there it can't be trusted without the on-screen stats.
+- **Checked** with automatic tests that repeat what was seen on that TCL. Not tested on any device yet.
+- **Whose work it is:** made for Lunimbo, from the test sessions on elestopa's TCL.
+
+### Tidier code inside
+- **The video measurements, the on-screen stats texts and the settings for each chip move out of the decoder** into Lunimbo's own classes. You should not notice anything: it makes fixes less risky and makes it easier to bring in what's new from Moonlight and Artemis.
+- **Measured on a TCL (Realtek)** against 475, in 8 alternating runs with an animation: 0 dropped frames in both and the same delay (48-54 ms). Not tested yet with a game or on other devices.
+
 ## Lunimbo 475 (December 26, 2026)
 
 ### Update notices on TVs
