@@ -6,6 +6,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Más pistas en el informe y la wifi rápida por separado
+- **El informe dice si estaba el ahorro de batería y cuánto se calentó el aparato** en la última partida (el calor, en Android 10 o superior). Las dos cosas hacen que un móvil vaya más lento o baje los Hz. No va en las estadísticas anónimas.
+- **La wifi se pide por separado de dos formas,** máximo rendimiento y baja latencia. Antes, si el móvil negaba la primera, como hacen algunos Galaxy S10, la segunda ni se pedía.
+- **Comprobado con pruebas automáticas la línea del informe;** lo de la wifi, sin probar en ningún aparato.
+- **De quién es:** hecho para Lunimbo.
+
 ### En móviles, sonido *Automático* estéreo por USB y Bluetooth
 - **En móviles y tabletas, *Automático* solo usa 5.1 si el sonido sale por HDMI.** Por USB o Bluetooth casi siempre hay auriculares, y algunos adaptadores dicen admitir más canales. Con 5.1 Android puede negar la salida rápida, y entonces el sonido llega más tarde.
 - **En teles y TV Box no cambia nada:** barras y receptores, también por USB o salida óptica, siguen con 5.1 si lo admiten.

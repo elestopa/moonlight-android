@@ -6,6 +6,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### More clues in the report, and the fast Wi-Fi asked for on its own
+- **The report says whether battery saver was on and how hot the device got** in the last stream (heat, on Android 10 or later). Both make a phone slow down or lower its Hz. It is not in the anonymous stats.
+- **The two Wi-Fi requests,** high performance and low latency, are now made separately. Before, if the phone refused the first one, as some Galaxy S10 do, the second was never made.
+- **The line in the report is checked with automatic tests;** the Wi-Fi part has not been tried on any device.
+- **Whose it is:** made for Lunimbo.
+
 ### On phones, *Automatic* sound is stereo over USB and Bluetooth
 - **On phones and tablets, *Automatic* only uses 5.1 if the sound comes out through HDMI.** Over USB or Bluetooth it is nearly always headphones, and some adapters say they take more channels. With 5.1 Android may refuse its fast output, and then the sound comes later.
 - **Nothing changes on TVs and TV boxes:** soundbars and receivers, over USB or optical too, still get 5.1 if they take it.

@@ -57,6 +57,7 @@ import com.limelight.lunimbo.stats.EndedSession;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
+import com.limelight.lunimbo.session.DeviceState;
 import com.limelight.lunimbo.session.PhoneScreenRate;
 import com.limelight.lunimbo.session.StreamWindow;
 import com.limelight.utils.ShortcutHelper;
@@ -210,6 +211,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private String pcName;
     private String appName;
     private NvApp app;
+    private DeviceState deviceState;
     private AndroidAudioRenderer audioRenderer;
     private String endedSound = "";
     private float desiredRefreshRate;
@@ -634,16 +636,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             highPerfWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Moonlight High Perf Lock");
             highPerfWifiLock.setReferenceCounted(false);
             highPerfWifiLock.acquire();
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                lowLatencyWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Moonlight Low Latency Lock");
-                lowLatencyWifiLock.setReferenceCounted(false);
-                lowLatencyWifiLock.acquire();
-            }
         } catch (SecurityException e) {
             // Some Samsung Galaxy S10+/S10e devices throw a SecurityException from
             // WifiLock.acquire() even though we have android.permission.WAKE_LOCK in our manifest.
             e.printStackTrace();
+        }
+        // On its own: if the first one fails, this one may still work
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                lowLatencyWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Moonlight Low Latency Lock");
+                lowLatencyWifiLock.setReferenceCounted(false);
+                lowLatencyWifiLock.acquire();
+            } catch (SecurityException e) {
+                e.printStackTrace();
+            }
         }
 
         appName = Game.this.getIntent().getStringExtra(EXTRA_APP_NAME);
@@ -1844,6 +1850,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             inputManager.unregisterInputDeviceListener(keyboardTranslator);
         }
 
+        if (deviceState != null) {
+            deviceState.stop();
+        }
+
         if (lowLatencyWifiLock != null) {
             lowLatencyWifiLock.release();
         }
@@ -1978,6 +1988,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             ended.endToEndMs = averageEndToEndLat;
             ended.screenRate = phoneScreenRate != null ? phoneScreenRate.text() : "";
             ended.sound = endedSound;
+            ended.deviceState = deviceState != null ? deviceState.text() : "";
             ended.save(this, decoderRenderer, prefConfig);
 
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
@@ -4090,6 +4101,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // From here on, leaving must cancel the attempt (see stopConnection())
             connecting = true;
             audioRenderer = new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx);
+            deviceState = new DeviceState(this);
+            deviceState.start();
             conn.start(audioRenderer,
                     decoderRenderer, Game.this);
         }
