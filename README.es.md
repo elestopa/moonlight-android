@@ -326,7 +326,7 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
 - Estadísticas en una sola línea y más ligeras.
-- Sonido 5.1 automático si la tele o la barra lo admiten; si no, estéreo.
+- Sonido 5.1 automático con una barra o un receptor que lo admita; si no, estéreo.
 
 **En la tele**
 - Tus últimos 5 juegos en la pantalla de inicio, para abrirlos con un clic.

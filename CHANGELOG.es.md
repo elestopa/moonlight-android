@@ -6,6 +6,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Menos retardo con los altavoces de la tele
+- **Con los altavoces de la propia tele, el sonido *Automático* es ahora estéreo.** Algunas teles dicen que admiten muchos canales aunque suenen por sus altavoces, y Lunimbo les mandaba 5.1. Era un fallo nuestro.
+- **Por qué importa:** en la TCL de elestopa (Realtek), Android no dejaba pasar el 5.1 por su salida de sonido rápida. Había unos 99 ms de sonido en cola, frente a unos 60 en la salida estéreo.
+- **Probado a mano por elestopa en esa TCL:** al pasar de *Automático* a *Estéreo* notó muchísimo menos retardo al jugar. Es lo que notó, sin medirlo, y todavía no sabemos por qué cambia tanto. El cambio automático de esta versión no se ha probado en ninguna tele.
+- **Si tienes una barra o un receptor que admite 5.1,** *Automático* lo sigue usando. Si tu tele los presenta a Android como si fueran sus altavoces, pasarás a estéreo: elige 5.1 en *Ajustes → Sonido envolvente*. Lo que hayas elegido a mano no cambia.
+- **El informe dice ahora qué sonido usa *Automático*.** Antes ponía estéreo aunque fuera 5.1.
+- **De quién es:** hecho para Lunimbo, a partir de la prueba de elestopa.
+
 ### Menos retardo en teles Realtek con *Equilibrado*
 - ***Automático* espera menos en esas teles.** Cuando un fotograma llega tarde, los siguientes esperan un refresco más (unos 17 ms a 60 Hz) para que el próximo retraso no se vea. Antes esa espera se quedaba casi toda la partida, como en *Siempre*. Ahora la suelta al cabo de dos segundos, si ya no hace falta.
 - **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*; si prefieres el mínimo retardo, *Intermedio*.

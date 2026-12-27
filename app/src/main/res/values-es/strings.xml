@@ -176,7 +176,7 @@
     <string name="summary_frame_pacing">Menor latencia: responde antes. Equilibrado: más regular, con algo más de retardo; pruébalo si ves saltitos. Los dos Warp son experimentos: donde se han medido, no bajan el retardo.</string>
     <string name="pacing_balanced_alt">Equilibrado con límite de fps</string>
     <string name="audioconf_51surround">5.1 Sonido Envolvente</string>
-    <string name="audioconf_auto">Automático (5.1 si la tele o la barra lo admiten)</string>
+    <string name="audioconf_auto">Automático (5.1 con barra o receptor que lo admita)</string>
     <string name="audioconf_stereo">Estéreo</string>
     <string name="check_ports_msg">Revisa el firewall del PC y, si juegas fuera de casa, la redirección de puertos del router para:</string>
     <string name="error_usb_prohibited">El acceso a USB está restringido en tu dispositivo por el administrador. Revisar tus ajustes en MDM o Knox.</string>
@@ -204,7 +204,7 @@
 \n
 \nEs posible que tu monitor no admita la configuración de pantalla necesaria. Si es así, puede intentar configurar un monitor virtual. Por último, si tu dispositivo o PC anfitrión no soporta streaming a una resolución o frecuencia de refresco específica, lamentablemente no tienes suerte.</string>
     <string name="resolution_prefix_native">Nativo</string>
-    <string name="summary_audio_config_list">Automático usa 5.1 si la tele o la barra de sonido lo aceptan por HDMI; si no, estéreo. También puedes forzar estéreo, 5.1 o 7.1.</string>
+    <string name="summary_audio_config_list">Automático usa 5.1 si una barra o un receptor lo aceptan; con los altavoces de la tele, estéreo, que tiene menos retardo. También puedes forzar estéreo, 5.1 o 7.1.</string>
     <string name="title_checkbox_vibrate_fallback">Vibrar el dispositivo si el mando no puede</string>
     <string name="summary_checkbox_enable_audiofx">Deja que los efectos de sonido del sistema funcionen durante la transmisión. Puede añadir algo de latencia al audio.</string>
     <string name="summary_checkbox_usb_bind_all">Usa el driver USB de Lunimbo para todos los mandos compatibles, aunque el sistema ya los reconozca.</string>

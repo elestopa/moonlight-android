@@ -326,7 +326,7 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 - Automatic reconnect after a short network drop, without going back to the menu.
 - Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
 - Lighter one-line stats.
-- Automatic 5.1 sound when the TV or soundbar supports it; stereo otherwise.
+- Automatic 5.1 sound with a soundbar or receiver that supports it; stereo otherwise.
 
 **On the TV**
 - Your last 5 games on the home screen, one click away.

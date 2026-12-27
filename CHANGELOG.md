@@ -6,6 +6,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Less delay with the TV's own speakers
+- **With the TV's own speakers, *Automatic* sound is now stereo.** Some TVs say they take many channels even when the sound comes out of their speakers, and Lunimbo sent them 5.1. That was our mistake.
+- **Why it matters:** on elestopa's TCL (Realtek), Android did not let 5.1 through its fast sound output. About 99 ms of sound were queued, against about 60 in the stereo output.
+- **Tried by hand by elestopa on that TCL:** going from *Automatic* to *Stereo* felt like far less delay while playing. That is what elestopa noticed, not a measurement, and we don't know yet why it changes so much. The automatic change in this version has not been tried on any TV.
+- **If you have a soundbar or receiver that takes 5.1,** *Automatic* still uses it. If your TV shows it to Android as its own speakers, you will get stereo: choose 5.1 in *Settings → Surround sound configuration*. Whatever you chose by hand doesn't change.
+- **The report now says which sound *Automatic* uses.** It used to say stereo even when it was 5.1.
+- **Whose it is:** made for Lunimbo, from elestopa's test.
+
 ### Less delay on Realtek TVs with *Balanced*
 - ***Automatic* waits less on those TVs.** When a frame comes late, the ones after it wait one refresh more (about 17 ms at 60 Hz), so that the next late one is not seen. That wait used to stay for most of the session, as with *Always*. Now it is given up after two seconds, if it is no longer needed.
 - **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*; for the least delay, *Intermediate*.
