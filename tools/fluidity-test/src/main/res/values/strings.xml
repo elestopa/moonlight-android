@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Prueba de fluidez</string>
-    <string name="intro">\nPrototipo, aparte de Lunimbo. Dura unos 95 segundos: verás una barra cruzar la pantalla, con el nombre de cada forma antes de empezar. La «Referencia» es lo más fluido que puede ir aquí. No toques nada hasta que salgan los números.\n\nLa llegada de los fotogramas es simulada. No usa el PC ni la red y no envía nada.</string>
+    <string name="intro">\nPrototipo, aparte de Lunimbo. Dura unos dos minutos: primero un vídeo corto y después verás una barra cruzar la pantalla, con el nombre de cada forma antes de empezar. La «Referencia» es lo más fluido que puede ir aquí. No toques nada hasta que salgan los números.\n\nMide el decodificador de este aparato y simula lo demás. No usa el PC ni la red y no envía nada.</string>
+    <string name="decoder">Decodificador · %1$d fps</string>
     <string name="start">Empezar</string>
     <string name="again">Repetir</string>
     <string name="copy">Copiar</string>

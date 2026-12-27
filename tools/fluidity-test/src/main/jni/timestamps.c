@@ -67,11 +67,11 @@ Java_com_limelight_fluidity_FrameTimestamps_nextFrameId(JNIEnv *env, jclass claz
     return (jlong) id;
 }
 
-// Time on screen (ns, CLOCK_MONOTONIC like System.nanoTime()), -2 pending, -1 never happened,
+// Time on screen, or when the system took it to compose the picture (ns, CLOCK_MONOTONIC like System.nanoTime()), -2 pending, -1 never happened,
 // -3 the system no longer remembers that frame
 JNIEXPORT jlong JNICALL
-Java_com_limelight_fluidity_FrameTimestamps_presentTime(JNIEnv *env, jclass clazz, jlong frameId) {
-    EGLint name = EGL_DISPLAY_PRESENT_TIME_ANDROID;
+Java_com_limelight_fluidity_FrameTimestamps_time(JNIEnv *env, jclass clazz, jlong frameId, jboolean latch) {
+    EGLint name = latch ? EGL_COMPOSITION_LATCH_TIME_ANDROID : EGL_DISPLAY_PRESENT_TIME_ANDROID;
     EGLnsecsANDROID value = 0;
     if (!getFrameTimestamps(eglGetCurrentDisplay(), eglGetCurrentSurface(EGL_DRAW),
                             (EGLuint64KHR) frameId, 1, &name, &value)) {

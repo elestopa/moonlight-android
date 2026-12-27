@@ -9,13 +9,17 @@ import com.limelight.lunimbo.video.OneFramePerRefresh;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Random;
 
 /** With a simulated screen that shows the newest frame of each refresh, as Android does. */
 public class FluidityTest {
     private static final long PERIOD = 8_333_333, TO_SCREEN = 20_000_000;
     private static final int WARM_UP = 180, MEASURED = 960;
 
-    private final long[] ready = Arrivals.offsets(WARM_UP + MEASURED, MEASURED, PERIOD, 1);
+    /** 6 ms, more or less irregular. */
+    private static final long[] DECODER = new Random(2).doubles(200, 5_200_000, 6_800_000).mapToLong(d -> (long) d).toArray();
+
+    private final long[] ready = Arrivals.offsets(WARM_UP + MEASURED, MEASURED, 1e9 / PERIOD, PERIOD, DECODER, 1);
     private long[] shown;
 
     /** remembered: how many frames the system keeps. */
@@ -28,7 +32,7 @@ public class FluidityTest {
             asked[n] = ready[n];
             if (policy != null) {
                 long deadline = (ready[n] / PERIOD + 1) * PERIOD;
-                policy.decoded(6_000_000, PERIOD);
+                policy.decoded(DECODER[n % DECODER.length], PERIOD);
                 long target = policy.pick(ready[n], deadline + TO_SCREEN, deadline, PERIOD);
                 if (target != OneFramePerRefresh.NOW) {
                     asked[n] = target - PERIOD / 4;
@@ -42,7 +46,7 @@ public class FluidityTest {
             boolean replaced = n + 1 < count && latch[n + 1] <= latch[n];
             shown[n] = replaced ? -1 : latch[n] * PERIOD + TO_SCREEN;
         }
-        FrameLog log = new FrameLog(count, WARM_UP, PERIOD);
+        FrameLog log = new FrameLog(count, WARM_UP, 1e9 / PERIOD, PERIOD);
         for (int n = 0; n < count; n++) {
             log.sent(n, n + 1, ready[n], echo ? shown[n] : asked[n]);
             final long now = ready[n];

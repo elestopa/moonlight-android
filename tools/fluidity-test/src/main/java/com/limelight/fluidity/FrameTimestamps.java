@@ -4,7 +4,7 @@ import android.view.Surface;
 
 /** When each OpenGL frame reached the screen, according to the system. See timestamps.c. */
 final class FrameTimestamps {
-    static final int AVAILABLE = 1, PRESENT = 2;
+    static final int AVAILABLE = 1, PRESENT = 2, LATCH = 4;
     static final long NEVER = -1, PENDING = -2, FORGOTTEN = -3;
 
     static {
@@ -20,5 +20,6 @@ final class FrameTimestamps {
 
     static native long nextFrameId();
 
-    static native long presentTime(long frameId);
+    /** latch: when the system took it for the screen, for TVs that don't tell when it was shown. */
+    static native long time(long frameId, boolean latch);
 }

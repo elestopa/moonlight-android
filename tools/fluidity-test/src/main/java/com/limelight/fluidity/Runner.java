@@ -15,6 +15,7 @@ import android.view.Surface;
 
 import com.limelight.lunimbo.video.OneFramePerRefresh;
 import com.limelight.lunimbo.video.VsyncClock;
+import com.limelight.lunimbo.video.VsyncPresentPolicy;
 
 import java.util.ArrayDeque;
 import java.util.Locale;
@@ -42,16 +43,17 @@ final class Runner {
     private static final int QUEUE = 3;
     /** A frame this late was not handed over when it should. */
     private static final long LATE_NS = 1_000_000;
+    /** This far behind, the app would have thrown the frame away. Otherwise the delay only grows. */
+    private static final long BEHIND_NS = 50_000_000;
     private static final long SPIN_NS = 1_000_000;
     /** Several on their way to the screen, one being drawn and some to spare, as with a decoder. */
     private static final int BUFFERS = 8;
-    /** Any number: the "decoding" of every frame takes the same. */
-    private static final long DECODE_NS = 6_000_000;
-
     private final Surface surface;
     private final long periodNs, appOffsetNs;
-    private final double hz;
+    private final double hz, fps;
+    private final boolean tv, realtek;
     private final int width, height;
+    private final long[] decoderNs;
     private volatile boolean stop;
 
     private EGLDisplay display;
@@ -86,7 +88,12 @@ final class Runner {
     /** What eglSwapBuffers() usually takes. A decoder hands over a finished frame in much less. */
     private double sendNs = 2_000_000;
 
-    Runner(Surface surface, int width, int height, double hz, long appOffsetNs) {
+    Runner(Surface surface, int width, int height, double hz, double fps, long appOffsetNs, long[] decoderNs,
+           boolean tv, boolean realtek) {
+        this.fps = fps;
+        this.tv = tv;
+        this.realtek = realtek;
+        this.decoderNs = decoderNs;
         this.surface = surface;
         this.width = width;
         this.height = height;
@@ -142,10 +149,13 @@ final class Runner {
     /** swapInterval: 1, every frame goes to the system, as from a decoder; 0, a new one may replace the last before. Null if it was stopped. */
     FrameLog.Result run(Mode mode, int swapInterval) throws InterruptedException {
         check(EGL14.eglSwapInterval(display, swapInterval), "eglSwapInterval");
-        final int measured = (int) (MEASURE_S * hz), warmUp = (int) (WARM_UP_S * hz);
-        final long[] ready = Arrivals.offsets(warmUp + measured, measured, periodNs, 1);
-        final FrameLog log = new FrameLog(ready.length, warmUp, periodNs);
+        // The reference has a frame for each refresh, whatever the stream
+        final double rate = mode == Mode.REFERENCE ? hz : fps;
+        final int measured = (int) (MEASURE_S * rate), warmUp = (int) (WARM_UP_S * rate);
+        final long[] ready = Arrivals.offsets(warmUp + measured, measured, rate, periodNs, decoderNs, 1);
+        final FrameLog log = new FrameLog(ready.length, warmUp, rate, periodNs);
 
+        final boolean targeted = mode == Mode.BALANCED && targetsRefreshes();
         final HandlerThread thread = new HandlerThread("Vsync", android.os.Process.THREAD_PRIORITY_DISPLAY);
         thread.start();
         final Handler handler = new Handler(thread.getLooper());
@@ -181,8 +191,9 @@ final class Runner {
             }
         };
         handler.post(() -> {
-            if (Build.VERSION.SDK_INT >= 33 && (mode == Mode.ONE_PER_REFRESH || mode == Mode.REFERENCE)) {
-                clock.start(handler, false, hz);
+            if (Build.VERSION.SDK_INT >= 33 && (mode == Mode.ONE_PER_REFRESH || mode == Mode.REFERENCE || targeted)) {
+                // The app also measures the screen again on TVs, with pauses that the reference can't have
+                clock.start(handler, tv && mode != Mode.REFERENCE, hz);
             } else if (mode == Mode.BALANCED || mode == Mode.REFERENCE) {
                 Choreographer.getInstance().postFrameCallback(everyRefresh);
             }
@@ -195,15 +206,16 @@ final class Runner {
             }
             if (mode == Mode.REFERENCE) {
                 reference(ready.length, log, clock);
-            } else if (mode == Mode.BALANCED) {
+            } else if (mode == Mode.BALANCED && !targeted) {
                 balanced(ready, log);
             } else {
-                asSoonAsReady(ready, log, mode == Mode.ONE_PER_REFRESH ? new OneFramePerRefresh((float) hz) : null, clock);
+                asSoonAsReady(ready, log, mode == Mode.ONE_PER_REFRESH ? new OneFramePerRefresh((float) fps) : null,
+                        targeted ? new VsyncPresentPolicy(false) : null, clock);
             }
             // The last ones are still on their way. Without new frames nothing gets forgotten
             for (int i = 0; i < 20 && !stop; i++) {
                 Thread.sleep(5);
-                log.poll(FrameTimestamps::presentTime);
+                log.poll(this::time);
             }
         } finally {
             synchronized (active) {
@@ -219,6 +231,19 @@ final class Runner {
         result.timings = "\n   media/máx ms: dibujar " + drawing.take() + ", despertar " + waking.take()
                 + ", entregar " + sending.take() + ", desvío " + error.take();
         return result;
+    }
+
+    /** Balanced in the app, in automatic: MediaCodecDecoderRenderer.shouldUseVsyncTargetedPresent() */
+    private boolean targetsRefreshes() {
+        return Build.VERSION.SDK_INT >= 33 && realtek;
+    }
+
+    boolean allows(Mode mode) {
+        return mode != Mode.ONE_PER_REFRESH || (Build.VERSION.SDK_INT >= 33 && fps <= hz * 1.05);
+    }
+
+    private long time(long frameId) {
+        return FrameTimestamps.time(frameId, (support & FrameTimestamps.PRESENT) == 0);
     }
 
     private void announce(long frameTimeNs) {
@@ -260,17 +285,24 @@ final class Runner {
                 send(n, vsync, next != null ? last - periodNs / 4 : last, log);
                 draw(++n);
             }
-            log.poll(FrameTimestamps::presentTime);
+            log.poll(this::time);
         }
     }
 
-    private void asSoonAsReady(long[] ready, FrameLog log, OneFramePerRefresh policy, VsyncClock clock) {
+    private void asSoonAsReady(long[] ready, FrameLog log, OneFramePerRefresh policy,
+                               VsyncPresentPolicy balanced, VsyncClock clock) {
         for (int n = 0; n < ready.length && !stop; n++) {
             // Drawn beforehand: a decoded frame is finished when it is handed over
+            // Not waited for: glFinish() also waits for the screen to let go of the buffer, and with it a
+            // Poco X6 Pro needed almost 10 ms a frame
             draw(n);
-            GLES20.glFinish();
-            log.poll(FrameTimestamps::presentTime);
+            log.poll(this::time);
             long before = System.nanoTime();
+            if (before - ready[n] > BEHIND_NS) {
+                log.late(n);
+                log.skipped(n);
+                continue;
+            }
             // Started early, so that the system has the frame at the time it would come out of the decoder
             final long lead = Math.round(sendNs);
             waitUntil(ready[n] - lead);
@@ -279,9 +311,11 @@ final class Runner {
             }
             long now = System.nanoTime() + lead;
             long asked = now;
-            VsyncClock.Refresh next = policy == null ? null : clock.fresh(now);
-            if (next != null) {
-                policy.decoded(DECODE_NS, next.periodNs);
+            VsyncClock.Refresh next = policy == null && balanced == null ? null : clock.fresh(now);
+            if (next != null && balanced != null) {
+                asked = balanced.pick(n, now, next.presentNs, next.deadlineNs, next.periodNs) - next.periodNs / 4;
+            } else if (next != null) {
+                policy.decoded(decoderNs[n % decoderNs.length], next.periodNs);
                 long target = policy.pick(now, next.presentNs, next.deadlineNs, next.periodNs);
                 asked = target == OneFramePerRefresh.NOW ? now : target - next.periodNs / 4;
             }
@@ -291,7 +325,7 @@ final class Runner {
             if (off > LATE_NS) {
                 log.late(n);
             }
-            log.poll(FrameTimestamps::presentTime);
+            log.poll(this::time);
         }
     }
 
@@ -315,7 +349,7 @@ final class Runner {
                 queue.add(arrived++);
             }
             long frameTime = vsync - appOffsetNs;
-            if (frameTime - last >= 0.8 * periodNs && !queue.isEmpty()) {
+            if (frameTime - last >= 0.8e9 / fps && !queue.isEmpty()) {
                 int n = queue.poll();
                 waking.add(now - vsync);
                 if (now - vsync > periodNs / 2) {
@@ -326,7 +360,7 @@ final class Runner {
                 // Beforehand too. If the queue overflows, the bar is one step behind: only a picture
                 draw(n + 1);
             }
-            log.poll(FrameTimestamps::presentTime);
+            log.poll(this::time);
         }
     }
 
@@ -357,7 +391,7 @@ final class Runner {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         GLES20.glEnable(GLES20.GL_SCISSOR_TEST);
         int bar = width / 20;
-        int step = Math.max(1, (int) Math.round(width / (2 * hz)));
+        int step = Math.max(1, (int) Math.round(width / (2 * fps)));
         GLES20.glScissor((int) ((long) n * step % (width + bar)) - bar, height / 4, bar, height / 2);
         GLES20.glClearColor(0.85f, 0.87f, 0.9f, 1);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);

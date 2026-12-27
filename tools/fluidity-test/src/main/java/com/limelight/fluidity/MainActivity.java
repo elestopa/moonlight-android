@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -21,6 +22,9 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.util.Arrays;
 import java.util.Locale;
 
 /** Prototype: finds out whether this device tells when a frame was really on screen. */
@@ -45,7 +49,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
 
         text = new TextView(this);
         text.setTextColor(Color.WHITE);
-        text.setTextIsSelectable(true);
+        text.setTextIsSelectable(!isTv()); // It would take the focus from the buttons
         text.setText(R.string.intro);
         start = new Button(this);
         start.setText(R.string.start);
@@ -104,9 +108,17 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         width = w;
         height = h;
         if (worker == null) {
-            requestFrameRate(surface, targetHz());
+            // A TV may go black while it changes, and Lunimbo leaves it as it is if it suits the stream
+            if (!isTv()) {
+                requestFrameRate(surface, targetHz());
+            }
             start.setEnabled(true);
             start.requestFocus();
+            // adb shell am start -n com.limelight.lunimbo.fluidity/com.limelight.fluidity.MainActivity --ez start true
+            if (getIntent().getBooleanExtra("start", false)) {
+                getIntent().removeExtra("start");
+                start();
+            }
         }
     }
 
@@ -151,6 +163,23 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         }
     }
 
+    private boolean isTv() {
+        return getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                || getPackageManager().hasSystemFeature("amazon.hardware.fire_tv");
+    }
+
+    /** Also for reading it from a PC: adb logcat -d -s Fluidity, or the file. */
+    private void keep(String report) {
+        for (String line : report.split("\n")) {
+            Log.i("Fluidity", line);
+        }
+        try (FileWriter out = new FileWriter(new File(getExternalFilesDir(null), "resultado.txt"))) {
+            out.write(report);
+        } catch (Exception e) {
+            Log.w("Fluidity", "No se pudo guardar: " + e);
+        }
+    }
+
     private void start() {
         final Surface target = surface;
         if (target == null || worker != null) {
@@ -167,7 +196,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 report = "Ha fallado: " + t;
             }
             final String shown = report;
-            Log.i("Fluidity", report);
+            keep(report);
             runOnUiThread(() -> {
                 worker = null;
                 text.setText(shown);
@@ -196,35 +225,69 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         Thread.sleep(1000); // The screen may be changing its rate
         Display display = getWindowManager().getDefaultDisplay();
         float hz = display.getRefreshRate();
-        StringBuilder sb = new StringBuilder(String.format(Locale.US, "Prueba 3 · %s · Android %s · %.2f Hz (pedidos %.0f) · %dx%d\n",
+        StringBuilder sb = new StringBuilder(String.format(Locale.US, "Prueba 4 · %s · Android %s · %.2f Hz (pedidos %.0f) · %dx%d\n",
                 Build.MODEL, Build.VERSION.RELEASE, hz, targetHz(), width, height));
-        for (int round = 1; round <= 2 && !stop; round++) {
-            // A new OpenGL surface each time, so that no round starts with the frames of another
-            Runner r = new Runner(target, width, height, hz, display.getAppVsyncOffsetNanos());
-            runner = r;
-            try {
-                r.open();
-                if ((r.support & FrameTimestamps.PRESENT) == 0) {
-                    return sb.append("Este aparato no da la hora en pantalla (").append(r.support).append(").").toString();
+        // On a 60 Hz screen, also 120 fps: the way some TVs are used, for less delay
+        double[] rates = hz < 61 ? new double[]{hz, 2 * hz} : new double[]{hz};
+        DecoderTimes[] times = new DecoderTimes[rates.length];
+        for (int i = 0; i < rates.length && !stop; i++) {
+            announce(getString(R.string.decoder, Math.round(rates[i])));
+            boolean large = display.getMode().getPhysicalWidth() >= 2400 && rates[i] <= hz;
+            times[i] = DecoderTimes.measure(this, target, large, rates[i]);
+            sb.append(describe(times[i], large, rates[i]));
+        }
+        for (int round = 1; round <= 2; round++) {
+            for (int i = 0; i < rates.length; i++) {
+                if (times[i] == null && i > 0) {
+                    continue; // The decoder can't: that rate is no use here
                 }
-                sb.append("\nVuelta ").append(round).append(" (búferes ")
-                        .append(r.buffersError == 0 ? "ok" : "error " + r.buffersError).append(")\n");
-                for (Runner.Mode mode : Runner.Mode.values()) {
-                    if (mode == Runner.Mode.ONE_PER_REFRESH && Build.VERSION.SDK_INT < 33) {
-                        continue;
-                    }
-                    announce(mode.label);
-                    FrameLog.Result result = r.run(mode, 1);
-                    if (result == null) {
+                boolean realtek = times[i] != null && times[i].decoder.toLowerCase(Locale.ROOT).contains("realtek")
+                        || times[i] != null && times[i].decoder.toLowerCase(Locale.ROOT).contains("rtk");
+                // A new OpenGL surface each time, so that no round starts with the frames of another
+                Runner r = new Runner(target, width, height, hz, rates[i], display.getAppVsyncOffsetNanos(),
+                        times[i] != null ? times[i].ns : new long[]{0}, isTv(), realtek);
+                runner = r;
+                try {
+                    if (stop) {
                         return sb.append("Interrumpida.").toString();
                     }
-                    sb.append(result.toLine()).append('\n');
+                    r.open();
+                    if ((r.support & (FrameTimestamps.PRESENT | FrameTimestamps.LATCH)) == 0) {
+                        return sb.append("Este aparato no da la hora en pantalla (").append(r.support).append(").").toString();
+                    }
+                    sb.append(String.format(Locale.US, "\nVuelta %d, %.0f fps (búferes %s, hora %s)\n", round, rates[i],
+                            r.buffersError == 0 ? "ok" : "error " + r.buffersError,
+                            (r.support & FrameTimestamps.PRESENT) != 0 ? "en pantalla" : "de composición, sin la pantalla"));
+                    for (Runner.Mode mode : Runner.Mode.values()) {
+                        if (!r.allows(mode) || (mode == Runner.Mode.REFERENCE && i > 0)) {
+                            continue;
+                        }
+                        announce(mode == Runner.Mode.REFERENCE ? mode.label
+                                : String.format(Locale.US, "%s · %.0f fps", mode.label, rates[i]));
+                        FrameLog.Result result = r.run(mode, 1);
+                        if (result == null) {
+                            return sb.append("Interrumpida.").toString();
+                        }
+                        sb.append(result.toLine()).append('\n');
+                    }
+                } finally {
+                    r.close();
+                    runner = null;
                 }
-            } finally {
-                r.close();
-                runner = null;
             }
         }
         return sb.toString();
+    }
+
+    private static String describe(DecoderTimes times, boolean large, double fps) {
+        String what = String.format(Locale.US, "HEVC %s a %.0f fps: ", large ? "1440p" : "1080p", fps);
+        if (times == null) {
+            return what + "no llega o ha fallado\n";
+        }
+        long[] sorted = times.ns.clone();
+        Arrays.sort(sorted);
+        return what + String.format(Locale.US, "p5 %.1f, mediana %.1f, p95 %.1f, máx %.1f ms (%s)\n",
+                sorted[sorted.length / 20] / 1e6, sorted[sorted.length / 2] / 1e6,
+                sorted[sorted.length * 19 / 20] / 1e6, sorted[sorted.length - 1] / 1e6, times.decoder);
     }
 }

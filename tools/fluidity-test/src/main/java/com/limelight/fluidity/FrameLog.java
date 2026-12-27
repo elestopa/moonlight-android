@@ -17,13 +17,15 @@ final class FrameLog {
 
     private final int from;
     private final long periodNs;
+    private final double fps;
     private final byte[] state;
     private final long[] id, ready, asked, shown;
     private int oldest, sentEnd, lastShown = -1;
     private int late;
 
     /** from: the frames before this one are only for settling down. */
-    FrameLog(int count, int from, long periodNs) {
+    FrameLog(int count, int from, double fps, long periodNs) {
+        this.fps = fps;
         this.from = from;
         this.periodNs = periodNs;
         state = new byte[count];
@@ -84,7 +86,7 @@ final class FrameLog {
         r.late = late;
         long[] delays = new long[state.length];
         long previous = 0, first = 0, sum = 0;
-        int onGrid = 0, steps = 0;
+        int onGrid = 0, steps = 0, previousFrame = 0;
         for (int n = from; n < sentEnd; n++) {
             r.frames++;
             switch (state[n]) {
@@ -101,6 +103,11 @@ final class FrameLog {
                         r.echoed++;
                     }
                     if (previous != 0) {
+                        // The picture moved on by more or less time than went by on the screen
+                        double off = (n - previousFrame) * 1e9 / fps - (shown[n] - previous);
+                        if (Math.abs(off) > 0.4 * Math.min(1e9 / fps, periodNs)) {
+                            r.jumps++;
+                        }
                         double refreshes = (double) (shown[n] - previous) / periodNs;
                         steps++;
                         if (refreshes > 0.5 && Math.abs(refreshes - Math.round(refreshes)) < 0.15) {
@@ -111,6 +118,7 @@ final class FrameLog {
                         first = shown[n];
                     }
                     previous = shown[n];
+                    previousFrame = n;
                     break;
                 default:
                     r.unknown++;
@@ -129,7 +137,7 @@ final class FrameLog {
 
     static final class Result {
         String mode, timings = "";
-        int frames, shown, dropped, skipped, unknown, echoed, repeats, late;
+        int frames, shown, dropped, skipped, unknown, echoed, repeats, jumps, late;
         double seconds, gridPercent, delayMs, delay95Ms;
 
         private double percent(int n) {
@@ -143,14 +151,14 @@ final class FrameLog {
 
         /** The test kept its own pace. */
         boolean onTime() {
-            return percent(late) <= 2;
+            return percent(late) <= 5;
         }
 
         String toLine() {
-            return String.format(Locale.US, "%s: perdidos %.1f%% (Android %.1f, app %.1f), repetidos %.1f/s, "
+            return String.format(Locale.US, "%s: perdidos %.1f%% (Android %.1f, app %.1f), repetidos %.1f/s, saltos %.1f/s, "
                             + "retardo %.1f ms (p95 %.1f)\n   sin dato %.1f%%, eco %d, en rejilla %.0f%%, tarde %d%s%s%s",
                     mode, percent(dropped + skipped), percent(dropped), percent(skipped),
-                    seconds > 0 ? repeats / seconds : 0, delayMs, delay95Ms, percent(unknown), echoed,
+                    seconds > 0 ? repeats / seconds : 0, seconds > 0 ? jumps / seconds : 0, delayMs, delay95Ms, percent(unknown), echoed,
                     gridPercent, late, timesAreReal() ? "" : " · HORA NO FIABLE", onTime() ? "" : " · PRUEBA LENTA", timings);
         }
     }
