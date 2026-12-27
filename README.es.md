@@ -19,9 +19,7 @@ Es una versión de [Moonlight](https://github.com/moonlight-stream/moonlight-and
 >
 > Para volver, elige *Estable* en el mismo sitio. La app no baja sola de versión: sigues con la de Pruebas hasta que salga una Estable más nueva. Si no quieres esperar, instala la Estable [a mano](#instalar) encima, sin desinstalar.
 
-<!-- Cuando exista el tema en Discussions, poner su dirección y quitar este comentario:
-**[Qué estoy preparando y qué necesito que probéis](DIRECCION)**
--->
+**[Qué estoy preparando y qué necesito que probéis](https://github.com/elestopa/moonlight-android/discussions/143)**
 
 [Instalar](#instalar) · [Si algo va mal](#si-algo-va-mal) · [120 fps](#120-fps-en-pantallas-de-60-hz) · [Fuera de casa](#jugar-fuera-de-casa) · [Lo medido](#lo-medido) · [MediaTek y TCL](#mediatek-y-teles-tcl) · [Créditos](#créditos)
 
@@ -42,11 +40,13 @@ Es la misma APK para todo, de 32 y 64 bits. Después:
 4. Si quieres afinar, *Ajustes → Recomendar ajustes → Medir este aparato*. No usa el PC y tarda 2 minutos como mucho.
 
 <p align="center">
-  <img src="store-assets/recomendar-ajustes.es.png" width="260" alt="Ventana «Recomendar ajustes» con las configuraciones que propone para un Poco X6 Pro">
-  &nbsp;&nbsp;
-  <img src="store-assets/resumen-partida.es.png" width="260" alt="Resumen al salir de una partida: llegaron unos 117 de 120 fps">
+  <img src="store-assets/primeros-pasos.es.png" width="200" alt="Guía de primeros pasos dentro de la app, en cuatro puntos">
+  &nbsp;
+  <img src="store-assets/recomendar-ajustes.es.png" width="200" alt="Ventana «Recomendar ajustes» con las configuraciones que propone para un Poco X6 Pro">
+  &nbsp;
+  <img src="store-assets/resumen-partida.es.png" width="200" alt="Resumen al salir de una partida: llegaron unos 117 de 120 fps">
   <br>
-  <sub>«Recomendar ajustes» y el resumen al salir de una partida, en mi Poco X6 Pro.</sub>
+  <sub>Primeros pasos, «Recomendar ajustes» y el resumen al salir, en mi Poco X6 Pro.</sub>
 </p>
 
 Se actualiza desde la propia app sin perder ajustes ni emparejamiento. Si en una tele con la 454 o anterior no sale el aviso, búscalo en *Ajustes → Otros → Ajustes avanzados → Actualizaciones*, o cierra Lunimbo a la fuerza y ábrela otra vez.
