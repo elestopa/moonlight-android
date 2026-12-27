@@ -173,10 +173,27 @@ public class SettingsOrderTest {
     }
 
     @Test
-    public void oneFramePerRefreshOnlyWorksWhereItIsShown() {
+    public void oneFramePerRefreshIsOffByDefaultAndWorksForEverybody() {
+        assertFalse(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
+        prefs.edit().putBoolean("checkbox_one_frame_per_refresh", true).commit();
+        assertTrue(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
+    }
+
+    @Test
+    public void oneFramePerRefreshDoesNotComeBackByItselfWhereItWasHidden() {
         prefs.edit().putBoolean("checkbox_one_frame_per_refresh", true).commit();
         assertFalse(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
+
+        // Only once: a later choice is kept
+        prefs.edit().putBoolean("checkbox_one_frame_per_refresh", true).commit();
+        assertTrue(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
+    }
+
+    @Test
+    public void oneFramePerRefreshStaysOnForTestersWhoWereUsingIt() {
         AnonymousStats.unlockTesterOption(context);
+        prefs.edit().putBoolean("checkbox_one_frame_per_refresh", true).commit();
+        assertTrue(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
         assertTrue(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
     }
 
@@ -192,15 +209,18 @@ public class SettingsOrderTest {
 
         Preference sync = fragment.findPreference("vsync_present");
         ListPreference pacing = fragment.findPreference("frame_pacing");
+        Preference onePerRefresh = fragment.findPreference("checkbox_one_frame_per_refresh");
         assertTrue(sync.isVisible());
+        assertFalse(onePerRefresh.isVisible());
         pacing.getOnPreferenceChangeListener().onPreferenceChange(pacing, "latency");
         assertFalse(sync.isVisible());
+        assertTrue(onePerRefresh.isVisible());
         pacing.getOnPreferenceChangeListener().onPreferenceChange(pacing, "balanced");
         assertTrue(sync.isVisible());
+        assertFalse(onePerRefresh.isVisible());
 
         // The simulated screen is 60 Hz
         assertFalse(fragment.findPreference("checkbox_reduce_refresh_rate").isVisible());
         assertTrue(fragment.findPreference("checkbox_even_motion").isVisible());
-        assertFalse(fragment.findPreference("checkbox_one_frame_per_refresh").isVisible());
     }
 }
