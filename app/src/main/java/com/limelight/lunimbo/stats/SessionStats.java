@@ -793,6 +793,8 @@ public final class SessionStats {
                     .setNeutralButton(R.string.session_advice_never, (d, w) ->
                             prefs.edit().putBoolean(ADVICE_PREF_STRING, false).apply())
                     .create();
+            // A stray touch when leaving the stream must not close it unread
+            dialog.setCanceledOnTouchOutside(false);
             dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
             dialog.show();
             TvFocus.style(dialog);
@@ -841,6 +843,8 @@ public final class SessionStats {
                 .setNeutralButton(R.string.session_advice_never, (d, w) ->
                         prefs.edit().putBoolean(ADVICE_PREF_STRING, false).apply())
                 .create();
+        // A stray touch when leaving the stream must not close it unread
+        dialog.setCanceledOnTouchOutside(false);
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
         TvFocus.style(dialog);
