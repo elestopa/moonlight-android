@@ -22,13 +22,13 @@ public class VsyncPresentPolicyTest {
         long marginNs;
     }
 
-    /** mode: 0 release at once ("Prefer lowest latency"), 1 smooth, 2 intermediate, 3 short wait. */
+    /** mode: 0 release at once ("Prefer lowest latency"), 1 smooth, 2 intermediate. */
     private static Result play(int mode, double jitterMs, double burstChance, long hiddenSlackNs, int offsetRefreshes) {
         Result total = new Result();
         final int phases = 20, frames = 3600;
         for (int ph = 0; ph < phases; ph++) {
             Random rnd = new Random(ph + 1);
-            VsyncPresentPolicy policy = mode == 3 ? VsyncPresentPolicy.shortWait() : new VsyncPresentPolicy(mode == 2);
+            VsyncPresentPolicy policy = new VsyncPresentPolicy(mode == 2);
             ArrayDeque<long[]> queue = new ArrayDeque<>(); // pts us, due, reaches the system at, ideal
             long prevReady = 0, slot = 10;
             double delay = 0;
@@ -92,19 +92,6 @@ public class VsyncPresentPolicyTest {
                 assertTrue(all, mid.worstShownFps > now.worstShownFps + 5);
             }
         }
-    }
-
-    /** With the uneven times of a TCL, the short wait takes delay away and skips less than intermediate. */
-    @Test
-    public void shortWaitSitsBetweenSmoothAndIntermediate() {
-        Result smooth = play(1, 3, .03, 0, 0);
-        Result brief = play(3, 3, .03, 0, 0);
-        Result mid = play(2, 3, .03, 0, 0);
-        String all = line("smooth", smooth) + "\n  " + line("short", brief) + "\n  " + line("mid", mid);
-        System.out.println(all);
-        assertTrue(all, brief.delayMs < smooth.delayMs - 5);
-        assertTrue(all, brief.delayMs > mid.delayMs);
-        assertTrue(all, brief.shownFps > mid.shownFps);
     }
 
     /** A TV that shows everything one refresh later than announced must not push the margin up. */

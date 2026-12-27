@@ -7,10 +7,10 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Menos retardo en teles Realtek con *Equilibrado*
-- **En *Automático*, Lunimbo suelta antes la espera que añade para tapar saltitos.** Cuando un fotograma llega tarde, los siguientes esperan un refresco más (unos 17 ms a 60 Hz). Hasta ahora esa espera se quedaba mientras hubiera habido más de un retraso en 20 segundos; ahora mira solo los 2 últimos.
-- **Qué ganas y qué pierdes:** menos retardo, a cambio de algún saltito más que antes, pero menos que con *Intermedio*. Es lo que da la simulación; falta probarlo en la tele.
-- **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*. *Siempre* e *Intermedio* no cambian: si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
-- **De dónde sale:** elestopa notó el retardo en su TCL con mando y ratón. En esa partida, el 92 % de los fotogramas esperaba ese refresco de más.
+- **En esas teles, *Automático* pasa a funcionar como *Intermedio*.** Antes hacía lo mismo que *Siempre*: cuando un fotograma llegaba tarde, los siguientes esperaban un refresco más (unos 17 ms a 60 Hz), y esa espera se quedaba casi toda la partida.
+- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
+- **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
+- **De dónde sale:** elestopa lo notó en su TCL, con dos juegos. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
 
 ### Más fluidez en *Menor latencia* (experimental)
 - **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.

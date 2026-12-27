@@ -5,16 +5,13 @@ package com.limelight.lunimbo.video;
  * logic, no Android calls, so it can be unit tested. The caller passes what Choreographer says
  * about the next refresh: when it will be on screen, the deadline to reach it and the period.
  *
- * Three ways of working:
+ * Two ways of working:
  *
  * - Smooth ("Always"): one frame per refresh. When a frame comes late, every frame after it waits
  *   one refresh more, so the next late one is not seen. That wait is delay, so it is given up (one
  *   skipped frame) as soon as the last 20 s say that it would have hidden one late frame at most.
  *
- * - Short wait (automatic on Realtek): the same, looking at the last 2 s only. On a TCL with Realtek
- *   the 20 s rule kept nine frames in ten waiting, and the delay was noticeable with the gamepad.
- *
- * - Intermediate: the same, with one frame waiting at most,
+ * - Intermediate (also automatic on Realtek): the same, with one frame waiting at most,
  *   and two things that take the extra wait away sooner:
  *   1. After a few frames that would all have made the earlier refresh with time to spare, one
  *      frame replaces the waiting one. If they would only just have made it, the wait stays:
@@ -28,8 +25,6 @@ public final class VsyncPresentPolicy {
     static final long SMOOTH_MARGIN_NS = 2_000_000L;
     /** How many frames are remembered to decide whether the extra wait is needed. 20 s at 60 fps. */
     private static final int SMOOTH_HISTORY = 1200;
-    /** The same for the short wait. 2 s at 60 fps. */
-    private static final int SHORT_HISTORY = 120;
     private static final int SMOOTH_HISTORY_MIN = 60;
     /** Late frames this close together count as one. Also the least time before giving up a wait. */
     private static final int SMOOTH_LATE_GAP = 10;
@@ -63,7 +58,7 @@ public final class VsyncPresentPolicy {
     // Smooth. The slot goes up one every time a refresh is left without a frame, and down one every
     // time a frame is skipped. For each frame, the lowest slot that would have shown it on time.
     private int slot;
-    private final int[] neededSlots;
+    private final int[] neededSlots = new int[SMOOTH_HISTORY];
     private int neededCount, neededNext;
 
     // One frame at a time is followed to the screen: either a probe or a reference
@@ -73,17 +68,7 @@ public final class VsyncPresentPolicy {
     private int offsetFrames;
 
     public VsyncPresentPolicy(boolean fast) {
-        this(fast, SMOOTH_HISTORY);
-    }
-
-    private VsyncPresentPolicy(boolean fast, int history) {
         this.fast = fast;
-        neededSlots = new int[history];
-    }
-
-    /** One frame per refresh, but the extra wait is given up after about 2 s instead of 20 s. */
-    public static VsyncPresentPolicy shortWait() {
-        return new VsyncPresentPolicy(false, SHORT_HISTORY);
     }
 
     /** The decoder was flushed: nothing is queued any more. What was learned about the screen stays. */
@@ -169,8 +154,8 @@ public final class VsyncPresentPolicy {
         }
 
         neededSlots[neededNext] = slot - wait;
-        neededNext = (neededNext + 1) % neededSlots.length;
-        neededCount = Math.min(neededCount + 1, neededSlots.length);
+        neededNext = (neededNext + 1) % SMOOTH_HISTORY;
+        neededCount = Math.min(neededCount + 1, SMOOTH_HISTORY);
 
         if (wait > SMOOTH_MAX_WAIT || (wait > 0 && canGiveUpWait())) {
             // This frame replaces the previous one, and everything after it comes one refresh sooner
@@ -189,7 +174,7 @@ public final class VsyncPresentPolicy {
         int late = 0;
         int lastLateAge = Integer.MAX_VALUE;
         for (int age = 0; age < neededCount; age++) {
-            if (neededSlots[(neededNext - 1 - age + neededSlots.length) % neededSlots.length] < slot) {
+            if (neededSlots[(neededNext - 1 - age + SMOOTH_HISTORY) % SMOOTH_HISTORY] < slot) {
                 continue;
             }
             if (age < SMOOTH_LATE_GAP) {

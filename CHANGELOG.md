@@ -7,10 +7,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Less delay on Realtek TVs with *Balanced*
-- **On *Automatic*, Lunimbo gives up sooner the wait it adds to hide small jumps.** When a frame comes late, the ones after it wait one refresh more (about 17 ms at 60 Hz). Until now that wait stayed while there had been more than one late frame in 20 seconds; now it only looks at the last 2.
-- **What you gain and what you lose:** less delay, for a few more small jumps than before, but fewer than with *Intermediate*. That is what the simulation says; it still has to be tried on the TV.
-- **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing. *Always* and *Intermediate* don't change: if you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
-- **Where it comes from:** elestopa noticed the delay on a TCL, with gamepad and mouse. In that session, 92% of the frames were waiting that extra refresh.
+- **On those TVs, *Automatic* now works like *Intermediate*.** It used to do the same as *Always*: when a frame came late, the ones after it waited one refresh more (about 17 ms at 60 Hz), and that wait stayed for most of the session.
+- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
+- **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
+- **Where it comes from:** elestopa noticed it on a TCL, with two games. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
 
 ### Smoother *Prefer lowest latency* (experimental)
 - **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
