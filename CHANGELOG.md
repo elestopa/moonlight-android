@@ -31,9 +31,17 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### "Can't keep up" when it can
 - **If one session piles up delay but others went well with the same settings, Lunimbo no longer says that your device can't keep up with them.** It says that it fell behind that time and that it may be a one-off. If that happens more often than it goes well, the message stays as before.
 - **Where it comes from:** on elestopa's TCL, which plays 1440p60 well, the picture got stuck at about 420 ms when a test went from 25 to 60 fps, and the message said that it couldn't keep up with 1440p at 60.
-- **What it does not fix:** the delay itself. What causes it is still not known for sure.
+- **The delay itself** is covered in the next section.
 - **Checked** only with automatic tests. Not tested on any device.
 - **Whose work it is:** made for Lunimbo.
+
+### Delay after the fps go up on Realtek TVs
+- **On TVs with a Realtek decoder, the picture should no longer get stuck with about 440 ms of delay when it goes from a few fps to 60,** for example after a video or a loading screen.
+- **What happened:** from what was measured, the TV sets how fast it takes the picture out by the time stamp of each frame. That was the moment it arrived, which is uneven, and at times the TV stayed at 25, 48 or 50 fps. The time stamps now go at a fixed pace, the fps you ask for.
+- **Measured on elestopa's TCL** (HEVC, 1440p60, with an animation): stuck in 0 of 10 jumps from 25 to 60 fps, against 8 of 10 with test build 499. At a steady 60 fps the delay is the same (63 and 62 ms); at 25, 43 against 40 ms, in a single session per version.
+- **Not tested:** a real game, HDR, long sessions, other fps and other Realtek TVs. If you notice delay or stutter, send a report.
+- **Nothing changes** on other devices, or with the smoothest frame pacing and *Balanced with fps limit*.
+- **Whose work it is:** made for Lunimbo; it brings no code from other projects. The measurements are from elestopa's TCL.
 
 ### *Balanced* when the TV misses frames
 - **With *Prefer lowest latency*, Lunimbo no longer says that it went well if the TV skips a few frames per second.** It tells you and offers *Balanced*. Nothing changes by itself: it's up to you.

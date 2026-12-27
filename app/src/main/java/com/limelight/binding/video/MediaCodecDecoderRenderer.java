@@ -1271,6 +1271,7 @@ this.initialWidth = invertResolution ? height : width;
         this.initialHeight = invertResolution ? width : height;
         this.videoFormat = format;
         this.refreshRate = redrawRate;
+        regularMarks = null; // Another stream, maybe at another rate
 
         return initializeDecoder(false);
     }

@@ -31,9 +31,17 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### «No puede con…» cuando sí puede
 - **Si una partida acumula retardo pero otras fueron bien con los mismos ajustes, Lunimbo ya no dice que tu aparato no puede con ellos.** Dice que esa vez se quedó atrás y que puede ser algo puntual. Si le pasa más veces de las que va bien, el aviso sigue como antes.
 - **De dónde sale:** en la TCL de elestopa, que va bien a 1440p60, la imagen se atascó a unos 420 ms al pasar de 25 a 60 fps en una prueba, y el aviso decía que no podía con 1440p a 60.
-- **Lo que no arregla:** el atasco en sí. Todavía no se sabe con seguridad qué lo causa.
+- **El atasco en sí** se trata en el apartado siguiente.
 - **Comprobado** solo con pruebas automáticas. Sin probar en ningún aparato.
 - **De quién es:** hecho para Lunimbo.
+
+### Atasco al subir de fps en teles Realtek
+- **En teles con decodificador Realtek, la imagen ya no debería quedarse con unos 440 ms de retardo al pasar de pocos fps a 60,** por ejemplo al salir de un vídeo o una carga.
+- **Qué pasaba:** por lo medido, la tele ajusta el ritmo al que saca la imagen con la marca de tiempo de cada fotograma. Esa marca era la hora de llegada, irregular, y a veces la tele se quedaba en 25, 48 o 50 fps. Ahora las marcas van a un ritmo fijo, el de los fps que pides.
+- **Medido en la TCL de elestopa** (HEVC, 1440p60, con una animación): 0 atascos en 10 saltos de 25 a 60 fps, frente a 8 de 10 con la versión de pruebas 499. A 60 fps fijos el retardo es el mismo (63 y 62 ms); a 25, 43 frente a 40 ms, en una sola partida por versión.
+- **Sin probar:** un juego real, HDR, partidas largas, otros fps y otras teles Realtek. Si notas retardo o tirones, envía un informe.
+- **No cambia nada** en otros aparatos, ni con los ritmos *Mayor fluidez* y *Equilibrado con límite de fps*.
+- **De quién es:** hecho para Lunimbo; no trae código de otro proyecto. Las medidas son de la TCL de elestopa.
 
 ### *Equilibrado* cuando a la tele se le escapan fotogramas
 - **Con *Menor latencia*, Lunimbo ya no dice «fue bien» si la tele se salta algunos fotogramas por segundo.** Lo cuenta y propone pasar a *Equilibrado*. No cambia nada solo: decides tú.

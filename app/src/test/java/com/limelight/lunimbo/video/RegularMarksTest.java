@@ -28,7 +28,7 @@ public class RegularMarksTest {
 
     @Test
     public void givesBackTheArrivalOfFramesOnTheWay() {
-        for (float fps : new float[]{60, 59.94f, 120}) {
+        for (float fps : new float[]{30, 50, 60, 120}) {
             RegularMarks marks = new RegularMarks(fps);
             long[] given = new long[2000];
             for (int i = 0; i < given.length; i++) {
@@ -42,12 +42,38 @@ public class RegularMarksTest {
     }
 
     @Test
+    public void aDecoderMayRoundTheTimes() {
+        RegularMarks marks = new RegularMarks(60);
+        for (int i = 0; i < 1000; i++) {
+            long mark = marks.next(arrivalUs(i));
+            long ticks = mark * 9 / 100; // 90 kHz
+            assertEquals(arrivalUs(i), marks.arrival(ticks * 100 / 9));
+        }
+    }
+
+    @Test
+    public void behindOrAheadOfTheClockForHours() {
+        // 24 fps of 60, 200 of 60, and a pause of ten minutes in the middle
+        for (int sent : new int[]{24, 200}) {
+            RegularMarks marks = new RegularMarks(60);
+            long before = 0;
+            for (int i = 0; i < 1_000_000; i++) {
+                long arrival = 5_000_000 + i * 1_000_000L / sent + (i > 500_000 ? 600_000_000L : 0);
+                long mark = marks.next(arrival);
+                assertTrue(mark > before);
+                assertEquals(arrival, marks.arrival(mark));
+                before = mark;
+            }
+        }
+    }
+
+    @Test
     public void unknownTimesStayAsTheyAre() {
         RegularMarks marks = new RegularMarks(60);
         assertEquals(0, marks.arrival(0));
         long first = marks.next(5_000_000);
         assertEquals(0, marks.arrival(0)); // Codec configuration
-        assertEquals(first + 5, marks.arrival(first + 5));
+        assertEquals(first + 5000, marks.arrival(first + 5000));
         for (int i = 0; i < RegularMarks.SIZE; i++) {
             marks.next(6_000_000 + i);
         }
