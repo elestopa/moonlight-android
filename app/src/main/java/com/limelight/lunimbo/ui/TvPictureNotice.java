@@ -60,6 +60,8 @@ public final class TvPictureNotice {
                 .setMessage(R.string.tv_picture_notice)
                 .setPositiveButton(android.R.string.ok, null)
                 .create();
+        // A stray touch when leaving the stream must not close it unread
+        dialog.setCanceledOnTouchOutside(false);
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
         TvFocus.style(dialog);

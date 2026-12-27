@@ -58,5 +58,6 @@
     <string name="diagnosis_good_title">Esta partida fue bien</string>
     <string name="diagnosis_good">Se vieron unos %1$d de %2$d fps. Este aparato añadió unos %3$d ms de retardo.\n\nSi notaste algo raro, envía un informe.</string>
     <string name="diagnosis_good_tv">La pantalla va a %1$d Hz, así que no se ven más de %1$d fps. Aun así, pedir %2$d puede bajar el retardo: este aparato añadió unos %3$d ms.\n\nSi notaste algo raro, envía un informe.</string>
+    <string name="diagnosis_good_untold">Llegaron bien unos %1$d de %2$d fps. Este aparato no dice cuántos enseñó ni cuánto tardaron en verse.\n\nSi notaste algo raro, envía un informe.</string>
     <string name="diagnosis_good_unseen">Llegaron bien unos %1$d de %2$d fps. Este aparato añadió unos %3$d ms de retardo, más lo que tarde la pantalla.\n\nSi notaste algo raro, envía un informe.</string>
 </resources>
