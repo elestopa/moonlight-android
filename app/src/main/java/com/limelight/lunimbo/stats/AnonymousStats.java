@@ -109,6 +109,8 @@ public final class AnonymousStats {
                 .setPositiveButton(R.string.stats_ask_yes, (d, w) -> setEnabled(activity, true))
                 .setNegativeButton(R.string.stats_ask_no, null)
                 .create();
+        // A stray touch when leaving the stream must not close it unread
+        dialog.setCanceledOnTouchOutside(false);
         // On a TV the focus starts on "No": a second press of OK must not turn sending on
         dialog.setOnShowListener(d -> focusNo(dialog));
         dialog.show();
