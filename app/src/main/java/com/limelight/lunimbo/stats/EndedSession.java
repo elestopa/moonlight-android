@@ -20,8 +20,6 @@ public final class EndedSession {
     public long durationSec;
     /** Averages in ms; 0 if there was no video. */
     public int decoderMs, endToEndMs;
-    /** What happened if the screen went below the stream; empty if it didn't. */
-    public String screenRate = "";
     /** AndroidAudioRenderer.describe() */
     public String sound = "";
     /** Battery saver and heat */
@@ -41,7 +39,7 @@ public final class EndedSession {
                     meter.sessionRttMs(), meter.sessionMaxRttMs(),
                     meter.sessionRttVarMs(), measuredHz, decoder.getSessionLowestScreenHz(),
                     meter.sessionReceivedFps(), meter.sessionDisplayedFps(),
-                    decoder.getSessionFrameFlow(), decoder.getSessionDelivery(), screenRate, sound, deviceState);
+                    decoder.getSessionFrameFlow(), decoder.getSessionDelivery(), sound, deviceState);
         }
 
         // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
