@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Prueba de fluidez</string>
+    <string name="intro">\nPrototipo, aparte de Lunimbo. Dura unos 100 segundos: verás una barra cruzar la pantalla. No toques nada hasta que salgan los números.\n\nLa llegada de los fotogramas es simulada. No usa el PC ni la red y no envía nada.</string>
+    <string name="start">Empezar</string>
+    <string name="again">Repetir</string>
+    <string name="copy">Copiar</string>
+</resources>

@@ -1,0 +1,33 @@
+name: Prototipo de la prueba de fluidez
+
+# tools/fluidity-test is an app of its own. Nothing here signs with the Lunimbo key or publishes.
+on:
+  push:
+    branches: [claude/project-thread-61cz1w]
+    paths: ['tools/fluidity-test/**', '.github/workflows/fluidity-test.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Instalar NDK
+        run: |
+          NDK_VERSION=$(grep -oP 'ndkVersion\s+"\K[^"]+' tools/fluidity-test/build.gradle)
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+      - name: Pruebas y APK
+        run: ./gradlew -p tools/fluidity-test --no-daemon testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v5
+        with:
+          name: fluidity-test-${{ github.sha }}
+          path: tools/fluidity-test/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
