@@ -5,15 +5,17 @@ package com.limelight.lunimbo.video;
  * logic, no Android calls, so it can be unit tested. The caller passes what Choreographer says
  * about the next refresh: when it will be on screen, the deadline to reach it and the period.
  *
- * Two ways of working:
+ * Three ways of working:
  *
  * - Smooth ("Always"): one frame per refresh. When a frame comes late, every frame after it waits
  *   one refresh more, so the next late one is not seen. That wait is delay, so it is given up (one
  *   skipped frame) as soon as the last 20 s say that it would have hidden one late frame at most.
  *
- * - Patient (automatic on Realtek): like intermediate, but the frame that takes the extra wait away
- *   is skipped when little moves, so it is not seen. If nothing stays still for about 1 s, it is
- *   skipped anyway.
+ * - Patient (automatic on Realtek): like intermediate, but the wait stays for about 1 s before one
+ *   frame is skipped to take it away. Most of the delay of "Always" goes, with fewer skips than
+ *   intermediate, because late frames often come close together. The size of the compressed frames
+ *   does not help to skip while little moves: with the constant bitrate of the PC they all measure
+ *   about the same (tried on a TCL: 0.8% of the frames looked still).
  *
  * - Intermediate: the same, with one frame waiting at most,
  *   and two things that take the extra wait away sooner:
@@ -37,7 +39,7 @@ public final class VsyncPresentPolicy {
     private static final int SMOOTH_MAX_WAIT = 2;
 
     private static final int FAST_CATCHUP_FRAMES = 3;
-    /** Patient: waiting frames before skipping one with the picture moving. 1 s at 60 fps. */
+    /** Patient: waiting frames before skipping one. 1 s at 60 fps. */
     private static final int PATIENT_FRAMES = 60;
     /** Every waiting frame must have had this much time to spare, on top of the margin. */
     private static final long FAST_GUARD_NS = 1_000_000L;
@@ -56,13 +58,13 @@ public final class VsyncPresentPolicy {
     private final boolean fast, patient;
     /** Time to spare of the last waiting frames, for the patient one. */
     private final long[] lastSpares = new long[FAST_CATCHUP_FRAMES + 1];
-    private boolean still;
     private long marginNs = SMOOTH_MARGIN_NS;
     private long lastTargetNs;
     private int behindStreak;
     private long minSpareNs = Long.MAX_VALUE;
     private long lastCatchupNs;
     private int deferred, catchups;
+    private int totalFrames, totalWaited, totalSkipped;
 
     // Smooth. The slot goes up one every time a refresh is left without a frame, and down one every
     // time a frame is skipped. For each frame, the lowest slot that would have shown it on time.
@@ -85,7 +87,7 @@ public final class VsyncPresentPolicy {
         this.patient = patient;
     }
 
-    /** Intermediate that skips frames when little moves. */
+    /** Intermediate that keeps the wait for a second. */
     public static VsyncPresentPolicy patient() {
         return new VsyncPresentPolicy(true, true);
     }
@@ -107,12 +109,6 @@ public final class VsyncPresentPolicy {
         return fast;
     }
 
-    /** The same, knowing whether little moves in this frame. Only the patient one looks at it. */
-    public synchronized long pick(long ptsUs, long nowNs, long presentNs, long deadlineNs, long periodNs, boolean still) {
-        this.still = still;
-        return pick(ptsUs, nowNs, presentNs, deadlineNs, periodNs);
-    }
-
     /** Time the frame should be on screen. */
     public synchronized long pick(long ptsUs, long nowNs, long presentNs, long deadlineNs, long periodNs) {
         final long minDeadline = nowNs + marginNs;
@@ -121,10 +117,27 @@ public final class VsyncPresentPolicy {
             k = (minDeadline - deadlineNs + periodNs - 1) / periodNs;
         }
         final long earliest = presentNs + k * periodNs;
-        if (!fast) {
-            return pickSmooth(earliest, periodNs);
+        final long previousNs = lastTargetNs;
+        final long target = fast ?
+                pickFast(ptsUs, nowNs, earliest, deadlineNs + k * periodNs - minDeadline, periodNs) :
+                pickSmooth(earliest, periodNs);
+        count(target, earliest, previousNs, periodNs);
+        return target;
+    }
+
+    private void count(long target, long earliest, long previousNs, long periodNs) {
+        totalFrames++;
+        if (target - earliest > periodNs / 2) {
+            totalWaited++;
         }
-        final long spareNs = deadlineNs + k * periodNs - minDeadline;
+        // Counted here and not where it gives the wait up: two frames can also share a refresh
+        // because they came together
+        if (previousNs != 0 && target - previousNs < periodNs / 2) {
+            totalSkipped++;
+        }
+    }
+
+    private long pickFast(long ptsUs, long nowNs, long earliest, long spareNs, long periodNs) {
         final boolean taken = lastTargetNs != 0 && earliest < lastTargetNs + periodNs / 2;
 
         long target = earliest;
@@ -222,7 +235,7 @@ public final class VsyncPresentPolicy {
 
     private boolean shouldCatchUp(long nowNs) {
         if (patient) {
-            if (behindStreak < FAST_CATCHUP_FRAMES || (!still && behindStreak < PATIENT_FRAMES)) {
+            if (behindStreak < PATIENT_FRAMES) {
                 return false;
             }
             // A streak this long would always have some frame without time to spare: only the last ones count
@@ -260,6 +273,14 @@ public final class VsyncPresentPolicy {
 
     public synchronized long getMarginNs() {
         return marginNs;
+    }
+
+    /**
+     * Whole stream: frames, those that waited for a later refresh than the earliest they could make,
+     * and those aimed at the refresh of the one before, so only one of the two is seen.
+     */
+    public synchronized int[] totals() {
+        return new int[]{totalFrames, totalWaited, totalSkipped};
     }
 
     /** {deferred, catch-ups} since the last call, for the log. */

@@ -7,14 +7,20 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Menos retardo en teles Realtek con *Equilibrado*
-- **En esas teles, *Automático* pasa a parecerse a *Intermedio*:** suelta enseguida la espera, pero procura hacerlo cuando casi nada se mueve, para que el saltito no se vea. Antes hacía lo mismo que *Siempre*: cuando un fotograma llegaba tarde, los siguientes esperaban un refresco más (unos 17 ms a 60 Hz), y esa espera se quedaba casi toda la partida.
-- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. En la prueba, *Automático* se vio más fluido que *Intermedio*, e *Intermedio* respondió algo mejor. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
+- ***Automático* espera menos en esas teles.** Cuando un fotograma llega tarde, los siguientes esperan un refresco más (unos 17 ms a 60 Hz) para que el próximo retraso no se vea. Antes esa espera se quedaba casi toda la partida, como en *Siempre*. Ahora la suelta al cabo de un segundo, si ya no hace falta.
+- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*; si prefieres el mínimo retardo, *Intermedio*.
 - **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
-- **De dónde sale:** elestopa lo notó en su TCL, con dos juegos. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
-- **Probado solo en su TCL G10,** unos 2 minutos con cada opción en un juego, a 1440p60 y por cable. La regla antigua, la nueva e *Intermedio* se compararon después con los tiempos de esa partida, en una simulación: 57, 49 y 44 ms desde que llega el fotograma hasta la pantalla, y 8, 32 y 114 saltitos por minuto.
-- **Lo que no arregla:** los saltitos que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo.
-- **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en móviles y Fire TV. Si notas retardo o saltitos, envía un informe.
+- **De dónde sale:** elestopa notaba retardo en su TCL con dos juegos, y con *Intermedio* mejoraba. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
+- **Calculado, no medido en pantalla:** repitiendo en el ordenador los tiempos reales de 2 minutos de Avatar en esa tele, el retardo desde que llega el fotograma sería de 57 ms con *Siempre*, 49 con *Automático* y 44 con *Intermedio*, y los saltitos, unos 5, 15 y 57 por minuto.
+- **Probado solo en su TCL G10,** unos 2 minutos con cada opción en un juego, a 1440p60 y por cable, con una versión anterior casi igual. *Automático* se vio más fluido e *Intermedio* respondió algo mejor. Esta versión exacta no se ha probado en ninguna tele.
+- **Lo que no arregla:** los saltitos que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo. Tampoco quita el retardo que venga del PC, del juego o de la propia tele.
+- **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en móviles y Fire TV.
 - **De quién es:** hecho para Lunimbo; no trae código de otro proyecto.
+
+### El informe cuenta los fotogramas que esperan y los que se saltan
+- **Si juegas en *Equilibrado* y Lunimbo sincroniza los fotogramas con la pantalla,** el informe dice qué parte esperó un refresco más y cuántos se saltaron. Con eso se puede saber, en otras teles, si la espera es la que da el retardo.
+- **Solo sale en el informe,** que lees antes y envías tú si quieres. No va en las estadísticas anónimas.
+- **Es la cuenta de Lunimbo,** con los refrescos que anuncia Android, no lo que la tele enseñó de verdad. Comprobado con pruebas automáticas; sin ver en ningún aparato.
 
 ### Más fluidez en *Menor latencia* (experimental)
 - **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.

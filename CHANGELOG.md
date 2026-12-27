@@ -7,14 +7,20 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Less delay on Realtek TVs with *Balanced*
-- **On those TVs, *Automatic* is now close to *Intermediate*:** it gives up the wait soon, but tries to do it when hardly anything moves, so that the small jump is not seen. It used to do the same as *Always*: when a frame came late, the ones after it waited one refresh more (about 17 ms at 60 Hz), and that wait stayed for most of the session.
-- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. In the test, *Automatic* looked smoother than *Intermediate*, and *Intermediate* responded a little better. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
+- ***Automatic* waits less on those TVs.** When a frame comes late, the ones after it wait one refresh more (about 17 ms at 60 Hz), so that the next late one is not seen. That wait used to stay for most of the session, as with *Always*. Now it is given up after a second, if it is no longer needed.
+- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*; for the least delay, *Intermediate*.
 - **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
-- **Where it comes from:** elestopa noticed it on a TCL, with two games. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
-- **Only tried on that TCL G10,** about 2 minutes with each option in one game, at 1440p60 over cable. The old rule, the new one and *Intermediate* were then compared with the timings of that session, in a simulation: 57, 49 and 44 ms from the frame's arrival to the screen, and 8, 32 and 114 small jumps per minute.
-- **What it does not fix:** the small jumps that remain come from frames the TV takes longer to decode. Removing them altogether takes more delay.
-- **Not tested:** long sessions, HDR, other Realtek TVs, and this version on phones and Fire TV. If you notice delay or small jumps, send a report.
-- **Whose work it is:** made for Lunimbo; it brings no code from other projects.
+- **Where it comes from:** elestopa noticed delay on a TCL with two games, and *Intermediate* improved it. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
+- **Calculated, not measured on the screen:** replaying on a computer the real times of 2 minutes of Avatar on that TV, the delay since a frame arrives would be 57 ms with *Always*, 49 with *Automatic* and 44 with *Intermediate*, with about 5, 15 and 57 small jumps a minute.
+- **Tried only on that TCL G10,** about 2 minutes with each option in one game, at 1440p60 over cable, with an earlier, almost identical build. *Automatic* looked smoother and *Intermediate* responded a little better. This exact version has not been tried on any TV.
+- **What it does not fix:** the small jumps that remain come from frames the TV takes longer to decode. Removing them altogether needs more delay. Nor does it remove delay that comes from the PC, the game or the TV itself.
+- **Not tried:** long sessions, HDR, other Realtek TVs, and this version on phones and Fire TV.
+- **Whose it is:** made for Lunimbo; it brings no code from another project.
+
+### The report counts the frames that wait and the ones skipped
+- **If you play on *Balanced* and Lunimbo syncs the frames to the screen,** the report says how many waited one more refresh and how many were skipped. That tells, on other TVs, whether the wait is what causes the delay.
+- **It is only in the report,** which you read first and send if you want to. It is not part of the anonymous stats.
+- **It is Lunimbo's own count,** from the refreshes Android announces, not what the TV really showed. Checked with automated tests; not seen on any device.
 
 ### Smoother *Prefer lowest latency* (experimental)
 - **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.

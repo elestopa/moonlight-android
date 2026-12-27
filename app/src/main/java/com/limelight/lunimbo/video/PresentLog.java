@@ -6,7 +6,7 @@ import java.util.Locale;
  * What happened to each frame aimed at a refresh of its own, written to the log every few seconds so
  * that a real session can be replayed on a computer. Tenths of a millisecond: "gaps" from one frame
  * ready to the next, "age" from being received to being ready, and "aim" from ready to the refresh it
- * got. "size" is in hundreds of bytes. No Android calls, so it can be unit tested.
+ * got. No Android calls, so it can be unit tested.
  */
 public final class PresentLog {
     /** Android cuts log lines at about 4000 characters. */
@@ -15,12 +15,12 @@ public final class PresentLog {
     private static final int MAX = 750;
 
     private final StringBuilder gaps = new StringBuilder(), ages = new StringBuilder(),
-            aims = new StringBuilder(), sizes = new StringBuilder();
+            aims = new StringBuilder();
     private final java.util.ArrayList<String> lines = new java.util.ArrayList<>();
     private long startNs, lastNs;
     private int inLine, total;
 
-    public synchronized void add(long arrivalUs, long readyNs, long targetNs, int bytes) {
+    public synchronized void add(long arrivalUs, long readyNs, long targetNs) {
         if (total >= MAX) {
             return;
         }
@@ -31,7 +31,6 @@ public final class PresentLog {
         append(gaps, tenths(readyNs - lastNs));
         append(ages, tenths(readyNs - arrivalUs * 1000));
         append(aims, tenths(targetNs - readyNs));
-        append(sizes, (bytes + 50) / 100);
         lastNs = readyNs;
         if (++inLine == FRAMES_PER_LINE) {
             endLine();
@@ -50,12 +49,11 @@ public final class PresentLog {
     }
 
     private void endLine() {
-        lines.add(String.format(Locale.US, "FramePresents: n=%d start=%d gaps=%s age=%s aim=%s size=%s",
-                inLine, startNs, gaps, ages, aims, sizes));
+        lines.add(String.format(Locale.US, "FramePresents: n=%d start=%d gaps=%s age=%s aim=%s",
+                inLine, startNs, gaps, ages, aims));
         gaps.setLength(0);
         ages.setLength(0);
         aims.setLength(0);
-        sizes.setLength(0);
         inLine = 0;
     }
 

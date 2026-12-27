@@ -1,5 +1,6 @@
 package com.limelight.lunimbo.video;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -94,37 +95,40 @@ public class VsyncPresentPolicyTest {
         }
     }
 
-    /** With the picture moving it holds for a second; as soon as little moves, it skips. */
+    /** The wait stays for a second, then one frame is skipped. */
     @Test
-    public void patientSkipsWhenLittleMoves() {
-        assertEquals(20, framesUntilCatchup(20));
-        assertEquals(61, framesUntilCatchup(1000));
+    public void patientSkipsAfterOneSecond() {
+        VsyncPresentPolicy p = VsyncPresentPolicy.patient();
+        long base = 1000 * P, deadline = base - LEAD;
+        p.pick(1, deadline - 10_000_000L, base, deadline, P);
+        for (int i = 1; i <= 61; i++) {
+            long d = deadline + (i - 1) * P;
+            p.pick(1 + i, d - 8_000_000L, base + (i - 1) * P, d, P);
+            assertEquals(i == 61 ? 1 : 0, p.takeCounters()[1]);
+        }
     }
 
     @Test
     public void patientDoesNotSkipWithoutTimeToSpare() {
         VsyncPresentPolicy p = VsyncPresentPolicy.patient();
         long base = 1000 * P, deadline = base - LEAD;
-        p.pick(1, deadline - 10_000_000L, base, deadline, P, false);
+        p.pick(1, deadline - 10_000_000L, base, deadline, P);
         for (int i = 0; i < 200; i++) {
             long d = deadline + i * P;
-            p.pick(2 + i, d - VsyncPresentPolicy.SMOOTH_MARGIN_NS - 500_000L, base + i * P, d, P, true);
+            p.pick(2 + i, d - VsyncPresentPolicy.SMOOTH_MARGIN_NS - 500_000L, base + i * P, d, P);
         }
         assertEquals(0, p.takeCounters()[1]);
     }
 
-    private static int framesUntilCatchup(int stillFrom) {
-        VsyncPresentPolicy p = VsyncPresentPolicy.patient();
-        long base = 1000 * P, deadline = base - LEAD;
-        p.pick(1, deadline - 10_000_000L, base, deadline, P, false);
-        for (int i = 1; i <= 300; i++) {
-            long d = deadline + (i - 1) * P;
-            p.pick(1 + i, d - 8_000_000L, base + (i - 1) * P, d, P, i >= stillFrom);
-            if (p.takeCounters()[1] > 0) {
-                return i;
-            }
-        }
-        return -1;
+    @Test
+    public void totalsCountWaitsAndSharedRefreshes() {
+        VsyncPresentPolicy p = new VsyncPresentPolicy(true);
+        long base = 1000 * P, now = base - LEAD - 8_000_000L;
+        p.pick(1, now, base, base - LEAD, P);          // on time
+        p.pick(2, now, base, base - LEAD, P);          // same refresh: waits for the next
+        p.pick(3, now, base, base - LEAD, P);          // came together too: shares it with the one before
+        p.pick(4, now + 5 * P, base + 5 * P, base + 5 * P - LEAD, P);
+        assertArrayEquals(new int[]{4, 2, 1}, p.totals());
     }
 
     /** A TV that shows everything one refresh later than announced must not push the margin up. */
