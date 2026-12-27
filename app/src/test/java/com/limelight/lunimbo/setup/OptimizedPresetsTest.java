@@ -50,6 +50,21 @@ public class OptimizedPresetsTest {
     }
 
     @Test
+    public void oneFramePerRefreshIsRecommendedWithAFasterChoiceNextToIt() {
+        OptimizedPresets.Device d = device("2592x1220", "forceav1", OptimizedPresets.PACING_LATENCY, 47000);
+        d.fps = "120";
+        for (OptimizedPresets.Preset p : OptimizedPresets.forDevice(d)) {
+            assertEquals(null, p.onePerRefresh); // not recommended here: the user's choice stays
+        }
+        d.onePerRefresh = true;
+        List<OptimizedPresets.Preset> presets = OptimizedPresets.forDevice(d);
+        assertTrue(kinds(presets).contains(OptimizedPresets.Kind.LESS_DELAY));
+        for (OptimizedPresets.Preset p : presets) {
+            assertEquals(p.kind.toString(), p.kind == OptimizedPresets.Kind.RECOMMENDED, p.onePerRefresh);
+        }
+    }
+
+    @Test
     public void fourKOnlyWhereItPlaysAndWithinTheLimit() {
         OptimizedPresets.Device d = device("1920x1080", OptimizedPresets.HEVC, OptimizedPresets.PACING_LATENCY, 20000);
         assertFalse(kinds(OptimizedPresets.forDevice(d)).contains(OptimizedPresets.Kind.SHARPER));

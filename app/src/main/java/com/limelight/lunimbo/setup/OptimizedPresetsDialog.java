@@ -132,6 +132,9 @@ public final class OptimizedPresetsDialog {
                 .putInt(PreferenceConfiguration.BITRATE_PREF_STRING, p.bitrateKbps)
                 .putString(PreferenceConfiguration.VSYNC_PRESENT_PREF_STRING, PreferenceConfiguration.VSYNC_PRESENT_AUTO);
         PreferenceConfiguration.putFramePacing(ed, p.pacing);
+        if (p.onePerRefresh != null) {
+            PreferenceConfiguration.putOneFramePerRefresh(ed, p.onePerRefresh);
+        }
         // commit(): Settings reloads right after and must read the new values
         ed.commit();
         LimeLog.info("Optimized preset applied: " + p.kind);
@@ -144,7 +147,9 @@ public final class OptimizedPresetsDialog {
                 PreferenceConfiguration.capDefaultBitrateForDevice(context, PreferenceConfiguration.getDefaultBitrate(res, fps)));
         return p.resolution.equals(res) && p.fps.equals(fps) && p.bitrateKbps == bitrate &&
                 p.codec.equals(prefs.getString(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING, PreferenceConfiguration.DEFAULT_VIDEO_FORMAT)) &&
-                p.pacing.equals(prefs.getString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, PreferenceConfiguration.DEFAULT_FRAME_PACING));
+                p.pacing.equals(prefs.getString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, PreferenceConfiguration.DEFAULT_FRAME_PACING)) &&
+                (p.onePerRefresh == null || p.onePerRefresh ==
+                        prefs.getBoolean(PreferenceConfiguration.ONE_FRAME_PER_REFRESH_PREF_STRING, false));
     }
 
     private static OptimizedPresets.Device describe(Context context) {
@@ -155,6 +160,7 @@ public final class OptimizedPresetsDialog {
         d.fps = video != null ? video[1] : PreferenceConfiguration.DEFAULT_FPS;
         d.codec = video != null && video[2] != null ? video[2] : PreferenceConfiguration.DEFAULT_VIDEO_FORMAT;
         d.pacing = PreferenceConfiguration.recommendedFramePacing(context);
+        d.onePerRefresh = PreferenceConfiguration.recommendOneFramePerRefresh(context);
         d.bitrateKbps = PreferenceConfiguration.capDefaultBitrateForDevice(context,
                 PreferenceConfiguration.getDefaultBitrate(d.resolution, d.fps));
         d.realtekTv = tv && PreferenceConfiguration.isRealtekSoc();
@@ -216,6 +222,7 @@ public final class OptimizedPresetsDialog {
                 DeviceSetup.resolutionLabel(p.resolution), p.fps,
                 DeviceSetup.codecLabel(context, p.codec), DeviceSetup.mbps(p.bitrateKbps),
                 context.getString(OptimizedPresets.PACING_LATENCY.equals(p.pacing) ?
-                        R.string.presets_pacing_latency : R.string.presets_pacing_balanced));
+                        R.string.presets_pacing_latency : R.string.presets_pacing_balanced)) +
+                (Boolean.TRUE.equals(p.onePerRefresh) ? " · " + context.getString(R.string.presets_one_per_refresh) : "");
     }
 }

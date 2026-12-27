@@ -7,8 +7,9 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Smoother *Prefer lowest latency* (experimental)
-- **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
+- **"One frame per refresh" is now there for everybody.** It turns itself on on some newly set up phones; everywhere else it is off by default. When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
 - **What you gain and what you lose:** a smoother picture, for about 3-4 ms more delay. If you want the lowest delay, leave it off.
+- **It is part of the recommended settings on Dimensity phones** with Android 13 or later that play at 90 or 120 fps. It only turns itself on when you install Lunimbo for the first time. If you already had it, your settings don't change: you'll find it in *Recommend settings → Default for this device*. For the lowest delay there is *Less delay*, the same without it.
 - **Only measured on a Poco X6 Pro,** over Wi‑Fi, at 120 fps on its 120 Hz screen. On the desktop, the frames Android throws away went from 7% to 0.1-0.2% (44-second sessions), and in a game, from 7.7% to 0.3% (one 40-second session with the option and one without). The delay went from about 30.5 ms to 33.6-35.4 ms, not counting the network or decoding.
 - **The problem in 412 has not come back:** on that same phone the option caused stutter and a lot of delay, which is why it was hidden. With the fix, the delay did not build up in those tests, which were short.
 - **Not tested:** long sessions and any other device. If it gives you stutter or delay, turn it off and send a report.

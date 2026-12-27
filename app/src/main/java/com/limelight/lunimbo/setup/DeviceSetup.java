@@ -251,6 +251,13 @@ public final class DeviceSetup {
                 pacingLabel(context, pacing), pacingLabel(context, curPacing), pacing.equals(curPacing),
                 ed -> PreferenceConfiguration.putFramePacing(ed, pacing)));
 
+        if (PreferenceConfiguration.recommendOneFramePerRefresh(context)) {
+            boolean cur = prefs.getBoolean(PreferenceConfiguration.ONE_FRAME_PER_REFRESH_PREF_STRING, false);
+            items.add(new Item(context.getString(R.string.presets_one_per_refresh),
+                    onOff(context, true), onOff(context, cur), cur,
+                    ed -> PreferenceConfiguration.putOneFramePerRefresh(ed, true)));
+        }
+
         boolean tv = DeviceClass.isTv(context);
 
         // Realtek TVs (TCL): frames tied to their own refresh (PR 15). "Automatic" turns it on there.

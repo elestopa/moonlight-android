@@ -190,6 +190,24 @@ public class SettingsOrderTest {
     }
 
     @Test
+    public void oneFramePerRefreshIsRecommendedOnlyWhereItCanActAndResemblesWhatWasMeasured() {
+        assertTrue(PreferenceConfiguration.recommendOneFramePerRefresh(34, false, true, "latency", 120));
+        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(32, false, true, "latency", 120));
+        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(34, true, true, "latency", 120));
+        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(34, false, false, "latency", 120));
+        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(34, false, true, "balanced", 120));
+        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(34, false, true, "latency", 60));
+    }
+
+    @Test
+    public void recommendedOneFramePerRefreshIsNotForgotten() {
+        SharedPreferences.Editor ed = prefs.edit();
+        PreferenceConfiguration.putOneFramePerRefresh(ed, true);
+        ed.commit();
+        assertTrue(PreferenceConfiguration.readPreferences(context).oneFramePerRefresh);
+    }
+
+    @Test
     public void oneFramePerRefreshStaysOnForTestersWhoWereUsingIt() {
         AnonymousStats.unlockTesterOption(context);
         prefs.edit().putBoolean("checkbox_one_frame_per_refresh", true).commit();

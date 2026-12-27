@@ -57,7 +57,7 @@ public class PreferenceConfiguration {
     // Experimental: in "Prefer lowest latency", even steps with 120 fps on a 60 Hz screen
     private static final String EVEN_MOTION_PREF_STRING = "checkbox_even_motion";
     // Experimental: in "Prefer lowest latency" (Android 13+), never two frames for the same screen refresh
-    private static final String ONE_FRAME_PER_REFRESH_PREF_STRING = "checkbox_one_frame_per_refresh";
+    public static final String ONE_FRAME_PER_REFRESH_PREF_STRING = "checkbox_one_frame_per_refresh";
     // One-time flag: the option is shown to everybody now
     private static final String ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING = "one_frame_per_refresh_shown_v1";
     public static final String VSYNC_PRESENT_AUTO = "auto";
@@ -771,6 +771,31 @@ public class PreferenceConfiguration {
                 com.limelight.binding.video.MediaCodecHelper.ultraLowLatencyHasEffect();
     }
 
+    /**
+     * "One frame per refresh" is part of the recommended settings where it can act and resembles
+     * what was measured: Dimensity phones on Android 13+, "Prefer lowest latency" and 90 or 120 fps
+     * on a screen with at least as many Hz (pickDeviceVideoDefaults never goes above them).
+     * Measured only on a Poco X6 Pro at 120 fps: frames dropped by Android 7-8% -> 0.02-0.13%, for
+     * about 3 ms more delay, which its owner could not tell in a short blind test.
+     */
+    public static boolean recommendOneFramePerRefresh(Context context) {
+        String[] d = pickDeviceVideoDefaults(context);
+        return d != null && recommendOneFramePerRefresh(Build.VERSION.SDK_INT,
+                com.limelight.lunimbo.setup.DeviceClass.isTv(context),
+                com.limelight.lunimbo.setup.DeviceClass.isDimensity(context),
+                recommendedFramePacing(context), Integer.parseInt(d[1]));
+    }
+
+    static boolean recommendOneFramePerRefresh(int sdk, boolean tv, boolean dimensity, String pacing, int fps) {
+        return sdk >= 33 && !tv && dimensity && "latency".equals(pacing) && fps >= 90;
+    }
+
+    /** Stores the choice so forgetHiddenOneFramePerRefresh() doesn't take it for an old hidden one. */
+    public static void putOneFramePerRefresh(SharedPreferences.Editor ed, boolean on) {
+        ed.putBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, on)
+                .putBoolean(ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING, true);
+    }
+
     public static void applyDeviceSpecificDefaults(Context context) {
         try {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -811,6 +836,11 @@ public class PreferenceConfiguration {
                         if (d[2] != null) {
                             ed.putString(VIDEO_FORMAT_PREF_STRING, d[2]);
                         }
+                        // Only here, with the rest of the first settings: updating never turns it on
+                        if (!prefs.contains(ONE_FRAME_PER_REFRESH_PREF_STRING) && !prefs.contains(FRAME_PACING_PREF_STRING) &&
+                                recommendOneFramePerRefresh(context)) {
+                            putOneFramePerRefresh(ed, true);
+                        }
                         com.limelight.LimeLog.info("DeviceClass: default video " + d[0] + "@" + d[1] +
                                 " codec=" + (d[2] != null ? d[2] : DEFAULT_VIDEO_FORMAT) +
                                 " bitrate=" + capDefaultBitrateForDevice(context, getDefaultBitrate(d[0], d[1])) + " kbps");
@@ -832,6 +862,9 @@ public class PreferenceConfiguration {
         values.put(FRAME_PACING_PREF_STRING, recommendedFramePacing(context));
         if (recommendUltraLowLatency(context)) {
             values.put(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, "true");
+        }
+        if (recommendOneFramePerRefresh(context)) {
+            values.put(ONE_FRAME_PER_REFRESH_PREF_STRING, "true");
         }
         String[] d = pickDeviceVideoDefaults(context);
         if (d != null) {
