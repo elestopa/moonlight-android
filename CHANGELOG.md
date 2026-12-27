@@ -43,6 +43,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Checked** only with automatic tests. Not seen on any device.
 - **Whose work it is:** made for Lunimbo, from what elestopa noticed.
 
+### Shorter new version notice
+- **The buttons are no longer cut at the bottom.** When the text is long and the three buttons don't fit in one row, Android stacks them and cuts the last ones. Now the text, which scrolls, gives way and the buttons are whole. This covers every similar message. elestopa saw it on a Poco X6 Pro.
+- **What's new in the notice is a summary,** with the main points of each topic and what has not been tested. On phones and tablets, *See everything that's new* opens the full list.
+- **You will see it from the update after this one:** the notice is drawn by the version you already have installed.
+- **Not tested on any device.** Checked with automatic tests that simulate a phone, also with large text and on its side, and a TV.
+
 ### Tidier code inside
 - **The video measurements, the on-screen stats texts and the settings for each chip move out of the decoder** into Lunimbo's own classes. You should not notice anything: it makes fixes less risky and makes it easier to bring in what's new from Moonlight and Artemis.
 - **Measured on a TCL (Realtek)** against 475, in 8 alternating runs with an animation: 0 dropped frames in both and the same delay (48-54 ms). Not tested yet with a game or on other devices.

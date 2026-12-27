@@ -44,6 +44,7 @@ public final class TvFocus {
             Window window = dialog.getWindow();
             if (window != null) {
                 styleTree(window.getDecorView());
+                DialogButtons.keepWhole(dialog);
             }
         } catch (Throwable ignored) {
             // A look-and-feel helper must never break a dialog.
