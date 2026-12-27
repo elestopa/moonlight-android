@@ -6,6 +6,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### *Equilibrado* ya no pierde fotogramas en pantallas de 90, 120, 144 o 165 Hz
+- **Si los Hz de la pantalla no son múltiplo de los fps, *Equilibrado* enseñaba bastantes menos.** Con 60 fps en una pantalla a 90 Hz salían 45; con 90 fps a 120 Hz, 60. Los demás se tiraban. La regla venía de Moonlight, y ahí redondeaba la espera entre fotogramas a demasiados refrescos.
+- **Ahora caben todos.** Se reparten entre uno y dos refrescos, así que el paso no es tan parejo como con 60 fps a 120 Hz, pero no se pierde ninguno. También baja la espera en la cola: de unos 40 ms a unos 16 con 60 fps a 90 Hz.
+- **A quién no le cambia nada:** 60 o 120 fps a 120 Hz, 90 a 90 y 60 a 60 iban bien y siguen con la misma regla. Tampoco cambia *Menor latencia*.
+- **Calculado con pruebas automáticas, no visto en ningún aparato.** Salió de repasar el código, no de una queja.
+- **De quién es:** hecho para Lunimbo.
+
 ### Menos retardo con los altavoces de la tele
 - **Con los altavoces de la propia tele, el sonido *Automático* es ahora estéreo.** Algunas teles dicen que admiten muchos canales aunque suenen por sus altavoces, y Lunimbo les mandaba 5.1. Era un fallo nuestro.
 - **Por qué importa:** en la TCL de elestopa (Realtek), Android no dejaba pasar el 5.1 por su salida de sonido rápida. Había unos 99 ms de sonido en cola, frente a unos 60 en la salida estéreo.

@@ -6,6 +6,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### *Balanced* no longer loses frames on 90, 120, 144 or 165 Hz screens
+- **When the screen's Hz are not a multiple of the fps, *Balanced* showed far fewer frames.** 60 fps on a screen at 90 Hz came out as 45; 90 fps at 120 Hz, as 60. The rest were dropped. The rule came from Moonlight, and there it rounded the wait between frames up to too many refreshes.
+- **Now they all fit.** They take one or two refreshes in turns, so the pace is not as even as 60 fps at 120 Hz, but none is lost. The wait in the queue goes down too: from about 40 ms to about 16 with 60 fps at 90 Hz.
+- **Who sees no change:** 60 or 120 fps at 120 Hz, 90 at 90 and 60 at 60 were fine and keep the same rule. *Lowest latency* doesn't change either.
+- **Calculated with automatic tests, not seen on any device.** It came from reviewing the code, not from a complaint.
+- **Whose it is:** made for Lunimbo.
+
 ### Less delay with the TV's own speakers
 - **With the TV's own speakers, *Automatic* sound is now stereo.** Some TVs say they take many channels even when the sound comes out of their speakers, and Lunimbo sent them 5.1. That was our mistake.
 - **Why it matters:** on elestopa's TCL (Realtek), Android did not let 5.1 through its fast sound output. About 99 ms of sound were queued, against about 60 in the stereo output.
