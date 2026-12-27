@@ -19,6 +19,10 @@ Es una versión de [Moonlight](https://github.com/moonlight-stream/moonlight-and
 >
 > Para volver, elige *Estable* en el mismo sitio. La app no baja sola de versión: sigues con la de Pruebas hasta que salga una Estable más nueva. Si no quieres esperar, instala la Estable [a mano](#instalar) encima, sin desinstalar.
 
+<!-- Cuando exista el tema en Discussions, poner su dirección y quitar este comentario:
+**[Qué estoy preparando y qué necesito que probéis](DIRECCION)**
+-->
+
 [Instalar](#instalar) · [Si algo va mal](#si-algo-va-mal) · [120 fps](#120-fps-en-pantallas-de-60-hz) · [Fuera de casa](#jugar-fuera-de-casa) · [Lo medido](#lo-medido) · [MediaTek y TCL](#mediatek-y-teles-tcl) · [Créditos](#créditos)
 
 ## Instalar

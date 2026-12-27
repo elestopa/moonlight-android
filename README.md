@@ -19,6 +19,10 @@ It's a version of [Moonlight](https://github.com/moonlight-stream/moonlight-andr
 >
 > To go back, choose *Stable* in the same place. The app doesn't downgrade by itself: you stay on the Testing one until a newer Stable comes out. If you don't want to wait, install Stable [by hand](#install) over it, without uninstalling.
 
+<!-- When the Discussions topic exists, put its address here and remove this comment:
+**[What I'm working on and what needs testing](ADDRESS)**
+-->
+
 [Install](#install) · [If something is wrong](#if-something-is-wrong) · [120 fps](#120-fps-on-60-hz-screens) · [Away from home](#playing-away-from-home) · [Measurements](#what-has-been-measured) · [MediaTek and TCL](#mediatek-and-tcl-tvs) · [Credits](#credits)
 
 ## Install
