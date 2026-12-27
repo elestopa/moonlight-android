@@ -45,6 +45,7 @@ Coming from Diana? That's the old name. Install Lunimbo and open it: it brings o
 
 - **Odd resolution or fps:** use Apollo's virtual display. Press *Quit* before switching devices and don't change resolution with a game open.
 - **Stutter:** *Prefer lowest latency* pacing works well almost everywhere. On Realtek TVs, like the TCLs I have tested, use *Balanced*.
+- **Smoother picture (experimental):** *One frame per refresh*, under *Settings → Advanced Settings*. If two frames arrive for the same refresh, the second waits for the next one instead of being lost. It needs Android 13 or later, *Prefer lowest latency* and a screen with at least as many Hz as the fps you ask for. It's off by default; *Recommend settings* suggests it where it can work. I have only measured it on my X6 Pro: dropped frames went from 7-8% to 0.1-0.3%, with about 3-4 ms more latency.
 - **Small jumps:** cap the game on the PC at the fps you ask for in Lunimbo (usually your screen's Hz), with NVIDIA App or RTSS. On a Poco X6 Pro at 120 (with *007*, a one-minute measurement) both arrived the same on the phone. On a Honor tablet at 120 Hz, the jumps went away when capping with RTSS.
 - **Delay on the TV:** choose *Game* mode. If it won't let you, turn off motion smoothing, AI enhancements, noise reduction and dynamic contrast; how much you gain hasn't been measured. Lunimbo asks the TV for its low latency mode, but the TV decides: confirmed on a TCL G10, untested on other brands.
 - **Unexplained stutter on the TV:** turn off Miracast or "screen mirroring" if you don't use it.
@@ -103,6 +104,8 @@ My test bench is what there is at home, one unit of each:
 | Fire TV 4K Max (1080p TV) | HEVC 1080p at 120, lowest latency, 28 Mbps | ~34 ms to the screen (with 2x FG) |
 | TCL G10 TV (Realtek) | HEVC 1440p at 60, Balanced, 51 Mbps | 51-58 ms to the screen, depending on the test |
 | Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60, Balanced, 50 Mbps | 42-48 ms, without the wait for the screen |
+
+On the X6 Pro, with the same game and equivalent settings, [Artemide](https://github.com/derflacco/moonlight-android) and Lunimbo (without *One frame per refresh*) tie on latency: 30.4 and 30.6-30.7 ms from the app to the screen. It is a single device and a few runs.
 
 On the Honor, *lowest latency* goes down to ~12 ms, but with the screen at 60 Hz it skips frames in bursts.
 

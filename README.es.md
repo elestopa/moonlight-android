@@ -45,6 +45,7 @@ Se actualiza desde la propia app sin perder ajustes ni emparejamiento. Si en una
 
 - **Resolución o fps raros:** usa la pantalla virtual de Apollo. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Tirones:** el ritmo *Menor latencia* va bien en casi todo. En teles Realtek, como las TCL que he probado, usa *Equilibrado*.
+- **Más fluidez (experimental):** *Un fotograma por refresco*, en *Ajustes → Configuración avanzada*. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente en vez de perderse. Necesita Android 13 o superior, *Menor latencia* y una pantalla con al menos los Hz de los fps que pides. Viene apagada; *Recomendar ajustes* te la propone donde puede actuar. Solo la he medido en mi X6 Pro: los fotogramas tirados bajaron del 7-8 % al 0,1-0,3 %, con unos 3-4 ms más de retardo.
 - **Saltitos:** limita el juego en el PC a los fps que pides en Lunimbo (lo normal, los Hz de tu pantalla), con NVIDIA App o con RTSS. En un Poco X6 Pro a 120 (con el *007*, una medida de un minuto) en el móvil llegaron igual con los dos. En una tablet Honor a 120 Hz, los saltitos desaparecieron al limitar con RTSS.
 - **Retardo en la tele:** pon el modo *Juego*. Si no te deja, apaga el suavizado de movimiento, las mejoras por IA, la reducción de ruido y el contraste dinámico; cuánto se gana no está medido. Lunimbo pide a la tele su modo de baja latencia, pero decide ella: comprobado en una TCL G10, sin probar en otras marcas.
 - **Tirones en la tele sin motivo:** desactiva Miracast o "duplicar pantalla" si no lo usas.
@@ -103,6 +104,8 @@ Mi banco de pruebas es lo que hay en casa, una unidad de cada:
 | Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120, menor latencia, 28 Mbps | ~34 ms hasta la pantalla (con FG 2x) |
 | Tele TCL G10 (Realtek) | HEVC 1440p a 60, Equilibrado, 51 Mbps | 51-58 ms hasta la pantalla, según la prueba |
 | Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60, Equilibrado, 50 Mbps | 42-48 ms, sin la espera a la pantalla |
+
+En el X6 Pro, con el mismo juego y ajustes equivalentes, [Artemide](https://github.com/derflacco/moonlight-android) y Lunimbo (sin *Un fotograma por refresco*) empatan en retardo: 30,4 y 30,6-30,7 ms de la app a la pantalla. Es un solo aparato y pocas tandas.
 
 En la Honor, *Menor latencia* baja a ~12 ms, pero con la pantalla a 60 Hz se salta fotogramas por rachas.
 
