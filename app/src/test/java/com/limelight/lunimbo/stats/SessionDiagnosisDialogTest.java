@@ -3,15 +3,26 @@ package com.limelight.lunimbo.stats;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.MotionEvent;
+
+import androidx.preference.PreferenceManager;
+
+import com.limelight.R;
+import com.limelight.lunimbo.setup.DeviceClass;
+import com.limelight.preferences.PreferenceConfiguration;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.util.ReflectionHelpers;
+
+import java.util.Collections;
 
 import static org.junit.Assert.*;
 
@@ -49,5 +60,102 @@ public class SessionDiagnosisDialogTest {
         assertTrue(dialog.isShowing());
         dialog.onBackPressed();
         assertFalse(dialog.isShowing());
+    }
+
+    /** TCL that plays 1440p60 well and got stuck once, when a test jumped from 25 to 60 fps. */
+    private static SessionStats.Session at1440p60(long when, float latency) {
+        SessionStats.Session s = new SessionStats.Session();
+        s.when = when;
+        s.resolution = "2560x1440";
+        s.fps = 60;
+        s.codec = "HEVC";
+        s.pacing = "balanced";
+        s.latencyMs = latency;
+        s.lostPercent = latency > 100 ? 8 : 0; // What piles up is dropped in the end
+        s.rttVarMs = 0;
+        s.displayHz = 60;
+        s.durationSec = s.flow.totalSec = s.flow.movingSec = 200;
+        s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 60;
+        return s;
+    }
+
+    private static String titleOf(Activity activity, SessionStats.Session s) {
+        SessionDiagnosisDialog.showFirstTry(activity, s, SessionDiagnosis.of(s), null);
+        // Not Shadows.shadowOf(): its overloads need classes that the current SDK no longer has
+        ShadowAlertDialog shadow = Shadow.extract(ShadowAlertDialog.getLatestAlertDialog());
+        return shadow.getTitle().toString();
+    }
+
+    @Test
+    public void doesNotSayThatItCannotIfItWentWellBefore() throws Exception {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session stuck = at1440p60(2, 284);
+        String cannot = titleOf(activity, stuck);
+        SessionStats.save(PreferenceManager.getDefaultSharedPreferences(activity),
+                Collections.singletonList(at1440p60(1, 67)));
+        String fellBehind = titleOf(activity, stuck);
+        String size = com.limelight.lunimbo.setup.DeviceSetup.resolutionLabel(stuck.resolution);
+        assertEquals(activity.getString(R.string.diagnosis_overloaded_title, size, 60), cannot);
+        assertEquals(activity.getString(R.string.diagnosis_fell_behind_title, size, 60), fellBehind);
+    }
+
+    private static String messageOfAGoodStream(Activity activity, int shownFps) {
+        SessionStats.Session s = new SessionStats.Session();
+        s.when = System.currentTimeMillis();
+        s.resolution = "2560x1440";
+        s.fps = 60;
+        s.pacing = "balanced";
+        s.latencyMs = 48;
+        s.toScreen = 1;
+        s.durationSec = s.flow.totalSec = s.flow.movingSec = 200;
+        s.flow.sentFps = s.flow.sentHighFps = s.flow.receivedFps = s.flow.receivedLowFps = 60;
+        s.flow.shownFps = shownFps;
+        s.flow.pauses = 0;
+        assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(s));
+        SessionDiagnosisDialog.showFirstTry(activity, s, SessionDiagnosis.Cause.GOOD, null);
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        return Shadow.<ShadowAlertDialog>extract(dialog).getMessage().toString();
+    }
+
+    @Test
+    public void doesNotSayWhatWasShownWhenAndroidDidNotTell() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        assertEquals(activity.getString(R.string.diagnosis_good, 60, 60, 48), messageOfAGoodStream(activity, 60));
+        assertEquals(activity.getString(R.string.diagnosis_good_untold, 60, 60), messageOfAGoodStream(activity, 0));
+    }
+
+    @Test
+    public void offersBalancedOnlyWhereItIsTheRecommendedOne() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        PreferenceManager.getDefaultSharedPreferences(activity).edit()
+                .putString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, "latency").apply();
+        SessionStats.Session s = at1440p60(1, 39);
+        s.pacing = "latency";
+        s.toScreen = 1;
+        s.flow.sentHighFps = s.flow.receivedLowFps = 60;
+        s.flow.shownFps = 56;
+        s.flow.pauses = 0;
+        assertEquals(activity.getString(R.string.diagnosis_good_title), titleOf(activity, s));
+
+        String hardware = Build.HARDWARE;
+        Object tv = ReflectionHelpers.getStaticField(DeviceClass.class, "cachedIsTv");
+        try {
+            ReflectionHelpers.setStaticField(Build.class, "HARDWARE", "rtd2875p");
+            ReflectionHelpers.setStaticField(DeviceClass.class, "cachedIsTv", true);
+            assertEquals(activity.getString(R.string.session_missed_title), titleOf(activity, s));
+            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals(activity.getString(R.string.session_advice_switch),
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+            // Nothing changes until it is pressed
+            assertEquals("latency", PreferenceConfiguration.getSelectedFramePacingName(activity));
+
+            // The setting was already changed
+            PreferenceManager.getDefaultSharedPreferences(activity).edit()
+                    .putString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, "balanced").apply();
+            assertEquals(activity.getString(R.string.diagnosis_good_title), titleOf(activity, s));
+        } finally {
+            ReflectionHelpers.setStaticField(Build.class, "HARDWARE", hardware);
+            ReflectionHelpers.setStaticField(DeviceClass.class, "cachedIsTv", tv);
+        }
     }
 }

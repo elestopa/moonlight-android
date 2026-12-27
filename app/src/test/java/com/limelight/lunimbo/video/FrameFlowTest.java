@@ -1,6 +1,7 @@
 package com.limelight.lunimbo.video;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -187,6 +188,24 @@ public class FrameFlowTest {
             silent.onWindow(1f, 0);
         }
         assertEquals(0, silent.summary().shownFps);
+    }
+
+    @Test
+    public void aSystemThatOnlyTellsAtTimesIsNotADeviceThatDropsFrames() {
+        // TCL without the stats on screen: it tells while a menu is drawn over the video, and then nothing
+        for (int i = 0; i < 30; i++) second(118, 30000, 0);
+        for (int i = 0; i < 80; i++) second(118, 30000, 0, 0);
+        assertTrue(flow.shownUnknown());
+        assertEquals(0, flow.summary().shownFps);
+        assertEquals(0, flow.summary().shownLowFps);
+        assertEquals(118, flow.summary().receivedFps);
+    }
+
+    @Test
+    public void aSilentSecondNowAndThenDoesNotHideTheRest() {
+        for (int i = 0; i < 60; i++) second(100, 30000, 0, i % 3 == 0 ? 0 : 150);
+        assertFalse(flow.shownUnknown());
+        assertEquals(100, flow.summary().shownFps);
     }
 
     @Test

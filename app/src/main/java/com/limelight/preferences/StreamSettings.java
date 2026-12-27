@@ -373,7 +373,7 @@ public class StreamSettings extends AppCompatActivity {
             return PreferenceConfiguration.getMaxDisplayRefreshRate(requireContext()) > 62;
         }
 
-        /** Two options only act with Balanced frame pacing: they come and go with it. */
+        /** Three options only act with one frame pacing: they come and go with it. */
         private void showOptionsOfFramePacing(String framePacing) {
             boolean balanced = "balanced".equals(framePacing);
             Preference pref = findPreference("vsync_present");
@@ -383,6 +383,10 @@ public class StreamSettings extends AppCompatActivity {
             pref = findPreference("checkbox_reduce_refresh_rate");
             if (pref != null) {
                 pref.setVisible(balanced && screenGoesAbove60Hz());
+            }
+            pref = findPreference("checkbox_one_frame_per_refresh");
+            if (pref != null) {
+                pref.setVisible("latency".equals(framePacing) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU);
             }
         }
 
@@ -862,11 +866,6 @@ public class StreamSettings extends AppCompatActivity {
             // Only does something at 120 fps on a 60 Hz screen. Still shown if it was already turned on
             if (screenGoesAbove60Hz() && !getPrefs().getBoolean("checkbox_even_motion", false)) {
                 hidePreference("checkbox_even_motion");
-            }
-
-            // Stuttered on a real phone and its fix is not tested yet: PreferenceConfiguration ignores it too
-            if (!AnonymousStats.isTesterOptionVisible(requireContext())) {
-                hidePreference("checkbox_one_frame_per_refresh");
             }
 
             ListPreference framePacing = findPreference(PreferenceConfiguration.FRAME_PACING_PREF_STRING);

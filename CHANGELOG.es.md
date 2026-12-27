@@ -4,6 +4,74 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
+## Próxima versión
+
+### Menos retardo en teles Realtek con *Equilibrado*
+- **En esas teles, *Automático* pasa a parecerse a *Intermedio*:** suelta enseguida la espera, pero procura hacerlo cuando casi nada se mueve, para que el saltito no se vea. Antes hacía lo mismo que *Siempre*: cuando un fotograma llegaba tarde, los siguientes esperaban un refresco más (unos 17 ms a 60 Hz), y esa espera se quedaba casi toda la partida.
+- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. En la prueba, *Automático* se vio más fluido que *Intermedio*, e *Intermedio* respondió algo mejor. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
+- **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
+- **De dónde sale:** elestopa lo notó en su TCL, con dos juegos. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
+- **Probado solo en su TCL G10,** unos 2 minutos con cada opción en un juego, a 1440p60 y por cable. La regla antigua, la nueva e *Intermedio* se compararon después con los tiempos de esa partida, en una simulación: 57, 49 y 44 ms desde que llega el fotograma hasta la pantalla, y 8, 32 y 114 saltitos por minuto.
+- **Lo que no arregla:** los saltitos que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo.
+- **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en móviles y Fire TV. Si notas retardo o saltitos, envía un informe.
+- **De quién es:** hecho para Lunimbo; no trae código de otro proyecto.
+
+### Más fluidez en *Menor latencia* (experimental)
+- **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.
+- **Qué ganas y qué pierdes:** más fluidez, a cambio de unos 3-4 ms más de retardo. Si lo que buscas es el mínimo retardo, déjala apagada.
+- **También se propone en *Recomendar ajustes*,** en los aparatos donde puede actuar. No se enciende sola: decides tú.
+- **Lunimbo cuenta si te haría falta.** Con la opción apagada, mira a ratos cuántos fotogramas de tu partida coinciden en el mismo refresco; el dato sale en el informe y no se envía con las estadísticas anónimas. Si pasan del 3 %, te propone encenderla al salir y en el resumen de la última partida. Es un cálculo de Lunimbo: no se ha comparado en una misma partida con los que Android tira de verdad.
+- **Las propuestas que salen al terminar una partida ya no se cierran con un toque fuera del mensaje.** A elestopa se le cerró una a los 2 segundos, sin tiempo de leerla.
+- **Medido solo en un Poco X6 Pro,** por Wi‑Fi y a 120 fps en su pantalla de 120 Hz. En el escritorio, los fotogramas que tira Android bajaron de un 7 % a un 0,1-0,2 % (partidas de 44 segundos), y en un juego, del 7,7 % al 0,3 % (una partida de 40 segundos con la opción y otra sin ella). El retardo subió de unos 30,5 ms a 33,6-35,4 ms, sin contar la red ni la decodificación.
+- **Sin probar:** partidas largas, cualquier otro aparato y encenderla desde *Recomendar ajustes* (vista en la lista de un Poco X6 Pro, sin pulsarla). Si te da tirones o retardo, apágala y envía un informe.
+- **Cuándo no hace nada:** con otros ritmos, o si juegas a más fps que Hz tiene la pantalla, como 120 fps en una tele de 60 Hz.
+- **Si la encendiste en una versión de Pruebas antigua,** la verás apagada: no vuelve sola al actualizar.
+- **Las partidas con esta opción no entran en las estadísticas anónimas,** para no mezclar sus cifras con las de *Menor latencia* normal.
+- **De quién es:** está hecha para Lunimbo; no trae código de otro proyecto. elestopa la probó y decidió ofrecerla a todos.
+
+### Aviso falso en algunas teles
+- **Lunimbo ya no dice «Este aparato no lo mostró todo» sin saberlo.** En la TCL de elestopa (Realtek), Android solo cuenta qué fotogramas mostró mientras hay algo dibujado encima del vídeo. Sin las estadísticas en pantalla dejaba de contar, y el aviso culpaba a la tele: decía 41 de 54 fps sin que se supiera.
+- **Ahora, si Android calla durante más del 10 % de la partida,** los fps mostrados quedan como desconocidos, también en el informe y en las estadísticas anónimas. Si Android los cuenta bien, el aviso sigue saliendo cuando toca.
+- **El resumen de la partida tampoco dice ya «Se vieron unos 58 fps» cuando no se sabe:** cuenta los que llegaron y dice que el aparato no informa de los que enseñó.
+- **Ese retardo medido a ratos tampoco cuenta ya para juzgar el aparato.** En esas teles, sin las estadísticas en pantalla, salía de unos pocos fotogramas, casi siempre de menús. Ahora Lunimbo usa ahí el tiempo de decodificación, que se mide en todos, y no compara ritmos con ese dato.
+- **Lo que no arregla:** en el informe y en las estadísticas anónimas, el retardo hasta la pantalla de esas teles sigue saliendo solo de los ratos en los que Android informa.
+- **Comprobado** con pruebas automáticas que repiten lo visto en esa TCL. Sin probar todavía en ningún aparato.
+- **De quién es:** hecho para Lunimbo, a partir de las partidas de prueba en la TCL de elestopa.
+
+### «No puede con…» cuando sí puede
+- **Si una partida acumula retardo pero otras fueron bien con los mismos ajustes, Lunimbo ya no dice que tu aparato no puede con ellos.** Dice que esa vez se quedó atrás y que puede ser algo puntual. Si le pasa más veces de las que va bien, el aviso sigue como antes.
+- **De dónde sale:** en la TCL de elestopa, que va bien a 1440p60, la imagen se atascó a unos 420 ms al pasar de 25 a 60 fps en una prueba, y el aviso decía que no podía con 1440p a 60.
+- **El atasco en sí** se trata en el apartado siguiente.
+- **Comprobado** solo con pruebas automáticas. Sin probar en ningún aparato.
+- **De quién es:** hecho para Lunimbo.
+
+### Atasco al subir de fps en teles Realtek
+- **En teles con decodificador Realtek, la imagen ya no debería quedarse con unos 440 ms de retardo al pasar de pocos fps a 60,** por ejemplo al salir de un vídeo o una carga.
+- **Qué pasaba:** por lo medido, la tele ajusta el ritmo al que saca la imagen con la marca de tiempo de cada fotograma. Esa marca era la hora de llegada, irregular, y a veces la tele se quedaba en 25, 48 o 50 fps. Ahora las marcas van a un ritmo fijo, el de los fps que pides.
+- **Medido en la TCL de elestopa** (HEVC, 1440p60, con una animación): 0 atascos en 10 saltos de 25 a 60 fps, frente a 8 de 10 con la versión de pruebas 499. A 60 fps fijos el retardo es el mismo (63 y 62 ms); a 25, 43 frente a 40 ms, en una sola partida por versión.
+- **En un juego** solo se ha usado a ratos, en esa misma tele y sin repetir la prueba de los saltos de fps.
+- **Sin probar:** HDR, partidas largas, otros fps y otras teles Realtek. Si notas retardo o tirones, envía un informe.
+- **No cambia nada** en otros aparatos, ni con los ritmos *Mayor fluidez* y *Equilibrado con límite de fps*.
+- **De quién es:** hecho para Lunimbo; no trae código de otro proyecto. Las medidas son de la TCL de elestopa.
+
+### *Equilibrado* cuando a la tele se le escapan fotogramas
+- **Con *Menor latencia*, Lunimbo ya no dice «fue bien» si la tele se salta algunos fotogramas por segundo.** Lo cuenta y propone pasar a *Equilibrado*. No cambia nada solo: decides tú.
+- **Solo en teles con chip Realtek,** donde *Equilibrado* es el ritmo recomendado. En un Fire TV, por ejemplo, añadía demasiado retardo.
+- **De dónde sale:** en la TCL de elestopa, a 1440p60 y sin perder nada por la red, *Menor latencia* enseñaba 56 de 60 fps y se veía arrastrada. Con *Equilibrado* el retardo pasa de 39 a 58 ms.
+- **Lo que no puede hacer:** esa TCL solo cuenta los fotogramas mostrados con las estadísticas en pantalla. Sin ellas no se sabe y no propone nada.
+- **Comprobado** solo con pruebas automáticas. Sin ver en ningún aparato.
+- **De quién es:** hecho para Lunimbo, a partir de lo que notó elestopa.
+
+### Aviso de nueva versión más corto
+- **Los botones ya no se cortan por debajo.** Cuando el texto es largo y los tres botones no caben en una fila, Android los apila y recorta los últimos. Ahora cede el texto, que se puede desplazar, y los botones salen enteros. Vale para todos los mensajes parecidos. Lo vio elestopa en su Poco X6 Pro.
+- **Las novedades del aviso son un resumen,** con lo principal de cada tema y lo que no se ha probado. En móviles y tablets, *Ver todas las novedades* abre la lista completa.
+- **Lo verás a partir de la actualización siguiente a esta:** el aviso lo dibuja la versión que ya tienes instalada.
+- **Sin probar en ningún aparato.** Comprobado con pruebas automáticas que simulan un móvil, también con letra grande y tumbado, y una tele.
+
+### Código ordenado por dentro
+- **Las medidas del vídeo, los textos de las estadísticas en pantalla y las claves de cada chip salen del decodificador** a clases propias de Lunimbo. No debería notarse nada: sirve para arreglar fallos con menos riesgo y traer mejor las novedades de Moonlight y Artemis.
+- **Medido en una TCL (Realtek)** contra la 475, en 8 tandas alternas con una animación: 0 fotogramas descartados en las dos y el mismo retardo (48-54 ms). Sin probar todavía con un juego ni en otros aparatos.
+
 ## Lunimbo 475 (26 de diciembre de 2026)
 
 ### Avisos de actualización en la tele

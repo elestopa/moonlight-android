@@ -7,9 +7,13 @@ package com.limelight.lunimbo.video;
  *
  * Two ways of working:
  *
- * - Smooth ("Always", automatic on Realtek): one frame per refresh. When a frame comes late, every frame after it waits
+ * - Smooth ("Always"): one frame per refresh. When a frame comes late, every frame after it waits
  *   one refresh more, so the next late one is not seen. That wait is delay, so it is given up (one
  *   skipped frame) as soon as the last 20 s say that it would have hidden one late frame at most.
+ *
+ * - Patient (automatic on Realtek): like intermediate, but the frame that takes the extra wait away
+ *   is skipped when little moves, so it is not seen. If nothing stays still for about 1 s, it is
+ *   skipped anyway.
  *
  * - Intermediate: the same, with one frame waiting at most,
  *   and two things that take the extra wait away sooner:
@@ -33,6 +37,8 @@ public final class VsyncPresentPolicy {
     private static final int SMOOTH_MAX_WAIT = 2;
 
     private static final int FAST_CATCHUP_FRAMES = 3;
+    /** Patient: waiting frames before skipping one with the picture moving. 1 s at 60 fps. */
+    private static final int PATIENT_FRAMES = 60;
     /** Every waiting frame must have had this much time to spare, on top of the margin. */
     private static final long FAST_GUARD_NS = 1_000_000L;
     /** Each catch-up skips one frame, so never more than four per second. */
@@ -47,7 +53,10 @@ public final class VsyncPresentPolicy {
     private static final long REFERENCE_SLACK_NS = 6_000_000L;
     private static final int REFERENCE_MIN_FRAMES = 30;
 
-    private final boolean fast;
+    private final boolean fast, patient;
+    /** Time to spare of the last waiting frames, for the patient one. */
+    private final long[] lastSpares = new long[FAST_CATCHUP_FRAMES + 1];
+    private boolean still;
     private long marginNs = SMOOTH_MARGIN_NS;
     private long lastTargetNs;
     private int behindStreak;
@@ -68,7 +77,21 @@ public final class VsyncPresentPolicy {
     private int offsetFrames;
 
     public VsyncPresentPolicy(boolean fast) {
+        this(fast, false);
+    }
+
+    private VsyncPresentPolicy(boolean fast, boolean patient) {
         this.fast = fast;
+        this.patient = patient;
+    }
+
+    /** Intermediate that skips frames when little moves. */
+    public static VsyncPresentPolicy patient() {
+        return new VsyncPresentPolicy(true, true);
+    }
+
+    public boolean isPatient() {
+        return patient;
     }
 
     /** The decoder was flushed: nothing is queued any more. What was learned about the screen stays. */
@@ -82,6 +105,12 @@ public final class VsyncPresentPolicy {
 
     public boolean isFast() {
         return fast;
+    }
+
+    /** The same, knowing whether little moves in this frame. Only the patient one looks at it. */
+    public synchronized long pick(long ptsUs, long nowNs, long presentNs, long deadlineNs, long periodNs, boolean still) {
+        this.still = still;
+        return pick(ptsUs, nowNs, presentNs, deadlineNs, periodNs);
     }
 
     /** Time the frame should be on screen. */
@@ -103,6 +132,7 @@ public final class VsyncPresentPolicy {
         if (taken) {
             // That refresh already has a frame queued for it
             minSpareNs = Math.min(minSpareNs, spareNs);
+            lastSpares[behindStreak % lastSpares.length] = spareNs;
             if (shouldCatchUp(nowNs)) {
                 // Let this frame replace the previous one to get back to the earliest refresh
                 behindStreak = 0;
@@ -191,6 +221,18 @@ public final class VsyncPresentPolicy {
     }
 
     private boolean shouldCatchUp(long nowNs) {
+        if (patient) {
+            if (behindStreak < FAST_CATCHUP_FRAMES || (!still && behindStreak < PATIENT_FRAMES)) {
+                return false;
+            }
+            // A streak this long would always have some frame without time to spare: only the last ones count
+            for (long spareNs : lastSpares) {
+                if (spareNs < FAST_GUARD_NS) {
+                    return false;
+                }
+            }
+            return true;
+        }
         return behindStreak >= FAST_CATCHUP_FRAMES && minSpareNs >= FAST_GUARD_NS
                 && (lastCatchupNs == 0 || nowNs - lastCatchupNs >= FAST_CATCHUP_GAP_NS);
     }

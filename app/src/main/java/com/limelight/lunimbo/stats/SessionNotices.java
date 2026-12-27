@@ -74,6 +74,23 @@ final class SessionNotices {
                             DeviceSetup.resolutionLabel(smaller), ended.panelLines),
                     PreferenceConfiguration.RESOLUTION_PREF_STRING, smaller);
         }
+        // Before the next one: this was measured on the TVs it is offered on
+        if (offersBalanced(activity, ended) &&
+                ask(activity, prefs, history, MISSED_TOPIC, ended.when,
+                        activity.getString(R.string.session_missed_title),
+                        missedFrames(activity, ended),
+                        PreferenceConfiguration.FRAME_PACING_PREF_STRING, "balanced")) {
+            return true;
+        }
+        if (SessionVerdict.oneFramePerRefreshWouldHelp(ended) &&
+                PreferenceConfiguration.isOneFramePerRefreshOff(activity) &&
+                ended.pacing.equals(PreferenceConfiguration.getSelectedFramePacingName(activity)) &&
+                ask(activity, prefs, history, "onerefresh", ended.when,
+                        activity.getString(R.string.session_one_per_refresh_title),
+                        activity.getString(R.string.session_one_per_refresh, Math.round(ended.sharedRefreshPercent)),
+                        PreferenceConfiguration.oneFramePerRefreshOn())) {
+            return true;
+        }
         if (TvPictureNotice.maybeShow(activity)) {
             return true;
         }
@@ -105,6 +122,20 @@ final class SessionNotices {
             }
         }
         return values;
+    }
+
+    static final String MISSED_TOPIC = "missed";
+
+    /** Balanced, for the few frames that "lowest latency" didn't show, where Balanced is what suits the device. */
+    static boolean offersBalanced(Context context, SessionStats.Session s) {
+        return SessionVerdict.balancedWouldShowMore(s) &&
+                "balanced".equals(PreferenceConfiguration.recommendedFramePacing(context)) &&
+                s.pacing.equals(PreferenceConfiguration.getSelectedFramePacingName(context));
+    }
+
+    static String missedFrames(Context context, SessionStats.Session s) {
+        return context.getString(R.string.session_missed, s.flow.receivedFps, s.flow.shownFps,
+                SessionStats.pacingName(context, "latency"), SessionStats.pacingName(context, "balanced"));
     }
 
     /** The settings may have changed since that stream. */
@@ -139,6 +170,10 @@ final class SessionNotices {
 
     private static void show(AlertDialog.Builder builder) {
         AlertDialog dialog = builder.create();
+        // On a Poco X6 Pro one closed 2 seconds after leaving a game, with a touch or a key still being handled:
+        // a stray touch around it is the likely reason, as in SessionDiagnosisDialog
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.setOnCancelListener(d -> LimeLog.warning("SessionNotices: closed with Back"));
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
         TvFocus.style(dialog);

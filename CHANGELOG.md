@@ -4,6 +4,74 @@
 
 Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
+## Next version
+
+### Less delay on Realtek TVs with *Balanced*
+- **On those TVs, *Automatic* is now close to *Intermediate*:** it gives up the wait soon, but tries to do it when hardly anything moves, so that the small jump is not seen. It used to do the same as *Always*: when a frame came late, the ones after it waited one refresh more (about 17 ms at 60 Hz), and that wait stayed for most of the session.
+- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. In the test, *Automatic* looked smoother than *Intermediate*, and *Intermediate* responded a little better. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
+- **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
+- **Where it comes from:** elestopa noticed it on a TCL, with two games. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
+- **Only tried on that TCL G10,** about 2 minutes with each option in one game, at 1440p60 over cable. The old rule, the new one and *Intermediate* were then compared with the timings of that session, in a simulation: 57, 49 and 44 ms from the frame's arrival to the screen, and 8, 32 and 114 small jumps per minute.
+- **What it does not fix:** the small jumps that remain come from frames the TV takes longer to decode. Removing them altogether takes more delay.
+- **Not tested:** long sessions, HDR, other Realtek TVs, and this version on phones and Fire TV. If you notice delay or small jumps, send a report.
+- **Whose work it is:** made for Lunimbo; it brings no code from other projects.
+
+### Smoother *Prefer lowest latency* (experimental)
+- **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
+- **What you gain and what you lose:** a smoother picture, for about 3-4 ms more delay. If you want the lowest delay, leave it off.
+- **It is also offered in *Recommend settings*,** on devices where it can act. It never turns itself on: it's up to you.
+- **Lunimbo counts whether you would need it.** With the option off, it looks now and then at how many frames of your session land on the same refresh; the figure is in the report and is not sent with the anonymous stats. Above 3%, it offers the option when you leave and in the summary of your last session. It is worked out by Lunimbo: it has not been compared, in the same session, with the frames Android really throws away.
+- **The suggestions shown after a session no longer close with a tap outside the message.** One closed after 2 seconds, before elestopa could read it.
+- **Only measured on a Poco X6 Pro,** over Wi‑Fi, at 120 fps on its 120 Hz screen. On the desktop, the frames Android throws away went from 7% to 0.1-0.2% (44-second sessions), and in a game, from 7.7% to 0.3% (one 40-second session with the option and one without). The delay went from about 30.5 ms to 33.6-35.4 ms, not counting the network or decoding.
+- **Not tested:** long sessions, any other device and switching it on from *Recommend settings* (seen in the list on a Poco X6 Pro, not pressed). If it gives you stutter or delay, turn it off and send a report.
+- **When it does nothing:** with any other frame pacing, or if you play at more fps than your screen has Hz, like 120 fps on a 60 Hz TV.
+- **If you turned it on in an old test build,** you will find it off: it does not come back by itself with the update.
+- **Sessions with this option are left out of the anonymous stats,** so their figures don't mix with those of the normal *Prefer lowest latency*.
+- **Whose work it is:** it was made for Lunimbo; it brings no code from other projects. elestopa tried it and decided to offer it to everybody.
+
+### False message on some TVs
+- **Lunimbo no longer says "This device didn't show everything" without knowing it.** On elestopa's TCL (Realtek), Android only tells which frames it showed while something is drawn over the video. Without the on-screen stats it stopped telling, and the message blamed the TV: it said 41 of 54 fps when nobody knew.
+- **Now, if Android stays silent for more than 10% of the session,** the shown fps are left as unknown, also in the report and in the anonymous stats. If Android does tell, the message still appears when it should.
+- **The session summary no longer says "About 58 fps were shown" when nobody knows either:** it gives the ones that arrived and says the device does not tell how many it showed.
+- **That delay measured now and then no longer counts to judge the device either.** On those TVs, without the on-screen stats, it came from a few frames, nearly always from menus. Lunimbo now uses the decoding time there, which is measured on all of them, and doesn't compare frame pacing options with that figure.
+- **What it does not fix:** in the report and in the anonymous stats, the delay to the screen of those TVs still comes only from the moments when Android tells.
+- **Checked** with automatic tests that repeat what was seen on that TCL. Not tested on any device yet.
+- **Whose work it is:** made for Lunimbo, from the test sessions on elestopa's TCL.
+
+### "Can't keep up" when it can
+- **If one session piles up delay but others went well with the same settings, Lunimbo no longer says that your device can't keep up with them.** It says that it fell behind that time and that it may be a one-off. If that happens more often than it goes well, the message stays as before.
+- **Where it comes from:** on elestopa's TCL, which plays 1440p60 well, the picture got stuck at about 420 ms when a test went from 25 to 60 fps, and the message said that it couldn't keep up with 1440p at 60.
+- **The delay itself** is covered in the next section.
+- **Checked** only with automatic tests. Not tested on any device.
+- **Whose work it is:** made for Lunimbo.
+
+### Delay after the fps go up on Realtek TVs
+- **On TVs with a Realtek decoder, the picture should no longer get stuck with about 440 ms of delay when it goes from a few fps to 60,** for example after a video or a loading screen.
+- **What happened:** from what was measured, the TV sets how fast it takes the picture out by the time stamp of each frame. That was the moment it arrived, which is uneven, and at times the TV stayed at 25, 48 or 50 fps. The time stamps now go at a fixed pace, the fps you ask for.
+- **Measured on elestopa's TCL** (HEVC, 1440p60, with an animation): stuck in 0 of 10 jumps from 25 to 60 fps, against 8 of 10 with test build 499. At a steady 60 fps the delay is the same (63 and 62 ms); at 25, 43 against 40 ms, in a single session per version.
+- **In a game** it has only been used for short whiles, on that same TV and without repeating the test of the fps jumps.
+- **Not tested:** HDR, long sessions, other fps and other Realtek TVs. If you notice delay or stutter, send a report.
+- **Nothing changes** on other devices, or with the smoothest frame pacing and *Balanced with fps limit*.
+- **Whose work it is:** made for Lunimbo; it brings no code from other projects. The measurements are from elestopa's TCL.
+
+### *Balanced* when the TV misses frames
+- **With *Prefer lowest latency*, Lunimbo no longer says that it went well if the TV skips a few frames per second.** It tells you and offers *Balanced*. Nothing changes by itself: it's up to you.
+- **Only on TVs with a Realtek chip,** where *Balanced* is the recommended frame pacing. On a Fire TV, for example, it added too much delay.
+- **Where it comes from:** on elestopa's TCL, at 1440p60 and with nothing lost on the network, *Prefer lowest latency* showed 56 of 60 fps and looked sluggish. With *Balanced* the delay goes from 39 to 58 ms.
+- **What it can't do:** that TCL only tells the frames it showed while the on-screen stats are on. Without them nobody knows, and it offers nothing.
+- **Checked** only with automatic tests. Not seen on any device.
+- **Whose work it is:** made for Lunimbo, from what elestopa noticed.
+
+### Shorter new version notice
+- **The buttons are no longer cut at the bottom.** When the text is long and the three buttons don't fit in one row, Android stacks them and cuts the last ones. Now the text, which scrolls, gives way and the buttons are whole. This covers every similar message. elestopa saw it on a Poco X6 Pro.
+- **What's new in the notice is a summary,** with the main points of each topic and what has not been tested. On phones and tablets, *See everything that's new* opens the full list.
+- **You will see it from the update after this one:** the notice is drawn by the version you already have installed.
+- **Not tested on any device.** Checked with automatic tests that simulate a phone, also with large text and on its side, and a TV.
+
+### Tidier code inside
+- **The video measurements, the on-screen stats texts and the settings for each chip move out of the decoder** into Lunimbo's own classes. You should not notice anything: it makes fixes less risky and makes it easier to bring in what's new from Moonlight and Artemis.
+- **Measured on a TCL (Realtek)** against 475, in 8 alternating runs with an animation: 0 dropped frames in both and the same delay (48-54 ms). Not tested yet with a game or on other devices.
+
 ## Lunimbo 475 (December 26, 2026)
 
 ### Update notices on TVs

@@ -552,14 +552,17 @@ public final class DeviceReport {
             return false;
         }
         prefs.edit().putLong(ASK_LAST_KEY, now).apply();
-        TvFocus.style(new AlertDialog.Builder(activity)
+        AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.report_ask_title)
                 .setMessage(R.string.report_ask_message)
                 .setPositiveButton(R.string.report_ask_yes, (d, w) -> show(activity))
                 .setNegativeButton(R.string.session_advice_later, null)
                 .setNeutralButton(R.string.session_advice_never, (d, w) ->
                         prefs.edit().putBoolean(ASK_NEVER_KEY, true).apply())
-                .show());
+                .show();
+        // A stray touch when leaving the stream must not close it unread
+        dialog.setCanceledOnTouchOutside(false);
+        TvFocus.style(dialog);
         return true;
     }
 

@@ -12,7 +12,8 @@ public class StreamMeterTest {
     private static final long MS = 1_000_000L;
     private static final long START = 1_000_000 * MS;
 
-    private final StreamMeter meter = new StreamMeter(new FrameFlow(20000, 100));
+    private final FrameFlow flow = new FrameFlow(20000, 100);
+    private final StreamMeter meter = new StreamMeter(flow);
     private long nowNs = START;
 
     /** 100 fps: each frame is released 5 ms after arriving and shown 20 ms after that. */
@@ -106,6 +107,24 @@ public class StreamMeterTest {
         }
         assertEquals(100f, meter.sessionPeakReceivedFps(), 0);
         assertTrue(meter.sessionReceivedFps() < 50);
+    }
+
+    @Test
+    public void withoutNewsFromTheSystemTheShownFpsAreUnknown() {
+        for (int i = 0; i < 31; i++) {
+            second(100, 100, true);
+        }
+        for (int i = 0; i < 60; i++) {
+            for (int j = 0; j < 100; j++) {
+                flow.onFrame(0, nowNs / MS);
+                meter.onReceived(nowNs);
+                nowNs += 10 * MS;
+            }
+            meter.onWindow(nowNs);
+        }
+        assertEquals(-1f, meter.sessionDisplayedFps(), 0);
+        assertEquals(-1f, meter.sessionPeakDisplayedFps(), 0);
+        assertEquals(100f, meter.sessionReceivedFps(), 0.1f);
     }
 
     @Test
