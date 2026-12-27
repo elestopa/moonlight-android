@@ -15,6 +15,14 @@ Soy elestopa. Empecé Lunimbo porque quería jugar a los juegos de mi PC en el m
 Con Lunimbo juegas en el móvil, la tablet o la tele (Android TV, Google TV y Fire TV) a los juegos que se ejecutan en tu PC, por la red. Es una versión de [Moonlight](https://github.com/moonlight-stream/moonlight-android) que intenta venir ya ajustada para cada aparato, y parte del trabajo de [Artemis](https://github.com/ClassicOldSong/moonlight-android) y [Artemide](https://github.com/derflacco/moonlight-android). Se instala aparte (paquete `com.limelight.lunimbo`), así que puedes tenerla a la vez que Moonlight o Artemis.
 
 > [!IMPORTANT]
+> ### ¿Tienes una versión antigua o Diana?
+> - **Lunimbo antigua:** *Ajustes → Otros → Ajustes avanzados → Actualizaciones*, o descarga [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) e instálala encima, sin desinstalar.
+> - **Diana:** para Android es otra app. Instala Lunimbo, ábrela para que traiga tus PCs y ajustes, y quita Diana después si quieres. Las Diana muy viejas no pueden hacerlo con su botón *Actualizar*, y quizá tengas que emparejar de nuevo.
+> - **En la tele:** app *Downloader*, código **8141310**.
+>
+> **[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)**
+
+> [!IMPORTANT]
 > **Busco gente con otros aparatos para probar.** Yo solo tengo los míos. Entra en *Ajustes → Otros → Ajustes avanzados → Canal de actualizaciones → Pruebas*, pulsa *Actualizaciones* (en *Otros*), juega y [mándame el informe](#fallos-informes-y-estadísticas). Las versiones de Pruebas pueden fallar, y no siempre hay una: mientras tanto recibes la Estable.
 >
 > Para volver, elige *Estable* en el mismo sitio. La app no baja sola de versión: sigues con la de Pruebas hasta que salga una Estable más nueva. Si no quieres esperar, instala la Estable [a mano](#instalar) encima, sin desinstalar.
@@ -57,9 +65,7 @@ Es la misma APK para todo, de 32 y 64 bits. Después:
   <sub>Primeros pasos, «Recomendar ajustes» y el resumen al salir, en mi Poco X6 Pro.</sub>
 </p>
 
-Se actualiza desde la propia app sin perder ajustes ni emparejamiento. Si en una tele con la 454 o anterior no sale el aviso, búscalo en *Ajustes → Otros → Ajustes avanzados → Actualizaciones*, o cierra Lunimbo a la fuerza y ábrela otra vez.
-
-¿Vienes de Diana? Es el nombre antiguo. Instala Lunimbo y ábrela: se trae tus PCs y ajustes, y luego puedes desinstalar Diana. Si tu Diana es muy vieja, tendrás que emparejar de nuevo.
+Se actualiza desde la propia app sin perder ajustes ni emparejamiento.
 
 ## Si algo va mal
 

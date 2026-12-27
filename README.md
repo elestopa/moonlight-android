@@ -15,6 +15,14 @@ I'm elestopa. I started Lunimbo because I wanted to play my PC games on my phone
 With Lunimbo you play the games running on your PC from your phone, tablet or TV (Android TV, Google TV and Fire TV), over the network. It's a version of [Moonlight](https://github.com/moonlight-stream/moonlight-android) that tries to come already tuned for each device, and it builds on the work of [Artemis](https://github.com/ClassicOldSong/moonlight-android) and [Artemide](https://github.com/derflacco/moonlight-android). It installs separately (package `com.limelight.lunimbo`), so you can keep it next to Moonlight or Artemis.
 
 > [!IMPORTANT]
+> ### Running an old version, or Diana?
+> - **Old Lunimbo:** *Settings → Misc → Advanced → Software Update*, or download [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) and install it over the old one, without uninstalling.
+> - **Diana:** to Android it's a different app. Install Lunimbo, open it so it brings over your PCs and settings, and remove Diana afterwards if you like. Very old Dianas can't do this with their *Update* button, and you may have to pair again.
+> - **On a TV:** *Downloader* app, code **8141310**.
+>
+> **[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)**
+
+> [!IMPORTANT]
 > **I'm looking for people with other devices to test.** I only have mine. Go to *Settings → Misc → Advanced → Update channel → Testing*, press *Software Update* (under *Misc*), play and [send me the report](#bugs-reports-and-stats). Testing versions may break, and there isn't always one: in the meantime you get Stable.
 >
 > To go back, choose *Stable* in the same place. The app doesn't downgrade by itself: you stay on the Testing one until a newer Stable comes out. If you don't want to wait, install Stable [by hand](#install) over it, without uninstalling.
@@ -57,9 +65,7 @@ It's one APK for everything, 32 and 64 bits. Then:
   <sub>First steps, Recommend settings and the summary after a session, on my Poco X6 Pro (app in Spanish).</sub>
 </p>
 
-It updates from inside the app, keeping settings and pairing. If a TV on 454 or earlier shows no notice, check under *Settings → Misc → Advanced → Software Update*, or force stop Lunimbo and open it again.
-
-Coming from Diana? That's the old name. Install Lunimbo and open it: it brings over your PCs and settings, and then you can uninstall Diana. If your Diana is very old, you'll have to pair again.
+It updates from inside the app, keeping settings and pairing.
 
 ## If something is wrong
 
