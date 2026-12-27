@@ -6,6 +6,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Que la pantalla del móvil no baje de Hz a mitad de partida
+- **En móviles y tabletas con Android 12 o superior, Lunimbo pide ahora los Hz por dos vías:** la de siempre, con el vídeo, y además el modo de pantalla. En Android 15 pide también que el sistema no los baje para ahorrar batería. *Forzar modo de pantalla* solo servía si la pantalla no estaba ya en ese modo al empezar.
+- **Si aun así baja de los fps de la partida, los vuelve a pedir una vez,** y el informe dice a cuánto bajó y cuánto marcó después.
+- **Es una hipótesis, sin probar en ningún aparato.** En Nightjar, otra app de la familia, un realme con MediaTek y Android 15 bajaba a 60 Hz sin las estadísticas en pantalla. En nuestros datos hay algún Poco X6 Pro que bajó a 60 o 90, sin saber la causa.
+- **Lo que no arregla:** los móviles cuyo sistema limita los juegos a 60 Hz, como Honor, el ahorro de batería y el calor. Puede gastar algo más de batería.
+- **No cambia** en teles, en pantallas externas ni si has elegido reducir los Hz.
+- **De quién es:** la idea de fijar el modo y salir del ahorro de Android 15 viene de Nightjar; el código y el aviso del informe son de Lunimbo.
+
 ### *Equilibrado* ya no pierde fotogramas en pantallas de 90, 120, 144 o 165 Hz
 - **Si los Hz de la pantalla no son múltiplo de los fps, *Equilibrado* enseñaba bastantes menos.** Con 60 fps en una pantalla a 90 Hz salían 45; con 90 fps a 120 Hz, 60. Los demás se tiraban. La regla venía de Moonlight, y ahí redondeaba la espera entre fotogramas a demasiados refrescos.
 - **Ahora caben todos.** Se reparten entre uno y dos refrescos, así que el paso no es tan parejo como con 60 fps a 120 Hz, pero no se pierde ninguno. También baja la espera en la cola: de unos 40 ms a unos 16 con 60 fps a 90 Hz.

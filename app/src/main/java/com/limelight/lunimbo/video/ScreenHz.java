@@ -29,6 +29,17 @@ public final class ScreenHz {
 
     private volatile float last = -1f;
 
+    /** Told of each measure, from the thread that takes them. */
+    public interface Listener {
+        void onScreenHz(float hz);
+    }
+
+    private volatile Listener listener;
+
+    public void setListener(Listener listener) {
+        this.listener = listener;
+    }
+
     public synchronized void start() {
         if (thread != null) {
             return;
@@ -71,7 +82,12 @@ public final class ScreenHz {
                     choreographer.postFrameCallback(this);
                     return;
                 }
-                add(rate(periods));
+                float hz = rate(periods);
+                add(hz);
+                Listener l = listener;
+                if (l != null) {
+                    l.onScreenHz(hz);
+                }
                 synchronized (ScreenHz.this) {
                     if (handler != null) {
                         handler.postDelayed(ScreenHz.this::sample, SAMPLE_EVERY_MS);

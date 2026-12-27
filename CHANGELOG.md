@@ -6,6 +6,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Keeping the phone's screen from dropping its Hz while playing
+- **On phones and tablets with Android 12 or later, Lunimbo now asks for the Hz in two ways:** the usual one, with the video, and the display mode as well. On Android 15 it also asks the system not to lower them to save battery. *Enforce Display Mode* only worked if the screen wasn't already in that mode at the start.
+- **If it still drops below the fps of the stream, Lunimbo asks again once,** and the report says how low it went and what it measured afterwards.
+- **It is a hypothesis, not tried on any device.** In Nightjar, another app of the family, a realme with MediaTek and Android 15 dropped to 60 Hz without the on-screen stats. In our data some Poco X6 Pro dropped to 60 or 90, for an unknown reason.
+- **What it does not fix:** phones whose system limits games to 60 Hz, such as Honor, battery saver and heat. It may use a bit more battery.
+- **No change** on TVs, on external displays, or if you chose to reduce the refresh rate.
+- **Whose it is:** the idea of pinning the mode and opting out of Android 15's savings comes from Nightjar; the code and the line in the report are Lunimbo's.
+
 ### *Balanced* no longer loses frames on 90, 120, 144 or 165 Hz screens
 - **When the screen's Hz are not a multiple of the fps, *Balanced* showed far fewer frames.** 60 fps on a screen at 90 Hz came out as 45; 90 fps at 120 Hz, as 60. The rest were dropped. The rule came from Moonlight, and there it rounded the wait between frames up to too many refreshes.
 - **Now they all fit.** They take one or two refreshes in turns, so the pace is not as even as 60 fps at 120 Hz, but none is lost. The wait in the queue goes down too: from about 40 ms to about 16 with 60 fps at 90 Hz.

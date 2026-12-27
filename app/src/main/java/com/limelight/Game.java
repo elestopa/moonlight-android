@@ -57,6 +57,7 @@ import com.limelight.lunimbo.stats.EndedSession;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
+import com.limelight.lunimbo.session.PhoneScreenRate;
 import com.limelight.lunimbo.session.StreamWindow;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.lunimbo.session.AutoReconnect;
@@ -210,6 +211,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private String appName;
     private NvApp app;
     private float desiredRefreshRate;
+    private PhoneScreenRate phoneScreenRate; // Null on TVs, external displays and before Android 12
 
     private InputCaptureProvider inputCaptureProvider;
     private int modifierFlags = 0;
@@ -1673,6 +1675,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
 
             displayRefreshRate = bestMode.getRefreshRate();
+
+            phoneScreenRate = PhoneScreenRate.start(this, DeviceClass.isTv(this), isOnExternalDisplay(),
+                    mayReduceRefreshRate(), prefConfig.fps, bestMode.getModeId(), displayRefreshRate);
+            if (phoneScreenRate != null) {
+                decoderRenderer.setScreenHzListener(phoneScreenRate::onScreenHz);
+            }
         }
         // On L, we can at least tell the OS that we want a refresh rate
         else {
@@ -1966,6 +1974,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             ended.durationSec = streamDurationSec;
             ended.decoderMs = averageDecoderLat;
             ended.endToEndMs = averageEndToEndLat;
+            ended.screenRate = phoneScreenRate != null ? phoneScreenRate.text() : "";
             ended.save(this, decoderRenderer, prefConfig);
 
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
@@ -4098,6 +4107,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // Tell the OS about our frame rate to allow it to adapt the display refresh rate appropriately.
         // This must be the only setFrameRate() call on this surface: a later one replaces it.
+        // PhoneScreenRate only repeats it.
         LimeLog.info("Surface frame rate: " + desiredFrameRate);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // We want to change frame rate even if it's not seamless, since prepareDisplayForRendering()
@@ -4112,6 +4122,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             holder.getSurface().setFrameRate(desiredFrameRate,
                     Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+        }
+
+        if (phoneScreenRate != null) {
+            phoneScreenRate.onSurface(holder.getSurface(), desiredFrameRate);
         }
 
         StreamWindow.setSustainedPerformance(this, true);

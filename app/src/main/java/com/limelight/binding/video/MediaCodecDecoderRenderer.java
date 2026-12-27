@@ -2909,6 +2909,11 @@ this.initialWidth = invertResolution ? height : width;
         return meter;
     }
 
+    /** Told of each measure of the screen's refresh rate during the stream. */
+    public void setScreenHzListener(ScreenHz.Listener listener) {
+        screenHz.setListener(listener);
+    }
+
     /** Refresh rate the screen had for most of the stream; -1 if it was too short to measure. */
     public float getSessionScreenHz() {
         return screenHz.usual();

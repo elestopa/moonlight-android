@@ -88,7 +88,8 @@ public final class DeviceReport {
                                        float framesLostPercent, long durationSec, String framePacing,
                                        String network, int rttMs, int rttMaxMs, float rttVarMs,
                                        float displayHz, float displayHzLow, float rxFps, float shownFps,
-                                       FrameFlow.Summary flow, String delivery) {
+                                       FrameFlow.Summary flow, String delivery,
+                                       String screenRate) {
         try {
             JSONObject o = new JSONObject();
             o.put("codec", codec);
@@ -113,6 +114,7 @@ public final class DeviceReport {
             o.put("shownFps", shownFps);
             o.put("flow", flow.toJsonWithTimes());
             o.put("delivery", delivery);
+            o.put("screenRate", screenRate);
             o.put("appVersion", appVersion());
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putString(LAST_SESSION_KEY, o.toString()).apply();
@@ -408,6 +410,10 @@ public final class DeviceReport {
                     sb.append(", so fewer frames were visible than Android counts as shown");
                 }
                 sb.append('\n');
+            }
+            String screenRate = last.optString("screenRate");
+            if (!screenRate.isEmpty()) {
+                sb.append("- Screen below the stream: ").append(screenRate).append('\n');
             }
             FrameFlow.Summary summary = FrameFlow.Summary.fromJson(last.optJSONObject("flow"));
             String flow = summary.text();
