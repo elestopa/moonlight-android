@@ -15,6 +15,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.util.Collections;
@@ -75,7 +76,9 @@ public class SessionDiagnosisDialogTest {
 
     private static String titleOf(Activity activity, SessionStats.Session s) {
         SessionDiagnosisDialog.showFirstTry(activity, s, SessionDiagnosis.of(s), null);
-        return org.robolectric.Shadows.shadowOf(ShadowAlertDialog.getLatestAlertDialog()).getTitle().toString();
+        // Not Shadows.shadowOf(): its overloads need classes that the current SDK no longer has
+        ShadowAlertDialog shadow = Shadow.extract(ShadowAlertDialog.getLatestAlertDialog());
+        return shadow.getTitle().toString();
     }
 
     @Test
