@@ -8,13 +8,30 @@ partida. El plan gratuito de Cloudflare basta de sobra.
 aparato, versión de Android, resolución, fps, códec, bitrate, ritmo de fotogramas, wifi/cable/datos,
 si era fuera de casa, si tenía las estadísticas en pantalla, latencia, tiempo de decodificación, fps mostrados y recibidos (del PC), % de fotogramas perdidos, parones
 (cuántos, el más largo y cuántos llegaron con fotogramas perdidos o ya venían del PC; no cuándo), retardo de la red
-con el PC, canal de actualizaciones y duración en minutos, y si el aparato está marcado *de pruebas*. Con la misma casilla, como mucho
+con el PC, canal de actualizaciones, duración en minutos, lo de «Un fotograma por refresco» (ver abajo) y si el aparato está marcado *de pruebas*. Con la misma casilla, como mucho
 **un aviso al día** de que Lunimbo se ha usado (`POST /v1/ping`): versión de Lunimbo, tipo de aparato,
 si es el primero de esta instalación en la semana o en el mes, y si es de pruebas. Con eso se
 cuentan las instalaciones activas por semana y por mes sin ningún identificador. **Qué no:** la IP
 (el Worker no la lee y los registros están desactivados), el nombre o la dirección del PC, los
 juegos ni ningún identificador. Un campo que falte o con un valor raro hace que se rechace el envío
 entero; los campos que el Worker no conoce se ignoran.
+
+**«Un fotograma por refresco»:** para decidir con datos si se enciende de serie, y en qué modelos.
+
+- `shared_pct`: con la opción quitada, qué parte de los fotogramas choca en el mismo refresco. Es la cuenta de la
+  app (`SharedRefreshes`), no lo que Android tiró de verdad.
+- `one_refresh_added_ms`: con la opción puesta, el retardo medio que añade. Esas partidas llegan con
+  `frame_pacing` = `latency-one` y solo salen en su apartado del resumen, para no mezclarse con *Menor latencia*.
+- `one_refresh_use`: si quien la prueba la deja puesta. La instalación apunta por su cuenta en qué punto está y solo
+  la partida en que cambia lleva una palabra: `first` (la primera con ella), `kept` (3 seguidas con ella),
+  `dropped` (la probó y lleva 3 seguidas sin ella) o `dropped_later` (igual, después de `kept`). Cada una sale como
+  mucho una vez por instalación, así que basta con sumarlas: no hace falta ningún identificador, y no se puede saber
+  si dos vienen de la misma persona. La siguen usando `kept - dropped_later`; sin decidir, `tried - kept - dropped`
+  (también los que dejaron de jugar o cambiaron de ritmo).
+
+En el resumen (`one_frame_per_refresh`) cada cifra necesita 3 partidas, o 3 instalaciones que la hayan probado. Dos
+cautelas al leerlo: la app propone la opción a quien le chocan más del 3 %, así que quien la prueba no es una muestra
+al azar, y dejarla puesta también puede ser no haberse acordado de ella.
 
 **Aparatos de pruebas:** *Ajustes → Tus partidas → Este aparato es de pruebas* (solo aparece con la casilla
 de estadísticas marcada). Sus envíos se guardan, pero el resumen no los cuenta: solo dice cuántos
@@ -69,6 +86,24 @@ npx --yes wrangler@4 deploy
 # 3. Comprobar: debe responder 200 y "reports" vacío
 Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/reports -Headers @{Authorization="Bearer <TESTER_TOKEN>"}
 ```
+
+## Actualización pendiente: «Un fotograma por refresco» (migración 008)
+
+**Antes de publicar** la versión de la app que trae esta sección. En PowerShell:
+
+```powershell
+cd C:\moonlight\stats-server
+git pull
+# 1. Primero la base de datos: tres columnas
+npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/008-fotograma-por-refresco.sql --yes
+# 2. Después el Worker nuevo
+npx --yes wrangler@4 deploy
+# 3. Comprobar: debe salir "one_frame_per_refresh" con "models"
+Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/summary | ConvertTo-Json -Depth 5
+```
+
+En ese orden, por lo mismo que la 007. Si la app saliera antes que el Worker, los datos nuevos se perderían y las
+partidas con la opción puesta se mezclarían con las demás en `by_settings`.
 
 ## Actualización del 26/12/2026 (origen de los parones, retardo de red, canal y tope de envíos)
 

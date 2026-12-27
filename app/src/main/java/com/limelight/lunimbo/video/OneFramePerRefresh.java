@@ -60,11 +60,13 @@ public final class OneFramePerRefresh {
         public int frames, moved, replaced, catchups;
         /** Times it stepped aside because the decoder was held up. */
         public int pauses;
+        /** Out of its reach: the stream has more fps than the screen has Hz. */
+        public int tooFast;
         /** Time added by the moves, all of them together. */
         public long addedNs;
 
         void clear() {
-            frames = moved = replaced = catchups = pauses = 0;
+            frames = moved = replaced = catchups = pauses = tooFast = 0;
             addedNs = 0;
         }
 
@@ -75,6 +77,7 @@ public final class OneFramePerRefresh {
             c.replaced = replaced;
             c.catchups = catchups;
             c.pauses = pauses;
+            c.tooFast = tooFast;
             c.addedNs = addedNs;
             return c;
         }
@@ -82,6 +85,11 @@ public final class OneFramePerRefresh {
         /** Average over every frame, not only the moved ones. */
         public float addedMs() {
             return frames > 0 ? addedNs / 1e6f / frames : 0f;
+        }
+
+        /** addedMs() for the stats: -1 if there were too few frames it could act on, as in SharedRefreshes. */
+        public float knownAddedMs() {
+            return frames - tooFast >= SharedRefreshes.Count.MIN_FRAMES ? addedMs() : -1;
         }
 
         public float movedPercent() {
@@ -143,10 +151,15 @@ public final class OneFramePerRefresh {
     public synchronized long pick(long nowNs, long presentNs, long deadlineNs, long periodNs) {
         window.frames++;
         total.frames++;
+        final boolean tooFast = periodNs > streamPeriodNs + streamPeriodNs / 20;
+        if (tooFast) {
+            window.tooFast++;
+            total.tooFast++;
+        }
         if (pausedFrames > 0) {
             return NOW;
         }
-        if (periodNs > streamPeriodNs + streamPeriodNs / 20) {
+        if (tooFast) {
             // More frames than refreshes: some have to go, and waiting would only add delay
             reset();
             return NOW;

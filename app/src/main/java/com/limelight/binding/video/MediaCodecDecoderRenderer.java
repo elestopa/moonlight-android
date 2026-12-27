@@ -2917,6 +2917,12 @@ this.initialWidth = invertResolution ? height : width;
         return shared != null ? shared.percent() : -1;
     }
 
+    /** Average delay added by "one frame per refresh"; -1 if it was off or had too few frames to tell. */
+    public float getOnePerRefreshAddedMs() {
+        OneFramePerRefresh policy = onePerRefresh;
+        return policy != null ? policy.total().knownAddedMs() : -1;
+    }
+
     /** The experimental "one frame per refresh" was working in this stream. */
     public boolean usedOneFramePerRefresh() {
         return onePerRefresh != null;
