@@ -27,6 +27,7 @@ import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.lunimbo.video.InputBufferSize;
 import com.limelight.lunimbo.video.OneFramePerRefresh;
+import com.limelight.lunimbo.video.RegularMarks;
 import com.limelight.lunimbo.video.SharedRefreshes;
 import com.limelight.lunimbo.video.OutputStall;
 import com.limelight.lunimbo.video.ScreenHz;
@@ -316,6 +317,26 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile OneFramePerRefresh onePerRefresh;
     // With that option off: how many frames it would have saved. Null where it could not act
     private volatile SharedRefreshes sharedRefreshes;
+
+    // Realtek only: what the decoder gets as the time of each frame. Null: when it arrived. The times
+    // are changed back as soon as a frame comes out, so everything else works with the arrival
+    private volatile RegularMarks regularMarks;
+
+    // Kept when the decoder is restarted, so the times never go back
+    private void useRegularMarks(String decoderName) {
+        // The smoothest modes show each frame at its own time, which must be the arrival
+        if (regularMarks == null && MediaCodecHelper.isRealtekDecoder(decoderName) &&
+                prefs.framePacing != PreferenceConfiguration.FRAME_PACING_MAX_SMOOTHNESS &&
+                prefs.framePacing != PreferenceConfiguration.FRAME_PACING_CAP_FPS) {
+            regularMarks = new RegularMarks(targetFps);
+            LimeLog.info("RegularMarks: " + decoderName + " gets frames 1/" + targetFps + " s apart");
+        }
+    }
+
+    private long arrivalUs(long decoderTimeUs) {
+        RegularMarks marks = regularMarks;
+        return marks != null ? marks.arrival(decoderTimeUs) : decoderTimeUs;
+    }
 
     private EvenSteps newEvenSteps() {
         if (prefs == null || prefs.framePacing != PreferenceConfiguration.FRAME_PACING_MIN_LATENCY ||
@@ -1082,6 +1103,7 @@ android.media.MediaFormat __inF = null, __outF = null;
         boolean configured = false;
         try {
             videoDecoder = MediaCodec.createByCodecName(selectedDecoderInfo.getName());
+            useRegularMarks(selectedDecoderInfo.getName());
             configureAndStartDecoder(format);
             LimeLog.info("Using codec " + selectedDecoderInfo.getName() + " for hardware decoding " + format.getString(MediaFormat.KEY_MIME));
             activeDecoderName = selectedDecoderInfo.getName();
@@ -1216,7 +1238,7 @@ MediaFormat mediaFormat = createBaseMediaFormat(mimeType);
                 videoDecoder.setOnFrameRenderedListener(new MediaCodec.OnFrameRenderedListener() {
                     @Override
                     public void onFrameRendered(MediaCodec mediaCodec, long presentationTimeUs, long renderTimeNanos) {
-                        onFrameShown(presentationTimeUs, renderTimeNanos);
+                        onFrameShown(arrivalUs(presentationTimeUs), renderTimeNanos);
                     }
                 }, null);
             } catch (Throwable t) {
@@ -2334,9 +2356,11 @@ this.initialWidth = invertResolution ? height : width;
         boolean codecRecovered;
 
         try {
+            RegularMarks marks = regularMarks;
+            boolean config = (codecFlags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0;
             videoDecoder.queueInputBuffer(nextInputBufferIndex,
                     0, nextInputBuffer.position(),
-                    timestampUs, codecFlags);
+                    marks != null && !config ? marks.next(timestampUs) : timestampUs, codecFlags);
             outputStall.onInput(System.nanoTime());
 
             // Track enqueue time for this PTS
@@ -3129,6 +3153,9 @@ this.initialWidth = invertResolution ? height : width;
         int idx = nextOutputIndexRaw(outInfo, timeoutUs);
         if (idx >= 0) {
             outputStall.onOutput(System.nanoTime());
+            if (regularMarks != null && outInfo != null) {
+                outInfo.set(outInfo.offset, outInfo.size, arrivalUs(outInfo.presentationTimeUs), outInfo.flags);
+            }
         }
         return idx;
     }
