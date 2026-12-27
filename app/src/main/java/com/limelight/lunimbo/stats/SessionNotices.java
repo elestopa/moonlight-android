@@ -148,6 +148,10 @@ final class SessionNotices {
 
     private static void show(AlertDialog.Builder builder) {
         AlertDialog dialog = builder.create();
+        // On a Poco X6 Pro one closed 2 seconds after leaving a game, with a touch or a key still being handled:
+        // a stray touch around it is the likely reason, as in SessionDiagnosisDialog
+        dialog.setCanceledOnTouchOutside(false);
+        dialog.setOnCancelListener(d -> LimeLog.warning("SessionNotices: closed with Back"));
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
         TvFocus.style(dialog);
