@@ -747,7 +747,11 @@
     <string name="toast_language_reset">The language was reset to the default. Please restart the app.</string>
     <string name="mode_guard_native">native @ %1$d fps</string>
     <string name="title_vsync_present">Sync frames to the screen (Balanced)</string>
-    <string name="summary_vsync_present">For small jumps with Balanced. Leave it on Automatic unless you notice them. Always: smoothest. Intermediate: less delay, with an occasional skipped frame.</string>
+    <string name="summary_vsync_present">Automatic: recommended. On devices with a Realtek chip, like some TCL TVs, it looks for a middle point; on the rest it does not sync. Intermediate and Always act on any device: Intermediate has less delay than Always, with a few more small jumps. Only with Balanced.</string>
+    <string name="vsync_present_auto_choice">Automatic (recommended)</string>
+    <string name="vsync_present_fast_choice">Intermediate: less delay, a few more small jumps</string>
+    <string name="vsync_present_on_choice">Always: smoothest, a bit more delay</string>
+    <string name="vsync_present_off_choice">Never: no syncing</string>
     <string name="vsync_present_auto">Automatic</string>
     <string name="vsync_present_fast">Intermediate</string>
     <string name="vsync_present_on">Always</string>

@@ -694,7 +694,11 @@
     <string name="mode_guard_native">nativa @ %1$d fps</string>
     <string name="export_launcher_computer_details_incomplete">No se puede exportar: faltan datos del PC.</string>
     <string name="title_vsync_present">Sincronizar fotogramas con la pantalla (Equilibrado)</string>
-    <string name="summary_vsync_present">Para saltitos en Equilibrado. Déjalo en Automático salvo que los notes. Siempre: lo más fluido. Intermedio: menos retardo, con algún salto suelto.</string>
+    <string name="summary_vsync_present">Automático: recomendado. En aparatos con chip Realtek, como algunas teles TCL, busca un punto medio; en los demás no sincroniza. Intermedio y Siempre actúan en cualquier aparato: Intermedio tiene menos retardo que Siempre, con algún saltito más. Solo con Equilibrado.</string>
+    <string name="vsync_present_auto_choice">Automático (recomendado)</string>
+    <string name="vsync_present_fast_choice">Intermedio: menos retardo, algún saltito más</string>
+    <string name="vsync_present_on_choice">Siempre: lo más fluido, algo más de retardo</string>
+    <string name="vsync_present_off_choice">Nunca: sin sincronizar</string>
     <string name="vsync_present_auto">Automático</string>
     <string name="vsync_present_fast">Intermedio</string>
     <string name="vsync_present_on">Siempre</string>
