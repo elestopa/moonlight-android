@@ -71,27 +71,31 @@
   "2026-12-24": {
    "count": 256,
    "uniques": 70
+  },
+  "2026-12-25": {
+   "count": 1173,
+   "uniques": 211
   }
  },
  "paths": {
   "2026-12-21": [
    {
-    "count": 100,
+    "count": 108,
     "path": "/elestopa/moonlight-android",
     "title": "Overview",
-    "uniques": 71
+    "uniques": 75
+   },
+   {
+    "count": 22,
+    "path": "/elestopa/moonlight-android/releases",
+    "title": "/releases",
+    "uniques": 19
    },
    {
     "count": 19,
     "path": "/elestopa/moonlight-android/releases/tag/diana-263",
     "title": "/releases/tag/diana-263",
     "uniques": 11
-   },
-   {
-    "count": 18,
-    "path": "/elestopa/moonlight-android/releases",
-    "title": "/releases",
-    "uniques": 16
    },
    {
     "count": 17,
@@ -118,21 +122,21 @@
     "uniques": 8
    },
    {
+    "count": 7,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-300",
+    "title": "/releases/tag/diana-300",
+    "uniques": 4
+   },
+   {
     "count": 6,
     "path": "/elestopa/moonlight-android/releases/tag/diana-56",
     "title": "/releases/tag/diana-56",
     "uniques": 4
    },
    {
-    "count": 4,
-    "path": "/elestopa/moonlight-android/discussions",
-    "title": "/discussions",
-    "uniques": 4
-   },
-   {
-    "count": 4,
-    "path": "/elestopa/moonlight-android/releases/tag/diana-193",
-    "title": "/releases/tag/diana-193",
+    "count": 5,
+    "path": "/elestopa/moonlight-android/pulls",
+    "title": "/pulls",
     "uniques": 4
    }
   ]
@@ -140,19 +144,19 @@
  "referrers": {
   "2026-12-21": [
    {
-    "count": 57,
+    "count": 60,
     "referrer": "github.com",
-    "uniques": 37
+    "uniques": 39
    },
    {
-    "count": 20,
+    "count": 24,
     "referrer": "xdaforums.com",
-    "uniques": 12
+    "uniques": 13
    },
    {
-    "count": 12,
+    "count": 14,
     "referrer": "reddit.com",
-    "uniques": 10
+    "uniques": 11
    },
    {
     "count": 8,
@@ -166,7 +170,7 @@
    }
   ]
  },
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "views": {
   "2026-12-07": {
    "count": 0,
@@ -239,6 +243,10 @@
   "2026-12-24": {
    "count": 38,
    "uniques": 12
+  },
+  "2026-12-25": {
+   "count": 40,
+   "uniques": 8
   }
  }
 }
