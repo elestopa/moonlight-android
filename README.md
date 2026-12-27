@@ -41,6 +41,14 @@ It's one APK for everything, 32 and 64 bits. Then:
 3. If it runs badly, play for at least half a minute and leave. Lunimbo tries to tell you what's wrong and what to try.
 4. To fine-tune, *Settings → Recommend settings → Measure this device*. It doesn't use the PC and takes 2 minutes at most.
 
+<p align="center">
+  <img src="store-assets/recomendar-ajustes.es.png" width="260" alt="The Recommend settings window with the setups it suggests for a Poco X6 Pro, in Spanish">
+  &nbsp;&nbsp;
+  <img src="store-assets/resumen-partida.es.png" width="260" alt="Summary shown after a session: about 117 of 120 fps arrived, in Spanish">
+  <br>
+  <sub>Recommend settings and the summary after a session, on my Poco X6 Pro (app in Spanish).</sub>
+</p>
+
 It updates from inside the app, keeping settings and pairing. If a TV on 454 or earlier shows no notice, check under *Settings → Misc → Advanced → Software Update*, or force stop Lunimbo and open it again.
 
 Coming from Diana? That's the old name. Install Lunimbo and open it: it brings over your PCs and settings, and then you can uninstall Diana. If your Diana is very old, you'll have to pair again.

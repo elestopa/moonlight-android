@@ -41,6 +41,14 @@ Es la misma APK para todo, de 32 y 64 bits. Después:
 3. Si va mal, juega al menos medio minuto y sal. Lunimbo intenta decirte qué falla y qué probar.
 4. Si quieres afinar, *Ajustes → Recomendar ajustes → Medir este aparato*. No usa el PC y tarda 2 minutos como mucho.
 
+<p align="center">
+  <img src="store-assets/recomendar-ajustes.es.png" width="260" alt="Ventana «Recomendar ajustes» con las configuraciones que propone para un Poco X6 Pro">
+  &nbsp;&nbsp;
+  <img src="store-assets/resumen-partida.es.png" width="260" alt="Resumen al salir de una partida: llegaron unos 117 de 120 fps">
+  <br>
+  <sub>«Recomendar ajustes» y el resumen al salir de una partida, en mi Poco X6 Pro.</sub>
+</p>
+
 Se actualiza desde la propia app sin perder ajustes ni emparejamiento. Si en una tele con la 454 o anterior no sale el aviso, búscalo en *Ajustes → Otros → Ajustes avanzados → Actualizaciones*, o cierra Lunimbo a la fuerza y ábrela otra vez.
 
 ¿Vienes de Diana? Es el nombre antiguo. Instala Lunimbo y ábrela: se trae tus PCs y ajustes, y luego puedes desinstalar Diana. Si tu Diana es muy vieja, tendrás que emparejar de nuevo.
