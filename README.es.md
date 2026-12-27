@@ -14,6 +14,11 @@ Soy elestopa. Empecé Lunimbo porque quería jugar a los juegos de mi PC en el m
 
 Es una versión de [Moonlight](https://github.com/moonlight-stream/moonlight-android) para móviles, tablets, Android TV, Google TV y Fire TV que intenta venir ya ajustada para cada aparato. Viene de [Artemis](https://github.com/ClassicOldSong/moonlight-android) y [Artemide](https://github.com/derflacco/moonlight-android), se instala aparte (paquete `com.limelight.lunimbo`) y puede convivir con ellas.
 
+> [!IMPORTANT]
+> **Busco gente con otros aparatos para probar.** Yo solo tengo los míos. Entra en *Ajustes → Otros → Ajustes avanzados → Canal de actualizaciones → Pruebas*, pulsa *Actualizaciones* (en *Otros*), juega y [mándame el informe](#fallos-informes-y-estadísticas). Las versiones de Pruebas pueden fallar, y no siempre hay una: mientras tanto recibes la Estable.
+>
+> Para volver, elige *Estable* en el mismo sitio. La app no baja sola de versión: sigues con la de Pruebas hasta que salga una Estable más nueva. Si no quieres esperar, instala la Estable [a mano](#instalar) encima, sin desinstalar.
+
 [Instalar](#instalar) · [Si algo va mal](#si-algo-va-mal) · [120 fps](#120-fps-en-pantallas-de-60-hz) · [Fuera de casa](#jugar-fuera-de-casa) · [Lo medido](#lo-medido) · [MediaTek y TCL](#mediatek-y-teles-tcl) · [Créditos](#créditos)
 
 ## Instalar
@@ -32,7 +37,7 @@ Es la misma APK para todo, de 32 y 64 bits. Después:
 3. Si va mal, juega al menos medio minuto y sal. Lunimbo intenta decirte qué falla y qué probar.
 4. Si quieres afinar, *Ajustes → Recomendar ajustes → Medir este aparato*. No usa el PC y tarda 2 minutos como mucho.
 
-Se actualiza desde la propia app sin perder ajustes ni emparejamiento. Deja el canal en *Estable*; *Pruebas* es para quien quiera ayudar y puede fallar. Si en una tele con la 454 o anterior no sale el aviso, búscalo en *Ajustes → Otros → Ajustes avanzados → Actualizaciones*, o cierra Lunimbo a la fuerza y ábrela otra vez.
+Se actualiza desde la propia app sin perder ajustes ni emparejamiento. Si en una tele con la 454 o anterior no sale el aviso, búscalo en *Ajustes → Otros → Ajustes avanzados → Actualizaciones*, o cierra Lunimbo a la fuerza y ábrela otra vez.
 
 ¿Vienes de Diana? Es el nombre antiguo. Instala Lunimbo y ábrela: se trae tus PCs y ajustes, y luego puedes desinstalar Diana. Si tu Diana es muy vieja, tendrás que emparejar de nuevo.
 

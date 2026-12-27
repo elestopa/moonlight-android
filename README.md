@@ -14,6 +14,11 @@ I'm elestopa. I started Lunimbo because I wanted to play my PC games on my phone
 
 It's a version of [Moonlight](https://github.com/moonlight-stream/moonlight-android) for phones, tablets, Android TV, Google TV and Fire TV that tries to come already tuned for each device. It descends from [Artemis](https://github.com/ClassicOldSong/moonlight-android) and [Artemide](https://github.com/derflacco/moonlight-android), installs separately (package `com.limelight.lunimbo`) and can live alongside them.
 
+> [!IMPORTANT]
+> **I'm looking for people with other devices to test.** I only have mine. Go to *Settings → Misc → Advanced → Update channel → Testing*, press *Software Update* (under *Misc*), play and [send me the report](#bugs-reports-and-stats). Testing versions may break, and there isn't always one: in the meantime you get Stable.
+>
+> To go back, choose *Stable* in the same place. The app doesn't downgrade by itself: you stay on the Testing one until a newer Stable comes out. If you don't want to wait, install Stable [by hand](#install) over it, without uninstalling.
+
 [Install](#install) · [If something is wrong](#if-something-is-wrong) · [120 fps](#120-fps-on-60-hz-screens) · [Away from home](#playing-away-from-home) · [Measurements](#what-has-been-measured) · [MediaTek and TCL](#mediatek-and-tcl-tvs) · [Credits](#credits)
 
 ## Install
@@ -32,7 +37,7 @@ It's one APK for everything, 32 and 64 bits. Then:
 3. If it runs badly, play for at least half a minute and leave. Lunimbo tries to tell you what's wrong and what to try.
 4. To fine-tune, *Settings → Recommend settings → Measure this device*. It doesn't use the PC and takes 2 minutes at most.
 
-It updates from inside the app, keeping settings and pairing. Leave the channel on *Stable*; *Testing* is for those who want to help and may break. If a TV on 454 or earlier shows no notice, check under *Settings → Misc → Advanced → Software Update*, or force stop Lunimbo and open it again.
+It updates from inside the app, keeping settings and pairing. If a TV on 454 or earlier shows no notice, check under *Settings → Misc → Advanced → Software Update*, or force stop Lunimbo and open it again.
 
 Coming from Diana? That's the old name. Install Lunimbo and open it: it brings over your PCs and settings, and then you can uninstall Diana. If your Diana is very old, you'll have to pair again.
 
