@@ -1,11 +1,43 @@
 // EGL_ANDROID_get_frame_timestamps, which has no Java API. Everything acts on the current surface.
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
+#include <android/native_window_jni.h>
 #include <jni.h>
+#include <stdint.h>
 
 static PFNEGLGETNEXTFRAMEIDANDROIDPROC getNextFrameId;
 static PFNEGLGETFRAMETIMESTAMPSANDROIDPROC getFrameTimestamps;
 static PFNEGLGETFRAMETIMESTAMPSUPPORTEDANDROIDPROC isSupported;
+
+// The start of Android's ANativeWindow (system/window.h), the same since Android 1. There is no
+// public way to ask for more buffers with OpenGL, and a decoder has many more than OpenGL gets.
+struct Window {
+    int magic, version;
+    void *reserved[4];
+    void (*incRef)(void *);
+    void (*decRef)(void *);
+    uint32_t flags;
+    int minSwapInterval, maxSwapInterval;
+    float xdpi, ydpi;
+    intptr_t oem[4];
+    void *setSwapInterval, *oldDequeue, *oldLock, *oldQueue, *query;
+    int (*perform)(struct Window *, int, ...);
+};
+#define WINDOW_MAGIC 0x5f776e64 // '_wnd'
+#define SET_BUFFER_COUNT 4
+
+// 0 if it worked. Before drawing the first frame
+JNIEXPORT jint JNICALL
+Java_com_limelight_fluidity_FrameTimestamps_setBuffers(JNIEnv *env, jclass clazz, jobject surface, jint count) {
+    ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
+    if (!window) {
+        return -1;
+    }
+    struct Window *w = (struct Window *) window;
+    int result = w->magic == WINDOW_MAGIC && w->perform ? w->perform(w, SET_BUFFER_COUNT, (size_t) count) : -2;
+    ANativeWindow_release(window);
+    return result;
+}
 
 // Bits: 1 = the functions exist and could be turned on, 2 = time on screen, 4 = latch time
 JNIEXPORT jint JNICALL

@@ -24,6 +24,11 @@ jobs:
         run: |
           NDK_VERSION=$(grep -oP 'ndkVersion\s+"\K[^"]+' tools/fluidity-test/build.gradle)
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+      # The same throwaway debug key every time, so a new build installs over the last one
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fluidity-debug-key
       - name: Pruebas y APK
         run: ./gradlew -p tools/fluidity-test --no-daemon testDebugUnitTest assembleDebug
       - uses: actions/upload-artifact@v5

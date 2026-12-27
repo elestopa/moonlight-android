@@ -1,5 +1,7 @@
 package com.limelight.fluidity;
 
+import android.view.Surface;
+
 /** When each OpenGL frame reached the screen, according to the system. See timestamps.c. */
 final class FrameTimestamps {
     static final int AVAILABLE = 1, PRESENT = 2;
@@ -12,6 +14,9 @@ final class FrameTimestamps {
     private FrameTimestamps() {}
 
     static native int enable();
+
+    /** 0 if the surface accepted it. */
+    static native int setBuffers(Surface surface, int count);
 
     static native long nextFrameId();
 

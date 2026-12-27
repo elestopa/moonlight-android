@@ -128,7 +128,7 @@ final class FrameLog {
     }
 
     static final class Result {
-        String mode;
+        String mode, timings = "";
         int frames, shown, dropped, skipped, unknown, echoed, repeats, late;
         double seconds, gridPercent, delayMs, delay95Ms;
 
@@ -148,10 +148,10 @@ final class FrameLog {
 
         String toLine() {
             return String.format(Locale.US, "%s: perdidos %.1f%% (Android %.1f, app %.1f), repetidos %.1f/s, "
-                            + "retardo %.1f ms (p95 %.1f)\n   sin dato %.1f%%, eco %d, en rejilla %.0f%%, tarde %d%s%s",
+                            + "retardo %.1f ms (p95 %.1f)\n   sin dato %.1f%%, eco %d, en rejilla %.0f%%, tarde %d%s%s%s",
                     mode, percent(dropped + skipped), percent(dropped), percent(skipped),
                     seconds > 0 ? repeats / seconds : 0, delayMs, delay95Ms, percent(unknown), echoed,
-                    gridPercent, late, timesAreReal() ? "" : " · HORA NO FIABLE", onTime() ? "" : " · PRUEBA LENTA");
+                    gridPercent, late, timesAreReal() ? "" : " · HORA NO FIABLE", onTime() ? "" : " · PRUEBA LENTA", timings);
         }
     }
 }

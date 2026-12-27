@@ -17,6 +17,7 @@ import com.limelight.lunimbo.video.OneFramePerRefresh;
 import com.limelight.lunimbo.video.VsyncClock;
 
 import java.util.ArrayDeque;
+import java.util.Locale;
 import java.util.concurrent.locks.LockSupport;
 
 /**
@@ -39,7 +40,9 @@ final class Runner {
     private static final int QUEUE = 3;
     /** A frame this late was not handed over when it should. */
     private static final long LATE_NS = 1_000_000;
-    private static final long SPIN_NS = 300_000;
+    private static final long SPIN_NS = 1_000_000;
+    /** Several on their way to the screen, one being drawn and some to spare, as with a decoder. */
+    private static final int BUFFERS = 8;
     /** Any number: the "decoding" of every frame takes the same. */
     private static final long DECODE_NS = 6_000_000;
 
@@ -52,7 +55,27 @@ final class Runner {
     private EGLDisplay display;
     private EGLContext context;
     private EGLSurface eglSurface;
-    int support;
+    int support, buffersError;
+
+    /** Where the time goes: drawing (and waiting for a free buffer), waking up and handing over. */
+    private final Cost drawing = new Cost(), waking = new Cost(), sending = new Cost();
+
+    private static final class Cost {
+        private long sum, max;
+        private int count;
+
+        void add(long ns) {
+            sum += ns;
+            max = Math.max(max, ns);
+            count++;
+        }
+
+        String take() {
+            String s = String.format(Locale.US, "%.1f/%.1f", count > 0 ? sum / 1e6 / count : 0, max / 1e6);
+            sum = max = count = 0;
+            return s;
+        }
+    }
 
     // Balanced: the last refresh Choreographer announced
     private final Object vsyncLock = new Object();
@@ -91,6 +114,7 @@ final class Runner {
         check(context != EGL14.EGL_NO_CONTEXT, "eglCreateContext");
         eglSurface = EGL14.eglCreateWindowSurface(display, configs[0], surface, new int[]{EGL14.EGL_NONE}, 0);
         check(eglSurface != EGL14.EGL_NO_SURFACE, "eglCreateWindowSurface");
+        buffersError = FrameTimestamps.setBuffers(surface, BUFFERS);
         check(EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context), "eglMakeCurrent");
         support = FrameTimestamps.enable();
     }
@@ -110,7 +134,7 @@ final class Runner {
         display = null;
     }
 
-    /** swapInterval: 0, OpenGL never waits for the screen; 1, it may. Null if it was stopped. */
+    /** swapInterval: 1, every frame goes to the system, as from a decoder; 0, a new one may replace the last before. Null if it was stopped. */
     FrameLog.Result run(Mode mode, int swapInterval) throws InterruptedException {
         check(EGL14.eglSwapInterval(display, swapInterval), "eglSwapInterval");
         final int measured = (int) (MEASURE_S * hz), warmUp = (int) (WARM_UP_S * hz);
@@ -182,17 +206,26 @@ final class Runner {
             thread.quitSafely();
             thread.join();
         }
-        return stop ? null : log.result(mode.label);
+        if (stop) {
+            return null;
+        }
+        FrameLog.Result result = log.result(mode.label);
+        result.timings = "\n   media/máx ms: dibujar " + drawing.take() + ", despertar " + waking.take()
+                + ", entregar " + sending.take();
+        return result;
     }
 
     private void asSoonAsReady(long[] ready, FrameLog log, OneFramePerRefresh policy, VsyncClock clock) {
         for (int n = 0; n < ready.length && !stop; n++) {
             // Drawn beforehand: a decoded frame is finished when it is handed over
             draw(n);
-            GLES20.glFinish();
             log.poll(FrameTimestamps::presentTime);
+            long before = System.nanoTime();
             waitUntil(ready[n]);
             long now = System.nanoTime();
+            if (before < ready[n]) {
+                waking.add(now - ready[n]);
+            }
             if (now - ready[n] > LATE_NS) {
                 log.late(n);
             }
@@ -213,6 +246,7 @@ final class Runner {
         ArrayDeque<Integer> queue = new ArrayDeque<>();
         int arrived = 0;
         long seen = 0, last = 0;
+        draw(0);
         while (!stop && (arrived < ready.length || !queue.isEmpty())) {
             long vsync;
             synchronized (vsyncLock) {
@@ -235,12 +269,14 @@ final class Runner {
             long frameTime = vsync - appOffsetNs;
             if (frameTime - last >= 0.8 * periodNs && !queue.isEmpty()) {
                 int n = queue.poll();
-                draw(n);
+                waking.add(now - vsync);
                 if (now - vsync > periodNs / 2) {
                     log.late(n);
                 }
                 send(n, ready[n], frameTime, log);
                 last = frameTime;
+                // Beforehand too. If the queue overflows, the bar is one step behind: only a picture
+                draw(n + 1);
             }
             log.poll(FrameTimestamps::presentTime);
         }
@@ -249,7 +285,9 @@ final class Runner {
     private void send(int n, long readyNs, long askedNs, FrameLog log) {
         EGLExt.eglPresentationTimeANDROID(display, eglSurface, askedNs);
         long id = FrameTimestamps.nextFrameId();
+        long before = System.nanoTime();
         check(EGL14.eglSwapBuffers(display, eglSurface), "eglSwapBuffers");
+        sending.add(System.nanoTime() - before);
         log.sent(n, id, readyNs, askedNs);
     }
 
@@ -263,6 +301,7 @@ final class Runner {
 
     /** A bar that crosses the screen in two seconds, the same step every frame. */
     private void draw(int n) {
+        long before = System.nanoTime();
         GLES20.glDisable(GLES20.GL_SCISSOR_TEST);
         GLES20.glClearColor(0.08f, 0.09f, 0.12f, 1);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
@@ -272,5 +311,8 @@ final class Runner {
         GLES20.glScissor((int) ((long) (width - bar) * (n % cycle) / cycle), height / 4, bar, height / 2);
         GLES20.glClearColor(0.85f, 0.87f, 0.9f, 1);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+        // Starts it without waiting: it has until the frame is handed over
+        GLES20.glFlush();
+        drawing.add(System.nanoTime() - before);
     }
 }

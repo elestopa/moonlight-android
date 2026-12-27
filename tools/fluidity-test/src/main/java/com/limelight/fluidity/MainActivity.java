@@ -179,18 +179,20 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         Thread.sleep(1000); // The screen may be changing its rate
         Display display = getWindowManager().getDefaultDisplay();
         float hz = display.getRefreshRate();
-        StringBuilder sb = new StringBuilder(String.format(Locale.US, "%s · Android %s · %.2f Hz (pedidos %.0f) · %dx%d\n",
+        StringBuilder sb = new StringBuilder(String.format(Locale.US, "Prueba 2 · %s · Android %s · %.2f Hz (pedidos %.0f) · %dx%d\n",
                 Build.MODEL, Build.VERSION.RELEASE, hz, targetHz(), width, height));
-        Runner r = new Runner(target, width, height, hz, display.getAppVsyncOffsetNanos());
-        runner = r;
-        try {
-            r.open();
-            if ((r.support & FrameTimestamps.PRESENT) == 0) {
-                return sb.append("Este aparato no da la hora en pantalla (").append(r.support).append(").").toString();
-            }
-            for (int round = 1; round <= 3 && !stop; round++) {
-                int interval = round < 3 ? 0 : 1;
-                sb.append("\nVuelta ").append(round).append(" (intervalo ").append(interval).append(")\n");
+        for (int round = 1; round <= 3 && !stop; round++) {
+            int interval = round == 2 ? 0 : 1;
+            // A new OpenGL surface each time, so that no round starts with the frames of another
+            Runner r = new Runner(target, width, height, hz, display.getAppVsyncOffsetNanos());
+            runner = r;
+            try {
+                r.open();
+                if ((r.support & FrameTimestamps.PRESENT) == 0) {
+                    return sb.append("Este aparato no da la hora en pantalla (").append(r.support).append(").").toString();
+                }
+                sb.append("\nVuelta ").append(round).append(" (intervalo ").append(interval).append(", búferes ")
+                        .append(r.buffersError == 0 ? "ok" : "error " + r.buffersError).append(")\n");
                 for (Runner.Mode mode : Runner.Mode.values()) {
                     if (mode == Runner.Mode.ONE_PER_REFRESH && Build.VERSION.SDK_INT < 33) {
                         continue;
@@ -201,11 +203,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                     }
                     sb.append(result.toLine()).append('\n');
                 }
+            } finally {
+                r.close();
+                runner = null;
             }
-            return sb.toString();
-        } finally {
-            r.close();
-            runner = null;
         }
+        return sb.toString();
     }
 }
