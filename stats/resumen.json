@@ -1,9 +1,9 @@
 {
  "days": 90,
- "generated": "2026-12-26",
- "total_sessions": 240,
+ "generated": "2026-12-27",
+ "total_sessions": 265,
  "total_models": 12,
- "tester_sessions": 170,
+ "tester_sessions": 183,
  "groups": [
   {
    "model": "24095PCADG",
@@ -373,17 +373,17 @@
    "codec": "HEVC",
    "network": "ethernet",
    "frame_pacing": "latency",
-   "sessions": 8,
-   "latency_ms": 70.8,
-   "shown_fps": 58.6,
-   "rx_fps": 58.7,
-   "decode_ms": 6.8,
+   "sessions": 10,
+   "latency_ms": 70.4,
+   "shown_fps": 57.7,
+   "rx_fps": 57.7,
+   "decode_ms": 6.6,
    "peak_rx_fps": 60,
    "peak_shown_fps": 60.4,
    "display_hz_min": 59.9,
-   "shown_rx_ratio": 0.998,
+   "shown_rx_ratio": 0.999,
    "low_ratio_sessions": 0,
-   "lost_pct": 0.61
+   "lost_pct": 0.55
   },
   {
    "model": "Smart TV",
@@ -560,19 +560,19 @@
    "resolution": "1528x720",
    "fps": 90,
    "codec": "HEVC",
-   "network": "wifi",
+   "network": "other",
    "frame_pacing": "latency",
-   "sessions": 19,
-   "latency_ms": 9.8,
-   "shown_fps": 80.3,
-   "rx_fps": 81.3,
-   "decode_ms": 8.1,
-   "peak_rx_fps": 90.2,
-   "peak_shown_fps": 90.5,
+   "sessions": 6,
+   "latency_ms": 12.3,
+   "shown_fps": 85,
+   "rx_fps": 85.8,
+   "decode_ms": 10.3,
+   "peak_rx_fps": 90.5,
+   "peak_shown_fps": 90.7,
    "display_hz_min": 60,
-   "shown_rx_ratio": 0.989,
+   "shown_rx_ratio": 0.99,
    "low_ratio_sessions": 0,
-   "lost_pct": 1.69
+   "lost_pct": 0.89
   },
   {
    "model": "moto e15",
@@ -594,6 +594,27 @@
    "shown_rx_ratio": 0.945,
    "low_ratio_sessions": 0,
    "lost_pct": 2.42
+  },
+  {
+   "model": "moto e15",
+   "soc": "Mediatek MT6769V/CB",
+   "device_type": "phone",
+   "resolution": "1528x720",
+   "fps": 90,
+   "codec": "HEVC",
+   "network": "wifi",
+   "frame_pacing": "latency",
+   "sessions": 38,
+   "latency_ms": 11.7,
+   "shown_fps": 81.2,
+   "rx_fps": 82.1,
+   "decode_ms": 9.9,
+   "peak_rx_fps": 90.2,
+   "peak_shown_fps": 90.4,
+   "display_hz_min": 60,
+   "shown_rx_ratio": 0.989,
+   "low_ratio_sessions": 0,
+   "lost_pct": 2
   },
   {
    "model": "p291",
@@ -655,7 +676,12 @@
    "shown_fps": 91.2,
    "rx_fps": 100.4,
    "lost_pct": 1.19,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 263,
@@ -671,7 +697,12 @@
    "shown_fps": 87.9,
    "rx_fps": 90.3,
    "lost_pct": 3.36,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 263,
@@ -687,7 +718,12 @@
    "shown_fps": 60.1,
    "rx_fps": 62.8,
    "lost_pct": 7.07,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 263,
@@ -703,7 +739,12 @@
    "shown_fps": 78.6,
    "rx_fps": 79.4,
    "lost_pct": 0.21,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 353,
@@ -719,7 +760,12 @@
    "shown_fps": 57.3,
    "rx_fps": 57.5,
    "lost_pct": 0.48,
-   "pauses_10_min": 4.2
+   "pauses_10_min": 4.2,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 241,
@@ -735,7 +781,12 @@
    "shown_fps": 54.1,
    "rx_fps": 59.5,
    "lost_pct": 0.1,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 241,
@@ -751,7 +802,12 @@
    "shown_fps": 94.5,
    "rx_fps": 111.3,
    "lost_pct": 0.25,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 241,
@@ -767,7 +823,12 @@
    "shown_fps": 68,
    "rx_fps": 73.3,
    "lost_pct": 0.02,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 263,
@@ -783,7 +844,12 @@
    "shown_fps": 88.4,
    "rx_fps": 93.2,
    "lost_pct": 2.76,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 241,
@@ -799,7 +865,12 @@
    "shown_fps": 59,
    "rx_fps": 67.7,
    "lost_pct": 0.21,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 90,
@@ -815,7 +886,12 @@
    "shown_fps": 35.1,
    "rx_fps": null,
    "lost_pct": 0.72,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 90,
@@ -831,7 +907,12 @@
    "shown_fps": 46.6,
    "rx_fps": null,
    "lost_pct": 0.79,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 217,
@@ -847,7 +928,12 @@
    "shown_fps": 58.4,
    "rx_fps": 58.6,
    "lost_pct": 0.6,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 241,
@@ -863,7 +949,33 @@
    "shown_fps": 58.3,
    "rx_fps": 58.4,
    "lost_pct": 0.78,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
+  },
+  {
+   "app_build": 263,
+   "model": "AFTKRT",
+   "device_type": "firetv",
+   "resolution": "3840x2160",
+   "fps": 60,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 4,
+   "latency_ms": 71.8,
+   "shown_fps": 56.8,
+   "rx_fps": 56.8,
+   "lost_pct": 0.2,
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 175,
@@ -879,7 +991,12 @@
    "shown_fps": null,
    "rx_fps": 42.4,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 163,
@@ -895,7 +1012,12 @@
    "shown_fps": 1.5,
    "rx_fps": 30.9,
    "lost_pct": 0.03,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 175,
@@ -911,7 +1033,12 @@
    "shown_fps": 1.6,
    "rx_fps": 53.6,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 206,
@@ -927,7 +1054,12 @@
    "shown_fps": null,
    "rx_fps": 12.3,
    "lost_pct": 0.01,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 217,
@@ -943,7 +1075,12 @@
    "shown_fps": 9.5,
    "rx_fps": 34,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 163,
@@ -959,7 +1096,12 @@
    "shown_fps": 98.4,
    "rx_fps": 98.7,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 163,
@@ -975,7 +1117,12 @@
    "shown_fps": 134.9,
    "rx_fps": 139.3,
    "lost_pct": 1.18,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 163,
@@ -991,7 +1138,12 @@
    "shown_fps": 103.8,
    "rx_fps": 103.9,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 263,
@@ -1007,7 +1159,12 @@
    "shown_fps": 55.9,
    "rx_fps": 56.1,
    "lost_pct": 0.02,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 263,
@@ -1023,7 +1180,12 @@
    "shown_fps": 55.2,
    "rx_fps": 55.4,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 263,
@@ -1039,7 +1201,12 @@
    "shown_fps": 78.5,
    "rx_fps": 79.9,
    "lost_pct": 0.63,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 353,
@@ -1055,7 +1222,75 @@
    "shown_fps": 84.5,
    "rx_fps": 84.7,
    "lost_pct": 3.77,
-   "pauses_10_min": 68
+   "pauses_10_min": 68,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
+  },
+  {
+   "app_build": 434,
+   "model": "moto e15",
+   "device_type": "phone",
+   "resolution": "1528x720",
+   "fps": 90,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 7,
+   "latency_ms": 12.8,
+   "shown_fps": 85.8,
+   "rx_fps": 86.3,
+   "lost_pct": 1.67,
+   "pauses_10_min": 153.8,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
+  },
+  {
+   "app_build": 454,
+   "model": "moto e15",
+   "device_type": "phone",
+   "resolution": "1528x720",
+   "fps": 90,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 9,
+   "latency_ms": 14.2,
+   "shown_fps": 79.1,
+   "rx_fps": 80.2,
+   "lost_pct": 0.1,
+   "pauses_10_min": 326.2,
+   "pauses_lost_pct": 0,
+   "pauses_pc_pct": 58,
+   "pause_max_ms": 824,
+   "rtt_ms": 4.7,
+   "rtt_var_ms": 1.9
+  },
+  {
+   "app_build": 475,
+   "model": "moto e15",
+   "device_type": "phone",
+   "resolution": "1528x720",
+   "fps": 90,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 7,
+   "latency_ms": 13,
+   "shown_fps": 84.7,
+   "rx_fps": 85.3,
+   "lost_pct": 4.82,
+   "pauses_10_min": 543.1,
+   "pauses_lost_pct": 3,
+   "pauses_pc_pct": 0,
+   "pause_max_ms": 8842,
+   "rtt_ms": 94.9,
+   "rtt_var_ms": 14.7
   },
   {
    "app_build": 263,
@@ -1071,7 +1306,12 @@
    "shown_fps": 97.5,
    "rx_fps": 103.2,
    "lost_pct": 2.42,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "app_build": 263,
@@ -1087,7 +1327,12 @@
    "shown_fps": 47.6,
    "rx_fps": 58.3,
    "lost_pct": 0.15,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   }
  ],
  "by_remote": [
@@ -1105,7 +1350,12 @@
    "shown_fps": 90.5,
    "rx_fps": 100.5,
    "lost_pct": 1.31,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 1,
@@ -1121,7 +1371,12 @@
    "shown_fps": 87.9,
    "rx_fps": 90.3,
    "lost_pct": 3.36,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1137,7 +1392,12 @@
    "shown_fps": 62.2,
    "rx_fps": 65.2,
    "lost_pct": 5.89,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1153,7 +1413,12 @@
    "shown_fps": 65.3,
    "rx_fps": 65.9,
    "lost_pct": 0.15,
-   "pauses_10_min": 0
+   "pauses_10_min": 0,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1169,7 +1434,12 @@
    "shown_fps": 54.1,
    "rx_fps": 59.5,
    "lost_pct": 0.1,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1185,7 +1455,12 @@
    "shown_fps": 94.5,
    "rx_fps": 111.3,
    "lost_pct": 0.25,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1201,7 +1476,12 @@
    "shown_fps": 68,
    "rx_fps": 73.3,
    "lost_pct": 0.02,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1217,7 +1497,12 @@
    "shown_fps": 86.6,
    "rx_fps": 92.9,
    "lost_pct": 0.51,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 1,
@@ -1233,7 +1518,12 @@
    "shown_fps": 90.6,
    "rx_fps": 93.5,
    "lost_pct": 5.5,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1249,7 +1539,12 @@
    "shown_fps": 60.5,
    "rx_fps": 69.3,
    "lost_pct": 0.19,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1265,7 +1560,12 @@
    "shown_fps": 35.1,
    "rx_fps": null,
    "lost_pct": 0.72,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1281,7 +1581,12 @@
    "shown_fps": 46.6,
    "rx_fps": null,
    "lost_pct": 0.79,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1297,7 +1602,12 @@
    "shown_fps": 58.4,
    "rx_fps": 58.6,
    "lost_pct": 0.6,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1308,12 +1618,17 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 1,
-   "sessions": 8,
-   "latency_ms": 70.8,
-   "shown_fps": 58.6,
-   "rx_fps": 58.7,
-   "lost_pct": 0.61,
-   "pauses_10_min": null
+   "sessions": 10,
+   "latency_ms": 70.4,
+   "shown_fps": 57.7,
+   "rx_fps": 57.7,
+   "lost_pct": 0.55,
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1329,7 +1644,12 @@
    "shown_fps": 12.9,
    "rx_fps": 38.2,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1345,7 +1665,12 @@
    "shown_fps": 1.5,
    "rx_fps": 44.5,
    "lost_pct": 0.01,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1361,7 +1686,12 @@
    "shown_fps": 22.3,
    "rx_fps": 24.4,
    "lost_pct": 0.01,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1377,7 +1707,12 @@
    "shown_fps": 118.3,
    "rx_fps": 118.4,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1393,7 +1728,12 @@
    "shown_fps": 100.7,
    "rx_fps": 100.9,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1409,7 +1749,12 @@
    "shown_fps": 131.5,
    "rx_fps": 134.9,
    "lost_pct": 0.84,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1425,7 +1770,12 @@
    "shown_fps": 103.8,
    "rx_fps": 103.9,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1441,7 +1791,12 @@
    "shown_fps": 65.3,
    "rx_fps": 65.4,
    "lost_pct": 0.01,
-   "pauses_10_min": 6.2
+   "pauses_10_min": 6.2,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1457,7 +1812,12 @@
    "shown_fps": 55.2,
    "rx_fps": 55.4,
    "lost_pct": 0,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1468,12 +1828,17 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 1,
-   "sessions": 21,
-   "latency_ms": 10.1,
-   "shown_fps": 80.5,
-   "rx_fps": 81.5,
-   "lost_pct": 1.67,
-   "pauses_10_min": 68
+   "sessions": 44,
+   "latency_ms": 11.8,
+   "shown_fps": 81.7,
+   "rx_fps": 82.6,
+   "lost_pct": 1.85,
+   "pauses_10_min": 192.5,
+   "pauses_lost_pct": 2,
+   "pauses_pc_pct": 28,
+   "pause_max_ms": 8842,
+   "rtt_ms": 44.1,
+   "rtt_var_ms": 7.5
   },
   {
    "remote": 0,
@@ -1489,7 +1854,12 @@
    "shown_fps": 97.5,
    "rx_fps": 103.2,
    "lost_pct": 2.42,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
   },
   {
    "remote": 0,
@@ -1505,7 +1875,35 @@
    "shown_fps": 47.6,
    "rx_fps": 58.3,
    "lost_pct": 0.15,
-   "pauses_10_min": null
+   "pauses_10_min": null,
+   "pauses_lost_pct": null,
+   "pauses_pc_pct": null,
+   "pause_max_ms": null,
+   "rtt_ms": null,
+   "rtt_var_ms": null
+  }
+ ],
+ "by_channel": [
+  {
+   "channel": "stable",
+   "model": "moto e15",
+   "device_type": "phone",
+   "resolution": "1528x720",
+   "fps": 90,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 16,
+   "latency_ms": 13.7,
+   "shown_fps": 81.6,
+   "rx_fps": 82.4,
+   "lost_pct": 2.16,
+   "pauses_10_min": 412.5,
+   "pauses_lost_pct": 2,
+   "pauses_pc_pct": 28,
+   "pause_max_ms": 8842,
+   "rtt_ms": 44.1,
+   "rtt_var_ms": 7.5
   }
  ],
  "active": {
@@ -1518,7 +1916,7 @@
    {
     "week_start": "2026-12-21",
     "installs": 16,
-    "daily_pings": 29
+    "daily_pings": 31
    }
   ],
   "months": [
@@ -1539,6 +1937,6 @@
     "installs": 2
    }
   ],
-  "tester_pings_90_days": 28
+  "tester_pings_90_days": 29
  }
 }
