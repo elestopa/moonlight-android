@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="store-assets/banner.svg" width="100%" alt="Lunimbo. Streaming time. Your PC games on your phone and TV, with the lowest latency">
+<img src="store-assets/banner.svg" width="100%" alt="Lunimbo. Streaming time. Your PC games on your phone and TV, with very little latency">
 
 <a href="https://github.com/elestopa/moonlight-android/releases/latest"><img src="store-assets/btn-download.svg" height="40" alt="Download the latest version"></a>
 <a href="CHANGELOG.md"><img src="store-assets/btn-changelog.svg" height="40" alt="Changelog"></a>
