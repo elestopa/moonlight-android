@@ -9,7 +9,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Más fluidez en *Menor latencia* (experimental)
 - **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.
 - **Qué ganas y qué pierdes:** más fluidez, a cambio de unos 3-4 ms más de retardo. Si lo que buscas es el mínimo retardo, déjala apagada.
-- **También se propone en *Recomendar ajustes*,** en los aparatos donde puede actuar. No se enciende sola: decides tú.
+- **También se propone en *Recomendar ajustes*,** en los aparatos donde puede actuar. No se enciende sola: decides tú. Vista en la lista de un Poco X6 Pro; falta probar a encenderla desde ahí.
 - **Medido solo en un Poco X6 Pro,** por Wi‑Fi y a 120 fps en su pantalla de 120 Hz. En el escritorio, los fotogramas que tira Android bajaron de un 7 % a un 0,1-0,2 % (partidas de 44 segundos), y en un juego, del 7,7 % al 0,3 % (una partida de 40 segundos con la opción y otra sin ella). El retardo subió de unos 30,5 ms a 33,6-35,4 ms, sin contar la red ni la decodificación.
 - **El fallo de la 412 no ha vuelto a salir:** en ese mismo móvil la opción daba tirones y mucho retardo, y por eso se ocultó. Con el arreglo, el retardo no se acumuló en esas pruebas, que fueron cortas.
 - **Sin probar:** partidas largas y cualquier otro aparato. Si te da tirones o retardo, apágala y envía un informe.
