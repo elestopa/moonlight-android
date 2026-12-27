@@ -9,10 +9,10 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Smoother *Prefer lowest latency* (experimental)
 - **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
 - **What you gain and what you lose:** a smoother picture, for about 3-4 ms more delay. If you want the lowest delay, leave it off.
-- **It is also offered in *Recommend settings*,** on devices where it can act. It never turns itself on: it's up to you. Seen in the list on a Poco X6 Pro; switching it on from there is still untested.
+- **It is also offered in *Recommend settings*,** on devices where it can act. It never turns itself on: it's up to you.
 - **Only measured on a Poco X6 Pro,** over Wi‑Fi, at 120 fps on its 120 Hz screen. On the desktop, the frames Android throws away went from 7% to 0.1-0.2% (44-second sessions), and in a game, from 7.7% to 0.3% (one 40-second session with the option and one without). The delay went from about 30.5 ms to 33.6-35.4 ms, not counting the network or decoding.
 - **The problem in 412 has not come back:** on that same phone the option caused stutter and a lot of delay, which is why it was hidden. With the fix, the delay did not build up in those tests, which were short.
-- **Not tested:** long sessions and any other device. If it gives you stutter or delay, turn it off and send a report.
+- **Not tested:** long sessions, any other device and switching it on from *Recommend settings* (seen in the list on a Poco X6 Pro, not pressed). If it gives you stutter or delay, turn it off and send a report.
 - **When it does nothing:** with any other frame pacing, or if you play at more fps than your screen has Hz, like 120 fps on a 60 Hz TV.
 - **If you turned it on in an old test build,** you will find it off: it does not come back by itself with the update. Only those who can see the testing checkbox keep it.
 - **Sessions with this option are left out of the anonymous stats,** so their figures don't mix with those of the normal *Prefer lowest latency*.
