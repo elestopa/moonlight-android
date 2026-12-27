@@ -160,7 +160,8 @@ public final class OptimizedPresetsDialog {
         d.fps = video != null ? video[1] : PreferenceConfiguration.DEFAULT_FPS;
         d.codec = video != null && video[2] != null ? video[2] : PreferenceConfiguration.DEFAULT_VIDEO_FORMAT;
         d.pacing = PreferenceConfiguration.recommendedFramePacing(context);
-        d.onePerRefresh = PreferenceConfiguration.recommendOneFramePerRefresh(context);
+        d.onePerRefresh = PreferenceConfiguration.canUseOneFramePerRefresh(Build.VERSION.SDK_INT, d.pacing,
+                Integer.parseInt(d.fps), PreferenceConfiguration.getMaxDisplayRefreshRate(context));
         d.bitrateKbps = PreferenceConfiguration.capDefaultBitrateForDevice(context,
                 PreferenceConfiguration.getDefaultBitrate(d.resolution, d.fps));
         d.realtekTv = tv && PreferenceConfiguration.isRealtekSoc();
@@ -197,6 +198,7 @@ public final class OptimizedPresetsDialog {
 
     private static String title(Context context, OptimizedPresets.Preset p) {
         switch (p.kind) {
+            case ONE_PER_REFRESH: return context.getString(R.string.preset_one_per_refresh);
             case LESS_DELAY: return context.getString(R.string.preset_less_delay);
             case SMOOTHER: return context.getString(R.string.preset_smoother);
             case SHARPER: return context.getString(R.string.preset_sharper);
@@ -208,6 +210,7 @@ public final class OptimizedPresetsDialog {
 
     private static int description(OptimizedPresets.Preset p) {
         switch (p.kind) {
+            case ONE_PER_REFRESH: return R.string.preset_one_per_refresh_info;
             case LESS_DELAY: return R.string.preset_less_delay_info;
             case SMOOTHER: return R.string.preset_smoother_info;
             case SHARPER: return R.string.preset_sharper_info;
@@ -222,7 +225,6 @@ public final class OptimizedPresetsDialog {
                 DeviceSetup.resolutionLabel(p.resolution), p.fps,
                 DeviceSetup.codecLabel(context, p.codec), DeviceSetup.mbps(p.bitrateKbps),
                 context.getString(OptimizedPresets.PACING_LATENCY.equals(p.pacing) ?
-                        R.string.presets_pacing_latency : R.string.presets_pacing_balanced)) +
-                (Boolean.TRUE.equals(p.onePerRefresh) ? " · " + context.getString(R.string.presets_one_per_refresh) : "");
+                        R.string.presets_pacing_latency : R.string.presets_pacing_balanced));
     }
 }

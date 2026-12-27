@@ -10,6 +10,8 @@
     <string name="presets_use">Usar esta</string>
     <string name="preset_recommended">La de serie para este aparato</string>
     <string name="preset_recommended_info">Los ajustes con los que empieza Lunimbo en un aparato como este, sin medirlo.</string>
+    <string name="preset_one_per_refresh">Un fotograma por refresco (experimental)</string>
+    <string name="preset_one_per_refresh_info">Los ajustes de serie, pero más fluido: si llegan dos fotogramas para el mismo refresco de la pantalla, el segundo espera en vez de perderse. Suma unos 3 ms de retardo. Medido solo en un Poco X6 Pro a 120 fps: pruébalo y quédatelo si te convence.</string>
     <string name="preset_less_delay">Menos retardo</string>
     <string name="preset_less_delay_info">El mando responde antes. A cambio puede haber más saltos en la imagen.</string>
     <string name="preset_smoother">Más fluidez</string>
@@ -26,7 +28,6 @@
     <string name="presets_note_firetv_smoother">En el Fire TV, «Equilibrado» se midió con unos 45 ms más de retardo que «Menor latencia».</string>
     <string name="presets_note_firetv_game_mode">Pon la tele en modo Juego a mano: este Fire TV no puede pedírselo solo.</string>
     <string name="presets_note_firetv_tv">En la tele, quita el suavizado de movimiento y el sonido «Inteligente» si los tiene. Si el sonido va retrasado, pon el sonido de Lunimbo en estéreo.</string>
-    <string name="presets_one_per_refresh">Un fotograma por refresco</string>
     <string name="presets_pacing_latency">Menor latencia</string>
     <string name="presets_pacing_balanced">Equilibrado</string>
 </resources>

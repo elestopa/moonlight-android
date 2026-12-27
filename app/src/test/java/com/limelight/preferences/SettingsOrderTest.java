@@ -190,17 +190,16 @@ public class SettingsOrderTest {
     }
 
     @Test
-    public void oneFramePerRefreshIsRecommendedOnlyWhereItCanActAndResemblesWhatWasMeasured() {
-        assertTrue(PreferenceConfiguration.recommendOneFramePerRefresh(34, false, true, "latency", 120));
-        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(32, false, true, "latency", 120));
-        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(34, true, true, "latency", 120));
-        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(34, false, false, "latency", 120));
-        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(34, false, true, "balanced", 120));
-        assertFalse(PreferenceConfiguration.recommendOneFramePerRefresh(34, false, true, "latency", 60));
+    public void oneFramePerRefreshIsOfferedOnlyWhereItCanAct() {
+        assertTrue(PreferenceConfiguration.canUseOneFramePerRefresh(33, "latency", 120, 120f));
+        assertTrue(PreferenceConfiguration.canUseOneFramePerRefresh(34, "latency", 60, 59.94f));
+        assertFalse(PreferenceConfiguration.canUseOneFramePerRefresh(32, "latency", 120, 120f));
+        assertFalse(PreferenceConfiguration.canUseOneFramePerRefresh(34, "balanced", 120, 120f));
+        assertFalse(PreferenceConfiguration.canUseOneFramePerRefresh(34, "latency", 120, 60f));
     }
 
     @Test
-    public void recommendedOneFramePerRefreshIsNotForgotten() {
+    public void chosenOneFramePerRefreshIsNotForgotten() {
         SharedPreferences.Editor ed = prefs.edit();
         PreferenceConfiguration.putOneFramePerRefresh(ed, true);
         ed.commit();

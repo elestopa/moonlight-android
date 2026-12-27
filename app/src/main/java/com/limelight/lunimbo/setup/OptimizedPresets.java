@@ -16,7 +16,7 @@ import java.util.List;
  *   at 120 Hz and the decoder says it handles HEVC 1080p120; never the default.
  */
 public final class OptimizedPresets {
-    enum Kind { RECOMMENDED, LESS_DELAY, SMOOTHER, SHARPER, HIGH_FPS, WEAK_NETWORK }
+    enum Kind { RECOMMENDED, ONE_PER_REFRESH, LESS_DELAY, SMOOTHER, SHARPER, HIGH_FPS, WEAK_NETWORK }
 
     static final String PACING_BALANCED = "balanced";
     public static final String PACING_LATENCY = "latency";
@@ -39,7 +39,7 @@ public final class OptimizedPresets {
         boolean plays1080p120;
         /** Bitrate for 1080p120, already capped for the device. */
         int highFpsBitrateKbps;
-        /** Whether "One frame per refresh" is recommended with resolution, fps and pacing above. */
+        /** "One frame per refresh" can act with the resolution, fps and pacing above. */
         boolean onePerRefresh;
     }
 
@@ -52,6 +52,10 @@ public final class OptimizedPresets {
         final int bitrateKbps;
         /** "One frame per refresh" on or off; null leaves it as the user has it. */
         final Boolean onePerRefresh;
+
+        Preset(Kind kind, String resolution, String fps, String codec, String pacing, int bitrateKbps) {
+            this(kind, resolution, fps, codec, pacing, bitrateKbps, null);
+        }
 
         Preset(Kind kind, String resolution, String fps, String codec, String pacing, int bitrateKbps,
                Boolean onePerRefresh) {
@@ -69,31 +73,29 @@ public final class OptimizedPresets {
 
     static List<Preset> forDevice(Device d) {
         List<Preset> list = new ArrayList<>();
-        // Devices it isn't recommended for keep whatever the user chose
-        Boolean off = d.onePerRefresh ? Boolean.FALSE : null;
         list.add(new Preset(Kind.RECOMMENDED, d.resolution, d.fps, d.codec, d.pacing, d.bitrateKbps,
-                d.onePerRefresh ? Boolean.TRUE : null));
+                d.onePerRefresh ? Boolean.FALSE : null));
         if (d.onePerRefresh) {
-            // About 3 ms sooner, but Android drops some frames
-            list.add(new Preset(Kind.LESS_DELAY, d.resolution, d.fps, d.codec, d.pacing, d.bitrateKbps, off));
+            // The same, dropping fewer frames for a little more delay. Up to the user.
+            list.add(new Preset(Kind.ONE_PER_REFRESH, d.resolution, d.fps, d.codec, d.pacing, d.bitrateKbps, true));
         }
 
         // The recommended one already takes a side; offer the other
         boolean balanced = PACING_BALANCED.equals(d.pacing);
         list.add(new Preset(balanced ? Kind.LESS_DELAY : Kind.SMOOTHER, d.resolution, d.fps, d.codec,
-                balanced ? PACING_LATENCY : PACING_BALANCED, d.bitrateKbps, off));
+                balanced ? PACING_LATENCY : PACING_BALANCED, d.bitrateKbps));
 
         if (d.plays4k && !RES_4K.equals(d.resolution)) {
-            list.add(new Preset(Kind.SHARPER, RES_4K, "60", HEVC, d.pacing, Math.min(40000, d.maxBitrateKbps), off));
+            list.add(new Preset(Kind.SHARPER, RES_4K, "60", HEVC, d.pacing, Math.min(40000, d.maxBitrateKbps)));
         }
 
         // Test option: lowest latency (Balanced adds ~45 ms on Fire TV) and the device's 1080p120 bitrate
         if (d.plays1080p120 && !"120".equals(d.fps)) {
             list.add(new Preset(Kind.HIGH_FPS, RES_1080P, "120", HEVC, PACING_LATENCY,
-                    Math.min(d.highFpsBitrateKbps, d.maxBitrateKbps), off));
+                    Math.min(d.highFpsBitrateKbps, d.maxBitrateKbps)));
         }
 
-        list.add(new Preset(Kind.WEAK_NETWORK, RES_1080P, "60", d.realtekTv ? H264 : d.codec, d.pacing, 10000, off));
+        list.add(new Preset(Kind.WEAK_NETWORK, RES_1080P, "60", d.realtekTv ? H264 : d.codec, d.pacing, 10000));
         return list;
     }
 }
