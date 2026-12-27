@@ -249,6 +249,10 @@ public final class SessionDiagnosisDialog {
                 if (SessionVerdict.highFpsFineOnTv(s)) {
                     return c.getString(R.string.diagnosis_good_tv, Math.round(s.displayHz), s.fps, Math.round(s.latencyMs));
                 }
+                if (s.flow.shownFps == 0 && s.toScreen != 0) {
+                    // Android didn't tell which frames it showed, and the delay is only that of the few it told about
+                    return c.getString(R.string.diagnosis_good_untold, shown, s.fps);
+                }
                 return c.getString(s.toScreen == 0 ? R.string.diagnosis_good_unseen : R.string.diagnosis_good,
                         shown, s.fps, Math.round(s.latencyMs));
         }

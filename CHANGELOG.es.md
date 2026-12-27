@@ -21,6 +21,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Aviso falso en algunas teles
 - **Lunimbo ya no dice «Este aparato no lo mostró todo» sin saberlo.** En la TCL de elestopa (Realtek), Android solo cuenta qué fotogramas mostró mientras hay algo dibujado encima del vídeo. Sin las estadísticas en pantalla dejaba de contar, y el aviso culpaba a la tele: decía 41 de 54 fps sin que se supiera.
 - **Ahora, si Android calla durante más del 10 % de la partida,** los fps mostrados quedan como desconocidos, también en el informe y en las estadísticas anónimas. Si Android los cuenta bien, el aviso sigue saliendo cuando toca.
+- **El resumen de la partida tampoco dice ya «Se vieron unos 58 fps» cuando no se sabe:** cuenta los que llegaron y dice que el aparato no informa de los que enseñó.
 - **Lo que no arregla:** en esas teles, el retardo hasta la pantalla sale solo de los ratos en los que Android informa, así que ahí no es fiable sin las estadísticas en pantalla.
 - **Comprobado** con pruebas automáticas que repiten lo visto en esa TCL. Sin probar todavía en ningún aparato.
 - **De quién es:** hecho para Lunimbo, a partir de las partidas de prueba en la TCL de elestopa.

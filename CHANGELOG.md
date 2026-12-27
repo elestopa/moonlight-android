@@ -21,6 +21,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### False message on some TVs
 - **Lunimbo no longer says "This device didn't show everything" without knowing it.** On elestopa's TCL (Realtek), Android only tells which frames it showed while something is drawn over the video. Without the on-screen stats it stopped telling, and the message blamed the TV: it said 41 of 54 fps when nobody knew.
 - **Now, if Android stays silent for more than 10% of the session,** the shown fps are left as unknown, also in the report and in the anonymous stats. If Android does tell, the message still appears when it should.
+- **The session summary no longer says "About 58 fps were shown" when nobody knows either:** it gives the ones that arrived and says the device does not tell how many it showed.
 - **What it does not fix:** on those TVs the delay to the screen only comes from the moments when Android tells, so there it can't be trusted without the on-screen stats.
 - **Checked** with automatic tests that repeat what was seen on that TCL. Not tested on any device yet.
 - **Whose work it is:** made for Lunimbo, from the test sessions on elestopa's TCL.
