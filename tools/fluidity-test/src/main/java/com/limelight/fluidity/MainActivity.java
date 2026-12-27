@@ -28,7 +28,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
     private static final int MAX_FPS = 120;
 
     private View panel;
-    private TextView text;
+    private TextView text, label;
     private Button start, copy;
     private Surface surface;
     private int width, height;
@@ -75,6 +75,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         root.addView(video);
         root.addView(panel, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER));
+        label = new TextView(this);
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(28);
+        label.setVisibility(View.GONE);
+        root.addView(label, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         setContentView(root);
     }
 
@@ -175,14 +181,24 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         worker.start();
     }
 
+    /** Its name for a moment, and out of the way before measuring. */
+    private void announce(String name) throws InterruptedException {
+        runOnUiThread(() -> {
+            label.setText(name);
+            label.setVisibility(View.VISIBLE);
+        });
+        Thread.sleep(1200);
+        runOnUiThread(() -> label.setVisibility(View.GONE));
+        Thread.sleep(200);
+    }
+
     private String measure(Surface target) throws InterruptedException {
         Thread.sleep(1000); // The screen may be changing its rate
         Display display = getWindowManager().getDefaultDisplay();
         float hz = display.getRefreshRate();
-        StringBuilder sb = new StringBuilder(String.format(Locale.US, "Prueba 2 · %s · Android %s · %.2f Hz (pedidos %.0f) · %dx%d\n",
+        StringBuilder sb = new StringBuilder(String.format(Locale.US, "Prueba 3 · %s · Android %s · %.2f Hz (pedidos %.0f) · %dx%d\n",
                 Build.MODEL, Build.VERSION.RELEASE, hz, targetHz(), width, height));
-        for (int round = 1; round <= 3 && !stop; round++) {
-            int interval = round == 2 ? 0 : 1;
+        for (int round = 1; round <= 2 && !stop; round++) {
             // A new OpenGL surface each time, so that no round starts with the frames of another
             Runner r = new Runner(target, width, height, hz, display.getAppVsyncOffsetNanos());
             runner = r;
@@ -191,13 +207,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
                 if ((r.support & FrameTimestamps.PRESENT) == 0) {
                     return sb.append("Este aparato no da la hora en pantalla (").append(r.support).append(").").toString();
                 }
-                sb.append("\nVuelta ").append(round).append(" (intervalo ").append(interval).append(", búferes ")
+                sb.append("\nVuelta ").append(round).append(" (búferes ")
                         .append(r.buffersError == 0 ? "ok" : "error " + r.buffersError).append(")\n");
                 for (Runner.Mode mode : Runner.Mode.values()) {
                     if (mode == Runner.Mode.ONE_PER_REFRESH && Build.VERSION.SDK_INT < 33) {
                         continue;
                     }
-                    FrameLog.Result result = r.run(mode, interval);
+                    announce(mode.label);
+                    FrameLog.Result result = r.run(mode, 1);
                     if (result == null) {
                         return sb.append("Interrumpida.").toString();
                     }

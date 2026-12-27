@@ -26,6 +26,8 @@ import java.util.concurrent.locks.LockSupport;
  */
 final class Runner {
     enum Mode {
+        /** One frame for each refresh, with time to spare: how even this device and this test can be. */
+        REFERENCE("Referencia"),
         LATENCY("Menor latencia"), ONE_PER_REFRESH("Un fotograma por refresco"), BALANCED("Equilibrado");
 
         final String label;
@@ -58,7 +60,7 @@ final class Runner {
     int support, buffersError;
 
     /** Where the time goes: drawing (and waiting for a free buffer), waking up and handing over. */
-    private final Cost drawing = new Cost(), waking = new Cost(), sending = new Cost();
+    private final Cost drawing = new Cost(), waking = new Cost(), sending = new Cost(), error = new Cost();
 
     private static final class Cost {
         private long sum, max;
@@ -80,6 +82,9 @@ final class Runner {
     // Balanced: the last refresh Choreographer announced
     private final Object vsyncLock = new Object();
     private long vsyncNs;
+
+    /** What eglSwapBuffers() usually takes. A decoder hands over a finished frame in much less. */
+    private double sendNs = 2_000_000;
 
     Runner(Surface surface, int width, int height, double hz, long appOffsetNs) {
         this.surface = surface;
@@ -159,7 +164,9 @@ final class Runner {
             }
 
             @Override
-            public void onVsync(long frameTimeNs) {}
+            public void onVsync(long frameTimeNs) {
+                announce(frameTimeNs);
+            }
         });
         final Choreographer.FrameCallback everyRefresh = new Choreographer.FrameCallback() {
             @Override
@@ -169,18 +176,15 @@ final class Runner {
                         return;
                     }
                 }
-                synchronized (vsyncLock) {
-                    vsyncNs = frameTimeNs;
-                    vsyncLock.notify();
-                }
+                announce(frameTimeNs);
                 Choreographer.getInstance().postFrameCallback(this);
             }
         };
         handler.post(() -> {
-            if (mode == Mode.BALANCED) {
-                Choreographer.getInstance().postFrameCallback(everyRefresh);
-            } else if (mode == Mode.ONE_PER_REFRESH && Build.VERSION.SDK_INT >= 33) {
+            if (Build.VERSION.SDK_INT >= 33 && (mode == Mode.ONE_PER_REFRESH || mode == Mode.REFERENCE)) {
                 clock.start(handler, false, hz);
+            } else if (mode == Mode.BALANCED || mode == Mode.REFERENCE) {
+                Choreographer.getInstance().postFrameCallback(everyRefresh);
             }
         });
         try {
@@ -189,7 +193,9 @@ final class Runner {
             for (int n = 0; n < ready.length; n++) {
                 ready[n] += start;
             }
-            if (mode == Mode.BALANCED) {
+            if (mode == Mode.REFERENCE) {
+                reference(ready.length, log, clock);
+            } else if (mode == Mode.BALANCED) {
                 balanced(ready, log);
             } else {
                 asSoonAsReady(ready, log, mode == Mode.ONE_PER_REFRESH ? new OneFramePerRefresh((float) hz) : null, clock);
@@ -211,24 +217,67 @@ final class Runner {
         }
         FrameLog.Result result = log.result(mode.label);
         result.timings = "\n   media/máx ms: dibujar " + drawing.take() + ", despertar " + waking.take()
-                + ", entregar " + sending.take();
+                + ", entregar " + sending.take() + ", desvío " + error.take();
         return result;
+    }
+
+    private void announce(long frameTimeNs) {
+        synchronized (vsyncLock) {
+            vsyncNs = frameTimeNs;
+            vsyncLock.notify();
+        }
+    }
+
+    /** The next refresh after the one seen, or the same if none came. */
+    private long nextVsync(long seen) throws InterruptedException {
+        synchronized (vsyncLock) {
+            if (vsyncNs == seen) {
+                vsyncLock.wait(100);
+            }
+            return vsyncNs;
+        }
+    }
+
+    private void reference(int count, FrameLog log, VsyncClock clock) throws InterruptedException {
+        long seen = 0, last = 0;
+        int n = 0;
+        draw(0);
+        while (!stop && n < count) {
+            long vsync = nextVsync(seen);
+            if (vsync == seen) {
+                continue;
+            }
+            seen = vsync;
+            VsyncClock.Refresh next = clock.fresh(System.nanoTime());
+            // One refresh later than needed. Before Android 13, the soonest one
+            long target = next != null ? next.presentNs + periodNs : vsync - appOffsetNs;
+            if (last == 0 || target - last > 4 * periodNs) {
+                last = target - periodNs;
+            }
+            // Never two for the same refresh, and if Android skipped a call, the one that is missing
+            while (n < count && target - last > periodNs / 2) {
+                last = Math.abs(target - last - periodNs) < periodNs / 2 ? target : last + periodNs;
+                send(n, vsync, next != null ? last - periodNs / 4 : last, log);
+                draw(++n);
+            }
+            log.poll(FrameTimestamps::presentTime);
+        }
     }
 
     private void asSoonAsReady(long[] ready, FrameLog log, OneFramePerRefresh policy, VsyncClock clock) {
         for (int n = 0; n < ready.length && !stop; n++) {
             // Drawn beforehand: a decoded frame is finished when it is handed over
             draw(n);
+            GLES20.glFinish();
             log.poll(FrameTimestamps::presentTime);
             long before = System.nanoTime();
-            waitUntil(ready[n]);
-            long now = System.nanoTime();
-            if (before < ready[n]) {
-                waking.add(now - ready[n]);
+            // Started early, so that the system has the frame at the time it would come out of the decoder
+            final long lead = Math.round(sendNs);
+            waitUntil(ready[n] - lead);
+            if (before < ready[n] - lead) {
+                waking.add(System.nanoTime() - ready[n] + lead);
             }
-            if (now - ready[n] > LATE_NS) {
-                log.late(n);
-            }
+            long now = System.nanoTime() + lead;
             long asked = now;
             VsyncClock.Refresh next = policy == null ? null : clock.fresh(now);
             if (next != null) {
@@ -237,6 +286,11 @@ final class Runner {
                 asked = target == OneFramePerRefresh.NOW ? now : target - next.periodNs / 4;
             }
             send(n, ready[n], asked, log);
+            long off = System.nanoTime() - ready[n];
+            error.add(Math.abs(off));
+            if (off > LATE_NS) {
+                log.late(n);
+            }
             log.poll(FrameTimestamps::presentTime);
         }
     }
@@ -248,13 +302,7 @@ final class Runner {
         long seen = 0, last = 0;
         draw(0);
         while (!stop && (arrived < ready.length || !queue.isEmpty())) {
-            long vsync;
-            synchronized (vsyncLock) {
-                if (vsyncNs == seen) {
-                    vsyncLock.wait(100);
-                }
-                vsync = vsyncNs;
-            }
+            long vsync = nextVsync(seen);
             if (vsync == seen) {
                 continue;
             }
@@ -287,7 +335,9 @@ final class Runner {
         long id = FrameTimestamps.nextFrameId();
         long before = System.nanoTime();
         check(EGL14.eglSwapBuffers(display, eglSurface), "eglSwapBuffers");
-        sending.add(System.nanoTime() - before);
+        long took = System.nanoTime() - before;
+        sending.add(took);
+        sendNs += (Math.min(took, 5_000_000) - sendNs) / 16;
         log.sent(n, id, readyNs, askedNs);
     }
 
@@ -299,7 +349,7 @@ final class Runner {
         }
     }
 
-    /** A bar that crosses the screen in two seconds, the same step every frame. */
+    /** A bar that crosses the screen in about two seconds, always the same whole number of pixels. */
     private void draw(int n) {
         long before = System.nanoTime();
         GLES20.glDisable(GLES20.GL_SCISSOR_TEST);
@@ -307,8 +357,8 @@ final class Runner {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         GLES20.glEnable(GLES20.GL_SCISSOR_TEST);
         int bar = width / 20;
-        int cycle = (int) Math.round(2 * hz);
-        GLES20.glScissor((int) ((long) (width - bar) * (n % cycle) / cycle), height / 4, bar, height / 2);
+        int step = Math.max(1, (int) Math.round(width / (2 * hz)));
+        GLES20.glScissor((int) ((long) n * step % (width + bar)) - bar, height / 4, bar, height / 2);
         GLES20.glClearColor(0.85f, 0.87f, 0.9f, 1);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         // Starts it without waiting: it has until the frame is handed over
