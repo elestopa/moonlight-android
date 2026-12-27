@@ -516,7 +516,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     }
 
     // "Always" is the smoothest, but on a TCL with Realtek its wait was noticeable with gamepad and
-    // mouse. "Intermediate" was much better with some small jumps. Automatic is in between.
+    // mouse. "Intermediate" was much better with some micro-stutters. Automatic is in between.
     private static VsyncPresentPolicy newVsyncPolicy(String mode) {
         if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode)) {
             return new VsyncPresentPolicy(false);

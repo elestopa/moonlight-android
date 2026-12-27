@@ -346,7 +346,7 @@
     <string name="videoformat_h264always">Prefer H.264</string>
 
     <string name="title_frame_pacing">Video frame pacing</string>
-    <string name="summary_frame_pacing">Lowest latency: responds sooner. Balanced: steadier, with a bit more delay; try it if you see small jumps. Both Warp modes are experiments: where measured, they don\'t lower the delay.</string>
+    <string name="summary_frame_pacing">Lowest latency: responds sooner. Balanced: steadier, with a bit more delay; try it if you see micro-stutters. Both Warp modes are experiments: where measured, they don\'t lower the delay.</string>
     <string name="pacing_warp">Warp Drive (Experimental)</string>
     <string name="pacing_warp2">Warp 2 (Experimental)</string>
     <string name="pacing_latency">Prefer lowest latency</string>
@@ -747,9 +747,9 @@
     <string name="toast_language_reset">The language was reset to the default. Please restart the app.</string>
     <string name="mode_guard_native">native @ %1$d fps</string>
     <string name="title_vsync_present">Sync frames to the screen (Balanced)</string>
-    <string name="summary_vsync_present">Automatic: recommended. On devices with a Realtek chip, like some TCL TVs, it looks for a middle point; on the rest it does not sync. Intermediate and Always act on any device: Intermediate has less delay than Always, with a few more small jumps. Only with Balanced.</string>
+    <string name="summary_vsync_present">Automatic: recommended. On devices with a Realtek chip, like some TCL TVs, it looks for a middle point; on the rest it does not sync. Intermediate and Always act on any device: Intermediate has less delay than Always, with a few more micro-stutters. Only with Balanced.</string>
     <string name="vsync_present_auto_choice">Automatic (recommended)</string>
-    <string name="vsync_present_fast_choice">Intermediate: less delay, a few more small jumps</string>
+    <string name="vsync_present_fast_choice">Intermediate: less delay, a few more micro-stutters</string>
     <string name="vsync_present_on_choice">Always: smoothest, a bit more delay</string>
     <string name="vsync_present_off_choice">Never: no syncing</string>
     <string name="vsync_present_auto">Automatic</string>

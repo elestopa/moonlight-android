@@ -16,12 +16,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Menos retardo en teles Realtek con *Equilibrado*
 - ***Automático* espera menos en esas teles.** Cuando un fotograma llega tarde, los siguientes esperan un refresco más (unos 17 ms a 60 Hz) para que el próximo retraso no se vea. Antes esa espera se quedaba casi toda la partida, como en *Siempre*. Ahora la suelta al cabo de dos segundos, si ya no hace falta.
-- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*; si prefieres el mínimo retardo, *Intermedio*.
+- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún microtirón. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*; si prefieres el mínimo retardo, *Intermedio*.
 - **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
 - **De dónde sale:** elestopa notaba retardo en su TCL con dos juegos, y con *Intermedio* mejoraba. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
 - **Calculado, no medido en pantalla:** repitiendo en el ordenador los tiempos reales de 2 minutos de Avatar en esa tele, el retardo desde que llega el fotograma sería de 57 ms con *Siempre*, 51 con *Automático* y 44 con *Intermedio*. Los fotogramas repetidos o saltados serían unos 8, 19 y 113 por minuto.
 - **Probado solo en su TCL G10,** unos 2 minutos con cada opción en un juego, a 1440p60 y por cable, con una versión anterior casi igual. *Automático* se vio más fluido e *Intermedio* respondió algo mejor. Esta versión exacta no se ha probado en ninguna tele.
-- **Lo que no arregla:** los saltitos que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo. Tampoco quita el retardo que venga del PC, del juego o de la propia tele.
+- **Lo que no arregla:** los microtirones que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo. Tampoco quita el retardo que venga del PC, del juego o de la propia tele.
 - **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en móviles y Fire TV.
 - **De quién es:** hecho para Lunimbo; no trae código de otro proyecto.
 
@@ -122,7 +122,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Fotogramas enormes, teles TCL y red
 - **Un fotograma demasiado grande ya no cierra la partida.** Podía pasar en 4K con un bitrate muy alto. Ahora hay un corte breve y sigue. Idea de Moonlight TCL (Pavel Bragin) y Moonlight V+ (qiin2333).
 - **Teles TCL Realtek de la plataforma G15 sin actualizar** (algunas C6K, P8K, P8L y A400M): por encima de 1080p ya no se pide el modo juego, que corrompe la imagen con ese firmware. Las demás siguen igual. Fallo encontrado por Moonlight TCL.
-- **El informe dice de dónde salen los saltitos:** si ya venían así del PC o se retrasaron por el camino. Solo mide. Idea de Nova (papi), a partir del trabajo de Nonary.
+- **El informe dice de dónde salen los microtirones:** si ya venían así del PC o se retrasaron por el camino. Solo mide. Idea de Nova (papi), a partir del trabajo de Nonary.
 - **Dos arreglos de Moonlight:** al recuperar paquetes perdidos ya no se meten ceros en la imagen si el PC los manda más pequeños de lo pedido (Kainan Zhu), y medir el retardo de la red ya no espera al envío de órdenes (Cameron Gutman).
 
 ### Estadísticas que dicen de dónde vienen los parones
@@ -155,7 +155,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **No se mezclan esas medidas** con las que sí cuentan la pantalla al aconsejarte otro ritmo de fotogramas o los 120 fps.
 
 ### 120 fps más parejos en pantallas de 60 Hz (experimental)
-- **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven saltitos. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
+- **Nueva opción *Movimiento parejo a 120 fps*,** apagada de serie, junto a *Ritmo de fotogramas*. Con *Menor latencia*, 120 fps y una pantalla de 60 Hz, a veces la imagen avanza 1 o 3 fotogramas en vez de 2, y se ven microtirones. Esta opción los reparte mejor, a cambio de unos 2 a 4 ms más de retardo de media.
 - **Si no la activas, nada cambia.**
 
 ### Por qué ha ido mal una partida

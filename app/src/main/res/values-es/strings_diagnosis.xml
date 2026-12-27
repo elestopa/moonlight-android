@@ -19,7 +19,7 @@
     <string name="diagnosis_network_again">Se perdió un %1$.1f %% de la imagen, y en otra partida reciente pasó algo parecido.\n\nCon menos bitrate suele perderse menos, aunque se verá algo menos nítido. ¿Lo bajo de %2$d a %3$d Mbps? Vale en casa y fuera, y puedes volver a subirlo en Ajustes.</string>
     <string name="diagnosis_use_bitrate">Bajar a %1$d Mbps</string>
     <string name="diagnosis_uneven_title">La red llegaba a golpes</string>
-    <string name="diagnosis_uneven">Su retardo variaba unos %1$d ms, y con \"%2$s\" eso se ve como saltitos.\n\n\"%3$s\" los suaviza, con algo más de retardo.</string>
+    <string name="diagnosis_uneven">Su retardo variaba unos %1$d ms, y con \"%2$s\" eso se ve como microtirones.\n\n\"%3$s\" los suaviza, con algo más de retardo.</string>
     <string name="diagnosis_uneven_switch">¿Cambio? Puedes volver al otro en Ajustes.</string>
     <string name="diagnosis_pc_title">El PC envió %1$d de %2$d fps</string>
     <string name="diagnosis_pc">Los que faltan no salieron del PC.\n\nSi lo viste fluido, no toques nada.</string>

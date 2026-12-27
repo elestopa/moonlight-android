@@ -173,7 +173,7 @@
     <string name="audioconf_71surround">7.1 Sonido Envolvente</string>
     <string name="title_troubleshooting">Guía de Solución de Errores</string>
     <string name="resolution_1080p">1080p</string>
-    <string name="summary_frame_pacing">Menor latencia: responde antes. Equilibrado: más regular, con algo más de retardo; pruébalo si ves saltitos. Los dos Warp son experimentos: donde se han medido, no bajan el retardo.</string>
+    <string name="summary_frame_pacing">Menor latencia: responde antes. Equilibrado: más regular, con algo más de retardo; pruébalo si ves microtirones. Los dos Warp son experimentos: donde se han medido, no bajan el retardo.</string>
     <string name="pacing_balanced_alt">Equilibrado con límite de fps</string>
     <string name="audioconf_51surround">5.1 Sonido Envolvente</string>
     <string name="audioconf_auto">Automático (5.1 con barra o receptor que lo admita)</string>
@@ -694,9 +694,9 @@
     <string name="mode_guard_native">nativa @ %1$d fps</string>
     <string name="export_launcher_computer_details_incomplete">No se puede exportar: faltan datos del PC.</string>
     <string name="title_vsync_present">Sincronizar fotogramas con la pantalla (Equilibrado)</string>
-    <string name="summary_vsync_present">Automático: recomendado. En aparatos con chip Realtek, como algunas teles TCL, busca un punto medio; en los demás no sincroniza. Intermedio y Siempre actúan en cualquier aparato: Intermedio tiene menos retardo que Siempre, con algún saltito más. Solo con Equilibrado.</string>
+    <string name="summary_vsync_present">Automático: recomendado. En aparatos con chip Realtek, como algunas teles TCL, busca un punto medio; en los demás no sincroniza. Intermedio y Siempre actúan en cualquier aparato: Intermedio tiene menos retardo que Siempre, con algún microtirón más. Solo con Equilibrado.</string>
     <string name="vsync_present_auto_choice">Automático (recomendado)</string>
-    <string name="vsync_present_fast_choice">Intermedio: menos retardo, algún saltito más</string>
+    <string name="vsync_present_fast_choice">Intermedio: menos retardo, algún microtirón más</string>
     <string name="vsync_present_on_choice">Siempre: lo más fluido, algo más de retardo</string>
     <string name="vsync_present_off_choice">Nunca: sin sincronizar</string>
     <string name="vsync_present_auto">Automático</string>

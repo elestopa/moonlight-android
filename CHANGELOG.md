@@ -16,12 +16,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Less delay on Realtek TVs with *Balanced*
 - ***Automatic* waits less on those TVs.** When a frame comes late, the ones after it wait one refresh more (about 17 ms at 60 Hz), so that the next late one is not seen. That wait used to stay for most of the session, as with *Always*. Now it is given up after two seconds, if it is no longer needed.
-- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*; for the least delay, *Intermediate*.
+- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional micro-stutter. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*; for the least delay, *Intermediate*.
 - **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
 - **Where it comes from:** elestopa noticed delay on a TCL with two games, and *Intermediate* improved it. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
 - **Calculated, not measured on the screen:** replaying on a computer the real times of 2 minutes of Avatar on that TV, the delay since a frame arrives would be 57 ms with *Always*, 51 with *Automatic* and 44 with *Intermediate*. About 8, 19 and 113 frames a minute would be repeated or skipped.
 - **Tried only on that TCL G10,** about 2 minutes with each option in one game, at 1440p60 over cable, with an earlier, almost identical build. *Automatic* looked smoother and *Intermediate* responded a little better. This exact version has not been tried on any TV.
-- **What it does not fix:** the small jumps that remain come from frames the TV takes longer to decode. Removing them altogether needs more delay. Nor does it remove delay that comes from the PC, the game or the TV itself.
+- **What it does not fix:** the micro-stutters that remain come from frames the TV takes longer to decode. Removing them altogether needs more delay. Nor does it remove delay that comes from the PC, the game or the TV itself.
 - **Not tried:** long sessions, HDR, other Realtek TVs, and this version on phones and Fire TV.
 - **Whose it is:** made for Lunimbo; it brings no code from another project.
 
@@ -122,7 +122,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### Huge frames, TCL TVs and network
 - **A frame that is too big no longer ends the session.** It could happen at 4K with a very high bitrate. Now there is a short break and it goes on. Idea from Moonlight TCL (Pavel Bragin) and Moonlight V+ (qiin2333).
 - **TCL Realtek TVs on the G15 platform that haven't been updated** (some C6K, P8K, P8L and A400M): above 1080p, game mode is no longer requested, because it corrupts the picture with that firmware. The rest stay the same. Bug found by Moonlight TCL.
-- **The report says where small jumps come from:** whether they were already there on the PC or were delayed on the way. It only measures. Idea from Nova (papi), based on Nonary's work.
+- **The report says where micro-stutters come from:** whether they were already there on the PC or were delayed on the way. It only measures. Idea from Nova (papi), based on Nonary's work.
 - **Two fixes from Moonlight:** recovering lost packets no longer puts zeros in the picture if the PC sends them smaller than requested (Kainan Zhu), and measuring the network delay no longer waits for commands being sent (Cameron Gutman).
 
 ### Stats that say where pauses come from
@@ -155,7 +155,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Those measurements aren't mixed** with the ones that do count the screen when it suggests another frame pacing or 120 fps.
 
 ### Steadier 120 fps on 60 Hz screens (experimental)
-- **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as small jumps. This option spaces them out better, for about 2 to 4 ms more delay on average.
+- **New option *Even motion at 120 fps*,** off by default, next to *Frame pacing*. With *Lowest latency*, 120 fps and a 60 Hz screen, the picture sometimes moves 1 or 3 frames instead of 2, which shows as micro-stutters. This option spaces them out better, for about 2 to 4 ms more delay on average.
 - **If you leave it off, nothing changes.**
 
 ### Why a session went badly
