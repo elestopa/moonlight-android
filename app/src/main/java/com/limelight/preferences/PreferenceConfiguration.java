@@ -788,6 +788,19 @@ public class PreferenceConfiguration {
                 .putBoolean(ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING, true);
     }
 
+    /** The same, for the messages after a stream. */
+    public static java.util.Map<String, Boolean> oneFramePerRefreshOn() {
+        java.util.Map<String, Boolean> values = new java.util.LinkedHashMap<>();
+        values.put(ONE_FRAME_PER_REFRESH_PREF_STRING, true);
+        values.put(ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING, true);
+        return values;
+    }
+
+    public static boolean isOneFramePerRefreshOff(Context context) {
+        return !ProfilesManager.getInstance().getOverlayingSharedPreferences(context)
+                .getBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, false);
+    }
+
     public static void applyDeviceSpecificDefaults(Context context) {
         try {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);

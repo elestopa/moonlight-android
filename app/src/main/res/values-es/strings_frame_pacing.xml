@@ -2,4 +2,9 @@
 <resources>
     <string name="title_one_frame_per_refresh">Un fotograma por refresco (experimental)</string>
     <string name="summary_one_frame_per_refresh">Más fluido, a cambio de unos 3-4 ms más de retardo. Si llegan dos fotogramas para el mismo refresco de la pantalla, el segundo espera al siguiente en vez de perderse. Pensado para jugar con tantos fps como Hz tiene tu pantalla; con más fps que Hz no hace nada. Solo con Menor latencia y Android 13 o superior. Medido solo en un Poco X6 Pro a 120 fps.</string>
+    <string name="session_one_per_refresh_title">¿Quieres probar más fluidez?</string>
+    <string name="session_one_per_refresh">En esta partida, cerca del %1$d %% de los fotogramas llegó para el mismo refresco de la pantalla que el siguiente, y Android solo enseña uno de los dos.\n\n«Un fotograma por refresco» hace que el segundo espere en vez de perder el primero. Se ve más fluido, a cambio de unos 3-4 ms más de retardo. Es experimental y solo está medido en un Poco X6 Pro. Puedes apagarlo en Ajustes → Configuración avanzada.</string>
+    <string name="diagnosis_shared">Cerca del %1$.1f %% de los fotogramas llegó para el mismo refresco de la pantalla que el siguiente, y Android solo enseña uno de los dos.</string>
+    <string name="diagnosis_shared_offer">«Un fotograma por refresco» hace que el segundo espere: más fluido, a cambio de unos 3-4 ms más de retardo. Es experimental y solo está medido en un Poco X6 Pro. ¿Lo cambio? Puedes apagarlo en Ajustes → Configuración avanzada.</string>
+    <string name="diagnosis_shared_few">Solo cerca del %1$.1f %% de los fotogramas llegó para el mismo refresco de la pantalla que el siguiente: «Un fotograma por refresco» no te haría falta.</string>
 </resources>

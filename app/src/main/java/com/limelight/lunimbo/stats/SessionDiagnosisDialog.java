@@ -100,7 +100,11 @@ public final class SessionDiagnosisDialog {
             return;
         }
         Cause cause = SessionDiagnosis.of(s);
-        show(activity, s, cause, fix(activity, s, cause), true, null, onApplied);
+        Fix fix = fix(activity, s, cause);
+        if (fix == null && offersOneFramePerRefresh(activity, s, cause)) {
+            fix = new Fix(PreferenceConfiguration.oneFramePerRefreshOn(), activity.getString(R.string.session_advice_switch));
+        }
+        show(activity, s, cause, fix, true, null, onApplied);
     }
 
     /**
@@ -165,6 +169,26 @@ public final class SessionDiagnosisDialog {
             default:
                 return null;
         }
+    }
+
+    /** The offer of {@link SessionNotices}, here for whoever closed that one. Not on top of a worse problem. */
+    private static boolean offersOneFramePerRefresh(Context context, SessionStats.Session s, Cause cause) {
+        return !SessionDiagnosis.isFault(cause) && cause != Cause.SLOW &&
+                SessionVerdict.oneFramePerRefreshWouldHelp(s) &&
+                PreferenceConfiguration.isOneFramePerRefreshOff(context) &&
+                s.pacing.equals(PreferenceConfiguration.getSelectedFramePacingName(context));
+    }
+
+    /** The frames that shared a refresh, if they were counted, and what that means for the option. */
+    private static String sharedRefreshes(Context c, SessionStats.Session s, Cause cause) {
+        if (s.sharedRefreshPercent < 0) {
+            return "";
+        }
+        if (s.sharedRefreshPercent < SessionVerdict.SHARED_REFRESH_PERCENT) {
+            return "\n\n" + c.getString(R.string.diagnosis_shared_few, s.sharedRefreshPercent);
+        }
+        return "\n\n" + c.getString(R.string.diagnosis_shared, s.sharedRefreshPercent) +
+                (offersOneFramePerRefresh(c, s, cause) ? " " + c.getString(R.string.diagnosis_shared_offer) : "");
     }
 
     // ---- What it says ----
@@ -307,7 +331,8 @@ public final class SessionDiagnosisDialog {
             CharSequence when = System.currentTimeMillis() - s.when < DateUtils.MINUTE_IN_MILLIS ?
                     activity.getString(R.string.diagnosis_now) : DateUtils.getRelativeTimeSpanString(s.when);
             message = activity.getString(R.string.diagnosis_which, when,
-                    DeviceSetup.resolutionLabel(s.resolution), s.fps) + "\n\n" + message;
+                    DeviceSetup.resolutionLabel(s.resolution), s.fps) + "\n\n" + message +
+                    sharedRefreshes(activity, s, cause);
         }
         final boolean[] left = {false};
         AlertDialog.Builder b = new AlertDialog.Builder(activity)

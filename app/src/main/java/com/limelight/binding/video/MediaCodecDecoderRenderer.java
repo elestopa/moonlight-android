@@ -27,6 +27,7 @@ import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.lunimbo.video.InputBufferSize;
 import com.limelight.lunimbo.video.OneFramePerRefresh;
+import com.limelight.lunimbo.video.SharedRefreshes;
 import com.limelight.lunimbo.video.OutputStall;
 import com.limelight.lunimbo.video.ScreenHz;
 import com.limelight.lunimbo.video.StreamMeter;
@@ -313,6 +314,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile ArrivalLog arrivalLog;
     // "Prefer lowest latency" with one frame per refresh (experimental, Android 13+); null if off
     private volatile OneFramePerRefresh onePerRefresh;
+    // With that option off: how many frames it would have saved. Null where it could not act
+    private volatile SharedRefreshes sharedRefreshes;
 
     private EvenSteps newEvenSteps() {
         if (prefs == null || prefs.framePacing != PreferenceConfiguration.FRAME_PACING_MIN_LATENCY ||
@@ -338,6 +341,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private long lowestLatencyTimestampNs(long ptsUs, long nowNs) {
         OneFramePerRefresh policy = onePerRefresh;
         if (policy == null) {
+            SharedRefreshes shared = sharedRefreshes;
+            if (shared != null) {
+                shared.onRelease(nowNs);
+            }
             return nowNs;
         }
         VsyncClock.Refresh next = vsyncClock.fresh(nowNs);
@@ -464,8 +471,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     }
 
     private boolean shouldUseOneFramePerRefresh() {
+        return prefs != null && prefs.oneFramePerRefresh && oneFramePerRefreshCouldAct();
+    }
+
+    private boolean oneFramePerRefreshCouldAct() {
         // Warp modes ask for more fps than the screen shows
-        return Build.VERSION.SDK_INT >= 33 && prefs != null && prefs.oneFramePerRefresh &&
+        return Build.VERSION.SDK_INT >= 33 && prefs != null &&
                 prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MIN_LATENCY &&
                 prefs.framePacingWarpFactor <= 1;
     }
@@ -2140,9 +2151,14 @@ this.initialWidth = invertResolution ? height : width;
         evenSteps = newEvenSteps();
         arrivalLog = evenSteps != null && AnonymousStats.isTester(activity) ? new ArrivalLog() : null;
         onePerRefresh = shouldUseOneFramePerRefresh() ? new OneFramePerRefresh(prefs.fps) : null;
+        sharedRefreshes = onePerRefresh == null && oneFramePerRefreshCouldAct() ? new SharedRefreshes(prefs.fps) : null;
         logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();
+        SharedRefreshes shared = sharedRefreshes;
+        if (shared != null) {
+            shared.start();
+        }
         screenHz.start();
     }
 
@@ -2152,6 +2168,10 @@ this.initialWidth = invertResolution ? height : width;
         stopping = true;
         screenHz.stop();
         overlayStats.stop();
+        SharedRefreshes shared = sharedRefreshes;
+        if (shared != null) {
+            shared.stop();
+        }
 
         // Halt the rendering thread
         if (rendererThread != null) {
@@ -2873,6 +2893,12 @@ this.initialWidth = invertResolution ? height : width;
                     "; one frame per refresh on: %.1f%% moved, +%.1f ms on average, %d replaced, %d given up, %d pauses",
                     c.movedPercent(), c.addedMs(), c.replaced, c.catchups, c.pauses);
         }
+        SharedRefreshes shared = sharedRefreshes;
+        if (shared != null && shared.percent() >= 0) {
+            text += String.format(java.util.Locale.US,
+                    "; one frame per refresh off: %.1f%% shared a refresh with the next one (%d frames looked at)",
+                    shared.percent(), shared.frames());
+        }
         return text;
     }
 
@@ -2880,6 +2906,15 @@ this.initialWidth = invertResolution ? height : width;
     public boolean usedEvenMotion() {
         EvenSteps steps = evenSteps;
         return steps != null && steps.holds();
+    }
+
+    /**
+     * Frames lost because two were handed over for the same refresh of the screen, which "one frame
+     * per refresh" avoids; -1 if unknown.
+     */
+    public float getSharedRefreshPercent() {
+        SharedRefreshes shared = sharedRefreshes;
+        return shared != null ? shared.percent() : -1;
     }
 
     /** The experimental "one frame per refresh" was working in this stream. */

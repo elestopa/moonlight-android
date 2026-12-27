@@ -47,6 +47,26 @@ public class SessionVerdictTest {
     }
 
     @Test
+    public void oneFramePerRefreshOnlyWhenItWouldShow() throws Exception {
+        SessionStats.Session s = s("latency", 120, 120, 9);
+        assertFalse(SessionVerdict.oneFramePerRefreshWouldHelp(s)); // Unknown
+        s.sharedRefreshPercent = 7.5f;
+        assertTrue(SessionVerdict.oneFramePerRefreshWouldHelp(s));
+        assertEquals(7.5f, SessionStats.Session.fromJson(s.toJson()).sharedRefreshPercent, 0.01f);
+        s.sharedRefreshPercent = 1;
+        assertFalse(SessionVerdict.oneFramePerRefreshWouldHelp(s));
+        s.sharedRefreshPercent = 7.5f;
+        s.rttVarMs = 6.5f; // Balanced is for this
+        assertFalse(SessionVerdict.oneFramePerRefreshWouldHelp(s));
+        s.rttVarMs = 0;
+        s.onePerRefresh = true;
+        assertFalse(SessionVerdict.oneFramePerRefreshWouldHelp(s));
+        s.onePerRefresh = false;
+        s.pacing = "balanced";
+        assertFalse(SessionVerdict.oneFramePerRefreshWouldHelp(s));
+    }
+
+    @Test
     public void unevenNetworkSuggestsBalanced() {
         // Poco X6 Pro at 120 fps: mobile data, someone else's Wi-Fi, and home
         assertTrue(balanced("latency", 120, 6.5f, 0, false));
