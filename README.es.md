@@ -27,9 +27,11 @@ Con Lunimbo juegas en el móvil, la tablet o la tele (Android TV, Google TV y Fi
 >
 > Para volver, elige *Estable* en el mismo sitio. La app no baja sola de versión: sigues con la de Pruebas hasta que salga una Estable más nueva. Si no quieres esperar, instala la Estable [a mano](#instalar) encima, sin desinstalar.
 
+**¿No te va bien? [Empieza aquí](#no-te-va-bien-empieza-aquí).**
+
 **[Qué estoy preparando y qué necesito que probéis](https://github.com/elestopa/moonlight-android/discussions/143)**
 
-[Instalar](#instalar) · [Si algo va mal](#si-algo-va-mal) · [120 fps](#120-fps-en-pantallas-de-60-hz) · [Fuera de casa](#jugar-fuera-de-casa) · [Lo medido](#lo-medido) · [MediaTek y TCL](#mediatek-y-teles-tcl) · [Créditos](#créditos)
+[Instalar](#instalar) · [¿No te va bien?](#no-te-va-bien-empieza-aquí) · [120 fps](#120-fps-en-pantallas-de-60-hz) · [Fuera de casa](#jugar-fuera-de-casa) · [Lo medido](#lo-medido) · [MediaTek y TCL](#mediatek-y-teles-tcl) · [Créditos](#créditos)
 
 ## Instalar
 
@@ -52,7 +54,7 @@ Es la misma APK para todo, de 32 y 64 bits. Después:
 
 1. Abre Lunimbo en la misma red que el PC, elige el PC y escribe en la web de Apollo el PIN que verás. Si el PC no sale, añádelo con el botón **+**.
 2. Juega sin tocar nada: los ajustes ya van elegidos para tu aparato.
-3. Si va mal, juega al menos medio minuto y sal. Lunimbo intenta decirte qué falla y qué probar.
+3. Si va mal, mira [¿No te va bien?](#no-te-va-bien-empieza-aquí).
 4. Si quieres afinar, *Ajustes → Recomendar ajustes → Medir este aparato*. No usa el PC y tarda 2 minutos como mucho.
 
 <p align="center">
@@ -67,13 +69,24 @@ Es la misma APK para todo, de 32 y 64 bits. Después:
 
 Se actualiza desde la propia app sin perder ajustes ni emparejamiento.
 
-## Si algo va mal
+## ¿No te va bien? Empieza aquí
+
+Juega al menos medio minuto con algo en movimiento y sal: Lunimbo intenta decirte si falló la red, el PC, el aparato o la pantalla. Lo tienes también en *Ajustes → Tus partidas → Cómo fue tu última partida*. Cambia una sola cosa cada vez.
+
+| Lo que notas | Lo más probable | Qué probar |
+|---|---|---|
+| Se para o da tirones a ratos | El Wi‑Fi | Usa la banda de 5 GHz, acércate al router y conecta el PC por cable si puedes. Más abajo está qué mirar en el router |
+| Va mal casi todo el rato, sobre todo en un móvil o tablet modesto | El aparato no da abasto, o el Wi‑Fi | En *Ajustes de vídeo*, baja a 720p y 60 fps. *Ajustes → Recomendar ajustes → Medir este aparato* mide el aparato sin usar la red: si ahí sale bien y jugando va mal, mira el Wi‑Fi y el PC |
+| Va mal en algunos juegos o escenas | El PC va al límite | Baja la calidad del juego o limita sus fps para que la gráfica quede por debajo del 95 %, y cierra otros programas |
+| En la tele, el sonido llega tarde | Cómo saca el sonido la tele | En *Ajustes del audio → Sonido envolvente*, elige *Estéreo*: en mi TCL se notó mucho. Los auriculares o altavoces Bluetooth añaden retardo |
+| En la tele, responde tarde | Los procesados de imagen | Pon el modo *Juego*. Si no te deja, apaga el suavizado de movimiento, las mejoras por IA, la reducción de ruido y el contraste dinámico (no he medido cuánto se gana) |
+
+Otras cosas:
 
 - **La resolución o los fps no cuadran:** usa la pantalla virtual de Apollo. Pulsa *Cerrar sesión* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Tirones:** el ritmo *Menor latencia* va bien en casi todo. En teles Realtek, como las TCL que he probado, usa *Equilibrado*.
 - **Más fluidez (experimental):** *Un fotograma por refresco*, en *Ajustes → Configuración avanzada*. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente en vez de perderse. Necesita Android 13 o superior, *Menor latencia* y una pantalla con al menos los Hz de los fps que pides. Viene apagada. Te la proponen *Recomendar ajustes*, donde puede actuar, y el aviso al salir de una partida si ve que te hace falta. Solo la he medido en mi X6 Pro: los fotogramas tirados bajaron del 7-8 % al 0,1-0,3 %, con unos 3-4 ms más de retardo.
 - **Microtirones:** limita el juego en el PC a los fps que pides en Lunimbo (lo normal, los Hz de tu pantalla), con NVIDIA App o con RTSS. En un Poco X6 Pro a 120 (con el *007*, una medida de un minuto) al móvil llegaron igual con los dos. En una tablet Honor a 120 Hz, los microtirones desaparecieron al limitar con RTSS.
-- **Retardo en la tele:** pon el modo *Juego*. Si no te deja, apaga el suavizado de movimiento, las mejoras por IA, la reducción de ruido y el contraste dinámico; cuánto se gana no está medido. Lunimbo pide a la tele su modo de baja latencia, pero decide ella: comprobado en una TCL G10, sin probar en otras marcas.
 - **Tirones en la tele sin motivo:** desactiva Miracast o "duplicar pantalla" si no lo usas.
 - **Se oye bajo:** con una partida abierta, pon *Steam Streaming Speakers* al 100 % en Windows.
 - **Estadísticas en pantalla:** suman retardo (las completas, unos 17 ms en un Fire TV; lo demás sin medir). Quítalas para jugar.

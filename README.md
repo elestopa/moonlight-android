@@ -27,9 +27,11 @@ With Lunimbo you play the games running on your PC from your phone, tablet or TV
 >
 > To go back, choose *Stable* in the same place. The app doesn't downgrade by itself: you stay on the Testing one until a newer Stable comes out. If you don't want to wait, install Stable [by hand](#install) over it, without uninstalling.
 
+**Not running well? [Start here](#not-running-well-start-here).**
+
 **[What I'm working on and what needs testing](https://github.com/elestopa/moonlight-android/discussions/143)**
 
-[Install](#install) · [If something is wrong](#if-something-is-wrong) · [120 fps](#120-fps-on-60-hz-screens) · [Away from home](#playing-away-from-home) · [Measurements](#what-has-been-measured) · [MediaTek and TCL](#mediatek-and-tcl-tvs) · [Credits](#credits)
+[Install](#install) · [Not running well?](#not-running-well-start-here) · [120 fps](#120-fps-on-60-hz-screens) · [Away from home](#playing-away-from-home) · [Measurements](#what-has-been-measured) · [MediaTek and TCL](#mediatek-and-tcl-tvs) · [Credits](#credits)
 
 ## Install
 
@@ -52,7 +54,7 @@ It's one APK for everything, 32 and 64 bits. Then:
 
 1. Open Lunimbo on the same network as the PC, choose the PC and type the PIN you see into Apollo's web page. If the PC doesn't show up, add it with the **+** button.
 2. Play without changing anything: the settings are already picked for your device.
-3. If it runs badly, play for at least half a minute and leave. Lunimbo tries to tell you what's wrong and what to try.
+3. If it runs badly, see [Not running well?](#not-running-well-start-here).
 4. To fine-tune, *Settings → Recommend settings → Measure this device*. It doesn't use the PC and takes 2 minutes at most.
 
 <p align="center">
@@ -67,13 +69,24 @@ It's one APK for everything, 32 and 64 bits. Then:
 
 It updates from inside the app, keeping settings and pairing.
 
-## If something is wrong
+## Not running well? Start here
+
+Play for at least half a minute with something moving, then leave: Lunimbo tries to tell you whether it was the network, the PC, the device or the screen. You can also find it in *Settings → Your sessions → How your last session went*. Change one thing at a time.
+
+| What you notice | Most likely | What to try |
+|---|---|---|
+| It freezes or stutters now and then | The Wi‑Fi | Use the 5 GHz band, move closer to the router and wire the PC if you can. What to check on the router is further down |
+| It runs badly almost all the time, especially on a modest phone or tablet | The device can't keep up, or the Wi‑Fi | In *Video Settings*, go down to 720p and 60 fps. *Settings → Recommend settings → Measure this device* measures the device without using the network: if it does well there and badly while playing, look at the Wi‑Fi and the PC |
+| It runs badly in some games or scenes | The PC is at its limit | Lower the game's quality or cap its fps so the GPU stays below 95 %, and close other programs |
+| On the TV, the sound is late | How the TV puts out sound | In *Audio Settings → Surround sound configuration*, pick *Stereo*: on my TCL it made a big difference. Bluetooth headphones or speakers add delay |
+| On the TV, it responds late | Picture processing | Use *Game* mode. If you can't, turn off motion smoothing, AI enhancements, noise reduction and dynamic contrast (I haven't measured how much you gain) |
+
+Other things:
 
 - **Resolution or fps look wrong:** use Apollo's virtual display. Press *Quit Session* before switching devices and don't change resolution with a game open.
 - **Stutter:** *Prefer lowest latency* pacing works well almost everywhere. On Realtek TVs, like the TCLs I have tested, use *Balanced*.
 - **Smoother picture (experimental):** *One frame per refresh*, under *Settings → Advanced Settings*. If two frames arrive for the same refresh, the second waits for the next one instead of being lost. It needs Android 13 or later, *Prefer lowest latency* and a screen with at least as many Hz as the fps you ask for. It's off by default. *Recommend settings* suggests it where it can work, and so does the message after a session if it sees you need it. I have only measured it on my X6 Pro: dropped frames went from 7-8% to 0.1-0.3%, with about 3-4 ms more latency.
 - **Micro-stutter:** cap the game on the PC at the fps you ask for in Lunimbo (usually your screen's Hz), with NVIDIA App or RTSS. On a Poco X6 Pro at 120 (with *007*, a one-minute measurement) both arrived the same at the phone. On a Honor tablet at 120 Hz, the micro-stutter went away when capping with RTSS.
-- **Delay on the TV:** choose *Game* mode. If it won't let you, turn off motion smoothing, AI enhancements, noise reduction and dynamic contrast; how much you gain hasn't been measured. Lunimbo asks the TV for its low latency mode, but the TV decides: confirmed on a TCL G10, untested on other brands.
 - **Unexplained stutter on the TV:** turn off Miracast or "screen mirroring" if you don't use it.
 - **Quiet sound:** with a game streaming, set *Steam Streaming Speakers* to 100% in Windows.
 - **On-screen stats:** they add latency (the full ones, about 17 ms on a Fire TV; the rest not measured). Turn them off to play.
