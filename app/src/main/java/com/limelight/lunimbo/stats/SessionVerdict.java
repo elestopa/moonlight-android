@@ -31,6 +31,22 @@ final class SessionVerdict {
                 s.lostPercent <= SessionStats.PC_FPS_MAX_LOST;
     }
 
+    /** Shown of the frames received from which "lowest latency" loses more than anybody should have to see: 3 a second at 60. */
+    static final float MISSED_RATIO = 0.95f;
+
+    /**
+     * Everything arrived in time and "lowest latency" still left out a few frames a second, too few for
+     * {@link SessionDiagnosis} to call it a fault: on a Realtek TCL, 56 of 60 were shown and it looked
+     * worse than Balanced, which showed them all. Only for devices where Balanced is the recommended
+     * one: on a Fire TV it adds 40 ms or more.
+     */
+    static boolean balancedWouldShowMore(SessionStats.Session s) {
+        return "latency".equals(s.pacing) && !s.lfr && moved(s) && !networkUneven(s) &&
+                s.toScreen == 1 && s.displayHz >= s.fps * SessionStats.SCREEN_BELOW_FPS &&
+                s.lostPercent <= SessionStats.PC_FPS_MAX_LOST && s.flow.receivedFps >= s.fps * FrameFlow.FULL_RATE &&
+                s.flow.shownFps > 0 && s.flow.shownFps <= s.flow.receivedFps * MISSED_RATIO;
+    }
+
     /** Frames lost for sharing a refresh from which it shows: 3-4 a second at 120 fps. */
     static final float SHARED_REFRESH_PERCENT = 3;
 
@@ -82,9 +98,22 @@ final class SessionVerdict {
         return moved(s) && s.lostPercent > SessionStats.PC_FPS_MAX_LOST && !deviceOverloaded(s);
     }
 
+    /**
+     * Android said little about the frames it showed, so latencyMs is only that of the few it told about. On
+     * a Realtek TCL without the on-screen stats those are nearly all from menus, not from the game.
+     */
+    static boolean delayFromFewFrames(SessionStats.Session s) {
+        return s.flow.shownFps == 0 && s.toScreen != 0;
+    }
+
+    /** The delay to judge this device by. The decode time counts every frame, whatever Android tells. */
+    static float deviceDelayMs(SessionStats.Session s) {
+        return delayFromFewFrames(s) ? s.decodeMs : Math.max(s.latencyMs, s.decodeMs);
+    }
+
     /** This device can't keep up, and the frames that count as lost are its own ({@link DecoderLoad}). */
     static boolean deviceOverloaded(SessionStats.Session s) {
-        return moved(s) && DecoderLoad.fallingBehind(Math.max(s.latencyMs, s.decodeMs), s.fps, s.rttVarMs);
+        return moved(s) && DecoderLoad.fallingBehind(deviceDelayMs(s), s.fps, s.rttVarMs);
     }
 
     /** An earlier stream has to hold the frame rate for this long to prove that the device can. */
@@ -108,7 +137,7 @@ final class SessionVerdict {
                 behind++;
             } else if (s.flow.movingSec >= KEPT_UP_SEC && s.bitrateKbps >= ended.bitrateKbps &&
                     s.flow.receivedFps >= s.fps * FrameFlow.FULL_RATE && s.lostPercent <= SessionStats.PC_FPS_MAX_LOST &&
-                    s.latencyMs > 0 && !DecoderLoad.slow(Math.max(s.latencyMs, s.decodeMs), s.fps)) {
+                    deviceDelayMs(s) > 0 && !DecoderLoad.slow(deviceDelayMs(s), s.fps)) {
                 kept++;
             }
         }
@@ -125,7 +154,7 @@ final class SessionVerdict {
      */
     static boolean highFpsHurts(SessionStats.Session s, boolean tv) {
         return tv && s.fps >= 90 && s.displayHz >= 48 && s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
-                moved(s) && s.latencyMs >= HIGH_FPS_BAD_MS &&
+                moved(s) && !delayFromFewFrames(s) && s.latencyMs >= HIGH_FPS_BAD_MS &&
                 (s.lostPercent <= SessionStats.PC_FPS_MAX_LOST || deviceOverloaded(s));
     }
 
@@ -145,7 +174,7 @@ final class SessionVerdict {
     private static boolean highFpsMayHelpOnTv(SessionStats.Session s) {
         return s.panelLines == 0 && s.fps >= 90 && s.displayHz >= 48 &&
                 s.displayHz < s.fps * SessionStats.SCREEN_BELOW_FPS &&
-                s.latencyMs > 0 && s.latencyMs < HIGH_FPS_BAD_MS;
+                !delayFromFewFrames(s) && s.latencyMs > 0 && s.latencyMs < HIGH_FPS_BAD_MS;
     }
 
     /**
@@ -175,7 +204,7 @@ final class SessionVerdict {
         SessionStats.Session last = history.get(history.size() - 1);
         List<Float> latency = new ArrayList<>();
         for (SessionStats.Session s : history) {
-            if (s.sameContext(last) && s.pacing.equals(last.pacing) && s.latencyMs > 0) {
+            if (s.sameContext(last) && s.pacing.equals(last.pacing) && s.latencyMs > 0 && !delayFromFewFrames(s)) {
                 latency.add(s.latencyMs);
             }
         }

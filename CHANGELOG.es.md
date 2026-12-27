@@ -23,7 +23,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Lunimbo ya no dice «Este aparato no lo mostró todo» sin saberlo.** En la TCL de elestopa (Realtek), Android solo cuenta qué fotogramas mostró mientras hay algo dibujado encima del vídeo. Sin las estadísticas en pantalla dejaba de contar, y el aviso culpaba a la tele: decía 41 de 54 fps sin que se supiera.
 - **Ahora, si Android calla durante más del 10 % de la partida,** los fps mostrados quedan como desconocidos, también en el informe y en las estadísticas anónimas. Si Android los cuenta bien, el aviso sigue saliendo cuando toca.
 - **El resumen de la partida tampoco dice ya «Se vieron unos 58 fps» cuando no se sabe:** cuenta los que llegaron y dice que el aparato no informa de los que enseñó.
-- **Lo que no arregla:** en esas teles, el retardo hasta la pantalla sale solo de los ratos en los que Android informa, así que ahí no es fiable sin las estadísticas en pantalla.
+- **Ese retardo medido a ratos tampoco cuenta ya para juzgar el aparato.** En esas teles, sin las estadísticas en pantalla, salía de unos pocos fotogramas, casi siempre de menús. Ahora Lunimbo usa ahí el tiempo de decodificación, que se mide en todos, y no compara ritmos con ese dato.
+- **Lo que no arregla:** en el informe y en las estadísticas anónimas, el retardo hasta la pantalla de esas teles sigue saliendo solo de los ratos en los que Android informa.
 - **Comprobado** con pruebas automáticas que repiten lo visto en esa TCL. Sin probar todavía en ningún aparato.
 - **De quién es:** hecho para Lunimbo, a partir de las partidas de prueba en la TCL de elestopa.
 
@@ -33,6 +34,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Lo que no arregla:** el atasco en sí. Todavía no se sabe con seguridad qué lo causa.
 - **Comprobado** solo con pruebas automáticas. Sin probar en ningún aparato.
 - **De quién es:** hecho para Lunimbo.
+
+### *Equilibrado* cuando a la tele se le escapan fotogramas
+- **Con *Menor latencia*, Lunimbo ya no dice «fue bien» si la tele se salta algunos fotogramas por segundo.** Lo cuenta y propone pasar a *Equilibrado*. No cambia nada solo: decides tú.
+- **Solo en teles con chip Realtek,** donde *Equilibrado* es el ritmo recomendado. En un Fire TV, por ejemplo, añadía demasiado retardo.
+- **De dónde sale:** en la TCL de elestopa, a 1440p60 y sin perder nada por la red, *Menor latencia* enseñaba 56 de 60 fps y se veía arrastrada. Con *Equilibrado* el retardo pasa de 39 a 58 ms.
+- **Lo que no puede hacer:** esa TCL solo cuenta los fotogramas mostrados con las estadísticas en pantalla. Sin ellas no se sabe y no propone nada.
+- **Comprobado** solo con pruebas automáticas. Sin ver en ningún aparato.
+- **De quién es:** hecho para Lunimbo, a partir de lo que notó elestopa.
 
 ### Código ordenado por dentro
 - **Las medidas del vídeo, los textos de las estadísticas en pantalla y las claves de cada chip salen del decodificador** a clases propias de Lunimbo. No debería notarse nada: sirve para arreglar fallos con menos riesgo y traer mejor las novedades de Moonlight y Artemis.

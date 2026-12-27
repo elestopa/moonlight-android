@@ -3,12 +3,15 @@ package com.limelight.lunimbo.stats;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 
 import androidx.preference.PreferenceManager;
 
 import com.limelight.R;
+import com.limelight.lunimbo.setup.DeviceClass;
+import com.limelight.preferences.PreferenceConfiguration;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -17,6 +20,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.Collections;
 
@@ -118,5 +122,40 @@ public class SessionDiagnosisDialogTest {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         assertEquals(activity.getString(R.string.diagnosis_good, 60, 60, 48), messageOfAGoodStream(activity, 60));
         assertEquals(activity.getString(R.string.diagnosis_good_untold, 60, 60), messageOfAGoodStream(activity, 0));
+    }
+
+    @Test
+    public void offersBalancedOnlyWhereItIsTheRecommendedOne() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        PreferenceManager.getDefaultSharedPreferences(activity).edit()
+                .putString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, "latency").apply();
+        SessionStats.Session s = at1440p60(1, 39);
+        s.pacing = "latency";
+        s.toScreen = 1;
+        s.flow.sentHighFps = s.flow.receivedLowFps = 60;
+        s.flow.shownFps = 56;
+        s.flow.pauses = 0;
+        assertEquals(activity.getString(R.string.diagnosis_good_title), titleOf(activity, s));
+
+        String hardware = Build.HARDWARE;
+        Object tv = ReflectionHelpers.getStaticField(DeviceClass.class, "cachedIsTv");
+        try {
+            ReflectionHelpers.setStaticField(Build.class, "HARDWARE", "rtd2875p");
+            ReflectionHelpers.setStaticField(DeviceClass.class, "cachedIsTv", true);
+            assertEquals(activity.getString(R.string.session_missed_title), titleOf(activity, s));
+            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals(activity.getString(R.string.session_advice_switch),
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+            // Nothing changes until it is pressed
+            assertEquals("latency", PreferenceConfiguration.getSelectedFramePacingName(activity));
+
+            // The setting was already changed
+            PreferenceManager.getDefaultSharedPreferences(activity).edit()
+                    .putString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, "balanced").apply();
+            assertEquals(activity.getString(R.string.diagnosis_good_title), titleOf(activity, s));
+        } finally {
+            ReflectionHelpers.setStaticField(Build.class, "HARDWARE", hardware);
+            ReflectionHelpers.setStaticField(DeviceClass.class, "cachedIsTv", tv);
+        }
     }
 }

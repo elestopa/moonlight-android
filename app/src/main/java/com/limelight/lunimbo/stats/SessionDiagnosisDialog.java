@@ -118,6 +118,8 @@ public final class SessionDiagnosisDialog {
             // The same offer as SessionNotices makes for a TV
             case OVERLOADED: name = "tvfps:" + s.fps; break;
             case UNEVEN_NETWORK: name = "uneven"; break;
+            // The same offer as SessionNotices makes
+            case GOOD: name = fix != null ? SessionNotices.MISSED_TOPIC : "cause:GOOD"; break;
             case NETWORK: name = fix != null ? "bitrate" : "cause:NETWORK"; break;
             default: name = "cause:" + cause; break;
         }
@@ -166,6 +168,10 @@ public final class SessionDiagnosisDialog {
                 }
                 return new Fix(Collections.singletonMap(PreferenceConfiguration.FRAME_PACING_PREF_STRING, "balanced"),
                         context.getString(R.string.session_advice_switch));
+            case GOOD:
+                return !SessionNotices.offersBalanced(context, s) ? null :
+                        new Fix(Collections.singletonMap(PreferenceConfiguration.FRAME_PACING_PREF_STRING, "balanced"),
+                                context.getString(R.string.session_advice_switch));
             default:
                 return null;
         }
@@ -173,7 +179,7 @@ public final class SessionDiagnosisDialog {
 
     /** The offer of {@link SessionNotices}, here for whoever closed that one. Not on top of a worse problem. */
     private static boolean offersOneFramePerRefresh(Context context, SessionStats.Session s, Cause cause) {
-        return !SessionDiagnosis.isFault(cause) && cause != Cause.SLOW &&
+        return !SessionDiagnosis.isFault(cause) && cause != Cause.SLOW && !SessionNotices.offersBalanced(context, s) &&
                 SessionVerdict.oneFramePerRefreshWouldHelp(s) &&
                 PreferenceConfiguration.isOneFramePerRefreshOff(context) &&
                 s.pacing.equals(PreferenceConfiguration.getSelectedFramePacingName(context));
@@ -214,13 +220,14 @@ public final class SessionDiagnosisDialog {
             case DIPS: return c.getString(R.string.diagnosis_dips_title);
             case ALMOST: return c.getString(R.string.diagnosis_almost_title);
             case SLOW: return c.getString(R.string.diagnosis_slow_title);
-            default: return c.getString(R.string.diagnosis_good_title);
+            default: return c.getString(SessionNotices.offersBalanced(c, s) ?
+                    R.string.session_missed_title : R.string.diagnosis_good_title);
         }
     }
 
     private static String message(Context c, SessionStats.Session s, Cause cause, Fix fix) {
         int shown = Math.min(s.fps, s.flow.shownFps > 0 ? s.flow.shownFps : s.flow.receivedFps);
-        int slowest = Math.round(Math.max(s.latencyMs, s.decodeMs));
+        int slowest = Math.round(SessionVerdict.deviceDelayMs(s));
         switch (cause) {
             case TOO_SHORT:
                 return c.getString(R.string.diagnosis_short);
@@ -275,7 +282,10 @@ public final class SessionDiagnosisDialog {
                 if (SessionVerdict.highFpsFineOnTv(s)) {
                     return c.getString(R.string.diagnosis_good_tv, Math.round(s.displayHz), s.fps, Math.round(s.latencyMs));
                 }
-                if (s.flow.shownFps == 0 && s.toScreen != 0) {
+                if (SessionNotices.offersBalanced(c, s)) {
+                    return SessionNotices.missedFrames(c, s);
+                }
+                if (SessionVerdict.delayFromFewFrames(s)) {
                     // Android didn't tell which frames it showed, and the delay is only that of the few it told about
                     return c.getString(R.string.diagnosis_good_untold, shown, s.fps);
                 }

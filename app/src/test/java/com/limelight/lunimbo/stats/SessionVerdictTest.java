@@ -314,4 +314,80 @@ public class SessionVerdictTest {
         String line = SessionStats.line(s);
         assertTrue(line, line.contains("screen 120 Hz (down to 60)"));
     }
+
+    /** A TV that only tells which frames it showed while something is drawn over the video. */
+    private static SessionStats.Session untold(int fps, float latency, int decode) {
+        SessionStats.Session s = s("balanced", fps, 60, latency);
+        s.toScreen = 1;
+        s.shownFps = -1;
+        s.flow.shownFps = 0;
+        s.rttVarMs = 0;
+        s.lostPercent = 8;
+        s.decodeMs = decode;
+        return s;
+    }
+
+    @Test
+    public void theDelayOfAFewFramesDoesNotBlameTheDevice() {
+        SessionStats.Session s = untold(60, 284, 13);
+        assertFalse(SessionVerdict.deviceOverloaded(s));
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
+        s.lostPercent = 0;
+        s.flow.sentHighFps = s.flow.receivedLowFps = 60;
+        assertEquals(SessionDiagnosis.Cause.GOOD, SessionDiagnosis.of(s));
+        assertFalse(SessionVerdict.highFpsHurts(untold(120, 230, 13), true));
+        // The same with every frame told
+        s.flow.shownFps = 60;
+        assertEquals(SessionDiagnosis.Cause.SLOW, SessionDiagnosis.of(s));
+        s.lostPercent = 8;
+        assertTrue(SessionVerdict.deviceOverloaded(s));
+    }
+
+    @Test
+    public void theDecodeTimeStillTellsWhenAndroidDoesNot() {
+        // The other way round: the few frames told were fine and the decoder was full
+        SessionStats.Session s = untold(60, 45, 420);
+        assertTrue(SessionVerdict.deviceOverloaded(s));
+        assertEquals(420, SessionVerdict.deviceDelayMs(s), 0);
+        assertEquals(SessionDiagnosis.Cause.OVERLOADED, SessionDiagnosis.of(s));
+    }
+
+    @Test
+    public void framePacingIsNotComparedWithTheDelayOfAFewFrames() {
+        List<SessionStats.Session> h = new ArrayList<>(times(s("latency", 60, 60, 39), 2));
+        h.addAll(times(s("balanced", 60, 60, 66), 2));
+        assertNotNull(SessionStats.decide(h, "balanced", "balanced"));
+        for (SessionStats.Session s : h) {
+            s.toScreen = 1;
+            s.flow.shownFps = 0;
+        }
+        assertNull(SessionStats.decide(h, "balanced", "balanced"));
+    }
+
+    @Test
+    public void balancedForTheFewFramesThatLowestLatencyDoesNotShow() {
+        // TCL at 1440p60, nothing lost: 56 of 60 shown
+        SessionStats.Session s = s("latency", 60, 60, 39);
+        s.toScreen = 1;
+        s.flow.shownFps = 56;
+        assertTrue(SessionVerdict.balancedWouldShowMore(s));
+        s.flow.shownFps = 59;
+        assertFalse(SessionVerdict.balancedWouldShowMore(s));
+        s.flow.shownFps = 0; // Unknown
+        assertFalse(SessionVerdict.balancedWouldShowMore(s));
+        s.flow.shownFps = 56;
+        s.pacing = "balanced";
+        assertFalse(SessionVerdict.balancedWouldShowMore(s));
+        s.pacing = "latency";
+        s.toScreen = 0; // It counts the frames handed over, not the ones shown
+        assertFalse(SessionVerdict.balancedWouldShowMore(s));
+        s.toScreen = 1;
+        s.flow.receivedFps = 50; // They didn't arrive
+        s.flow.shownFps = 46;
+        assertFalse(SessionVerdict.balancedWouldShowMore(s));
+        // More fps than the screen has
+        s.fps = s.flow.receivedFps = 120;
+        s.flow.shownFps = 60;
+        assertFalse(SessionVerdict.balancedWouldShowMore(s));
+    }
 }

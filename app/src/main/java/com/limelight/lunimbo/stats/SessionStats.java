@@ -413,7 +413,8 @@ public final class SessionStats {
         Session last = history.get(history.size() - 1);
         Map<String, List<Session>> byPacing = new LinkedHashMap<>();
         for (Session s : history) {
-            if (s.durationSec >= MIN_SESSION_SEC && s.latencyMs > 0 && s.sameContext(last)) {
+            if (s.durationSec >= MIN_SESSION_SEC && s.latencyMs > 0 && s.sameContext(last) &&
+                    !SessionVerdict.delayFromFewFrames(s)) {
                 List<Session> l = byPacing.get(s.pacing);
                 if (l == null) {
                     byPacing.put(s.pacing, l = new ArrayList<>());

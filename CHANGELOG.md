@@ -23,7 +23,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Lunimbo no longer says "This device didn't show everything" without knowing it.** On elestopa's TCL (Realtek), Android only tells which frames it showed while something is drawn over the video. Without the on-screen stats it stopped telling, and the message blamed the TV: it said 41 of 54 fps when nobody knew.
 - **Now, if Android stays silent for more than 10% of the session,** the shown fps are left as unknown, also in the report and in the anonymous stats. If Android does tell, the message still appears when it should.
 - **The session summary no longer says "About 58 fps were shown" when nobody knows either:** it gives the ones that arrived and says the device does not tell how many it showed.
-- **What it does not fix:** on those TVs the delay to the screen only comes from the moments when Android tells, so there it can't be trusted without the on-screen stats.
+- **That delay measured now and then no longer counts to judge the device either.** On those TVs, without the on-screen stats, it came from a few frames, nearly always from menus. Lunimbo now uses the decoding time there, which is measured on all of them, and doesn't compare frame pacing options with that figure.
+- **What it does not fix:** in the report and in the anonymous stats, the delay to the screen of those TVs still comes only from the moments when Android tells.
 - **Checked** with automatic tests that repeat what was seen on that TCL. Not tested on any device yet.
 - **Whose work it is:** made for Lunimbo, from the test sessions on elestopa's TCL.
 
@@ -33,6 +34,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **What it does not fix:** the delay itself. What causes it is still not known for sure.
 - **Checked** only with automatic tests. Not tested on any device.
 - **Whose work it is:** made for Lunimbo.
+
+### *Balanced* when the TV misses frames
+- **With *Prefer lowest latency*, Lunimbo no longer says that it went well if the TV skips a few frames per second.** It tells you and offers *Balanced*. Nothing changes by itself: it's up to you.
+- **Only on TVs with a Realtek chip,** where *Balanced* is the recommended frame pacing. On a Fire TV, for example, it added too much delay.
+- **Where it comes from:** on elestopa's TCL, at 1440p60 and with nothing lost on the network, *Prefer lowest latency* showed 56 of 60 fps and looked sluggish. With *Balanced* the delay goes from 39 to 58 ms.
+- **What it can't do:** that TCL only tells the frames it showed while the on-screen stats are on. Without them nobody knows, and it offers nothing.
+- **Checked** only with automatic tests. Not seen on any device.
+- **Whose work it is:** made for Lunimbo, from what elestopa noticed.
 
 ### Tidier code inside
 - **The video measurements, the on-screen stats texts and the settings for each chip move out of the decoder** into Lunimbo's own classes. You should not notice anything: it makes fixes less risky and makes it easier to bring in what's new from Moonlight and Artemis.

@@ -103,7 +103,7 @@ final class SessionDiagnosis {
         if (f.sentFps < s.fps * 0.9f) {
             return Cause.ALMOST;
         }
-        return s.latencyMs >= SLOW_LATENCY_MS ? Cause.SLOW : Cause.GOOD;
+        return !SessionVerdict.delayFromFewFrames(s) && s.latencyMs >= SLOW_LATENCY_MS ? Cause.SLOW : Cause.GOOD;
     }
 
     /** Most of the pauses without lost frames have to come from the same side to name it. */
@@ -122,7 +122,7 @@ final class SessionDiagnosis {
 
     /** A slow device loses frames too, and then nothing tells which came first. */
     private static Cause lossCause(SessionStats.Session s) {
-        return DecoderLoad.slow(Math.max(s.latencyMs, s.decodeMs), s.fps) ? Cause.MIXED : Cause.NETWORK;
+        return DecoderLoad.slow(SessionVerdict.deviceDelayMs(s), s.fps) ? Cause.MIXED : Cause.NETWORK;
     }
 
     /**
