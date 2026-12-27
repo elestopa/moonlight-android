@@ -25,7 +25,15 @@ Con Lunimbo juegas en el móvil, la tablet o la tele (Android TV, Google TV y Fi
 
 ## Instalar
 
-Necesitas Android 5.0 o posterior y un PC con [Apollo](https://github.com/ClassicOldSong/Apollo) o [Sunshine](https://github.com/LizardByte/Sunshine). Recomiendo Apollo: es con el que la pruebo, tiene pantalla virtual y gasta poca GPU. [Vibepollo](https://github.com/Nonary/Vibepollo) también vale; en mi PC dio la misma latencia y gastó más GPU.
+| | Mínimo | Recomendado |
+|---|---|---|
+| Móvil, tablet o tele | Android 5.0 y decodificador de H.264 por hardware | Decodificador de HEVC o AV1 por hardware. Android 13 o superior para *Un fotograma por refresco* |
+| PC | Windows 10, Ryzen 3 o Core i3, 4 GB de RAM y gráfica con codificador de vídeo (NVIDIA con NVENC, AMD con VCE 1.0 o Intel compatible) | Apollo, por su pantalla virtual, y la gráfica con margen al jugar (por debajo del 95 %) |
+| Red | Wi‑Fi de 5 GHz (802.11ac) en el PC y en el aparato | El PC por cable; el aparato por cable o Wi‑Fi de 5 GHz |
+
+Los mínimos del PC y de la red son los que publica [Apollo](https://github.com/ClassicOldSong/Apollo#system-requirements); [Sunshine](https://github.com/LizardByte/Sunshine#%EF%B8%8F-system-requirements) también funciona en Linux y macOS, y en Windows pide ahora la versión 11. Lo recomendado sale de mis pruebas, con un solo PC y pocos aparatos.
+
+En el PC instala [Apollo](https://github.com/ClassicOldSong/Apollo) o [Sunshine](https://github.com/LizardByte/Sunshine). Recomiendo Apollo: es con el que la pruebo y gasta poca GPU. [Vibepollo](https://github.com/Nonary/Vibepollo) también vale; en mi PC dio la misma latencia y gastó más GPU.
 
 - **Tele o Fire TV:** instala Downloader, permítele instalar apps y escribe el código **8141310**.
 - **Móvil o tablet:** descarga [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) o escanea el código.
