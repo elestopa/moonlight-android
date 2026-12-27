@@ -6,6 +6,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### On phones, *Automatic* sound is stereo over USB and Bluetooth
+- **On phones and tablets, *Automatic* only uses 5.1 if the sound comes out through HDMI.** Over USB or Bluetooth it is nearly always headphones, and some adapters say they take more channels. With 5.1 Android may refuse its fast output, and then the sound comes later.
+- **Nothing changes on TVs and TV boxes:** soundbars and receivers, over USB or optical too, still get 5.1 if they take it.
+- **If you have a 5.1 system over USB on the phone,** choose 5.1 in *Settings → Surround sound configuration*. Whatever you chose by hand doesn't change.
+- **It is a precaution:** we haven't seen any phone where it happened. Checked with automatic tests, not tried on devices.
+- **Whose it is:** made for Lunimbo.
+
 ### The report tells how the sound was played
 - **It says where the sound came out, how many channels, whether Android gave its fast output, the buffer, how many times it ran out of sound and how many packets were thrown away.** For the first time this can be known on phones: until now there was no data at all.
 - **It is only in the report,** which you read first and send yourself if you want to. It is not in the anonymous stats.

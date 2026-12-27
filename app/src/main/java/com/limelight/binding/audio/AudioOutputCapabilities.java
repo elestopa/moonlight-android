@@ -7,6 +7,7 @@ import android.media.AudioManager;
 import android.os.Build;
 
 import com.limelight.LimeLog;
+import com.limelight.lunimbo.setup.DeviceClass;
 import com.limelight.nvstream.jni.MoonBridge;
 
 import java.util.ArrayList;
@@ -23,6 +24,9 @@ import java.util.List;
  * stereo, so there it went through the deep buffer: about 99 ms of sound queued, against 60 in
  * the stereo output. A TV with a soundbar that Android still sees as its own speakers gets stereo
  * too; 5.1 can be forced in Settings.
+ *
+ * Phones and tablets only get 5.1 through HDMI: over USB or Bluetooth it's nearly always headphones,
+ * whatever the adapter says. TVs and boxes keep the other outputs, where a soundbar may be.
  */
 public final class AudioOutputCapabilities {
     private AudioOutputCapabilities() {}
@@ -70,9 +74,10 @@ public final class AudioOutputCapabilities {
             }
         }
 
+        boolean tv = DeviceClass.isTv(context);
         int best = 0;
         for (AudioDeviceInfo dev : candidates) {
-            int ch = usableChannels(dev.getType(), maxChannels(dev));
+            int ch = usableChannels(dev.getType(), maxChannels(dev), tv);
             LimeLog.info("Audio auto: output type " + dev.getType() + " '" + dev.getProductName()
                     + "' max channels " + maxChannels(dev) + ", using up to " + ch);
             best = Math.max(best, ch);
@@ -80,23 +85,21 @@ public final class AudioOutputCapabilities {
         return best;
     }
 
-    /** What to count on from an output: 0, that is stereo, from the device's own speakers. */
-    static int usableChannels(int type, int reported) {
+    /** What to count on from an output: 0, that is stereo, where more channels bring nothing. */
+    static int usableChannels(int type, int reported, boolean tv) {
         switch (type) {
             case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER:
             case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE:
             case AudioDeviceInfo.TYPE_BUILTIN_EARPIECE:
                 return 0;
             default:
-                return reported;
+                return tv || isHdmi(type) ? reported : 0;
         }
     }
 
     private static boolean isHdmi(int type) {
-        if (type == AudioDeviceInfo.TYPE_HDMI || type == AudioDeviceInfo.TYPE_HDMI_ARC) {
-            return true;
-        }
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && type == AudioDeviceInfo.TYPE_HDMI_EARC;
+        return type == AudioDeviceInfo.TYPE_HDMI || type == AudioDeviceInfo.TYPE_HDMI_ARC ||
+                type == AudioDeviceInfo.TYPE_HDMI_EARC; // Only seen on Android 12+
     }
 
     private static int maxChannels(AudioDeviceInfo dev) {

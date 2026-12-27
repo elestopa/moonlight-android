@@ -6,6 +6,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### En móviles, sonido *Automático* estéreo por USB y Bluetooth
+- **En móviles y tabletas, *Automático* solo usa 5.1 si el sonido sale por HDMI.** Por USB o Bluetooth casi siempre hay auriculares, y algunos adaptadores dicen admitir más canales. Con 5.1 Android puede negar la salida rápida, y entonces el sonido llega más tarde.
+- **En teles y TV Box no cambia nada:** barras y receptores, también por USB o salida óptica, siguen con 5.1 si lo admiten.
+- **Si tienes un equipo 5.1 por USB en el móvil,** elige 5.1 en *Ajustes → Sonido envolvente*. Lo que hayas elegido a mano no cambia.
+- **Es preventivo:** no hemos visto ningún móvil al que le pasara. Comprobado con pruebas automáticas, sin probar en aparatos.
+- **De quién es:** hecho para Lunimbo.
+
 ### El informe cuenta cómo sonó la partida
 - **Dice por dónde salió el sonido, cuántos canales, si Android dio la salida rápida, el búfer, cuántas veces se quedó sin sonido y cuántos paquetes se tiraron.** Es la primera vez que se podrá saber en móviles: hasta ahora no había ningún dato.
 - **Solo sale en el informe,** que lees antes y envías tú si quieres. No va en las estadísticas anónimas.
