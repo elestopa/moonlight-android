@@ -7,8 +7,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Menos retardo en teles Realtek con *Equilibrado*
-- **En esas teles, *Automático* pasa a funcionar como *Intermedio*.** Antes hacía lo mismo que *Siempre*: cuando un fotograma llegaba tarde, los siguientes esperaban un refresco más (unos 17 ms a 60 Hz), y esa espera se quedaba casi toda la partida.
-- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
+- **En esas teles, *Automático* pasa a parecerse a *Intermedio*:** suelta enseguida la espera, pero procura hacerlo cuando casi nada se mueve, para que el saltito no se vea. Antes hacía lo mismo que *Siempre*: cuando un fotograma llegaba tarde, los siguientes esperaban un refresco más (unos 17 ms a 60 Hz), y esa espera se quedaba casi toda la partida.
+- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. Falta probar en la tele que se noten menos que con *Intermedio*. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
 - **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
 - **De dónde sale:** elestopa lo notó en su TCL, con dos juegos. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
 

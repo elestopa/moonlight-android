@@ -7,8 +7,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Less delay on Realtek TVs with *Balanced*
-- **On those TVs, *Automatic* now works like *Intermediate*.** It used to do the same as *Always*: when a frame came late, the ones after it waited one refresh more (about 17 ms at 60 Hz), and that wait stayed for most of the session.
-- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
+- **On those TVs, *Automatic* is now close to *Intermediate*:** it gives up the wait soon, but tries to do it when hardly anything moves, so that the small jump is not seen. It used to do the same as *Always*: when a frame came late, the ones after it waited one refresh more (about 17 ms at 60 Hz), and that wait stayed for most of the session.
+- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. Whether they show less than with *Intermediate* still has to be tried on the TV. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
 - **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
 - **Where it comes from:** elestopa noticed it on a TCL, with two games. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
 
