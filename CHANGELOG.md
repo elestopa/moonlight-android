@@ -6,6 +6,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Less delay on Realtek TVs with *Balanced*
+- **On *Automatic*, Lunimbo gives up sooner the wait it adds to hide small jumps.** When a frame comes late, the ones after it wait one refresh more (about 17 ms at 60 Hz). Until now that wait stayed while there had been more than one late frame in 20 seconds; now it only looks at the last 2.
+- **What you gain and what you lose:** less delay, for a few more small jumps than before, but fewer than with *Intermediate*. That is what the simulation says; it still has to be tried on the TV.
+- **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing. *Always* and *Intermediate* don't change: if you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
+- **Where it comes from:** elestopa noticed the delay on a TCL, with gamepad and mouse. In that session, 92% of the frames were waiting that extra refresh.
+
 ### Smoother *Prefer lowest latency* (experimental)
 - **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
 - **What you gain and what you lose:** a smoother picture, for about 3-4 ms more delay. If you want the lowest delay, leave it off.

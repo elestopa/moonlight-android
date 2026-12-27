@@ -6,6 +6,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Menos retardo en teles Realtek con *Equilibrado*
+- **En *Automático*, Lunimbo suelta antes la espera que añade para tapar saltitos.** Cuando un fotograma llega tarde, los siguientes esperan un refresco más (unos 17 ms a 60 Hz). Hasta ahora esa espera se quedaba mientras hubiera habido más de un retraso en 20 segundos; ahora mira solo los 2 últimos.
+- **Qué ganas y qué pierdes:** menos retardo, a cambio de algún saltito más que antes, pero menos que con *Intermedio*. Es lo que da la simulación; falta probarlo en la tele.
+- **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*. *Siempre* e *Intermedio* no cambian: si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
+- **De dónde sale:** elestopa notó el retardo en su TCL con mando y ratón. En esa partida, el 92 % de los fotogramas esperaba ese refresco de más.
+
 ### Más fluidez en *Menor latencia* (experimental)
 - **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.
 - **Qué ganas y qué pierdes:** más fluidez, a cambio de unos 3-4 ms más de retardo. Si lo que buscas es el mínimo retardo, déjala apagada.

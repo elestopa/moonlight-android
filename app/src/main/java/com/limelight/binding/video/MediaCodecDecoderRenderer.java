@@ -283,7 +283,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // that already holds a frame. When frames bunch up, the later one moves one refresh forward
     // (instead of being dropped); if that keeps us one refresh behind for a while, we let one
     // frame replace the previous one to win the latency back. VsyncPresentPolicy decides how soon:
-    // later when smoothness comes first (automatic on Realtek), sooner in the intermediate mode.
+    // later with "Always", sooner in the intermediate mode, in between on automatic (Realtek).
     private boolean vsyncTargetedPresent;
     private final VsyncClock vsyncClock = new VsyncClock(new VsyncClock.Listener() {
         @Override
@@ -500,6 +500,17 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         return Build.VERSION.SDK_INT >= 33 && prefs != null &&
                 prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MIN_LATENCY &&
                 prefs.framePacingWarpFactor <= 1;
+    }
+
+    // "Always" and "Intermediate" are what the user chose. Automatic only gets here on Realtek.
+    private static VsyncPresentPolicy newVsyncPolicy(String mode) {
+        if (PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(mode)) {
+            return new VsyncPresentPolicy(true);
+        }
+        if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode)) {
+            return new VsyncPresentPolicy(false);
+        }
+        return VsyncPresentPolicy.shortWait();
     }
 
     private boolean shouldUseVsyncTargetedPresent() {
@@ -2169,8 +2180,8 @@ this.initialWidth = invertResolution ? height : width;
     public void start() {
         outputStall.onStarted(System.nanoTime());
         vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
-        // Automatic and "Always" keep the smoothest behaviour; "Intermediate" waits less
-        vsyncPolicy = new VsyncPresentPolicy(prefs != null && PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(prefs.vsyncPresentMode));
+        // "Always" is the smoothest; automatic and "Intermediate" give up the extra wait sooner
+        vsyncPolicy = newVsyncPolicy(prefs != null ? prefs.vsyncPresentMode : null);
         evenSteps = newEvenSteps();
         arrivalLog = evenSteps != null && AnonymousStats.isTester(activity) ? new ArrivalLog() : null;
         onePerRefresh = shouldUseOneFramePerRefresh() ? new OneFramePerRefresh(prefs.fps) : null;
