@@ -27,6 +27,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Comprobado** con pruebas automáticas que repiten lo visto en esa TCL. Sin probar todavía en ningún aparato.
 - **De quién es:** hecho para Lunimbo, a partir de las partidas de prueba en la TCL de elestopa.
 
+### Aviso de nueva versión más corto
+- **Los botones ya no se cortan por debajo.** Cuando el texto es largo y los tres botones no caben en una fila, Android los apila y recorta los últimos. Ahora cede el texto, que se puede desplazar, y los botones salen enteros. Vale para todos los mensajes parecidos. Lo vio elestopa en su Poco X6 Pro.
+- **Las novedades del aviso son un resumen,** con lo principal de cada tema y lo que no se ha probado. En móviles y tablets, *Ver todas las novedades* abre la lista completa.
+- **Lo verás a partir de la actualización siguiente a esta:** el aviso lo dibuja la versión que ya tienes instalada.
+- **Sin probar en ningún aparato.** Comprobado con pruebas automáticas que simulan un móvil, también con letra grande y tumbado, y una tele.
+
 ### Código ordenado por dentro
 - **Las medidas del vídeo, los textos de las estadísticas en pantalla y las claves de cada chip salen del decodificador** a clases propias de Lunimbo. No debería notarse nada: sirve para arreglar fallos con menos riesgo y traer mejor las novedades de Moonlight y Artemis.
 - **Medido en una TCL (Realtek)** contra la 475, en 8 tandas alternas con una animación: 0 fotogramas descartados en las dos y el mismo retardo (48-54 ms). Sin probar todavía con un juego ni en otros aparatos.

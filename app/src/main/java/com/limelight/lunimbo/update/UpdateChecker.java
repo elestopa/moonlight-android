@@ -8,6 +8,12 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.method.LinkMovementMethod;
+import android.text.style.ClickableSpan;
+import android.view.View;
+import android.widget.TextView;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.preference.PreferenceManager;
@@ -16,7 +22,9 @@ import android.widget.Toast;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.setup.DeviceClass;
 import com.limelight.lunimbo.ui.TvFocus;
+import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.UpdateCheckJob;
 
 import org.json.JSONArray;
@@ -98,6 +106,8 @@ public class UpdateChecker {
     private static final int TESTING_PAGE_SIZE = 20;
     // The notice must fit on a TV screen, where the dialog text can't be scrolled with the remote
     private static final int MAX_NOTES_CHARS = 700;
+    private static final int NOTES_PER_GROUP = 2;
+    private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?])\\s+(?=[«\"¿¡]?\\p{Lu})");
 
     // Main thread only. elapsedRealtime() counts standby and can't jump when a TV sets its clock.
     private static boolean checkedThisProcess = false;
@@ -441,14 +451,17 @@ public class UpdateChecker {
     /**
      * Plain text of the "## Novedades" section of a release body (markdown written by CI):
      * "### Group" lines become titles, bullets become "• ", markdown marks are dropped.
-     * Cut to MAX_NOTES_CHARS at a line end. Null when there is no such section.
+     * It is a summary: of each group, the first sentence of its first NOTES_PER_GROUP items and of the one
+     * that says what is not tested. Without groups, every item. Cut to MAX_NOTES_CHARS at a line end. Null
+     * when there is no such section.
      */
     static String extractNotes(String body) {
         if (body == null || body.isEmpty()) {
             return null;
         }
         StringBuilder sb = new StringBuilder();
-        boolean inside = false;
+        boolean inside = false, grouped = false;
+        int items = 0;
         for (String raw : body.split("\\r?\\n")) {
             String line = raw.trim();
             if (line.startsWith("## ")) {
@@ -466,12 +479,18 @@ public class UpdateChecker {
                     sb.append("\n\n");
                 }
                 sb.append(plain(line.substring(4)));
+                grouped = true;
+                items = 0;
             } else if (line.startsWith("- ") || line.startsWith("* ")) {
+                String item = plain(line.substring(2));
+                if (grouped && ++items > NOTES_PER_GROUP && !item.startsWith("Sin probar")) {
+                    continue;
+                }
                 if (sb.length() > 0) {
                     sb.append('\n');
                 }
-                sb.append("• ").append(plain(line.substring(2)));
-            } else if (sb.length() > 0) {
+                sb.append("• ").append(grouped ? firstSentence(item) : item);
+            } else if (sb.length() > 0 && !grouped) {
                 // Wrapped continuation of the line above
                 sb.append(' ').append(plain(line));
             }
@@ -488,6 +507,12 @@ public class UpdateChecker {
             sb.append("\n…");
         }
         return sb.toString();
+    }
+
+    /** Up to a full stop followed by a capital letter: "8.000" and "p. ej." don't end it. */
+    static String firstSentence(String text) {
+        Matcher m = SENTENCE_END.matcher(text);
+        return m.find() ? text.substring(0, m.start()) : text;
     }
 
     private static String plain(String markdown) {
@@ -573,16 +598,29 @@ public class UpdateChecker {
             return;
         }
 
-        String message = activity.getString(R.string.updater_available_message,
-                release.name, BuildConfig.DIANA_BUILD);
+        SpannableStringBuilder message = new SpannableStringBuilder(activity.getString(
+                R.string.updater_available_message, release.name, BuildConfig.DIANA_BUILD));
         if (!activity.getPackageName().equals(PackageMigration.installTarget(activity, release.packageName))) {
-            message += "\n\n" + activity.getString(R.string.migration_update_message);
+            message.append("\n\n").append(activity.getString(R.string.migration_update_message));
         }
         if (release.prerelease) {
-            message += "\n\n" + activity.getString(R.string.updater_testing_warning);
+            message.append("\n\n").append(activity.getString(R.string.updater_testing_warning));
         }
         if (release.notes != null) {
-            message += "\n\n" + activity.getString(R.string.updater_whats_new) + "\n" + release.notes;
+            message.append("\n\n").append(activity.getString(R.string.updater_whats_new)).append("\n").append(release.notes);
+        }
+        // Most TVs have no browser, and there a text with a link would take the focus from the buttons
+        final boolean link = release.notes != null && release.pageUrl != null && !DeviceClass.isTv(activity);
+        if (link) {
+            message.append("\n\n");
+            int start = message.length();
+            message.append(activity.getString(R.string.updater_all_notes));
+            message.setSpan(new ClickableSpan() {
+                @Override
+                public void onClick(View widget) {
+                    HelpLauncher.launchUrl(activity, release.pageUrl);
+                }
+            }, start, message.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(release.prerelease ? R.string.updater_testing_title : R.string.update_available_title)
@@ -599,6 +637,10 @@ public class UpdateChecker {
         // TV remotes: start on "Update" so a single OK press updates
         SelfUpdater.focusPositiveOnShow(dialog);
         dialog.show();
+        TextView text = dialog.findViewById(android.R.id.message);
+        if (link && text != null) {
+            text.setMovementMethod(LinkMovementMethod.getInstance());
+        }
         TvFocus.style(dialog);
     }
 }
