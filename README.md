@@ -10,9 +10,9 @@
 
 </div>
 
-I'm elestopa. I started Lunimbo because I wanted to play my PC games on my phone and my TVs with as little latency as possible. I'm not an Android developer: I build it with AI help (Claude) and test it on the devices I have at home. If you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/discussions) and I'll fix it. I share it in case it runs better for you too.
+I'm elestopa. I started Lunimbo because I wanted to play my PC games on my phone and my TVs with as little latency as possible. I'm not an Android developer: I build it with AI help (Claude) and test it on the devices I have at home. I share it in case it runs better for you too, and if you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/discussions) and I'll fix it.
 
-It's a version of [Moonlight](https://github.com/moonlight-stream/moonlight-android) for phones, tablets, Android TV, Google TV and Fire TV that tries to come already tuned for each device. It descends from [Artemis](https://github.com/ClassicOldSong/moonlight-android) and [Artemide](https://github.com/derflacco/moonlight-android), installs separately (package `com.limelight.lunimbo`) and can live alongside them.
+With Lunimbo you play the games running on your PC from your phone, tablet or TV (Android TV, Google TV and Fire TV), over the network. It's a version of [Moonlight](https://github.com/moonlight-stream/moonlight-android) that tries to come already tuned for each device, and it builds on the work of [Artemis](https://github.com/ClassicOldSong/moonlight-android) and [Artemide](https://github.com/derflacco/moonlight-android). It installs separately (package `com.limelight.lunimbo`), so you can keep it next to Moonlight or Artemis.
 
 > [!IMPORTANT]
 > **I'm looking for people with other devices to test.** I only have mine. Go to *Settings → Misc → Advanced → Update channel → Testing*, press *Software Update* (under *Misc*), play and [send me the report](#bugs-reports-and-stats). Testing versions may break, and there isn't always one: in the meantime you get Stable.
@@ -55,17 +55,17 @@ Coming from Diana? That's the old name. Install Lunimbo and open it: it brings o
 
 ## If something is wrong
 
-- **Odd resolution or fps:** use Apollo's virtual display. Press *Quit* before switching devices and don't change resolution with a game open.
+- **Resolution or fps look wrong:** use Apollo's virtual display. Press *Quit Session* before switching devices and don't change resolution with a game open.
 - **Stutter:** *Prefer lowest latency* pacing works well almost everywhere. On Realtek TVs, like the TCLs I have tested, use *Balanced*.
-- **Smoother picture (experimental):** *One frame per refresh*, under *Settings → Advanced Settings*. If two frames arrive for the same refresh, the second waits for the next one instead of being lost. It needs Android 13 or later, *Prefer lowest latency* and a screen with at least as many Hz as the fps you ask for. It's off by default; *Recommend settings* suggests it where it can work. I have only measured it on my X6 Pro: dropped frames went from 7-8% to 0.1-0.3%, with about 3-4 ms more latency.
-- **Small jumps:** cap the game on the PC at the fps you ask for in Lunimbo (usually your screen's Hz), with NVIDIA App or RTSS. On a Poco X6 Pro at 120 (with *007*, a one-minute measurement) both arrived the same on the phone. On a Honor tablet at 120 Hz, the jumps went away when capping with RTSS.
+- **Smoother picture (experimental):** *One frame per refresh*, under *Settings → Advanced Settings*. If two frames arrive for the same refresh, the second waits for the next one instead of being lost. It needs Android 13 or later, *Prefer lowest latency* and a screen with at least as many Hz as the fps you ask for. It's off by default. *Recommend settings* suggests it where it can work, and so does the message after a session if it sees you need it. I have only measured it on my X6 Pro: dropped frames went from 7-8% to 0.1-0.3%, with about 3-4 ms more latency.
+- **Small jumps:** cap the game on the PC at the fps you ask for in Lunimbo (usually your screen's Hz), with NVIDIA App or RTSS. On a Poco X6 Pro at 120 (with *007*, a one-minute measurement) both arrived the same at the phone. On a Honor tablet at 120 Hz, the jumps went away when capping with RTSS.
 - **Delay on the TV:** choose *Game* mode. If it won't let you, turn off motion smoothing, AI enhancements, noise reduction and dynamic contrast; how much you gain hasn't been measured. Lunimbo asks the TV for its low latency mode, but the TV decides: confirmed on a TCL G10, untested on other brands.
 - **Unexplained stutter on the TV:** turn off Miracast or "screen mirroring" if you don't use it.
 - **Quiet sound:** with a game streaming, set *Steam Streaming Speakers* to 100% in Windows.
 - **On-screen stats:** they add latency (the full ones, about 17 ms on a Fire TV; the rest not measured). Turn them off to play.
 
 <details>
-<summary>It's almost always the Wi‑Fi: what to check on the router</summary>
+<summary>If it stutters, it's almost always the Wi‑Fi: what to check on the router</summary>
 
 If the picture freezes now and then (100 ms or more) even though ping looks fine, the router is usually to blame. On a TP-Link AX3000 (Wi‑Fi 6), turning off TWT, OFDMA and Airtime Fairness fixed it:
 
@@ -93,7 +93,7 @@ On my Fire TV 4K Max (HEVC 1080p, *Avatar: Frontiers of Pandora* on Ultra; PC wi
 
 With AV1 that Fire TV went up to 71 ms: use HEVC. This is one PC and one game.
 
-It doesn't work on every device. On a TCL G10, at 1080p120 latency goes up to ~246 ms and frames are lost, and the same happens at 1440p120; at 1440p60 in *Balanced* it stays at ~51 ms. *Measure this device* tells you whether it's worth it on yours.
+It doesn't work on every device. On a TCL G10, at 1080p120 latency goes up to ~246 ms and frames are lost, and the same happens at 1440p120; at 1440p60 in *Balanced* it stays at 51-58 ms. *Measure this device* tells you whether it's worth it on yours.
 
 ## Playing away from home
 
@@ -185,11 +185,11 @@ What it does on MediaTek chips (Dimensity, Kompanio, Fire TV 4K Max) and who it 
 
 - Asks the decoder for MediaTek's own low latency mode ([Moonlight](https://github.com/moonlight-stream/moonlight-android)).
 - Vendor keys so it decodes sooner and the chip doesn't lower its clocks ([alonsojr1980](https://github.com/alonsojr1980/moonlight-android-turbo) and [DerFlacco](https://github.com/derflacco/moonlight-android), via Artemis). Lunimbo fixes several names that did nothing on the Dimensity 8300.
-- *Ultra low latency* decoder mode (setting from [Artemis](https://github.com/ClassicOldSong/moonlight-android); on by default is Lunimbo's).
+- *Decoder Ultra Low Latency* (setting from [Artemis](https://github.com/ClassicOldSong/moonlight-android); on by default is Lunimbo's).
 - Asks for more CPU based on how long each frame takes, with ADPF on Android 12 or later (DerFlacco; Lunimbo fixed bugs).
 - Recovers lost packets without asking for a full frame, RFI (Moonlight and DerFlacco). Not used for HEVC on a PowerVR GE8xxx GPU (Helio P22 to G35), where it hangs the decoder (found by Moonlight).
 - On Fire TV with AV1, doesn't send the keys that give wrong colors (seen by [Nightjar](https://github.com/RamazanKara/nightjar)).
-- On MediaTek TVs, *decoder game mode*, off by default (Lunimbo).
+- On MediaTek TVs, *MediaTek TV decoder game mode*, off by default (Lunimbo).
 
 On the X6 Pro with AV1, decoding went from 11.9 to 7.0 ms and stutter from 27% to 2%, with several of these changes at once: I don't know how much each one adds. The Fire TV has been tested with HEVC. Not tested: TVs with a MediaTek chip, the PowerVR rule, the Fire TV AV1 rule and the decoder game mode.
 

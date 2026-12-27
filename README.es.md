@@ -10,9 +10,9 @@
 
 </div>
 
-Soy elestopa. Empecé Lunimbo porque quería jugar a los juegos de mi PC en el móvil y en las teles con el menor retardo posible. No soy desarrollador de Android: la hago con ayuda de IA (Claude) y la pruebo en los aparatos que tengo en casa. Si ves algo mal en el código, [dímelo](https://github.com/elestopa/moonlight-android/discussions) y lo corrijo. La comparto por si a ti también te va mejor.
+Soy elestopa. Empecé Lunimbo porque quería jugar a los juegos de mi PC en el móvil y en las teles con el menor retardo posible. No soy desarrollador de Android: la hago con ayuda de IA (Claude) y la pruebo en los aparatos que tengo en casa. La comparto por si a ti también te va mejor, y si ves algo mal en el código, [dímelo](https://github.com/elestopa/moonlight-android/discussions) y lo corrijo.
 
-Es una versión de [Moonlight](https://github.com/moonlight-stream/moonlight-android) para móviles, tablets, Android TV, Google TV y Fire TV que intenta venir ya ajustada para cada aparato. Viene de [Artemis](https://github.com/ClassicOldSong/moonlight-android) y [Artemide](https://github.com/derflacco/moonlight-android), se instala aparte (paquete `com.limelight.lunimbo`) y puede convivir con ellas.
+Con Lunimbo juegas en el móvil, la tablet o la tele (Android TV, Google TV y Fire TV) a los juegos que se ejecutan en tu PC, por la red. Es una versión de [Moonlight](https://github.com/moonlight-stream/moonlight-android) que intenta venir ya ajustada para cada aparato, y parte del trabajo de [Artemis](https://github.com/ClassicOldSong/moonlight-android) y [Artemide](https://github.com/derflacco/moonlight-android). Se instala aparte (paquete `com.limelight.lunimbo`), así que puedes tenerla a la vez que Moonlight o Artemis.
 
 > [!IMPORTANT]
 > **Busco gente con otros aparatos para probar.** Yo solo tengo los míos. Entra en *Ajustes → Otros → Ajustes avanzados → Canal de actualizaciones → Pruebas*, pulsa *Actualizaciones* (en *Otros*), juega y [mándame el informe](#fallos-informes-y-estadísticas). Las versiones de Pruebas pueden fallar, y no siempre hay una: mientras tanto recibes la Estable.
@@ -55,17 +55,17 @@ Se actualiza desde la propia app sin perder ajustes ni emparejamiento. Si en una
 
 ## Si algo va mal
 
-- **Resolución o fps raros:** usa la pantalla virtual de Apollo. Pulsa *Quit* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
+- **La resolución o los fps no cuadran:** usa la pantalla virtual de Apollo. Pulsa *Cerrar sesión* antes de cambiar de aparato y no cambies la resolución con un juego abierto.
 - **Tirones:** el ritmo *Menor latencia* va bien en casi todo. En teles Realtek, como las TCL que he probado, usa *Equilibrado*.
-- **Más fluidez (experimental):** *Un fotograma por refresco*, en *Ajustes → Configuración avanzada*. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente en vez de perderse. Necesita Android 13 o superior, *Menor latencia* y una pantalla con al menos los Hz de los fps que pides. Viene apagada; *Recomendar ajustes* te la propone donde puede actuar. Solo la he medido en mi X6 Pro: los fotogramas tirados bajaron del 7-8 % al 0,1-0,3 %, con unos 3-4 ms más de retardo.
-- **Saltitos:** limita el juego en el PC a los fps que pides en Lunimbo (lo normal, los Hz de tu pantalla), con NVIDIA App o con RTSS. En un Poco X6 Pro a 120 (con el *007*, una medida de un minuto) en el móvil llegaron igual con los dos. En una tablet Honor a 120 Hz, los saltitos desaparecieron al limitar con RTSS.
+- **Más fluidez (experimental):** *Un fotograma por refresco*, en *Ajustes → Configuración avanzada*. Si dos fotogramas llegan para el mismo refresco, el segundo espera al siguiente en vez de perderse. Necesita Android 13 o superior, *Menor latencia* y una pantalla con al menos los Hz de los fps que pides. Viene apagada. Te la proponen *Recomendar ajustes*, donde puede actuar, y el aviso al salir de una partida si ve que te hace falta. Solo la he medido en mi X6 Pro: los fotogramas tirados bajaron del 7-8 % al 0,1-0,3 %, con unos 3-4 ms más de retardo.
+- **Saltitos:** limita el juego en el PC a los fps que pides en Lunimbo (lo normal, los Hz de tu pantalla), con NVIDIA App o con RTSS. En un Poco X6 Pro a 120 (con el *007*, una medida de un minuto) al móvil llegaron igual con los dos. En una tablet Honor a 120 Hz, los saltitos desaparecieron al limitar con RTSS.
 - **Retardo en la tele:** pon el modo *Juego*. Si no te deja, apaga el suavizado de movimiento, las mejoras por IA, la reducción de ruido y el contraste dinámico; cuánto se gana no está medido. Lunimbo pide a la tele su modo de baja latencia, pero decide ella: comprobado en una TCL G10, sin probar en otras marcas.
 - **Tirones en la tele sin motivo:** desactiva Miracast o "duplicar pantalla" si no lo usas.
 - **Se oye bajo:** con una partida abierta, pon *Steam Streaming Speakers* al 100 % en Windows.
 - **Estadísticas en pantalla:** suman retardo (las completas, unos 17 ms en un Fire TV; lo demás sin medir). Quítalas para jugar.
 
 <details>
-<summary>Casi siempre es el Wi‑Fi: qué mirar en el router</summary>
+<summary>Si hay tirones, casi siempre es el Wi‑Fi: qué mirar en el router</summary>
 
 Si la imagen se para a ratos (100 ms o más) aunque el ping parezca bueno, suele ser el router. En un TP-Link AX3000 (Wi‑Fi 6) lo arregló desactivar TWT, OFDMA y Airtime Fairness:
 
@@ -93,7 +93,7 @@ En mi Fire TV 4K Max (HEVC 1080p, *Avatar: Frontiers of Pandora* en Ultra; PC co
 
 Con AV1, ese Fire TV subió a 71 ms: usa HEVC. Es un solo equipo y un solo juego.
 
-No sirve en todos los aparatos. En una TCL G10, a 1080p120 el retardo sube a ~246 ms y se pierden fotogramas, y a 1440p120 pasa lo mismo; a 1440p60 en *Equilibrado* se queda en ~51 ms. *Medir este aparato* te dice si en el tuyo merece la pena.
+No sirve en todos los aparatos. En una TCL G10, a 1080p120 el retardo sube a ~246 ms y se pierden fotogramas, y a 1440p120 pasa lo mismo; a 1440p60 en *Equilibrado* se queda en 51-58 ms. *Medir este aparato* te dice si en el tuyo merece la pena.
 
 ## Jugar fuera de casa
 
@@ -112,7 +112,7 @@ Mi banco de pruebas es lo que hay en casa, una unidad de cada:
 
 | Aparato | Ajuste que mejor va | Resultado |
 |---|---|---|
-| Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120, menor latencia, latencia ultra baja | ~117 fps, 6-7 ms de decodificación |
+| Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120, menor latencia, latencia ultrabaja | ~117 fps, 6-7 ms de decodificación |
 | Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120, menor latencia, 28 Mbps | ~34 ms hasta la pantalla (con FG 2x) |
 | Tele TCL G10 (Realtek) | HEVC 1440p a 60, Equilibrado, 51 Mbps | 51-58 ms hasta la pantalla, según la prueba |
 | Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60, Equilibrado, 50 Mbps | 42-48 ms, sin la espera a la pantalla |
@@ -185,11 +185,11 @@ Lo que hace en chips MediaTek (Dimensity, Kompanio, Fire TV 4K Max) y de quién 
 
 - Pide al decodificador la baja latencia propia de MediaTek ([Moonlight](https://github.com/moonlight-stream/moonlight-android)).
 - Claves del fabricante para decodificar antes y que el chip no baje el reloj ([alonsojr1980](https://github.com/alonsojr1980/moonlight-android-turbo) y [DerFlacco](https://github.com/derflacco/moonlight-android), vía Artemis). Lunimbo corrige varios nombres que en el Dimensity 8300 no hacían nada.
-- *Latencia ultra baja del decodificador* (ajuste de [Artemis](https://github.com/ClassicOldSong/moonlight-android); activada de serie, de Lunimbo).
+- *Latencia ultrabaja del decodificador* (ajuste de [Artemis](https://github.com/ClassicOldSong/moonlight-android); activada de serie, de Lunimbo).
 - Pide más CPU según lo que tarda cada fotograma, con ADPF en Android 12 o posterior (DerFlacco; Lunimbo arregló fallos).
 - Recupera paquetes perdidos sin pedir una imagen completa, RFI (Moonlight y DerFlacco). No lo usa en HEVC con gráfica PowerVR GE8xxx (Helio P22 a G35), que cuelga el decodificador (lo descubrió Moonlight).
 - En Fire TV con AV1 no envía las claves que dan colores incorrectos (visto por [Nightjar](https://github.com/RamazanKara/nightjar)).
-- En teles MediaTek, *Modo juego del decodificador*, apagado de serie (Lunimbo).
+- En teles MediaTek, *Modo juego del decodificador MediaTek (TV)*, apagado de serie (Lunimbo).
 
 En el X6 Pro con AV1, la decodificación bajó de 11,9 a 7,0 ms y los tirones del 27 % al 2 %, con varios de estos cambios a la vez: no sé cuánto aporta cada uno. El Fire TV está probado con HEVC. Sin probar: teles con chip MediaTek, la regla de PowerVR, la de AV1 en Fire TV y el modo juego del decodificador.
 
