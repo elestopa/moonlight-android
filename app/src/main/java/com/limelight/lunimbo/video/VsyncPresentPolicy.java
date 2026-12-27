@@ -11,7 +11,7 @@ package com.limelight.lunimbo.video;
  *   one refresh more, so the next late one is not seen. That wait is delay, so it is given up (one
  *   skipped frame) as soon as the last 20 s say that it would have hidden one late frame at most.
  *
- * - Patient (automatic on Realtek): like intermediate, but the wait stays for about 1 s before one
+ * - Patient (automatic on Realtek): like intermediate, but the wait stays for about 2 s before one
  *   frame is skipped to take it away. Most of the delay of "Always" goes, with fewer skips than
  *   intermediate, because late frames often come close together. The size of the compressed frames
  *   does not help to skip while little moves: with the constant bitrate of the PC they all measure
@@ -39,8 +39,12 @@ public final class VsyncPresentPolicy {
     private static final int SMOOTH_MAX_WAIT = 2;
 
     private static final int FAST_CATCHUP_FRAMES = 3;
-    /** Patient: waiting frames before skipping one. 1 s at 60 fps. */
-    private static final int PATIENT_FRAMES = 60;
+    /**
+     * Patient: waiting frames before skipping one. 2 s at 60 fps. Replaying 2 minutes of a game on a
+     * TCL: 60 frames gave 49.0 ms and 27 skipped or repeated frames a minute; 120, 50.8 and 19; 240,
+     * 52.3 and 14. "Always" gives 56.8 and 8; intermediate, 44.3 and 113.
+     */
+    private static final int PATIENT_FRAMES = 120;
     /** Every waiting frame must have had this much time to spare, on top of the margin. */
     private static final long FAST_GUARD_NS = 1_000_000L;
     /** Each catch-up skips one frame, so never more than four per second. */
@@ -87,7 +91,7 @@ public final class VsyncPresentPolicy {
         this.patient = patient;
     }
 
-    /** Intermediate that keeps the wait for a second. */
+    /** Intermediate that keeps the wait for two seconds. */
     public static VsyncPresentPolicy patient() {
         return new VsyncPresentPolicy(true, true);
     }

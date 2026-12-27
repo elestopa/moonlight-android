@@ -7,11 +7,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Less delay on Realtek TVs with *Balanced*
-- ***Automatic* waits less on those TVs.** When a frame comes late, the ones after it wait one refresh more (about 17 ms at 60 Hz), so that the next late one is not seen. That wait used to stay for most of the session, as with *Always*. Now it is given up after a second, if it is no longer needed.
+- ***Automatic* waits less on those TVs.** When a frame comes late, the ones after it wait one refresh more (about 17 ms at 60 Hz), so that the next late one is not seen. That wait used to stay for most of the session, as with *Always*. Now it is given up after two seconds, if it is no longer needed.
 - **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*; for the least delay, *Intermediate*.
 - **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
 - **Where it comes from:** elestopa noticed delay on a TCL with two games, and *Intermediate* improved it. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
-- **Calculated, not measured on the screen:** replaying on a computer the real times of 2 minutes of Avatar on that TV, the delay since a frame arrives would be 57 ms with *Always*, 49 with *Automatic* and 44 with *Intermediate*, with about 5, 15 and 57 small jumps a minute.
+- **Calculated, not measured on the screen:** replaying on a computer the real times of 2 minutes of Avatar on that TV, the delay since a frame arrives would be 57 ms with *Always*, 51 with *Automatic* and 44 with *Intermediate*. About 8, 19 and 113 frames a minute would be repeated or skipped.
 - **Tried only on that TCL G10,** about 2 minutes with each option in one game, at 1440p60 over cable, with an earlier, almost identical build. *Automatic* looked smoother and *Intermediate* responded a little better. This exact version has not been tried on any TV.
 - **What it does not fix:** the small jumps that remain come from frames the TV takes longer to decode. Removing them altogether needs more delay. Nor does it remove delay that comes from the PC, the game or the TV itself.
 - **Not tried:** long sessions, HDR, other Realtek TVs, and this version on phones and Fire TV.

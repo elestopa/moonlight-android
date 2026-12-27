@@ -7,11 +7,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Menos retardo en teles Realtek con *Equilibrado*
-- ***Automático* espera menos en esas teles.** Cuando un fotograma llega tarde, los siguientes esperan un refresco más (unos 17 ms a 60 Hz) para que el próximo retraso no se vea. Antes esa espera se quedaba casi toda la partida, como en *Siempre*. Ahora la suelta al cabo de un segundo, si ya no hace falta.
+- ***Automático* espera menos en esas teles.** Cuando un fotograma llega tarde, los siguientes esperan un refresco más (unos 17 ms a 60 Hz) para que el próximo retraso no se vea. Antes esa espera se quedaba casi toda la partida, como en *Siempre*. Ahora la suelta al cabo de dos segundos, si ya no hace falta.
 - **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*; si prefieres el mínimo retardo, *Intermedio*.
 - **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
 - **De dónde sale:** elestopa notaba retardo en su TCL con dos juegos, y con *Intermedio* mejoraba. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
-- **Calculado, no medido en pantalla:** repitiendo en el ordenador los tiempos reales de 2 minutos de Avatar en esa tele, el retardo desde que llega el fotograma sería de 57 ms con *Siempre*, 49 con *Automático* y 44 con *Intermedio*, y los saltitos, unos 5, 15 y 57 por minuto.
+- **Calculado, no medido en pantalla:** repitiendo en el ordenador los tiempos reales de 2 minutos de Avatar en esa tele, el retardo desde que llega el fotograma sería de 57 ms con *Siempre*, 51 con *Automático* y 44 con *Intermedio*. Los fotogramas repetidos o saltados serían unos 8, 19 y 113 por minuto.
 - **Probado solo en su TCL G10,** unos 2 minutos con cada opción en un juego, a 1440p60 y por cable, con una versión anterior casi igual. *Automático* se vio más fluido e *Intermedio* respondió algo mejor. Esta versión exacta no se ha probado en ninguna tele.
 - **Lo que no arregla:** los saltitos que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo. Tampoco quita el retardo que venga del PC, del juego o de la propia tele.
 - **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en móviles y Fire TV.

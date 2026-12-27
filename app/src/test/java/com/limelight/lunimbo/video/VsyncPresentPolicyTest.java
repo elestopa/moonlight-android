@@ -95,16 +95,16 @@ public class VsyncPresentPolicyTest {
         }
     }
 
-    /** The wait stays for a second, then one frame is skipped. */
+    /** The wait stays for two seconds, then one frame is skipped. */
     @Test
-    public void patientSkipsAfterOneSecond() {
+    public void patientSkipsAfterTwoSeconds() {
         VsyncPresentPolicy p = VsyncPresentPolicy.patient();
         long base = 1000 * P, deadline = base - LEAD;
         p.pick(1, deadline - 10_000_000L, base, deadline, P);
-        for (int i = 1; i <= 61; i++) {
+        for (int i = 1; i <= 121; i++) {
             long d = deadline + (i - 1) * P;
             p.pick(1 + i, d - 8_000_000L, base + (i - 1) * P, d, P);
-            assertEquals(i == 61 ? 1 : 0, p.takeCounters()[1]);
+            assertEquals(i == 121 ? 1 : 0, p.takeCounters()[1]);
         }
     }
 
