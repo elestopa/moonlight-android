@@ -8,9 +8,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Menos retardo en teles Realtek con *Equilibrado*
 - **En esas teles, *Automático* pasa a parecerse a *Intermedio*:** suelta enseguida la espera, pero procura hacerlo cuando casi nada se mueve, para que el saltito no se vea. Antes hacía lo mismo que *Siempre*: cuando un fotograma llegaba tarde, los siguientes esperaban un refresco más (unos 17 ms a 60 Hz), y esa espera se quedaba casi toda la partida.
-- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. Falta probar en la tele que se noten menos que con *Intermedio*. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
+- **Qué ganas y qué pierdes:** el mando y el ratón responden antes, a cambio de algún saltito. En la prueba, *Automático* se vio más fluido que *Intermedio*, e *Intermedio* respondió algo mejor. Si prefieres lo más fluido, elige *Siempre* en *Ajustes → Configuración avanzada*.
 - **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
 - **De dónde sale:** elestopa lo notó en su TCL, con dos juegos. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
+- **Probado solo en su TCL G10,** unos 2 minutos con cada opción en un juego, a 1440p60 y por cable. La regla antigua, la nueva e *Intermedio* se compararon después con los tiempos de esa partida, en una simulación: 57, 49 y 44 ms desde que llega el fotograma hasta la pantalla, y 8, 32 y 114 saltitos por minuto.
+- **Lo que no arregla:** los saltitos que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo.
+- **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en móviles y Fire TV. Si notas retardo o saltitos, envía un informe.
+- **De quién es:** hecho para Lunimbo; no trae código de otro proyecto.
 
 ### Más fluidez en *Menor latencia* (experimental)
 - **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.
@@ -45,7 +49,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **En teles con decodificador Realtek, la imagen ya no debería quedarse con unos 440 ms de retardo al pasar de pocos fps a 60,** por ejemplo al salir de un vídeo o una carga.
 - **Qué pasaba:** por lo medido, la tele ajusta el ritmo al que saca la imagen con la marca de tiempo de cada fotograma. Esa marca era la hora de llegada, irregular, y a veces la tele se quedaba en 25, 48 o 50 fps. Ahora las marcas van a un ritmo fijo, el de los fps que pides.
 - **Medido en la TCL de elestopa** (HEVC, 1440p60, con una animación): 0 atascos en 10 saltos de 25 a 60 fps, frente a 8 de 10 con la versión de pruebas 499. A 60 fps fijos el retardo es el mismo (63 y 62 ms); a 25, 43 frente a 40 ms, en una sola partida por versión.
-- **Sin probar:** un juego real, HDR, partidas largas, otros fps y otras teles Realtek. Si notas retardo o tirones, envía un informe.
+- **En un juego** solo se ha usado a ratos, en esa misma tele y sin repetir la prueba de los saltos de fps.
+- **Sin probar:** HDR, partidas largas, otros fps y otras teles Realtek. Si notas retardo o tirones, envía un informe.
 - **No cambia nada** en otros aparatos, ni con los ritmos *Mayor fluidez* y *Equilibrado con límite de fps*.
 - **De quién es:** hecho para Lunimbo; no trae código de otro proyecto. Las medidas son de la TCL de elestopa.
 

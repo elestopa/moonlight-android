@@ -8,9 +8,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Less delay on Realtek TVs with *Balanced*
 - **On those TVs, *Automatic* is now close to *Intermediate*:** it gives up the wait soon, but tries to do it when hardly anything moves, so that the small jump is not seen. It used to do the same as *Always*: when a frame came late, the ones after it waited one refresh more (about 17 ms at 60 Hz), and that wait stayed for most of the session.
-- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. Whether they show less than with *Intermediate* still has to be tried on the TV. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
+- **What you gain and what you lose:** gamepad and mouse respond sooner, for an occasional small jump. In the test, *Automatic* looked smoother than *Intermediate*, and *Intermediate* responded a little better. If you prefer the smoothest picture, choose *Always* in *Settings → Advanced settings*.
 - **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
 - **Where it comes from:** elestopa noticed it on a TCL, with two games. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
+- **Only tried on that TCL G10,** about 2 minutes with each option in one game, at 1440p60 over cable. The old rule, the new one and *Intermediate* were then compared with the timings of that session, in a simulation: 57, 49 and 44 ms from the frame's arrival to the screen, and 8, 32 and 114 small jumps per minute.
+- **What it does not fix:** the small jumps that remain come from frames the TV takes longer to decode. Removing them altogether takes more delay.
+- **Not tested:** long sessions, HDR, other Realtek TVs, and this version on phones and Fire TV. If you notice delay or small jumps, send a report.
+- **Whose work it is:** made for Lunimbo; it brings no code from other projects.
 
 ### Smoother *Prefer lowest latency* (experimental)
 - **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
@@ -45,7 +49,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **On TVs with a Realtek decoder, the picture should no longer get stuck with about 440 ms of delay when it goes from a few fps to 60,** for example after a video or a loading screen.
 - **What happened:** from what was measured, the TV sets how fast it takes the picture out by the time stamp of each frame. That was the moment it arrived, which is uneven, and at times the TV stayed at 25, 48 or 50 fps. The time stamps now go at a fixed pace, the fps you ask for.
 - **Measured on elestopa's TCL** (HEVC, 1440p60, with an animation): stuck in 0 of 10 jumps from 25 to 60 fps, against 8 of 10 with test build 499. At a steady 60 fps the delay is the same (63 and 62 ms); at 25, 43 against 40 ms, in a single session per version.
-- **Not tested:** a real game, HDR, long sessions, other fps and other Realtek TVs. If you notice delay or stutter, send a report.
+- **In a game** it has only been used for short whiles, on that same TV and without repeating the test of the fps jumps.
+- **Not tested:** HDR, long sessions, other fps and other Realtek TVs. If you notice delay or stutter, send a report.
 - **Nothing changes** on other devices, or with the smoothest frame pacing and *Balanced with fps limit*.
 - **Whose work it is:** made for Lunimbo; it brings no code from other projects. The measurements are from elestopa's TCL.
 
