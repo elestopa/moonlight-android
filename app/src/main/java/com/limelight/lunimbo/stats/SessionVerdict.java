@@ -30,6 +30,18 @@ final class SessionVerdict {
                 s.lostPercent <= SessionStats.PC_FPS_MAX_LOST;
     }
 
+    /** Frames lost for sharing a refresh from which it shows: 3-4 a second at 120 fps. */
+    static final float SHARED_REFRESH_PERCENT = 3;
+
+    /**
+     * "One frame per refresh" would keep plenty of frames that Android threw away in this stream. Not on
+     * an uneven network, where they come in bunches: Balanced is offered for that.
+     */
+    static boolean oneFramePerRefreshWouldHelp(SessionStats.Session s) {
+        return "latency".equals(s.pacing) && !s.onePerRefresh && moved(s) && !networkUneven(s) &&
+                s.sharedRefreshPercent >= SHARED_REFRESH_PERCENT;
+    }
+
     /** Not offered below this: the picture would suffer more than the stutter bothers. */
     static final int LOWEST_BITRATE_KBPS = 10_000;
     /** Earlier streams on the same kind of connection that are looked at. */

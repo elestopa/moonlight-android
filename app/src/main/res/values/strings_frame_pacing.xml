@@ -2,4 +2,6 @@
 <resources>
     <string name="title_one_frame_per_refresh">One frame per refresh (experimental)</string>
     <string name="summary_one_frame_per_refresh">Smoother, for about 3-4 ms more delay. When two frames arrive for the same screen refresh, the second one waits for the next instead of being lost. Meant for playing at as many fps as your screen has Hz; with more fps than Hz it does nothing. Only with Prefer lowest latency, on Android 13+. Only measured on a Poco X6 Pro at 120 fps.</string>
+    <string name="session_one_per_refresh_title">Want to try a smoother picture?</string>
+    <string name="session_one_per_refresh">In this session, about %1$d%% of the frames arrived for the same screen refresh as the next one, and Android only shows one of the two.\n\n"One frame per refresh" makes the second one wait instead of losing the first. It looks smoother, for about 3-4 ms more delay. It is experimental and only measured on a Poco X6 Pro. You can turn it off in Settings → Advanced settings.</string>
 </resources>

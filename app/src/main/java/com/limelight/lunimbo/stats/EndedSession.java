@@ -95,6 +95,7 @@ public final class EndedSession {
         s.vsyncPresent = prefs.vsyncPresentMode;
         s.evenMotion = decoder.usedEvenMotion();
         s.onePerRefresh = decoder.usedOneFramePerRefresh();
+        s.sharedRefreshPercent = decoder.getSharedRefreshPercent();
         String decoderName = decoder.getActiveDecoderName();
         s.decoder = decoderName != null ? decoderName : "";
         s.when = System.currentTimeMillis();

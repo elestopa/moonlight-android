@@ -74,6 +74,15 @@ final class SessionNotices {
                             DeviceSetup.resolutionLabel(smaller), ended.panelLines),
                     PreferenceConfiguration.RESOLUTION_PREF_STRING, smaller);
         }
+        if (SessionVerdict.oneFramePerRefreshWouldHelp(ended) &&
+                PreferenceConfiguration.isOneFramePerRefreshOff(activity) &&
+                ended.pacing.equals(PreferenceConfiguration.getSelectedFramePacingName(activity)) &&
+                ask(activity, prefs, history, "onerefresh", ended.when,
+                        activity.getString(R.string.session_one_per_refresh_title),
+                        activity.getString(R.string.session_one_per_refresh, Math.round(ended.sharedRefreshPercent)),
+                        PreferenceConfiguration.oneFramePerRefreshOn())) {
+            return true;
+        }
         if (TvPictureNotice.maybeShow(activity)) {
             return true;
         }
