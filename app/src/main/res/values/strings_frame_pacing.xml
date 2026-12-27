@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_one_frame_per_refresh">One frame per refresh (experimental)</string>
-    <string name="summary_one_frame_per_refresh">Android 13+, only with Prefer lowest latency. When two frames arrive for the same screen refresh, the second one waits for the next instead of Android throwing one away. Smoother, with a few ms more delay. Does nothing if the PC sends more fps than the screen has Hz.</string>
+    <string name="summary_one_frame_per_refresh">Smoother, for about 3-4 ms more delay. When two frames arrive for the same screen refresh, the second one waits for the next instead of being lost. Meant for playing at as many fps as your screen has Hz; with more fps than Hz it does nothing. Only with Prefer lowest latency, on Android 13+. Only measured on a Poco X6 Pro at 120 fps.</string>
 </resources>
