@@ -27,6 +27,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Checked** with automatic tests that repeat what was seen on that TCL. Not tested on any device yet.
 - **Whose work it is:** made for Lunimbo, from the test sessions on elestopa's TCL.
 
+### "Can't keep up" when it can
+- **If one session piles up delay but others went well with the same settings, Lunimbo no longer says that your device can't keep up with them.** It says that it fell behind that time and that it may be a one-off. If that happens more often than it goes well, the message stays as before.
+- **Where it comes from:** on elestopa's TCL, which plays 1440p60 well, the picture got stuck at about 420 ms when a test went from 25 to 60 fps, and the message said that it couldn't keep up with 1440p at 60.
+- **What it does not fix:** the delay itself. What causes it is still not known for sure.
+- **Checked** only with automatic tests. Not tested on any device.
+- **Whose work it is:** made for Lunimbo.
+
 ### Tidier code inside
 - **The video measurements, the on-screen stats texts and the settings for each chip move out of the decoder** into Lunimbo's own classes. You should not notice anything: it makes fixes less risky and makes it easier to bring in what's new from Moonlight and Artemis.
 - **Measured on a TCL (Realtek)** against 475, in 8 alternating runs with an animation: 0 dropped frames in both and the same delay (48-54 ms). Not tested yet with a game or on other devices.

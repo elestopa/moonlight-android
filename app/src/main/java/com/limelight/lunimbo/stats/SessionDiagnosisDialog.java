@@ -197,7 +197,8 @@ public final class SessionDiagnosisDialog {
         switch (cause) {
             case EARLY:
             case TOO_SHORT: return c.getString(R.string.diagnosis_short_title);
-            case OVERLOADED: return c.getString(R.string.diagnosis_overloaded_title,
+            case OVERLOADED: return c.getString(keptUpBefore(c, s) ?
+                            R.string.diagnosis_fell_behind_title : R.string.diagnosis_overloaded_title,
                     DeviceSetup.resolutionLabel(s.resolution), s.fps);
             case MIXED: return c.getString(R.string.diagnosis_mixed_title);
             case NETWORK: return c.getString(fix != null ?
@@ -228,7 +229,8 @@ public final class SessionDiagnosisDialog {
             case OVERLOADED:
                 return c.getString(SessionDiagnosis.losesFrames(s) ?
                         R.string.diagnosis_overloaded_lost : R.string.diagnosis_overloaded, slowest) + "\n\n" +
-                        c.getString(fix == null ? R.string.first_try_overloaded_lower : fix.values.size() > 1 ?
+                        c.getString(fix == null ? keptUpBefore(c, s) ?
+                                R.string.diagnosis_fell_behind : R.string.first_try_overloaded_lower : fix.values.size() > 1 ?
                                 R.string.first_try_overloaded_1440 : R.string.first_try_overloaded_60);
             case MIXED:
                 return lost(c, s) + " " + c.getString(R.string.diagnosis_mixed, slowest) + "\n\n" +
@@ -276,6 +278,11 @@ public final class SessionDiagnosisDialog {
                 return c.getString(s.toScreen == 0 ? R.string.diagnosis_good_unseen : R.string.diagnosis_good,
                         shown, s.fps, Math.round(s.latencyMs));
         }
+    }
+
+    /** The same settings went well here before, so the message can't say that this device isn't able to. */
+    private static boolean keptUpBefore(Context c, SessionStats.Session s) {
+        return SessionVerdict.keptUpBefore(SessionStats.load(PreferenceManager.getDefaultSharedPreferences(c)), s);
     }
 
     private static String networkAdvice(Context c, SessionStats.Session s) {

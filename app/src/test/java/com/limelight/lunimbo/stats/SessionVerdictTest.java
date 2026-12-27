@@ -134,6 +134,50 @@ public class SessionVerdictTest {
         assertEquals(SessionDiagnosis.Cause.OVERLOADED, SessionDiagnosis.of(s));
     }
 
+    /** TCL at 1440p60, over cable. */
+    private static SessionStats.Session tcl60(long when, float latency) {
+        SessionStats.Session s = s("balanced", 60, 60, latency);
+        s.resolution = "2560x1440";
+        s.network = "ethernet";
+        s.bitrateKbps = 51_000;
+        s.rttVarMs = 0;
+        s.when = when;
+        return s;
+    }
+
+    @Test
+    public void oneBadStreamDoesNotProveThatTheDeviceCannot() {
+        SessionStats.Session stuck = tcl60(9, 284);
+        assertEquals(SessionDiagnosis.Cause.OVERLOADED, SessionDiagnosis.of(stuck));
+        List<SessionStats.Session> h = new ArrayList<>();
+        h.add(stuck); // Itself
+        assertFalse(SessionVerdict.keptUpBefore(h, stuck));
+        h.add(0, tcl60(1, 67));
+        assertTrue(SessionVerdict.keptUpBefore(h, stuck));
+        // It falls behind more often than not
+        h.add(1, tcl60(2, 284));
+        assertTrue(SessionVerdict.keptUpBefore(h, stuck));
+        h.add(2, tcl60(3, 284));
+        assertFalse(SessionVerdict.keptUpBefore(h, stuck));
+    }
+
+    @Test
+    public void onlyTheSameLoadProvesThatTheDeviceCan() {
+        SessionStats.Session stuck = tcl60(9, 284);
+        SessionStats.Session[] others = new SessionStats.Session[7];
+        for (int i = 0; i < others.length; i++) others[i] = tcl60(1, 67);
+        others[0].resolution = "1920x1080";
+        others[1].codec = "H.264";
+        others[2].bitrateKbps = 20_000;
+        others[3].flow.receivedFps = 25; // The game never got to 60
+        others[4].flow.movingSec = 30;
+        others[5].lostPercent = 8;
+        others[6].fps = 30;
+        for (SessionStats.Session o : others) {
+            assertFalse(SessionVerdict.keptUpBefore(times(o, 1), stuck));
+        }
+    }
+
     @Test
     public void hevcAt1080pNeedsMoreThan60FpsOnRealtek() {
         SessionStats.Session s = tcl(22);

@@ -34,6 +34,8 @@
     <string name="diagnosis_overloaded_title">Este aparato no puede con %1$s a %2$d fps</string>
     <string name="diagnosis_overloaded">La imagen tardaba unos %1$d ms en verse. La red iba estable.</string>
     <string name="diagnosis_overloaded_lost">La imagen tardaba unos %1$d ms en verse y se perdían fotogramas. La red iba estable.</string>
+    <string name="diagnosis_fell_behind_title">Este aparato se quedó atrás a %1$s y %2$d fps</string>
+    <string name="diagnosis_fell_behind">Otras veces ha ido bien con estos mismos ajustes, así que puede ser algo puntual. Si se repite, baja la resolución o los fps en Ajustes.</string>
     <string name="diagnosis_device_title">Este aparato no lo mostró todo</string>
     <string name="diagnosis_device">Llegaban unos %1$d fps y se vieron %2$d.\n\nBaja la resolución o los fps en Ajustes.</string>
     <string name="diagnosis_screen_title">La pantalla iba a %1$d Hz</string>

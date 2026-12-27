@@ -34,6 +34,8 @@
     <string name="diagnosis_overloaded_title">This device can\'t keep up with %1$s at %2$d fps</string>
     <string name="diagnosis_overloaded">The picture took about %1$d ms to be shown. The network was steady.</string>
     <string name="diagnosis_overloaded_lost">The picture took about %1$d ms to be shown and frames were dropped. The network was steady.</string>
+    <string name="diagnosis_fell_behind_title">This device fell behind at %1$s and %2$d fps</string>
+    <string name="diagnosis_fell_behind">It has gone well before with these same settings, so it may be a one-off. If it keeps happening, lower the resolution or the fps in Settings.</string>
     <string name="diagnosis_device_title">This device didn\'t show everything</string>
     <string name="diagnosis_device">About %1$d fps arrived and %2$d were shown.\n\nLower the resolution or the fps in Settings.</string>
     <string name="diagnosis_screen_title">The screen was running at %1$d Hz</string>

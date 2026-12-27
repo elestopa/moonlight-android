@@ -6,12 +6,18 @@ import android.app.Dialog;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 
+import androidx.preference.PreferenceManager;
+
+import com.limelight.R;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
+
+import java.util.Collections;
 
 import static org.junit.Assert.*;
 
@@ -49,5 +55,39 @@ public class SessionDiagnosisDialogTest {
         assertTrue(dialog.isShowing());
         dialog.onBackPressed();
         assertFalse(dialog.isShowing());
+    }
+
+    /** TCL that plays 1440p60 well and got stuck once, when a test jumped from 25 to 60 fps. */
+    private static SessionStats.Session at1440p60(long when, float latency) {
+        SessionStats.Session s = new SessionStats.Session();
+        s.when = when;
+        s.resolution = "2560x1440";
+        s.fps = 60;
+        s.codec = "HEVC";
+        s.pacing = "balanced";
+        s.latencyMs = latency;
+        s.rttVarMs = 0;
+        s.displayHz = 60;
+        s.durationSec = s.flow.totalSec = s.flow.movingSec = 200;
+        s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 60;
+        return s;
+    }
+
+    private static String titleOf(Activity activity, SessionStats.Session s) {
+        SessionDiagnosisDialog.showFirstTry(activity, s, SessionDiagnosis.of(s), null);
+        return org.robolectric.Shadows.shadowOf(ShadowAlertDialog.getLatestAlertDialog()).getTitle().toString();
+    }
+
+    @Test
+    public void doesNotSayThatItCannotIfItWentWellBefore() throws Exception {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session stuck = at1440p60(2, 284);
+        String cannot = titleOf(activity, stuck);
+        SessionStats.save(PreferenceManager.getDefaultSharedPreferences(activity),
+                Collections.singletonList(at1440p60(1, 67)));
+        String fellBehind = titleOf(activity, stuck);
+        String size = com.limelight.lunimbo.setup.DeviceSetup.resolutionLabel(stuck.resolution);
+        assertEquals(activity.getString(R.string.diagnosis_overloaded_title, size, 60), cannot);
+        assertEquals(activity.getString(R.string.diagnosis_fell_behind_title, size, 60), fellBehind);
     }
 }

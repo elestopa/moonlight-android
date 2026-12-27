@@ -27,6 +27,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Comprobado** con pruebas automáticas que repiten lo visto en esa TCL. Sin probar todavía en ningún aparato.
 - **De quién es:** hecho para Lunimbo, a partir de las partidas de prueba en la TCL de elestopa.
 
+### «No puede con…» cuando sí puede
+- **Si una partida acumula retardo pero otras fueron bien con los mismos ajustes, Lunimbo ya no dice que tu aparato no puede con ellos.** Dice que esa vez se quedó atrás y que puede ser algo puntual. Si le pasa más veces de las que va bien, el aviso sigue como antes.
+- **De dónde sale:** en la TCL de elestopa, que va bien a 1440p60, la imagen se atascó a unos 420 ms al pasar de 25 a 60 fps en una prueba, y el aviso decía que no podía con 1440p a 60.
+- **Lo que no arregla:** el atasco en sí. Todavía no se sabe con seguridad qué lo causa.
+- **Comprobado** solo con pruebas automáticas. Sin probar en ningún aparato.
+- **De quién es:** hecho para Lunimbo.
+
 ### Código ordenado por dentro
 - **Las medidas del vídeo, los textos de las estadísticas en pantalla y las claves de cada chip salen del decodificador** a clases propias de Lunimbo. No debería notarse nada: sirve para arreglar fallos con menos riesgo y traer mejor las novedades de Moonlight y Artemis.
 - **Medido en una TCL (Realtek)** contra la 475, en 8 tandas alternas con una animación: 0 fotogramas descartados en las dos y el mismo retardo (48-54 ms). Sin probar todavía con un juego ni en otros aparatos.

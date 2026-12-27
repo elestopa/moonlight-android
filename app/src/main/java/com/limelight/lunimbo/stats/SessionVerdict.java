@@ -1,6 +1,7 @@
 package com.limelight.lunimbo.stats;
 
 import com.limelight.lunimbo.video.DecoderLoad;
+import com.limelight.lunimbo.video.FrameFlow;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -84,6 +85,34 @@ final class SessionVerdict {
     /** This device can't keep up, and the frames that count as lost are its own ({@link DecoderLoad}). */
     static boolean deviceOverloaded(SessionStats.Session s) {
         return moved(s) && DecoderLoad.fallingBehind(Math.max(s.latencyMs, s.decodeMs), s.fps, s.rttVarMs);
+    }
+
+    /** An earlier stream has to hold the frame rate for this long to prove that the device can. */
+    static final int KEPT_UP_SEC = 60;
+
+    /**
+     * This device has already played with the same video settings, or heavier in bitrate, without falling
+     * behind, and at least as many times as it did fall behind. Then one stream with the frames piled up
+     * doesn't mean that it can't: a TCL that plays 1440p60 well got stuck at about 420 ms when a test
+     * jumped from 25 to 60 fps.
+     */
+    static boolean keptUpBefore(List<SessionStats.Session> history, SessionStats.Session ended) {
+        int kept = 0, behind = 0;
+        for (SessionStats.Session s : history) {
+            // The stream that just ended is already in the history, unless it was very short
+            if (s.when == ended.when || s.fps != ended.fps || !s.resolution.equals(ended.resolution) ||
+                    !s.codec.equals(ended.codec) || !s.decoder.equals(ended.decoder)) {
+                continue;
+            }
+            if (deviceOverloaded(s)) {
+                behind++;
+            } else if (s.flow.movingSec >= KEPT_UP_SEC && s.bitrateKbps >= ended.bitrateKbps &&
+                    s.flow.receivedFps >= s.fps * FrameFlow.FULL_RATE && s.lostPercent <= SessionStats.PC_FPS_MAX_LOST &&
+                    s.latencyMs > 0 && !DecoderLoad.slow(Math.max(s.latencyMs, s.decodeMs), s.fps)) {
+                kept++;
+            }
+        }
+        return kept > 0 && kept >= behind;
     }
 
     /** Arrival to screen from which more fps than the TV shows is clearly doing harm. */

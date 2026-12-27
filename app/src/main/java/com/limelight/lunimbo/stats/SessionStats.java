@@ -330,7 +330,7 @@ public final class SessionStats {
         return list;
     }
 
-    private static void save(SharedPreferences prefs, List<Session> history) throws Exception {
+    static void save(SharedPreferences prefs, List<Session> history) throws Exception {
         JSONArray a = new JSONArray();
         for (Session s : history) {
             a.put(s.toJson());
