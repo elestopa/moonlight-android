@@ -210,6 +210,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private String pcName;
     private String appName;
     private NvApp app;
+    private AndroidAudioRenderer audioRenderer;
+    private String endedSound = "";
     private float desiredRefreshRate;
     private PhoneScreenRate phoneScreenRate; // Null on TVs, external displays and before Android 12
 
@@ -1975,6 +1977,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             ended.decoderMs = averageDecoderLat;
             ended.endToEndMs = averageEndToEndLat;
             ended.screenRate = phoneScreenRate != null ? phoneScreenRate.text() : "";
+            ended.sound = endedSound;
             ended.save(this, decoderRenderer, prefConfig);
 
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
@@ -3628,6 +3631,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             if (idleDisconnect != null) {
                 idleDisconnect.stop();
             }
+            if (audioRenderer != null) {
+                // Before the stream stops: afterwards there's nothing playing to ask about
+                endedSound = audioRenderer.describe();
+            }
 
             controllerHandler.stop();
 
@@ -4082,7 +4089,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             decoderRenderer.setRenderTarget(holder.getSurface());
             // From here on, leaving must cancel the attempt (see stopConnection())
             connecting = true;
-            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx),
+            audioRenderer = new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx);
+            conn.start(audioRenderer,
                     decoderRenderer, Game.this);
         }
 

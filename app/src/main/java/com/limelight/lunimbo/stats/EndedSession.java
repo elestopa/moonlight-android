@@ -22,6 +22,8 @@ public final class EndedSession {
     public int decoderMs, endToEndMs;
     /** What happened if the screen went below the stream; empty if it didn't. */
     public String screenRate = "";
+    /** AndroidAudioRenderer.describe() */
+    public String sound = "";
 
     public void save(Activity activity, MediaCodecDecoderRenderer decoder, PreferenceConfiguration prefs) {
         StreamMeter meter = decoder.getMeter();
@@ -37,7 +39,7 @@ public final class EndedSession {
                     meter.sessionRttMs(), meter.sessionMaxRttMs(),
                     meter.sessionRttVarMs(), measuredHz, decoder.getSessionLowestScreenHz(),
                     meter.sessionReceivedFps(), meter.sessionDisplayedFps(),
-                    decoder.getSessionFrameFlow(), decoder.getSessionDelivery(), screenRate);
+                    decoder.getSessionFrameFlow(), decoder.getSessionDelivery(), screenRate, sound);
         }
 
         // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent

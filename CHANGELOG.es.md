@@ -6,6 +6,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### El informe cuenta cómo sonó la partida
+- **Dice por dónde salió el sonido, cuántos canales, si Android dio la salida rápida, el búfer, cuántas veces se quedó sin sonido y cuántos paquetes se tiraron.** Es la primera vez que se podrá saber en móviles: hasta ahora no había ningún dato.
+- **Solo sale en el informe,** que lees antes y envías tú si quieres. No va en las estadísticas anónimas.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. El sonido en sí no cambia.
+- **De quién es:** hecho para Lunimbo.
+
 ### Que la pantalla del móvil no baje de Hz a mitad de partida
 - **En móviles y tabletas con Android 12 o superior, Lunimbo pide ahora los Hz por dos vías:** la de siempre, con el vídeo, y además el modo de pantalla. En Android 15 pide también que el sistema no los baje para ahorrar batería. *Forzar modo de pantalla* solo servía si la pantalla no estaba ya en ese modo al empezar.
 - **Si aun así baja de los fps de la partida, los vuelve a pedir una vez,** y el informe dice a cuánto bajó y cuánto marcó después.

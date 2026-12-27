@@ -3,6 +3,7 @@ package com.limelight.binding.audio;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
+import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
@@ -28,7 +29,8 @@ private static void bumpAudioPriority() {
     private final Context context;
     private final boolean enableAudioFx;
 
-    private AudioTrack track;
+    private volatile AudioTrack track;
+    private volatile int discarded; // Packets, too much audio pending
     // Set by stop(): no more writes. A blocking write() on a stuck track used to keep the audio
     // thread (and so stopAudioStream / the next connection) waiting until a force stop.
     private volatile boolean stopped;
@@ -80,6 +82,7 @@ private static void bumpAudioPriority() {
     @Override
     public int setup(MoonBridge.AudioConfiguration audioConfiguration, int sampleRate, int samplesPerFrame) {
         stopped = false;
+        discarded = 0;
         int channelConfig;
         int bytesPerFrame;
 
@@ -213,7 +216,29 @@ private static void bumpAudioPriority() {
             track.write(audioData, 0, audioData.length);
         }
         else {
+            discarded++;
             LimeLog.info("Too much pending audio data: " + MoonBridge.getPendingAudioDuration() +" ms");
+        }
+    }
+
+    /** How the sound is playing, for the report; empty if it isn't. To call before the stream stops. */
+    public String describe() {
+        AudioTrack t = track;
+        if (t == null || stopped) {
+            return "";
+        }
+        try {
+            boolean fast = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    t.getPerformanceMode() == AudioTrack.PERFORMANCE_MODE_LOW_LATENCY;
+            int bufferFrames = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? t.getBufferSizeInFrames() : -1;
+            int underruns = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ? t.getUnderrunCount() : -1;
+            AudioDeviceInfo out = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? t.getRoutedDevice() : null;
+            return SoundReport.text(out != null ? out.getType() : -1, t.getChannelCount(),
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? (fast ? 1 : 0) : -1,
+                    bufferFrames, t.getSampleRate(), underruns, discarded);
+        } catch (IllegalStateException e) {
+            // Released meanwhile
+            return "";
         }
     }
 

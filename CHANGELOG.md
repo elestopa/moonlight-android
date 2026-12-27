@@ -6,6 +6,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### The report tells how the sound was played
+- **It says where the sound came out, how many channels, whether Android gave its fast output, the buffer, how many times it ran out of sound and how many packets were thrown away.** For the first time this can be known on phones: until now there was no data at all.
+- **It is only in the report,** which you read first and send yourself if you want to. It is not in the anonymous stats.
+- **Checked with automatic tests;** not seen on any device. The sound itself doesn't change.
+- **Whose it is:** made for Lunimbo.
+
 ### Keeping the phone's screen from dropping its Hz while playing
 - **On phones and tablets with Android 12 or later, Lunimbo now asks for the Hz in two ways:** the usual one, with the video, and the display mode as well. On Android 15 it also asks the system not to lower them to save battery. *Enforce Display Mode* only worked if the screen wasn't already in that mode at the start.
 - **If it still drops below the fps of the stream, Lunimbo asks again once,** and the report says how low it went and what it measured afterwards.
