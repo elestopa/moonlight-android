@@ -226,6 +226,25 @@ public class SessionVerdictTest {
         assertFalse(SessionVerdict.worthTrying120(new ArrayList<>(), true));
     }
 
+    @Test
+    public void offers120OnA120HzOutputOnlyWhenAllWentWell() {
+        SessionStats.Session s = s("latency", 60, 60, 25);
+        s.decodeMs = 8;
+        assertTrue(SessionVerdict.worthTrying120Output(s));
+        s.decodeMs = 24;
+        assertFalse(SessionVerdict.worthTrying120Output(s));
+        s.decodeMs = 8;
+        s.lostPercent = 5;
+        assertFalse(SessionVerdict.worthTrying120Output(s));
+        s.lostPercent = 0;
+        // The PC doesn't even reach 60
+        s.flow.receivedFps = 45;
+        assertFalse(SessionVerdict.worthTrying120Output(s));
+        s.flow.receivedFps = 60;
+        s.fps = 120;
+        assertFalse(SessionVerdict.worthTrying120Output(s));
+    }
+
     private static List<SessionStats.Session> decoding(int fps, int... ms) {
         List<SessionStats.Session> l = new ArrayList<>();
         for (int decode : ms) {

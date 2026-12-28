@@ -169,12 +169,8 @@ public final class OptimizedPresetsDialog {
         d.plays4k = tv && decoderMayPlay4k(context) && PreferenceConfiguration.hasDisplayMode(context, 2160) &&
                 DeviceClass.hasHardwareDecoder("video/hevc") &&
                 DeviceClass.hardwareDecoderHandles("video/hevc", 3840, 2160, 60);
-        // 120 fps only on Fire TV for now (the TCL is measured and happy at 60 with Balanced). The
-        // option only shows up if the TV really offers 1080p at ~120 Hz over HDMI.
-        d.plays1080p120 = DeviceClass.isFireTv(context) &&
-                PreferenceConfiguration.hasDisplayMode(context, 1080, 119) &&
-                DeviceClass.hasHardwareDecoder("video/hevc") &&
-                DeviceClass.hardwareDecoderHandles("video/hevc", 1920, 1080, 120);
+        // Any TV, box or stick, if the TV or monitor really offers 1080p at ~120 Hz
+        d.plays1080p120 = PreferenceConfiguration.outputTakes1080p120(context);
         d.highFpsBitrateKbps = PreferenceConfiguration.capDefaultBitrateForDevice(context,
                 PreferenceConfiguration.getDefaultBitrate(OptimizedPresets.RES_1080P, "120"));
         return d;

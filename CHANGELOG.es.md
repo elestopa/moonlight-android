@@ -6,6 +6,23 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### 120 fps en teles y monitores de 120 Hz
+- **Si el aparato está conectado a una tele o un monitor de 120 Hz y juegas a 60 fps, Lunimbo te ofrece una vez medir si aguanta 120.** Vale para TV Box, sticks, Shield y teles con Android. Mira los modos que esa salida declara, no el modelo: hay aparatos que dan 120 Hz a 1080p y solo 60 a 4K.
+- **Qué ganas:** más fluidez y menos retardo, si el PC mueve el juego a 120 fps. No cambia nada sin tu permiso.
+- ***Medir este aparato* pone la salida a 120 Hz mientras mide,** aunque para eso baje a 1080p, y luego la deja como estaba. La pantalla puede quedarse en negro unos segundos. Antes la dejaba en la resolución que tuviera y podía decir que no llegaba a 120.
+- **Al jugar a más de 60 fps en una tele o un monitor, se pide el modo de 120 Hz directamente.** En Android 12 o superior, algunos aparatos podían quedarse a 60 si no tenías puesto *Ajustar la frecuencia al contenido* en *Siempre*.
+- ***Recomendar ajustes* también enseña la opción de 120 fps en esos aparatos,** no solo en Fire TV.
+- **En teles Realtek no se ofrece:** en una TCL G10, 1080p a 120 subió el retardo a 246 ms.
+- **Sin probar en ningún aparato con salida a 120 Hz:** no tenemos ninguno. Si tienes uno, envía un informe.
+- **De quién es:** la idea de incluir los monitores es de elestopa; hecho para Lunimbo.
+
+### Ofrece medir cuando los datos dicen que puede ayudar
+- **Si el decodificador va lento en 3 partidas con los mismos ajustes, ofrece una vez *Medir este aparato*,** por si otro códec va más rápido. Sale si tarda al menos 1,25 veces lo que dura un fotograma (unos 21 ms a 60 fps).
+- **La oferta de medir 1080p a 120 fps en pantallas de 60 Hz ya no es solo para Fire TV.** Sale en otras teles y TV Box con 45 ms de retardo o más, nunca en Realtek. El botón para usarlo solo aparece si se mide menos retardo.
+- **De dónde sale:** de las estadísticas anónimas. Una TV Box Amlogic tardaba 24 ms en decodificar y 97 ms hasta la pantalla (3 partidas) sin recibir ningún aviso. El umbral está elegido con pocos datos.
+- **Comprobado con pruebas automáticas cómo decide;** sin ver en ningún aparato.
+- **De quién es:** hecho para Lunimbo.
+
 ### Medir mi red, para saber si los tirones son de la wifi
 - **Pregunta 30 segundos al router y al PC a la vez.** Si los retrasos coinciden, están entre este aparato y el router; si solo aparecen con el PC, después. Si el router no contesta bien, dice que no se sabe.
 - **Dónde está:** en el menú del PC (mantén pulsado) y dentro de «¿Es mi wifi?».

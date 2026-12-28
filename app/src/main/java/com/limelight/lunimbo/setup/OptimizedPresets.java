@@ -12,8 +12,8 @@ import java.util.List;
  * - TCL TV, Realtek RTD6748: HEVC at 1080p smears colours whatever the decoder options, HEVC at
  *   1440p is clean and reaches the screen in ~60 ms. So no preset uses HEVC below 1440p there.
  * - Fire TV Stick 4K Max: Balanced 103-112 ms, lowest latency 50-69 ms.
- * - Fire TV at 120 fps (HIGH_FPS): not measured yet. Only offered when the TV reports a 1080p mode
- *   at 120 Hz and the decoder says it handles HEVC 1080p120; never the default.
+ * - 120 fps on a 120 Hz output (HIGH_FPS): not measured yet. Only offered when the TV or monitor
+ *   reports a 1080p mode at 120 Hz and the decoder says it handles HEVC 1080p120; never the default.
  */
 public final class OptimizedPresets {
     enum Kind { RECOMMENDED, ONE_PER_REFRESH, LESS_DELAY, SMOOTHER, SHARPER, HIGH_FPS, WEAK_NETWORK }
@@ -35,7 +35,7 @@ public final class OptimizedPresets {
         boolean realtekTv;
         boolean plays4k;
         int maxBitrateKbps;
-        /** Fire TV whose TV has a 1080p 120 Hz mode and whose decoder takes HEVC 1080p120. */
+        /** TV, box or stick whose output has a 1080p 120 Hz mode and whose decoder takes HEVC 1080p120. */
         boolean plays1080p120;
         /** Bitrate for 1080p120, already capped for the device. */
         int highFpsBitrateKbps;

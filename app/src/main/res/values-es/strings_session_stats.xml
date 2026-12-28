@@ -46,6 +46,8 @@
     <string name="session_try_120_title">Quizá puedas bajar el retardo</string>
     <string name="session_try_120">Tus partidas van aquí con unos %1$d ms de retardo. En algunos Fire TV, 1080p a 120 fps lo baja aunque la tele vaya a 60 Hz.\n\n¿Lo mido? Son unos vídeos de prueba, 2 minutos como mucho, y no cambia nada sin tu permiso.</string>
     <string name="session_try_120_tv">Tus partidas van aquí con unos %1$d ms de retardo. En un Fire TV, 1080p a 120 fps lo bajó aunque la tele vaya a 60 Hz; en otras teles puede subirlo, así que hay que medirlo.\n\n¿Lo mido? Son unos vídeos de prueba, 2 minutos como mucho, y no cambia nada sin tu permiso.</string>
+    <string name="session_try_120_output_title">Tu pantalla admite 120 Hz</string>
+    <string name="session_try_120_output">Jugaste a %1$d fps, y la tele o el monitor también acepta 1080p a 120 Hz. Si este aparato aguanta 120 fps, irá más fluido y con menos retardo. Hace falta que el PC mueva el juego a 120.\n\n¿Lo mido? Son unos vídeos de prueba, 2 minutos como mucho. La pantalla puede quedarse en negro unos segundos al cambiar de modo. No cambia ningún ajuste sin tu permiso.</string>
     <string name="session_slow_decoder_title">Este aparato decodifica despacio</string>
     <string name="session_slow_decoder">En tus partidas tarda unos %1$d ms en decodificar cada imagen, y a %3$d fps cada una dura %2$d ms. Puede que con otro códec vaya más rápido.\n\n¿Lo mido? Son unos vídeos de prueba, 2 minutos como mucho, y no cambia nada sin tu permiso.</string>
     <string name="perf_overlay_delivered">Entregados a la pantalla: %1$.1f FPS · retardo sin contar la pantalla: %2$.1f ms</string>

@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.media.MediaCodecInfo;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.Surface;
 import android.view.SurfaceHolder;
@@ -26,6 +27,7 @@ import com.limelight.R;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.lunimbo.setup.OptimizedPresets;
+import com.limelight.lunimbo.video.OutputModes;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
 import com.limelight.lunimbo.setup.DeviceClass;
@@ -55,6 +57,8 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
     private Surface surface;
     private Thread worker;
     private volatile boolean stop;
+    /** The output mode before measuring; 0 until then */
+    private int originalMode;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,6 +106,10 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         if (worker == null) {
             action.setEnabled(true);
             action.requestFocus();
+        } else if (stop && !isFinishing()) {
+            // The surface went away in the middle of a test, e.g. when the output changed: nothing to show
+            LimeLog.warning("CodecTest: surface lost while measuring");
+            finish();
         }
     }
 
@@ -162,6 +170,12 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         d.codec = codecInUse(config);
         d.hdr = config.enableHdr;
         d.screenHz = PreferenceConfiguration.getMaxDisplayRefreshRate(context);
+        d.tv = DeviceClass.isTv(context);
+        if (d.tv) {
+            // A box may give 120 Hz at 1080p and only 60 at 1440p or 4K
+            float hz = OutputModes.maxHz(PreferenceConfiguration.outputModes(context), config.width, config.height);
+            d.screenHz = hz > 0 ? hz : d.screenHz;
+        }
         d.screenHas90 = PreferenceConfiguration.hasRefreshRate(context, 90);
         for (CodecBenchmark.Codec codec : CodecBenchmark.Codec.values()) {
             if (MediaCodecHelper.findProbableSafeDecoder(codec.mime, -1) != null) {
@@ -171,7 +185,6 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         d.avoidAv1 = DeviceClass.isFireTv(context);
         d.avoidHevc1080 = realtekTv;
         d.offer120 = DeviceClass.isFireTv(context);
-        d.tv = DeviceClass.isTv(context);
         return d;
     }
 
@@ -199,6 +212,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
                         title.setText(label);
                         panel.setVisibility(View.VISIBLE);
                     });
+                    switchOutput(step);
                     setFrameRate(target, step.fps);
                     Thread.sleep(LABEL_MS);
                     // Nothing over the video while it measures: drawing on top adds latency
@@ -223,6 +237,45 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             }
         }, "CodecTest");
         worker.start();
+    }
+
+    /** An HDMI output can take a few seconds to change */
+    private static final long OUTPUT_SWITCH_MS = 5000, OUTPUT_SETTLE_MS = 1500;
+
+    /**
+     * On a TV or a box, above 60 fps, the mode a stream would play in (Game.prepareDisplayForRendering):
+     * it may be a lower resolution than the one in use. At 60, back to the one it had.
+     */
+    private void switchOutput(DeviceAdvice.Step step) throws InterruptedException {
+        List<OutputModes.Mode> modes = PreferenceConfiguration.outputModes(this);
+        if (!DeviceClass.isTv(this) || modes.isEmpty()) {
+            return;
+        }
+        int now = modes.get(0).id;
+        if (originalMode == 0) {
+            originalMode = now;
+        }
+        int wanted = originalMode;
+        if (step.fps > DeviceAdvice.BASE_FPS + 2) {
+            OutputModes.Mode fast = OutputModes.pick(modes, modes.get(0), step.size.width, step.size.height, step.fps);
+            wanted = fast != null ? fast.id : now;
+        }
+        if (wanted == now) {
+            return;
+        }
+        final int id = wanted;
+        LimeLog.info("CodecTest: output mode " + now + " -> " + id);
+        runOnUiThread(() -> {
+            WindowManager.LayoutParams params = getWindow().getAttributes();
+            params.preferredDisplayModeId = id;
+            getWindow().setAttributes(params);
+        });
+        long end = SystemClock.uptimeMillis() + OUTPUT_SWITCH_MS;
+        while (!stop && SystemClock.uptimeMillis() < end &&
+                PreferenceConfiguration.outputModes(this).get(0).id != id) {
+            Thread.sleep(100);
+        }
+        Thread.sleep(OUTPUT_SETTLE_MS);
     }
 
     /** Asks the screen for its rate the same way a stream does (Game.surfaceCreated). */

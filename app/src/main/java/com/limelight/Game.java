@@ -1665,7 +1665,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 // below, which is what Amazon documents for HDMI mode switches. On Android 12+
                 // TVs a refresh-only change goes through setFrameRate(), which avoids the
                 // Chromecast 4K60 -> 4K24 bug; "enforce display mode" forces the explicit path.
-                if (prefConfig.enforceDisplayMode ||
+                // Going above 60 Hz on a TV or a monitor also takes it: there Android 12+ ignores a
+                // setFrameRate() that isn't seamless unless "Match content frame rate" is on Always.
+                boolean faster = prefConfig.fps > 60 && com.limelight.lunimbo.setup.DeviceClass.isTv(this) &&
+                        bestMode.getRefreshRate() > currentDisplay.getMode().getRefreshRate() + 2;
+                if (prefConfig.enforceDisplayMode || faster ||
                         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                         currentDisplay.getMode().getPhysicalWidth() != bestMode.getPhysicalWidth() ||
                         currentDisplay.getMode().getPhysicalHeight() != bestMode.getPhysicalHeight()) {

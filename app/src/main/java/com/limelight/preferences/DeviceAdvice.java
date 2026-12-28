@@ -303,8 +303,10 @@ final class DeviceAdvice {
         if (offers120()) {
             CodecBenchmark.Result fast = find(done, CodecBenchmark.Codec.HEVC, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS);
             advice.extra120 = fast != null && fast.holds() && advice.answer120 != Answer120.MORE_DELAY;
-        } else if (advice.answer120 == Answer120.LESS_DELAY && advice.goodFps == BASE_FPS && !device.avoidHevc1080) {
-            // Other TVs: only with the delay measured, and with what the button sets
+        } else if (device.tv && !device.avoidHevc1080 && advice.goodFps == BASE_FPS &&
+                (advice.answer120 == Answer120.LESS_DELAY || advice.answer120 == Answer120.YES)) {
+            // Other TVs and boxes: only if the output got to 120 Hz or less delay was measured, and with
+            // what the button sets. YES gets here from 1440p or 4K, when only 1080p reaches 120
             advice.extra120 = advice.at120.codec == CodecBenchmark.Codec.HEVC &&
                     advice.at120.size == CodecBenchmark.Size.P1080;
         }

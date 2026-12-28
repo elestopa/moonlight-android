@@ -996,6 +996,36 @@ public class PreferenceConfiguration {
         return false;
     }
 
+    /** The modes of the output in use, the current one first; empty before Android 6. */
+    static java.util.List<com.limelight.lunimbo.video.OutputModes.Mode> outputModes(Context context) {
+        java.util.List<com.limelight.lunimbo.video.OutputModes.Mode> modes = new java.util.ArrayList<>();
+        Display display = getDefaultDisplay(context);
+        if (display != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            modes.add(outputMode(display.getMode()));
+            for (Display.Mode mode : display.getSupportedModes()) {
+                modes.add(outputMode(mode));
+            }
+        }
+        return modes;
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.M)
+    private static com.limelight.lunimbo.video.OutputModes.Mode outputMode(Display.Mode mode) {
+        return new com.limelight.lunimbo.video.OutputModes.Mode(mode.getModeId(), mode.getPhysicalWidth(),
+                mode.getPhysicalHeight(), mode.getRefreshRate());
+    }
+
+    /**
+     * A TV, box or stick whose output has 1080p at 120 Hz and whose decoder says it takes it. Not Realtek:
+     * on a TCL the decoder said so too, and 1080p120 took 246 ms.
+     */
+    public static boolean outputTakes1080p120(Context context) {
+        return com.limelight.lunimbo.setup.DeviceClass.isTv(context) && !isRealtekSoc() &&
+                hasDisplayMode(context, 1080, 118) &&
+                com.limelight.lunimbo.setup.DeviceClass.hasHardwareDecoder("video/hevc") &&
+                com.limelight.lunimbo.setup.DeviceClass.hardwareDecoderHandles("video/hevc", 1920, 1080, 120);
+    }
+
     /** Whether the screen declares a mode at about this refresh rate. */
     static boolean hasRefreshRate(Context context, int hz) {
         Display display = getDefaultDisplay(context);

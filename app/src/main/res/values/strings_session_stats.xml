@@ -46,6 +46,8 @@
     <string name="session_try_120_title">You may be able to lower the delay</string>
     <string name="session_try_120">Your sessions here have about %1$d ms of delay. On some Fire TVs, 1080p at 120 fps lowers it even with the TV at 60 Hz.\n\nMeasure it? It plays some test videos, 2 minutes at most, and changes nothing without your permission.</string>
     <string name="session_try_120_tv">Your sessions here have about %1$d ms of delay. On a Fire TV, 1080p at 120 fps lowered it even with the TV at 60 Hz; on other TVs it can raise it, so it has to be measured.\n\nMeasure it? It plays some test videos, 2 minutes at most, and changes nothing without your permission.</string>
+    <string name="session_try_120_output_title">Your screen takes 120 Hz</string>
+    <string name="session_try_120_output">You played at %1$d fps, and the TV or monitor also takes 1080p at 120 Hz. If this device keeps up with 120 fps, it will be smoother and with less delay. The PC has to run the game at 120.\n\nMeasure it? It plays some test videos, 2 minutes at most. The screen may go black for a few seconds when it changes mode. No setting changes without your permission.</string>
     <string name="session_slow_decoder_title">This device decodes slowly</string>
     <string name="session_slow_decoder">In your sessions it takes about %1$d ms to decode each picture, and at %3$d fps each one lasts %2$d ms. Another codec may be faster here.\n\nMeasure it? It plays some test videos, 2 minutes at most, and changes nothing without your permission.</string>
     <string name="perf_overlay_delivered">Handed to the screen: %1$.1f FPS · delay without the screen: %2$.1f ms</string>

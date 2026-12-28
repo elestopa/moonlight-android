@@ -36,6 +36,8 @@ final class SessionNotices {
     static final String LAST_PREF = "lunimbo_notice_last";
     /** The 1080p120 test was offered once. */
     static final String OFFERED_120_PREF = "lunimbo_120_offered";
+    /** The test was offered once because the output has 120 Hz. */
+    static final String OFFERED_120_OUTPUT_PREF = "lunimbo_120_output_offered";
     /** The test was offered once because decoding is slow. */
     static final String OFFERED_CODEC_PREF = "lunimbo_codec_offered";
 
@@ -94,6 +96,13 @@ final class SessionNotices {
             return true;
         }
         if (TvPictureNotice.maybeShow(activity)) {
+            return true;
+        }
+        if (!prefs.getBoolean(OFFERED_120_OUTPUT_PREF, false) && SessionVerdict.worthTrying120Output(ended) &&
+                PreferenceConfiguration.outputTakes1080p120(activity)) {
+            prefs.edit().putBoolean(OFFERED_120_OUTPUT_PREF, true).putBoolean(OFFERED_120_PREF, true).apply();
+            offerTest(activity, R.string.session_try_120_output_title,
+                    activity.getString(R.string.session_try_120_output, ended.fps));
             return true;
         }
         // Once, and not to somebody who has already measured

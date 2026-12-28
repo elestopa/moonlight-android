@@ -243,6 +243,22 @@ public class DeviceAdviceTest {
     }
 
     @Test
+    public void aBoxAt4kIsOffered1080p120WhenOnlyThatReaches120Hz() {
+        DeviceAdvice.Device box = device(3840, 2160, 60, Codec.HEVC, 60);
+        box.tv = true;
+        DeviceAdvice.Advice a = measure(box, fps -> fps, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(DeviceAdvice.Answer120.YES, a.answer120);
+        assertTrue(a.extra120);
+        // At 1080p it is the recommendation itself, not an extra
+        box = device(1920, 1080, 60, Codec.HEVC, 120);
+        box.tv = true;
+        a = measure(box, fps -> fps, (c, s) -> 130);
+        assertEquals(120, a.fps);
+        assertFalse(a.extra120);
+    }
+
+    @Test
     public void tvPlayingAt120WithMoreDelayGoesBackTo60() {
         DeviceAdvice.Device tv = realtekTv(1920, 1080, 120);
         tv.tv = true;

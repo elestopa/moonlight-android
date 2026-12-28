@@ -217,6 +217,17 @@ final class SessionVerdict {
     }
 
     /**
+     * A stream at 60 fps on an output that also has 120 Hz, with everything fine and each frame decoded
+     * before the next one is due: worth measuring at 120, for less delay and a smoother picture.
+     */
+    static boolean worthTrying120Output(SessionStats.Session s) {
+        return s.fps >= 50 && s.fps <= 62 && s.flow.movingSec >= KEPT_UP_SEC && !networkUneven(s) &&
+                s.lostPercent <= SessionStats.PC_FPS_MAX_LOST &&
+                s.flow.receivedFps >= s.fps * FrameFlow.FULL_RATE &&
+                s.decodeMs > 0 && s.decodeMs <= 1000f / s.fps;
+    }
+
+    /**
      * Decoding takes this many times what a frame lasts. An Amlogic TV box took 24 ms at 60 fps in H.264
      * (1.4 times), too little for {@link #deviceOverloaded}; a Realtek TCL that does well, 13 (0.8).
      */

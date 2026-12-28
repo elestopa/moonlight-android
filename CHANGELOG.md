@@ -6,6 +6,23 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### 120 fps on 120 Hz TVs and monitors
+- **If the device is plugged into a 120 Hz TV or monitor and you play at 60 fps, Lunimbo offers once to measure whether it keeps up with 120.** For TV boxes, sticks, Shield and Android TVs. It looks at the modes that output declares, not at the model: some devices give 120 Hz at 1080p and only 60 at 4K.
+- **What you gain:** a smoother picture and less delay, if the PC runs the game at 120 fps. Nothing changes without your permission.
+- ***Measure this device* sets the output to 120 Hz while it measures,** even if that means going down to 1080p, and then leaves it as it was. The screen may go black for a few seconds. Before, it stayed at whatever resolution it had and could say that it didn't reach 120.
+- **When you play above 60 fps on a TV or monitor, the 120 Hz mode is asked for directly.** On Android 12 or later, some devices could stay at 60 unless *Match content frame rate* was on *Always*.
+- ***Recommend settings* also shows the 120 fps option on those devices,** not only on Fire TV.
+- **Not offered on Realtek TVs:** on a TCL G10, 1080p at 120 raised the delay to 246 ms.
+- **Not tried on any device with a 120 Hz output:** we have none. If you do, send a report.
+- **Whose it is:** including monitors was elestopa's idea; made for Lunimbo.
+
+### It offers to measure when the numbers say it may help
+- **If decoding is slow in 3 sessions with the same settings, it offers *Measure this device* once,** in case another codec is faster. It shows when it takes at least 1.25 times what a frame lasts (about 21 ms at 60 fps).
+- **The offer to measure 1080p at 120 fps on 60 Hz screens is no longer only for Fire TV.** It shows on other TVs and boxes with 45 ms of delay or more, never on Realtek. The button to use it only appears if less delay is measured.
+- **Where it comes from:** the anonymous stats. An Amlogic TV box took 24 ms to decode and 97 ms to the screen (3 sessions) and got no message. The limit was chosen with little data.
+- **How it decides is checked with automatic tests;** not seen on any device.
+- **Whose it is:** made for Lunimbo.
+
 ### Test my network, to know if the stutter comes from the Wi-Fi
 - **It asks the router and the PC at the same time for 30 seconds.** If the delays match, they are between this device and the router; if only the PC shows them, after it. If the router doesn't answer well, it says it can't tell.
 - **Where it is:** in the PC's menu (long press) and inside "Is it my Wi-Fi?".
