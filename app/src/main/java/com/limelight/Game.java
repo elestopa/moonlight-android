@@ -59,6 +59,8 @@ import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
 import com.limelight.lunimbo.session.DeviceState;
 import com.limelight.lunimbo.session.StreamWindow;
+import com.limelight.lunimbo.session.TclGameMode;
+import com.limelight.lunimbo.session.TclOverlayFreeze;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.lunimbo.session.AutoReconnect;
 import com.limelight.utils.SpinnerDialog;
@@ -736,6 +738,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
                 performanceOverlayView.setLayoutParams(params);
             }
+        }
+
+        // Some TCL TVs freeze when the volume bar or a menu appears over a video that was alone on screen
+        if (TclOverlayFreeze.affects(TclGameMode.firmware(), Build.VERSION.SDK_INT)) {
+            findViewById(R.id.uiLayerKeepAlive).setVisibility(View.VISIBLE);
         }
 
         decoderRenderer = new MediaCodecDecoderRenderer(
