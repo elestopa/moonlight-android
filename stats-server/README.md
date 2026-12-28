@@ -35,7 +35,8 @@ al azar, y dejarla puesta también puede ser no haberse acordado de ella.
 
 **La espera de *Equilibrado*** (cuando Lunimbo sincroniza los fotogramas con la pantalla): `waited_pct`, qué parte
 esperó un refresco más, y `skipped_min`, cuántos se saltaron por cada 3.600 (un minuto a 60 fps). En el resumen,
-`by_sync`, por modelo, versión y ajuste. Es la cuenta de la app, con los refrescos que anuncia Android.
+`by_sync`, por modelo, versión y ajuste, y `by_sync_chip`, por chip y ajuste, con cuántos modelos lo
+respaldan. Es la cuenta de la app, con los refrescos que anuncia Android.
 
 **Aparatos de pruebas:** *Ajustes → Tus partidas → Este aparato es de pruebas* (solo aparece con la casilla
 de estadísticas marcada). Sus envíos se guardan, pero el resumen no los cuenta: solo dice cuántos

@@ -36,6 +36,8 @@ final class SessionNotices {
     static final String LAST_PREF = "lunimbo_notice_last";
     /** The 1080p120 test was offered once. */
     static final String OFFERED_120_PREF = "lunimbo_120_offered";
+    /** The test was offered once because decoding is slow. */
+    static final String OFFERED_CODEC_PREF = "lunimbo_codec_offered";
 
     static boolean quietOver(SharedPreferences prefs) {
         return SessionVerdict.quietOver(prefs.getLong(LAST_PREF, 0), System.currentTimeMillis());
@@ -94,18 +96,37 @@ final class SessionNotices {
         if (TvPictureNotice.maybeShow(activity)) {
             return true;
         }
+        // Once, and not to somebody who has already measured
+        int decodeMs = prefs.getBoolean(OFFERED_CODEC_PREF, false) || !CodecTestActivity.lastResult(activity).isEmpty() ?
+                0 : SessionVerdict.slowDecoderMs(history);
+        if (decodeMs > 0) {
+            // The same test answers about 120 fps too
+            prefs.edit().putBoolean(OFFERED_CODEC_PREF, true).putBoolean(OFFERED_120_PREF, true).apply();
+            int fps = history.get(history.size() - 1).fps;
+            offerTest(activity, R.string.session_slow_decoder_title,
+                    activity.getString(R.string.session_slow_decoder, decodeMs, Math.round(1000f / fps), fps));
+            return true;
+        }
+        boolean fireTv = DeviceClass.isFireTv(activity);
+        // Not on Realtek: on a TCL 1080p120 took 246 ms, against 51-58 at 60
         if (!prefs.getBoolean(OFFERED_120_PREF, false) &&
-                SessionVerdict.worthTrying120(history, DeviceClass.isFireTv(activity))) {
+                SessionVerdict.worthTrying120(history, fireTv || tv && !PreferenceConfiguration.isRealtekSoc())) {
             prefs.edit().putBoolean(OFFERED_120_PREF, true).apply();
-            show(new AlertDialog.Builder(activity)
-                    .setTitle(R.string.session_try_120_title)
-                    .setMessage(activity.getString(R.string.session_try_120, Math.round(ended.latencyMs)))
-                    .setPositiveButton(R.string.device_setup_measure, (d, w) ->
-                            activity.startActivity(new Intent(activity, CodecTestActivity.class)))
-                    .setNegativeButton(R.string.session_advice_later, null));
+            offerTest(activity, R.string.session_try_120_title, activity.getString(fireTv ?
+                    R.string.session_try_120 : R.string.session_try_120_tv, Math.round(ended.latencyMs)));
             return true;
         }
         return false;
+    }
+
+    private static void offerTest(Activity activity, int title, String message) {
+        LimeLog.info("SessionNotices: offering the test: " + activity.getString(title));
+        show(new AlertDialog.Builder(activity)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.device_setup_measure, (d, w) ->
+                        activity.startActivity(new Intent(activity, CodecTestActivity.class)))
+                .setNegativeButton(R.string.session_advice_later, null));
     }
 
     /**

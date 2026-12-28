@@ -451,6 +451,26 @@ async function summary(env) {
   } catch {
     // Base de datos sin la migración 009
   }
+  // Lo mismo por chip: para saber si un ajuste sirve a todas las teles con ese chip o solo a un modelo.
+  // "models" dice de cuántos sale; con uno solo no prueba nada de los demás
+  let bySyncChip = [];
+  try {
+    ({ results: bySyncChip } = await env.DB.prepare(
+      `SELECT soc, device_type, fps, vsync_present, COUNT(*) AS sessions, COUNT(DISTINCT model) AS models,
+              ROUND(AVG(waited_pct), 1) AS waited_pct,
+              -- Lo que esa espera suma de media: un refresco por cada fotograma que espera
+              ROUND(AVG(CASE WHEN display_hz > 0 THEN waited_pct * 10.0 / display_hz END), 1) AS wait_ms,
+              ROUND(AVG(CASE WHEN skipped_min >= 0 THEN skipped_min END), 1) AS skipped_min,
+              SUM(duration_min) AS minutes
+         FROM sessions
+        WHERE day >= date('now', '-90 days') AND tester = 0 AND waited_pct >= 0
+        GROUP BY soc, device_type, fps, vsync_present
+       HAVING COUNT(*) >= 3
+        ORDER BY soc, fps, vsync_present`
+    ).all());
+  } catch {
+    // Base de datos sin la migración 009
+  }
   // Las mismas partidas separadas por versión y por si se jugó fuera de casa: con una red de por
   // medio o con otra versión, las medias de "groups" mezclan cosas distintas. Van aparte para que
   // "groups" no pierda los grupos que así se quedarían con menos de 3.
@@ -509,6 +529,7 @@ async function summary(env) {
     groups_overlay: withOverlay,
     by_settings: bySettings,
     by_sync: bySync,
+    by_sync_chip: bySyncChip,
     by_version: byVersion,
     by_remote: byRemote,
     by_channel: byChannel,

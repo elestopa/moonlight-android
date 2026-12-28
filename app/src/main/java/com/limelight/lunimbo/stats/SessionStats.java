@@ -353,7 +353,8 @@ public final class SessionStats {
             }
         }
         ed.remove(HISTORY_PREF).remove(LAST_SESSION_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).remove(FIRST_TRY_PREF)
-                .remove(SessionNotices.LAST_PREF).remove(SessionNotices.OFFERED_120_PREF).apply();
+                .remove(SessionNotices.LAST_PREF).remove(SessionNotices.OFFERED_120_PREF)
+                .remove(SessionNotices.OFFERED_CODEC_PREF).apply();
     }
 
     /** For "Send a report": the latest sessions, one line each, newest first. Only the date, not the time. */

@@ -222,6 +222,27 @@ public class DeviceAdviceTest {
     }
 
     @Test
+    public void otherTvsGetTheButtonOnlyWithLessDelayMeasured() {
+        DeviceAdvice.Device tv = device(1920, 1080, 60, Codec.HEVC, 60);
+        tv.tv = true;
+        toScreen60 = 45;
+        toScreen120 = 30;
+        DeviceAdvice.Advice a = measure(tv, 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Answer120.LESS_DELAY, a.answer120);
+        assertTrue(a.extra120);
+        toScreen120 = 43;
+        assertFalse(measure(tv, 60, (c, s) -> 130).extra120);
+        toScreen60 = toScreen120 = -1;
+        assertFalse(measure(tv, 60, (c, s) -> 130).extra120);
+        // Realtek smears HEVC at 1080p, whatever the delay
+        toScreen60 = 45;
+        toScreen120 = 30;
+        tv = realtekTv(1920, 1080, 60);
+        tv.tv = true;
+        assertFalse(measure(tv, 60, (c, s) -> 130).extra120);
+    }
+
+    @Test
     public void tvPlayingAt120WithMoreDelayGoesBackTo60() {
         DeviceAdvice.Device tv = realtekTv(1920, 1080, 120);
         tv.tv = true;

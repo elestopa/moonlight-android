@@ -196,9 +196,9 @@ final class SessionVerdict {
     /** Below this there is little to win. */
     static final float WORTH_TRYING_120_MS = 45;
 
-    /** Fire TV at 60 fps with a delay that 1080p at 120 could lower. The test decides, not this. */
-    static boolean worthTrying120(List<SessionStats.Session> history, boolean fireTv) {
-        if (!fireTv || history.isEmpty()) {
+    /** A TV at 60 fps with a delay that 1080p at 120 could lower. The test decides, not this. */
+    static boolean worthTrying120(List<SessionStats.Session> history, boolean suitable) {
+        if (!suitable || history.isEmpty()) {
             return false;
         }
         SessionStats.Session last = history.get(history.size() - 1);
@@ -214,6 +214,40 @@ final class SessionVerdict {
         }
         Collections.sort(latency);
         return latency.get(latency.size() / 2) >= WORTH_TRYING_120_MS;
+    }
+
+    /**
+     * Decoding takes this many times what a frame lasts. An Amlogic TV box took 24 ms at 60 fps in H.264
+     * (1.4 times), too little for {@link #deviceOverloaded}; a Realtek TCL that does well, 13 (0.8).
+     */
+    static final float SLOW_DECODER_FRAMES = 1.25f;
+
+    /**
+     * The decoder is slow for the frame rate, stream after stream, though it isn't falling behind. Another
+     * codec may be faster here: only the test tells. Not counting uneven networks, where frames come in
+     * bunches and wait for each other in the decoder.
+     *
+     * @return the usual decoding time in ms, or 0 if there is nothing to measure
+     */
+    static int slowDecoderMs(List<SessionStats.Session> history) {
+        if (history.isEmpty()) {
+            return 0;
+        }
+        SessionStats.Session last = history.get(history.size() - 1);
+        List<Integer> decode = new ArrayList<>();
+        for (SessionStats.Session s : history) {
+            if (s.sameContext(last) && s.pacing.equals(last.pacing) && s.decoder.equals(last.decoder) &&
+                    s.decodeMs > 0 && moved(s) && !networkUneven(s)) {
+                decode.add(s.decodeMs);
+            }
+        }
+        if (last.fps <= 0 || decode.size() < SAME_SESSIONS) {
+            return 0;
+        }
+        Collections.sort(decode);
+        // With an even number, the lower one of the middle: in doubt, say nothing
+        int usual = decode.get((decode.size() - 1) / 2);
+        return usual >= 1000f / last.fps * SLOW_DECODER_FRAMES ? usual : 0;
     }
 
     /**

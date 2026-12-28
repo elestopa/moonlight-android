@@ -214,7 +214,7 @@ public class SessionVerdictTest {
     }
 
     @Test
-    public void offers120OnlyOnASlowFireTv() {
+    public void offers120OnlyOnASlowTv() {
         assertTrue(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 2), true));
         SessionStats.Session unseen = s("latency", 60, 60, 61);
@@ -224,6 +224,43 @@ public class SessionVerdictTest {
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), false));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 120, 60, 61), 3), true));
         assertFalse(SessionVerdict.worthTrying120(new ArrayList<>(), true));
+    }
+
+    private static List<SessionStats.Session> decoding(int fps, int... ms) {
+        List<SessionStats.Session> l = new ArrayList<>();
+        for (int decode : ms) {
+            SessionStats.Session s = s("latency", fps, fps, decode + 20);
+            s.decodeMs = decode;
+            l.add(s);
+        }
+        return l;
+    }
+
+    @Test
+    public void slowDecoderIsWorthMeasuring() {
+        // An Amlogic box at 60 fps
+        assertEquals(24, SessionVerdict.slowDecoderMs(decoding(60, 23, 24, 25)));
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(60, 24, 24)));
+        // One bad stream doesn't count, nor what is normal on a Realtek TCL and a phone at 120
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(60, 13, 60, 13)));
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(60, 13, 13, 24, 24)));
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(120, 7, 7, 7)));
+        // The same time is fine at 30
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(30, 24, 24, 24)));
+        assertEquals(0, SessionVerdict.slowDecoderMs(new ArrayList<>()));
+    }
+
+    @Test
+    public void slowDecoderOnlyWithTheSameSettingsAndASteadyNetwork() {
+        List<SessionStats.Session> h = decoding(60, 24, 24, 24);
+        h.get(0).codec = "H264";
+        assertEquals(0, SessionVerdict.slowDecoderMs(h));
+        h = decoding(60, 24, 24, 24);
+        h.get(1).rttVarMs = 15;
+        assertEquals(0, SessionVerdict.slowDecoderMs(h));
+        h = decoding(60, 24, 24, 24);
+        h.get(1).flow.movingSec = 1;
+        assertEquals(0, SessionVerdict.slowDecoderMs(h));
     }
 
     private static String enough(String resolution, int panelLines, int sessions) {
