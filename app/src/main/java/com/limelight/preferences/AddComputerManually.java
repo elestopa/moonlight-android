@@ -59,6 +59,18 @@ public class AddComputerManually extends AppCompatActivity {
         }
     };
 
+    /** True if the first prefixLength bits, counted from the most significant one, are the same. */
+    static boolean sameSubnet(byte[] a, byte[] b, int prefixLength) {
+        int bits = Math.min(prefixLength, Math.min(a.length, b.length) * 8);
+        for (int i = 0; i < bits; i++) {
+            int mask = 0x80 >> (i % 8);
+            if ((a[i / 8] & mask) != (b[i / 8] & mask)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private boolean isWrongSubnetSiteLocalAddress(String address) {
         try {
             InetAddress targetAddress = InetAddress.getByName(address);
@@ -78,15 +90,7 @@ public class AddComputerManually extends AppCompatActivity {
                     byte[] ifaceAddrBytes = addr.getAddress().getAddress();
 
                     // Compare prefix to ensure it's the same
-                    boolean addressMatches = true;
-                    for (int i = 0; i < addr.getNetworkPrefixLength(); i++) {
-                        if ((ifaceAddrBytes[i / 8] & (1 << (i % 8))) != (targetAddrBytes[i / 8] & (1 << (i % 8)))) {
-                            addressMatches = false;
-                            break;
-                        }
-                    }
-
-                    if (addressMatches) {
+                    if (sameSubnet(ifaceAddrBytes, targetAddrBytes, addr.getNetworkPrefixLength())) {
                         return false;
                     }
                 }
