@@ -63,6 +63,8 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Calculated with automatic tests, not seen on any device.** It came from reviewing the code, not from a complaint.
 - **Whose it is:** made for Lunimbo.
 
+## Lunimbo 537 (December 28, 2026)
+
 ### Less delay with the TV's own speakers
 - **With the TV's own speakers, *Automatic* sound is now stereo.** Some TVs say they take many channels even when the sound comes out of their speakers, and Lunimbo sent them 5.1. That was our mistake.
 - **Measured on elestopa's TCL** (Realtek, Avatar at 1440p60, 5 minutes in stereo against the session in 5.1): the queued sound went from 99 to 59 ms. With 5.1, Android did not allow its fast sound output.

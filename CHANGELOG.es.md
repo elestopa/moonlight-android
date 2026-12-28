@@ -63,6 +63,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Calculado con pruebas automáticas, no visto en ningún aparato.** Salió de repasar el código, no de una queja.
 - **De quién es:** hecho para Lunimbo.
 
+## Lunimbo 537 (28 de diciembre de 2026)
+
 ### Menos retardo con los altavoces de la tele
 - **Con los altavoces de la propia tele, el sonido *Automático* es ahora estéreo.** Algunas teles dicen que admiten muchos canales aunque suenen por sus altavoces, y Lunimbo les mandaba 5.1. Era un fallo nuestro.
 - **Medido en la TCL de elestopa** (Realtek, Avatar a 1440p60, 5 minutos en estéreo frente a la partida en 5.1): el sonido en cola bajó de 99 a 59 ms. Con 5.1, Android no dejaba usar su salida de sonido rápida.
