@@ -4566,6 +4566,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         TvFocus.style(dialog);
     }
 
+    /** For PcSuspend, once the user said yes. */
+    public void quitAndRunServerCmd(int cmdId) {
+        if (isFinishing() || !connected) {
+            return;
+        }
+        // Before leaving: it travels with the stream
+        sendExecServerCmd(cmdId);
+        quitOnStop = true;
+        // A moment for it to go out: afterwards the connection is closed
+        new Handler(Looper.getMainLooper()).postDelayed(this::finish, 300);
+    }
+
     @Override
     public void showGameMenu(GameInputDevice device) {
         if(isOnExternalDisplay()) {
