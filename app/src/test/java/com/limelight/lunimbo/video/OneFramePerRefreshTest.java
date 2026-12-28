@@ -94,14 +94,23 @@ public class OneFramePerRefreshTest {
     }
 
     @Test
+    public void addedDelayIsUnknownWithFewFrames() {
+        for (int i = 1; i < SharedRefreshes.Count.MIN_FRAMES; i++) pick(i * PERIOD + 2 * MS);
+        assertEquals(-1, policy.total().knownAddedMs(), 0);
+        pick(SharedRefreshes.Count.MIN_FRAMES * PERIOD + 2 * MS);
+        assertEquals(0, policy.total().knownAddedMs(), 0.001f);
+    }
+
+    @Test
     public void nothingIsMovedWhenThePcSendsMoreThanTheScreenShows() {
         long period60 = 2 * PERIOD;
-        for (int i = 0; i < 100; i++) {
+        for (int i = 0; i < 2000; i++) {
             long now = 100 * period60 + i * PERIOD + MS;
             long deadline = (now / period60 + 1) * period60;
             assertEquals(OneFramePerRefresh.NOW, policy.pick(now, deadline + period60, deadline, period60));
         }
         assertEquals(0, policy.total().moved);
+        assertEquals(-1, policy.total().knownAddedMs(), 0);
     }
 
     @Test

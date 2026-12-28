@@ -16,7 +16,7 @@ import java.util.List;
  *   at 120 Hz and the decoder says it handles HEVC 1080p120; never the default.
  */
 public final class OptimizedPresets {
-    enum Kind { RECOMMENDED, LESS_DELAY, SMOOTHER, SHARPER, HIGH_FPS, WEAK_NETWORK }
+    enum Kind { RECOMMENDED, ONE_PER_REFRESH, LESS_DELAY, SMOOTHER, SHARPER, HIGH_FPS, WEAK_NETWORK }
 
     static final String PACING_BALANCED = "balanced";
     public static final String PACING_LATENCY = "latency";
@@ -39,6 +39,8 @@ public final class OptimizedPresets {
         boolean plays1080p120;
         /** Bitrate for 1080p120, already capped for the device. */
         int highFpsBitrateKbps;
+        /** "One frame per refresh" can act with the resolution, fps and pacing above. */
+        boolean onePerRefresh;
     }
 
     static final class Preset {
@@ -48,14 +50,22 @@ public final class OptimizedPresets {
         final String codec;
         final String pacing;
         final int bitrateKbps;
+        /** "One frame per refresh" on or off; null leaves it as the user has it. */
+        final Boolean onePerRefresh;
 
         Preset(Kind kind, String resolution, String fps, String codec, String pacing, int bitrateKbps) {
+            this(kind, resolution, fps, codec, pacing, bitrateKbps, null);
+        }
+
+        Preset(Kind kind, String resolution, String fps, String codec, String pacing, int bitrateKbps,
+               Boolean onePerRefresh) {
             this.kind = kind;
             this.resolution = resolution;
             this.fps = fps;
             this.codec = codec;
             this.pacing = pacing;
             this.bitrateKbps = bitrateKbps;
+            this.onePerRefresh = onePerRefresh;
         }
     }
 
@@ -63,7 +73,12 @@ public final class OptimizedPresets {
 
     static List<Preset> forDevice(Device d) {
         List<Preset> list = new ArrayList<>();
-        list.add(new Preset(Kind.RECOMMENDED, d.resolution, d.fps, d.codec, d.pacing, d.bitrateKbps));
+        list.add(new Preset(Kind.RECOMMENDED, d.resolution, d.fps, d.codec, d.pacing, d.bitrateKbps,
+                d.onePerRefresh ? Boolean.FALSE : null));
+        if (d.onePerRefresh) {
+            // The same, dropping fewer frames for a little more delay. Up to the user.
+            list.add(new Preset(Kind.ONE_PER_REFRESH, d.resolution, d.fps, d.codec, d.pacing, d.bitrateKbps, true));
+        }
 
         // The recommended one already takes a side; offer the other
         boolean balanced = PACING_BALANCED.equals(d.pacing);

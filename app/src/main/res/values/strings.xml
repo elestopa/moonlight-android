@@ -206,7 +206,7 @@
 
     <string name="category_audio_settings">Audio Settings</string>
     <string name="title_audio_config_list">Surround sound configuration</string>
-    <string name="summary_audio_config_list">Automatic uses 5.1 when the TV or soundbar accepts it over HDMI, otherwise stereo. You can also force stereo, 5.1 or 7.1.</string>
+    <string name="summary_audio_config_list">Automatic uses 5.1 when a soundbar or receiver accepts it; with the TV\'s own speakers, stereo, which has less delay. You can also force stereo, 5.1 or 7.1.</string>
     <string name="title_checkbox_enable_audiofx">Enable system equalizer support</string>
     <string name="summary_checkbox_enable_audiofx">Allows audio effects to function while streaming, but may increase audio latency</string>
 
@@ -335,7 +335,7 @@
     <string name="fps_90">90 FPS</string>
     <string name="fps_120">120 FPS</string>
 
-    <string name="audioconf_auto">Automatic (5.1 if the TV or soundbar supports it)</string>
+    <string name="audioconf_auto">Automatic (5.1 with a soundbar or receiver that takes it)</string>
     <string name="audioconf_stereo">Stereo</string>
     <string name="audioconf_51surround">5.1 Surround Sound</string>
     <string name="audioconf_71surround">7.1 Surround Sound</string>
@@ -346,7 +346,7 @@
     <string name="videoformat_h264always">Prefer H.264</string>
 
     <string name="title_frame_pacing">Video frame pacing</string>
-    <string name="summary_frame_pacing">Lowest latency: responds sooner. Balanced: steadier, with a bit more delay; try it if you see small jumps. Both Warp modes are experiments: where measured, they don\'t lower the delay.</string>
+    <string name="summary_frame_pacing">Lowest latency: responds sooner. Balanced: steadier, with a bit more delay; try it if you see micro-stutters. Both Warp modes are experiments: where measured, they don\'t lower the delay.</string>
     <string name="pacing_warp">Warp Drive (Experimental)</string>
     <string name="pacing_warp2">Warp 2 (Experimental)</string>
     <string name="pacing_latency">Prefer lowest latency</string>
@@ -747,7 +747,11 @@
     <string name="toast_language_reset">The language was reset to the default. Please restart the app.</string>
     <string name="mode_guard_native">native @ %1$d fps</string>
     <string name="title_vsync_present">Sync frames to the screen (Balanced)</string>
-    <string name="summary_vsync_present">For small jumps with Balanced. Leave it on Automatic unless you notice them. Always: smoothest. Intermediate: less delay, with an occasional skipped frame.</string>
+    <string name="summary_vsync_present">Automatic: recommended. On devices with a Realtek chip, like some TCL TVs, it looks for a middle point; on the rest it does not sync. Intermediate and Always act on any device: Intermediate has less delay than Always, with a few more micro-stutters. Only with Balanced.</string>
+    <string name="vsync_present_auto_choice">Automatic (recommended)</string>
+    <string name="vsync_present_fast_choice">Intermediate: less delay, a few more micro-stutters</string>
+    <string name="vsync_present_on_choice">Always: smoothest, a bit more delay</string>
+    <string name="vsync_present_off_choice">Never: no syncing</string>
     <string name="vsync_present_auto">Automatic</string>
     <string name="vsync_present_fast">Intermediate</string>
     <string name="vsync_present_on">Always</string>

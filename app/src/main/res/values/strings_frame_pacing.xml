@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_one_frame_per_refresh">One frame per refresh (experimental)</string>
-    <string name="summary_one_frame_per_refresh">Android 13+, only with Prefer lowest latency. When two frames arrive for the same screen refresh, the second one waits for the next instead of Android throwing one away. Smoother, with a few ms more delay. Does nothing if the PC sends more fps than the screen has Hz.</string>
+    <string name="summary_one_frame_per_refresh">Smoother, for about 3-4 ms more delay. When two frames arrive for the same screen refresh, the second one waits for the next instead of being lost. Meant for playing at as many fps as your screen has Hz; with more fps than Hz it does nothing. Only with Prefer lowest latency, on Android 13+. Only measured on a Poco X6 Pro at 120 fps.</string>
+    <string name="session_one_per_refresh_title">Want to try a smoother picture?</string>
+    <string name="session_one_per_refresh">In this session, about %1$d%% of the frames arrived for the same screen refresh as the next one, and Android only shows one of the two.\n\n\"One frame per refresh\" makes the second one wait instead of losing the first. It looks smoother, for about 3-4 ms more delay. It is experimental and only measured on a Poco X6 Pro. You can turn it off in Settings → Advanced settings.</string>
+    <string name="session_missed_title">Some frames were not shown</string>
+    <string name="session_missed">About %1$d fps arrived, but this device showed %2$d with \"%3$s\". It can look jerky.\n\n\"%4$s\" usually shows them all on TVs like this one, for a little more delay (about 20 ms on the TCL where it was measured). Switch? You can change it back in Settings.</string>
+    <string name="diagnosis_shared">About %1$.1f%% of the frames arrived for the same screen refresh as the next one, and Android only shows one of the two.</string>
+    <string name="diagnosis_shared_offer">\"One frame per refresh\" makes the second one wait: smoother, for about 3-4 ms more delay. It is experimental and only measured on a Poco X6 Pro. Switch it on? You can turn it off in Settings → Advanced settings.</string>
+    <string name="diagnosis_shared_few">Only about %1$.1f%% of the frames arrived for the same screen refresh as the next one: you would not need \"One frame per refresh\".</string>
 </resources>

@@ -111,10 +111,16 @@ public final class SessionStats {
         /** Decoder settings in use, so the stats can tell which ones help on each model. */
         public boolean ull, mtkGame, tight, lfr, asyncDecoder;
         public String vsyncPresent = "";
+        /** With it working, frames that waited one more refresh and those skipped; -1 if unknown. */
+        public float waitedPercent = -1, skippedPerMin = -1;
         /** The experimental "even motion" (120 fps on 60 Hz) was on. */
         public boolean evenMotion;
         /** The experimental "one frame per refresh" was on. */
         public boolean onePerRefresh;
+        /** Frames lost for sharing a refresh with the next one, with that option off; -1 if unknown. */
+        public float sharedRefreshPercent = -1;
+        /** Average delay that option added, when on; -1 if unknown. */
+        public float onePerRefreshAddedMs = -1;
         /** MediaCodec decoder name (e.g. c2.mtk.hevc.decoder); "" if unknown. */
         public String decoder = "";
         /** What the PC sent, the worst seconds and the pauses; empty in older builds. */
@@ -144,7 +150,7 @@ public final class SessionStats {
                     .put("hzlow", displayHzLow).put("panel", panelLines)
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when)
                     .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
-                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("even", evenMotion).put("onerefresh", onePerRefresh).put("decoder", decoder)
+                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("even", evenMotion).put("onerefresh", onePerRefresh).put("shared", sharedRefreshPercent).put("oneadded", onePerRefreshAddedMs).put("decoder", decoder)
                     .put("flow", flow.toJson());
         }
 
@@ -182,6 +188,8 @@ public final class SessionStats {
             s.vsyncPresent = j.optString("vsync");
             s.evenMotion = j.optBoolean("even");
             s.onePerRefresh = j.optBoolean("onerefresh");
+            s.sharedRefreshPercent = (float) j.optDouble("shared", -1);
+            s.onePerRefreshAddedMs = (float) j.optDouble("oneadded", -1);
             s.decoder = j.optString("decoder");
             s.flow = FrameFlow.Summary.fromJson(j.optJSONObject("flow"));
             return s;
@@ -327,7 +335,7 @@ public final class SessionStats {
         return list;
     }
 
-    private static void save(SharedPreferences prefs, List<Session> history) throws Exception {
+    static void save(SharedPreferences prefs, List<Session> history) throws Exception {
         JSONArray a = new JSONArray();
         for (Session s : history) {
             a.put(s.toJson());
@@ -410,7 +418,8 @@ public final class SessionStats {
         Session last = history.get(history.size() - 1);
         Map<String, List<Session>> byPacing = new LinkedHashMap<>();
         for (Session s : history) {
-            if (s.durationSec >= MIN_SESSION_SEC && s.latencyMs > 0 && s.sameContext(last)) {
+            if (s.durationSec >= MIN_SESSION_SEC && s.latencyMs > 0 && s.sameContext(last) &&
+                    !SessionVerdict.delayFromFewFrames(s)) {
                 List<Session> l = byPacing.get(s.pacing);
                 if (l == null) {
                     byPacing.put(s.pacing, l = new ArrayList<>());
@@ -793,6 +802,8 @@ public final class SessionStats {
                     .setNeutralButton(R.string.session_advice_never, (d, w) ->
                             prefs.edit().putBoolean(ADVICE_PREF_STRING, false).apply())
                     .create();
+            // A stray touch when leaving the stream must not close it unread
+            dialog.setCanceledOnTouchOutside(false);
             dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
             dialog.show();
             TvFocus.style(dialog);
@@ -841,6 +852,8 @@ public final class SessionStats {
                 .setNeutralButton(R.string.session_advice_never, (d, w) ->
                         prefs.edit().putBoolean(ADVICE_PREF_STRING, false).apply())
                 .create();
+        // A stray touch when leaving the stream must not close it unread
+        dialog.setCanceledOnTouchOutside(false);
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
         TvFocus.style(dialog);

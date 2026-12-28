@@ -22,7 +22,7 @@ import com.limelight.utils.HelpLauncher;
  * can't show more) and change EDITION. With the same EDITION the summary doesn't come up again.
  */
 public final class WhatsNew {
-    static final String EDITION = "2026-12-26";
+    static final String EDITION = "2026-12-27";
 
     static final String PREFS = "lunimbo_whats_new";
     static final String KEY_SEEN = "seen_edition";

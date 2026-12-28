@@ -23,6 +23,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.limelight.BuildConfig;
+import com.limelight.binding.audio.AudioOutputCapabilities;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.session.TclGameMode;
@@ -366,7 +367,9 @@ public final class DeviceReport {
             sb.append("- Unlock FPS: ").append(prefs.unlockFps)
                     .append(", reduce refresh rate: ").append(prefs.reduceRefreshRate)
                     .append(", big cores: ").append(prefs.preferBigCores).append('\n');
-            sb.append("- Audio: ").append(audioName(prefs.audioConfiguration))
+            sb.append("- Audio: ").append(prefs.audioConfigAuto ?
+                            "Auto (now " + audioName(AudioOutputCapabilities.detect(context)) + ")" :
+                            audioName(prefs.audioConfiguration))
                     .append(", scale: ").append(prefs.videoScaleMode).append('\n');
         } catch (Throwable t) {
             sb.append("- ?\n");
@@ -552,14 +555,17 @@ public final class DeviceReport {
             return false;
         }
         prefs.edit().putLong(ASK_LAST_KEY, now).apply();
-        TvFocus.style(new AlertDialog.Builder(activity)
+        AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.report_ask_title)
                 .setMessage(R.string.report_ask_message)
                 .setPositiveButton(R.string.report_ask_yes, (d, w) -> show(activity))
                 .setNegativeButton(R.string.session_advice_later, null)
                 .setNeutralButton(R.string.session_advice_never, (d, w) ->
                         prefs.edit().putBoolean(ASK_NEVER_KEY, true).apply())
-                .show());
+                .show();
+        // A stray touch when leaving the stream must not close it unread
+        dialog.setCanceledOnTouchOutside(false);
+        TvFocus.style(dialog);
         return true;
     }
 

@@ -173,10 +173,10 @@
     <string name="audioconf_71surround">7.1 Sonido Envolvente</string>
     <string name="title_troubleshooting">Guía de Solución de Errores</string>
     <string name="resolution_1080p">1080p</string>
-    <string name="summary_frame_pacing">Menor latencia: responde antes. Equilibrado: más regular, con algo más de retardo; pruébalo si ves saltitos. Los dos Warp son experimentos: donde se han medido, no bajan el retardo.</string>
+    <string name="summary_frame_pacing">Menor latencia: responde antes. Equilibrado: más regular, con algo más de retardo; pruébalo si ves microtirones. Los dos Warp son experimentos: donde se han medido, no bajan el retardo.</string>
     <string name="pacing_balanced_alt">Equilibrado con límite de fps</string>
     <string name="audioconf_51surround">5.1 Sonido Envolvente</string>
-    <string name="audioconf_auto">Automático (5.1 si la tele o la barra lo admiten)</string>
+    <string name="audioconf_auto">Automático (5.1 con barra o receptor que lo admita)</string>
     <string name="audioconf_stereo">Estéreo</string>
     <string name="check_ports_msg">Revisa el firewall del PC y, si juegas fuera de casa, la redirección de puertos del router para:</string>
     <string name="error_usb_prohibited">El acceso a USB está restringido en tu dispositivo por el administrador. Revisar tus ajustes en MDM o Knox.</string>
@@ -204,7 +204,7 @@
 \n
 \nEs posible que tu monitor no admita la configuración de pantalla necesaria. Si es así, puede intentar configurar un monitor virtual. Por último, si tu dispositivo o PC anfitrión no soporta streaming a una resolución o frecuencia de refresco específica, lamentablemente no tienes suerte.</string>
     <string name="resolution_prefix_native">Nativo</string>
-    <string name="summary_audio_config_list">Automático usa 5.1 si la tele o la barra de sonido lo aceptan por HDMI; si no, estéreo. También puedes forzar estéreo, 5.1 o 7.1.</string>
+    <string name="summary_audio_config_list">Automático usa 5.1 si una barra o un receptor lo aceptan; con los altavoces de la tele, estéreo, que tiene menos retardo. También puedes forzar estéreo, 5.1 o 7.1.</string>
     <string name="title_checkbox_vibrate_fallback">Vibrar el dispositivo si el mando no puede</string>
     <string name="summary_checkbox_enable_audiofx">Deja que los efectos de sonido del sistema funcionen durante la transmisión. Puede añadir algo de latencia al audio.</string>
     <string name="summary_checkbox_usb_bind_all">Usa el driver USB de Lunimbo para todos los mandos compatibles, aunque el sistema ya los reconozca.</string>
@@ -694,7 +694,11 @@
     <string name="mode_guard_native">nativa @ %1$d fps</string>
     <string name="export_launcher_computer_details_incomplete">No se puede exportar: faltan datos del PC.</string>
     <string name="title_vsync_present">Sincronizar fotogramas con la pantalla (Equilibrado)</string>
-    <string name="summary_vsync_present">Para saltitos en Equilibrado. Déjalo en Automático salvo que los notes. Siempre: lo más fluido. Intermedio: menos retardo, con algún salto suelto.</string>
+    <string name="summary_vsync_present">Automático: recomendado. En aparatos con chip Realtek, como algunas teles TCL, busca un punto medio; en los demás no sincroniza. Intermedio y Siempre actúan en cualquier aparato: Intermedio tiene menos retardo que Siempre, con algún microtirón más. Solo con Equilibrado.</string>
+    <string name="vsync_present_auto_choice">Automático (recomendado)</string>
+    <string name="vsync_present_fast_choice">Intermedio: menos retardo, algún microtirón más</string>
+    <string name="vsync_present_on_choice">Siempre: lo más fluido, algo más de retardo</string>
+    <string name="vsync_present_off_choice">Nunca: sin sincronizar</string>
     <string name="vsync_present_auto">Automático</string>
     <string name="vsync_present_fast">Intermedio</string>
     <string name="vsync_present_on">Siempre</string>

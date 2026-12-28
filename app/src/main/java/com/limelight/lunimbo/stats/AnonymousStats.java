@@ -34,6 +34,10 @@ import java.util.Calendar;
  * and whether it ran over Wi-Fi or cable. Never the IP (the receiver doesn't store it), the PC
  * name or address, the games, the user's accounts or any ID that ties two sends together.
  *
+ * "One frame per refresh" adds how many frames it would save (off) or how much delay it adds (on),
+ * and whether whoever tries it keeps it: {@link OnePerRefreshUse}, also without any ID. Balanced
+ * synced to the screen adds how many frames waited one more refresh and how many were skipped.
+ *
  * With the same box ticked, it also sends at most one tiny "used today" ping a day (Diana build,
  * device type, and whether it's the first one this week or this month), so the summary can count
  * active installs without any ID. A device marked "for testing" (the developer's) flags both
@@ -56,6 +60,8 @@ public final class AnonymousStats {
     private static final String ASKED_PREF = "lunimbo_stats_asked";
     /** The first try was answered and the question hasn't been shown yet. */
     private static final String ASK_PENDING_PREF = "lunimbo_stats_ask_pending";
+    /** Where this install is with "one frame per refresh": only {@link OnePerRefreshUse} reads it. */
+    private static final String ONE_REFRESH_USE_PREF = "lunimbo_stats_one_refresh_use";
     /** Sends that failed (offline, server down) wait here for the next stream. */
     private static final int MAX_QUEUE = 10;
     private static final int TIMEOUT_MS = 8000;
@@ -104,6 +110,8 @@ public final class AnonymousStats {
                 .setPositiveButton(R.string.stats_ask_yes, (d, w) -> setEnabled(activity, true))
                 .setNegativeButton(R.string.stats_ask_no, null)
                 .create();
+        // A stray touch when leaving the stream must not close it unread
+        dialog.setCanceledOnTouchOutside(false);
         // On a TV the focus starts on "No": a second press of OK must not turn sending on
         dialog.setOnShowListener(d -> focusNo(dialog));
         dialog.show();
@@ -212,9 +220,9 @@ public final class AnonymousStats {
         if (!isEnabled(context)) {
             return;
         }
-        if (s.evenMotion || s.onePerRefresh) {
+        if (s.evenMotion) {
             // An experiment: it would spoil the figures of "Prefer lowest latency" for that model
-            LimeLog.info("AnonymousStats: not sent, an experimental frame pacing option was on");
+            LimeLog.info("AnonymousStats: not sent, the experimental even motion was on");
             return;
         }
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -224,8 +232,13 @@ public final class AnonymousStats {
         } catch (Exception e) {
             queue = new JSONArray();
         }
+        OnePerRefreshUse use = OnePerRefreshUse.after(prefs.getString(ONE_REFRESH_USE_PREF, ""), s);
         try {
-            queue.put(build(context, s));
+            JSONObject item = build(context, s);
+            if (use.news != null) {
+                item.put("one_refresh_use", use.news);
+            }
+            queue.put(item);
         } catch (Exception e) {
             LimeLog.warning("AnonymousStats: " + e);
             return;
@@ -254,7 +267,8 @@ public final class AnonymousStats {
         }
         // The user may have unticked the box while this ran
         if (isEnabled(context)) {
-            prefs.edit().putString(QUEUE_PREF, trimmed.toString()).apply();
+            prefs.edit().putString(QUEUE_PREF, trimmed.toString())
+                    .putString(ONE_REFRESH_USE_PREF, use.state).apply();
         }
     }
 
@@ -275,7 +289,7 @@ public final class AnonymousStats {
                 .put("fps", clamp(s.fps, 1, 480))
                 .put("codec", cut(s.codec, 16))
                 .put("bitrate_kbps", clamp(s.bitrateKbps, 0, 10_000_000))
-                .put("frame_pacing", pacing(s.pacing))
+                .put("frame_pacing", pacing(s))
                 .put("network", s.network)
                 .put("remote", s.remote)
                 .put("perf_overlay", s.overlay)
@@ -300,6 +314,10 @@ public final class AnonymousStats {
                 .put("channel", channel(context))
                 .put("lost_pct", num(s.lostPercent, 0, 100, 100))
                 .put("duration_min", clamp(Math.round(s.durationSec / 60f), 1, 24 * 60))
+                // "One frame per refresh": frames it would have saved (when off), delay it added (when on).
+                // -1 if unknown or the other way round
+                .put("shared_pct", s.onePerRefresh ? -1 : num(s.sharedRefreshPercent, -1, 100, 10))
+                .put("one_refresh_added_ms", s.onePerRefresh ? num(s.onePerRefreshAddedMs, -1, 100, 100) : -1)
                 // Decoder settings of the session (optional for the receiver, like tester)
                 .put("ull", s.ull)
                 .put("mtk_game", s.mtkGame)
@@ -307,6 +325,9 @@ public final class AnonymousStats {
                 .put("lfr", s.lfr)
                 .put("async_dec", s.asyncDecoder)
                 .put("vsync_present", s.vsyncPresent == null || s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent)
+                // Balanced synced to the screen: only the counts; -1 if it was off
+                .put("waited_pct", num(s.waitedPercent, -1, 100, 10))
+                .put("skipped_min", num(s.skippedPerMin, -1, 3600, 10))
                 .put("decoder", cut(s.decoder == null ? "" : s.decoder.replaceAll("[^A-Za-z0-9._-]", "_"), 64))
                 // Optional for the receiver: no schema bump needed (missing means false)
                 .put("tester", isTester(context));
@@ -331,7 +352,15 @@ public final class AnonymousStats {
                 UpdateChecker.isTestingChannel(context) ? "testing" : "stable";
     }
 
-    private static String pacing(String v) {
+    /**
+     * "One frame per refresh" goes as a pacing of its own: it would spoil the figures of "Prefer
+     * lowest latency" for that model.
+     */
+    static String pacing(SessionStats.Session s) {
+        if (s.onePerRefresh) {
+            return "latency-one";
+        }
+        String v = s.pacing;
         v = v == null ? "" : v.trim().toLowerCase(java.util.Locale.ROOT);
         return v.matches("[a-z0-9-]{1,16}") ? v : "unknown";
     }

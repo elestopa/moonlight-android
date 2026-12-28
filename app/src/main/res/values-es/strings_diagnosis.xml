@@ -19,7 +19,7 @@
     <string name="diagnosis_network_again">Se perdió un %1$.1f %% de la imagen, y en otra partida reciente pasó algo parecido.\n\nCon menos bitrate suele perderse menos, aunque se verá algo menos nítido. ¿Lo bajo de %2$d a %3$d Mbps? Vale en casa y fuera, y puedes volver a subirlo en Ajustes.</string>
     <string name="diagnosis_use_bitrate">Bajar a %1$d Mbps</string>
     <string name="diagnosis_uneven_title">La red llegaba a golpes</string>
-    <string name="diagnosis_uneven">Su retardo variaba unos %1$d ms, y con \"%2$s\" eso se ve como saltitos.\n\n\"%3$s\" los suaviza, con algo más de retardo.</string>
+    <string name="diagnosis_uneven">Su retardo variaba unos %1$d ms, y con \"%2$s\" eso se ve como microtirones.\n\n\"%3$s\" los suaviza, con algo más de retardo.</string>
     <string name="diagnosis_uneven_switch">¿Cambio? Puedes volver al otro en Ajustes.</string>
     <string name="diagnosis_pc_title">El PC envió %1$d de %2$d fps</string>
     <string name="diagnosis_pc">Los que faltan no salieron del PC.\n\nSi lo viste fluido, no toques nada.</string>
@@ -34,6 +34,8 @@
     <string name="diagnosis_overloaded_title">Este aparato no puede con %1$s a %2$d fps</string>
     <string name="diagnosis_overloaded">La imagen tardaba unos %1$d ms en verse. La red iba estable.</string>
     <string name="diagnosis_overloaded_lost">La imagen tardaba unos %1$d ms en verse y se perdían fotogramas. La red iba estable.</string>
+    <string name="diagnosis_fell_behind_title">Este aparato se quedó atrás a %1$s y %2$d fps</string>
+    <string name="diagnosis_fell_behind">Otras veces ha ido bien con estos mismos ajustes, así que puede ser algo puntual. Si se repite, baja la resolución o los fps en Ajustes.</string>
     <string name="diagnosis_device_title">Este aparato no lo mostró todo</string>
     <string name="diagnosis_device">Llegaban unos %1$d fps y se vieron %2$d.\n\nBaja la resolución o los fps en Ajustes.</string>
     <string name="diagnosis_screen_title">La pantalla iba a %1$d Hz</string>
@@ -56,5 +58,6 @@
     <string name="diagnosis_good_title">Esta partida fue bien</string>
     <string name="diagnosis_good">Se vieron unos %1$d de %2$d fps. Este aparato añadió unos %3$d ms de retardo.\n\nSi notaste algo raro, envía un informe.</string>
     <string name="diagnosis_good_tv">La pantalla va a %1$d Hz, así que no se ven más de %1$d fps. Aun así, pedir %2$d puede bajar el retardo: este aparato añadió unos %3$d ms.\n\nSi notaste algo raro, envía un informe.</string>
+    <string name="diagnosis_good_untold">Llegaron bien unos %1$d de %2$d fps. Este aparato no dice cuántos enseñó ni cuánto tardaron en verse.\n\nSi notaste algo raro, envía un informe.</string>
     <string name="diagnosis_good_unseen">Llegaron bien unos %1$d de %2$d fps. Este aparato añadió unos %3$d ms de retardo, más lo que tarde la pantalla.\n\nSi notaste algo raro, envía un informe.</string>
 </resources>

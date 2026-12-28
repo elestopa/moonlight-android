@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   fps           INTEGER NOT NULL,
   codec         TEXT    NOT NULL,  -- H.264, HEVC, AV1 (+ HDR)
   bitrate_kbps  INTEGER NOT NULL,
-  frame_pacing  TEXT    NOT NULL,  -- balanced, latency, warp, ...
+  frame_pacing  TEXT    NOT NULL,  -- balanced, latency, latency-one, warp, ...
   network       TEXT    NOT NULL,  -- wifi, ethernet, mobile, other
   remote        INTEGER NOT NULL,  -- 1 = fuera de casa
   perf_overlay  INTEGER NOT NULL,  -- 1 = con las estadísticas en pantalla (añaden latencia)
@@ -42,7 +42,12 @@ CREATE TABLE IF NOT EXISTS sessions (
   rtt_ms        INTEGER,                     -- ida y vuelta de la red con el PC: media, máxima y variación
   rtt_max_ms    INTEGER,
   rtt_var_ms    REAL,
-  channel       TEXT                         -- stable, testing o lunimbo120
+  channel       TEXT,                        -- stable, testing o lunimbo120
+  shared_pct    REAL,                        -- «Un fotograma por refresco» quitada: % que choca (migración 008)
+  one_refresh_added_ms REAL,                 -- puesta (frame_pacing = latency-one): retardo medio que añade
+  one_refresh_use TEXT,                      -- first, kept, dropped, dropped_later; NULL casi siempre
+  waited_pct    REAL,                        -- % de fotogramas que esperó un refresco más (migración 009); -1 = no actuaba
+  skipped_min   REAL                         -- saltados por cada 3.600 fotogramas (un minuto a 60 fps)
 );
 CREATE INDEX IF NOT EXISTS sessions_model ON sessions (model, frame_pacing);
 CREATE INDEX IF NOT EXISTS sessions_day ON sessions (day);

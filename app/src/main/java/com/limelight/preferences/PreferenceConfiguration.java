@@ -57,7 +57,9 @@ public class PreferenceConfiguration {
     // Experimental: in "Prefer lowest latency", even steps with 120 fps on a 60 Hz screen
     private static final String EVEN_MOTION_PREF_STRING = "checkbox_even_motion";
     // Experimental: in "Prefer lowest latency" (Android 13+), never two frames for the same screen refresh
-    private static final String ONE_FRAME_PER_REFRESH_PREF_STRING = "checkbox_one_frame_per_refresh";
+    public static final String ONE_FRAME_PER_REFRESH_PREF_STRING = "checkbox_one_frame_per_refresh";
+    // One-time flag: the option is shown to everybody now
+    private static final String ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING = "one_frame_per_refresh_shown_v1";
     public static final String VSYNC_PRESENT_AUTO = "auto";
     public static final String VSYNC_PRESENT_ON = "on";
     public static final String VSYNC_PRESENT_FAST = "fast";
@@ -769,6 +771,36 @@ public class PreferenceConfiguration {
                 com.limelight.binding.video.MediaCodecHelper.ultraLowLatencyHasEffect();
     }
 
+    /**
+     * Whether "One frame per refresh" can act with these settings: Android 13+, "Prefer lowest
+     * latency" and a screen with at least as many Hz as fps (5% margin, like OneFramePerRefresh).
+     * It is only offered (OptimizedPresets), never turned on by itself: measured only on a Poco
+     * X6 Pro at 120 fps, where frames dropped by Android went from 7-8% to 0.02-0.13% for about
+     * 3 ms more delay.
+     */
+    public static boolean canUseOneFramePerRefresh(int sdk, String pacing, int fps, float screenHz) {
+        return sdk >= 33 && "latency".equals(pacing) && screenHz >= fps * 0.95f;
+    }
+
+    /** Stores the choice so forgetHiddenOneFramePerRefresh() doesn't take it for an old hidden one. */
+    public static void putOneFramePerRefresh(SharedPreferences.Editor ed, boolean on) {
+        ed.putBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, on)
+                .putBoolean(ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING, true);
+    }
+
+    /** The same, for the messages after a stream. */
+    public static java.util.Map<String, Boolean> oneFramePerRefreshOn() {
+        java.util.Map<String, Boolean> values = new java.util.LinkedHashMap<>();
+        values.put(ONE_FRAME_PER_REFRESH_PREF_STRING, true);
+        values.put(ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING, true);
+        return values;
+    }
+
+    public static boolean isOneFramePerRefreshOff(Context context) {
+        return !ProfilesManager.getInstance().getOverlayingSharedPreferences(context)
+                .getBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, false);
+    }
+
     public static void applyDeviceSpecificDefaults(Context context) {
         try {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
@@ -971,7 +1003,7 @@ public class PreferenceConfiguration {
         return false;
     }
 
-    static float getMaxDisplayRefreshRate(Context context) {
+    public static float getMaxDisplayRefreshRate(Context context) {
         Display display = getDefaultDisplay(context);
         if (display == null) {
             return 60;
@@ -1049,6 +1081,22 @@ public class PreferenceConfiguration {
             profileOptions.put(FRAME_PACING_PREF_STRING, framePacing);
             profileOptions.put(FRAME_PACING_MIGRATED_PREF_STRING, true);
         }
+    }
+
+    /**
+     * Whoever turned "One frame per refresh" on in the first test builds has had it hidden and ignored
+     * since then. It must not come back on by itself with an update: once, turn it off, except where
+     * it was still shown and working (testers).
+     */
+    private static void forgetHiddenOneFramePerRefresh(Context context, SharedPreferences prefs) {
+        if (prefs.getBoolean(ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING, false)) {
+            return;
+        }
+        SharedPreferences.Editor ed = prefs.edit().putBoolean(ONE_FRAME_PER_REFRESH_SHOWN_PREF_STRING, true);
+        if (!com.limelight.lunimbo.stats.AnonymousStats.isTesterOptionVisible(context)) {
+            ed.remove(ONE_FRAME_PER_REFRESH_PREF_STRING);
+        }
+        ed.apply();
     }
 
     private static int getFramePacingValue(Context context) {
@@ -1143,6 +1191,8 @@ public class PreferenceConfiguration {
 
     public static PreferenceConfiguration readPreferences(Context context, SharedPreferences prefs) {
         migrateLfr(androidx.preference.PreferenceManager.getDefaultSharedPreferences(context));
+        forgetHiddenOneFramePerRefresh(context,
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(context));
         if (prefs == null) {
             prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         }
@@ -1299,10 +1349,7 @@ public class PreferenceConfiguration {
         config.preferBigCores = prefs.getBoolean(PREFER_BIG_CORES_PREF_STRING, false);
         config.vsyncPresentMode = prefs.getString(VSYNC_PRESENT_PREF_STRING, VSYNC_PRESENT_AUTO);
         config.evenMotion = prefs.getBoolean(EVEN_MOTION_PREF_STRING, false);
-        // Hidden until its fix is tested: whoever turned it on before must not be stuck with it
-        config.oneFramePerRefresh = prefs.getBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, false) &&
-                com.limelight.lunimbo.stats.AnonymousStats.isTesterOptionVisible(context);
-
+        config.oneFramePerRefresh = prefs.getBoolean(ONE_FRAME_PER_REFRESH_PREF_STRING, false);
 
         String warpFactorStr = prefs.getString(FRAME_PACING_PREF_STRING, "");
         if (warpFactorStr.equals("warp")) {

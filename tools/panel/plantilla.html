@@ -112,7 +112,7 @@ tabla(sv, cabV, tags.slice(0, 8).map(fila), [3, 4, 5, 6, 7]);
 if (tags.length > 8) { const d = el('details', null, null, sv); el('summary', `Ver las ${tags.length - 8} anteriores`, null, d); tabla(d, cabV, tags.slice(8).map(fila), [3, 4, 5, 6, 7]); }
 
 const TIPO = { phone: 'móvil', tablet: 'tablet', tv: 'TV', firetv: 'Fire TV' }, RED = { wifi: 'wifi', ethernet: 'cable', mobile: 'datos', other: 'otra' },
-  RITMO = { warp2: 'Warp 2', warp: 'Warp', latency: 'Menor latencia', balanced: 'Equilibrado', 'cap-fps': 'Equilibrado (alt.)', smoothness: 'Fluidez' }, TEMA = { good: 'va bien', stutter: 'tirones', latency: 'retardo', other: 'otro' };
+  RITMO = { warp2: 'Warp 2', warp: 'Warp', latency: 'Menor latencia', 'latency-one': 'Menor latencia, un fotograma por refresco', balanced: 'Equilibrado', 'cap-fps': 'Equilibrado (alt.)', smoothness: 'Fluidez' }, TEMA = { good: 'va bien', stutter: 'tirones', latency: 'retardo', other: 'otro' };
 // Nombre legible de los modelos conocidos; el resto sale con el código que manda el aparato
 const NOMBRES = { 'Pixel XL': 'Poco X6 Pro', '2311DRK48G': 'Poco X6 Pro', '24095PCADG': 'Poco X7', 'Smart TV Pro': 'TCL G10', 'ELN2-W29': 'Honor Pad X9a',
   'AFTKA': 'Fire TV 4K Max (1.ª gen.)', 'AFTKRT': 'Fire TV 4K Max (2.ª gen.)', 'TB132FU': 'Tablet Lenovo TB132FU' };
