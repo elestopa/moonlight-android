@@ -6,15 +6,15 @@ Actualizado el 2026-12-28.
 
 ## Descargas
 
-**Total: 495** (88 de móvil, 136 de TV, 271 otras).
+**Total: 501** (88 de móvil, 138 de TV, 275 otras).
 
 | Versión | Publicada | Móvil | TV | Total |
 |---|---|---|---|---|
-| diana-530 | 2026-12-28 | 0 | 0 | 0 |
-| diana-517 | 2026-12-27 | 0 | 0 | 4 |
+| diana-530 | 2026-12-28 | 0 | 1 | 4 |
+| diana-517 | 2026-12-27 | 0 | 0 | 5 |
 | diana-499 | 2026-12-27 | 0 | 0 | 5 |
 | diana-483 | 2026-12-27 | 0 | 1 | 3 |
-| diana-475 | 2026-12-26 | 0 | 17 | 53 |
+| diana-475 | 2026-12-26 | 0 | 18 | 54 |
 | diana-471 | 2026-12-26 | 0 | 0 | 3 |
 | diana-454 | 2026-12-26 | 0 | 1 | 6 |
 | diana-451 | 2026-12-26 | 0 | 1 | 3 |
@@ -65,16 +65,17 @@ Los «únicos» son la suma de los únicos de cada día (una persona que vuelve 
 
 | Semana (lunes) | Visitas | Únicos | Clones |
 |---|---|---|---|
-| 2026-12-21 | 151 | 57 | 2173 |
+| 2026-12-21 | 191 | 69 | 3146 |
 | 2026-12-14 | 109 | 52 | 1829 |
 | 2026-12-07 | 45 | 35 | 557 |
 
-## De dónde llega la gente (14 días hasta la semana del 2026-12-21)
+## De dónde llega la gente (14 días hasta la semana del 2026-12-28)
 
 | Origen | Visitas | Únicos |
 |---|---|---|
-| github.com | 60 | 39 |
-| xdaforums.com | 24 | 13 |
+| github.com | 67 | 45 |
+| xdaforums.com | 26 | 14 |
 | reddit.com | 14 | 11 |
 | com.reddit.frontpage | 8 | 6 |
 | Google | 2 | 2 |
+| l.meta.ai | 1 | 1 |
