@@ -187,4 +187,18 @@ public class SessionDiagnosisDialogTest {
         s.flow.pauses = 0;
         assertFalse(messageOf(activity, s).contains(wifi));
     }
+
+    @Test
+    public void fewFpsFromThePcDoNotHideThePauses() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session s = stopping();
+        s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 30;
+        s.flow.sentHighFps = 30;
+        assertEquals(SessionDiagnosis.Cause.PC, SessionDiagnosis.of(s));
+        assertTrue(messageOf(activity, s).contains(activity.getString(R.string.diagnosis_pc_late_too, 40, 9f)));
+        s.flow.pausesFromPc = 38;
+        assertTrue(messageOf(activity, s).contains(activity.getString(R.string.diagnosis_pc_paused_too, 40, 9f)));
+        s.flow.pauses = 0;
+        assertFalse(messageOf(activity, s).contains(activity.getString(R.string.diagnosis_network_wifi)));
+    }
 }

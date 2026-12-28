@@ -252,7 +252,7 @@ public final class SessionDiagnosisDialog {
                 return c.getString(R.string.diagnosis_pc) + "\n\n" + (SessionDiagnosis.pcSendsMoreAtTimes(s) ?
                         c.getString(R.string.diagnosis_pc_at_times, Math.min(s.fps, s.flow.sentHighFps)) :
                         c.getString(SessionVerdict.worthTrying60(s) ?
-                                R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps));
+                                R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps)) + pausesToo(c, s);
             case SCREEN:
                 return c.getString(R.string.diagnosis_screen, s.flow.receivedFps, shown);
             case DEVICE:
@@ -297,6 +297,18 @@ public final class SessionDiagnosisDialog {
                 return c.getString(s.toScreen == 0 ? R.string.diagnosis_good_unseen : R.string.diagnosis_good,
                         shown, s.fps, Math.round(s.latencyMs));
         }
+    }
+
+    /** The pauses of a stream that was also short of fps from the PC, which say nothing about the network. */
+    private static String pausesToo(Context c, SessionStats.Session s) {
+        Cause pauses = SessionDiagnosis.pausesToo(s);
+        if (pauses == null) {
+            return "";
+        }
+        int text = pauses == Cause.PC_PAUSES ? R.string.diagnosis_pc_paused_too : pauses == Cause.LATE_NETWORK ?
+                R.string.diagnosis_pc_late_too : R.string.diagnosis_pc_unclear_too;
+        return "\n\n" + c.getString(text, s.flow.pauses, s.flow.longestPauseMs / 1000f) +
+                (pauses == Cause.LATE_NETWORK ? " " + networkAdvice(c, s) : "");
     }
 
     /** The same settings went well here before, so the message can't say that this device isn't able to. */

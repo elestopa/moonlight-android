@@ -108,7 +108,13 @@ final class SessionDiagnosis {
 
     /** The picture kept stopping and it wasn't mostly the PC, whatever else this stream had. */
     static boolean stopsOnTheWay(SessionStats.Session s) {
-        return often(s.flow.pauses, s.flow.totalSec) && pauseCause(s.flow) != Cause.PC_PAUSES;
+        Cause pauses = pausesToo(s);
+        return pauses != null && pauses != Cause.PC_PAUSES;
+    }
+
+    /** Who the pauses came from, for a stream whose main problem is another one; null if there were few. */
+    static Cause pausesToo(SessionStats.Session s) {
+        return often(s.flow.pauses, s.flow.totalSec) ? pauseCause(s.flow) : null;
     }
 
     /** Most of the pauses without lost frames have to come from the same side to name it. */
