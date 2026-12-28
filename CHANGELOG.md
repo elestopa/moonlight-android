@@ -19,7 +19,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
 
 ### Close the game and suspend the PC
-- **New in the menu during a stream, and it asks first.** It uses an Apollo command called *Suspend*, *Sleep* or similar. If you don't have one, it explains how to add it ([guide](docs/SUSPENDER-PC.md)). It doesn't work with Sunshine.
+- **New in the menu during a stream, and it asks first.** It uses an Apollo command called *Suspend*, *Sleep* or similar. If you don't have one, it explains how to add it ([guide](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). It doesn't work with Sunshine.
 - **Not tried on any PC.**
 - **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
 

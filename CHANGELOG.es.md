@@ -19,7 +19,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
 
 ### Cerrar el juego y suspender el PC
-- **Nuevo en el menú de la partida, y pregunta antes.** Usa un comando de Apollo que se llame *Suspender*, *Sleep* o parecido. Si no lo tienes, explica cómo añadirlo ([guía](docs/SUSPENDER-PC.md)). Con Sunshine no funciona.
+- **Nuevo en el menú de la partida, y pregunta antes.** Usa un comando de Apollo que se llame *Suspender*, *Sleep* o parecido. Si no lo tienes, explica cómo añadirlo ([guía](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). Con Sunshine no funciona.
 - **Sin probar en ningún PC.**
 - **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
 
