@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_perf_overlay_size">Size of the stats</string>
+    <string name="summary_perf_overlay_size">Larger text, to read them from the couch. If they don\'t fit, they stay as large as they can.</string>
+    <string name="perf_overlay_size_normal">Normal</string>
+    <string name="perf_overlay_size_large">Large</string>
+    <string name="perf_overlay_size_huge">Very large</string>
+    <string name="title_rumble_strength">Gamepad vibration strength</string>
+    <string name="summary_rumble_strength">Lower it if it bothers you or tires your hands. 100% is what the game asks for. Very low, some gamepads may not vibrate.</string>
+</resources>

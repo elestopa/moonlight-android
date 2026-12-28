@@ -32,8 +32,8 @@ Lo propio está en `com.limelight.lunimbo`, por temas. Lo nuevo va ahí.
 | `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `SessionDiagnosis`, `SessionDiagnosisDialog`, `GoodSettings`, `EndedSession`, `AnonymousStats`, `OnePerRefreshUse`, `DeviceReport`, `ReportSender`, `CrashLog` |
 | `lunimbo.video`: ritmo y medida del vídeo | `StreamMeter`, `FrameFlow`, `DecoderLoad`, `DecodeHints`, `EnqueueTimes`, `RttVariation`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `ScreenTime`, `VsyncClock`, `VsyncPresentPolicy`, `EvenSteps`, `OneFramePerRefresh`, `SharedRefreshes`, `ArrivalLog`, `PresentLog`, `CaptureTiming`, `InputBufferSize`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
 | `lunimbo.setup`: tipo de aparato, primeros ajustes, guía y copias | `DeviceSetup`, `FirstSteps`, `DeviceClass`, `OptimizedPresets`, `OptimizedPresetsDialog`, `SettingsBackup`, `FilePicker` |
-| `lunimbo.session`: durante la partida | `AutoReconnect`, `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `StreamWindow`, `TclGameMode`, `ConnectionErrorText`, `GameProfiles`, `PcSuspend`, `DeviceState` |
-| `lunimbo.net`: medir la red | `NetCheck`, `NetCheckDialog` |
+| `lunimbo.session`: durante la partida | `AutoReconnect`, `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `StreamWindow`, `TclGameMode`, `ConnectionErrorText`, `GameProfiles`, `PcSuspend`, `DeviceState`, `RumbleStrength`, `TclOverlayFreeze` |
+| `lunimbo.net`: medir la red y ayuda para conectar | `NetCheck`, `NetCheckDialog`, `ConnectCheck`, `ConnectHelpDialog` |
 | `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `TvPictureNotice`, `PerfOverlayText`, `PerfOverlayStats`, `HomeScreenGames` |
 
 Estas también son nuestras, pero se quedan donde estaban:

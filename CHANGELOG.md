@@ -6,6 +6,38 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Larger on-screen stats
+- **New setting *Size of the stats*: Normal, Large or Very large,** to read them from the couch. It is with the other stats settings and works for the single line and for the full list.
+- **If large text doesn't fit, it stays as large as it can.** By default nothing changes.
+- **Checked with automated tests;** not seen on any device.
+- **Whose it is:** the idea of improving accessibility is elestopa's; made for Lunimbo.
+
+### Gamepad vibration strength
+- **New setting from 10 to 100%,** for people it bothers or whose hands get tired. By default, 100%: what the game asks for. Until now it could only be on or off.
+- **It also works for triggers that vibrate.** Very low, some gamepads may not vibrate.
+- **The maths is checked with automated tests;** not tried with any gamepad.
+- **Whose it is:** made for Lunimbo.
+
+### "It doesn't connect": help step by step
+- **It asks the PC and tells you what it found:** this device has no network, it is on another network, the PC doesn't answer, or it seems on but without Apollo. Below, what to try and in which order.
+- **Where it is:** in the *Help* button of connection errors, in the menu of a PC that is off, and in *First steps → More help*. Moonlight's web page is still one button away.
+- **Limit:** it only checks whether the PC answers. It doesn't check the video and sound ports.
+- **How it decides is checked with automated tests;** not tried on any device.
+- **Whose it is:** made for Lunimbo.
+
+### Frozen picture on TCL MediaTek TVs when the volume shows up
+- **On some TCL TVs with a MediaTek chip and Android 14 (C6K, C7K, QM6K…), the picture froze when the volume or a menu came up.** An invisible 1-pixel layer avoids it, with no new setting.
+- **It costs about one frame of delay on those TVs,** as measured by Pavel Bragin. It is only used with the firmware that has the bug: older than V655 (T653T01) or V339 (T653T02). Other TVs stay the same, TCL Realtek included.
+- **Not tried on any device:** we have none of those TVs.
+- **Whose it is:** werwolfby found the cause ([Moonlight #1602](https://github.com/moonlight-stream/moonlight-android/issues/1602)); the fix is by Alexander Puzynia ([Moonlight, PR 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638)); the firmware versions and the measurement, by Pavel Bragin ([Moonlight TCL](https://github.com/pabragin/moonlight-tcl)).
+
+### Crashes with some keyboards, and two other bugs
+- **The app could close when starting with some keyboards, seen on HONOR and Lenovo devices with Android 13 or later.** They send codes that aren't in the table; now those keys count as unknown.
+- **When adding a PC by its IP, the message saying it is on another network could be wrong.**
+- **The app no longer closes when opened on TVs without Android's `uimode` service.**
+- **Keyboards and networks are checked with automated tests; `uimode` isn't.** Nothing tried on devices.
+- **Whose it is:** keyboards, cause and fix proposed in [Moonlight #1635](https://github.com/moonlight-stream/moonlight-android/issues/1635); the network message, fixed by Cameron Gutman ([fe32803c](https://github.com/moonlight-stream/moonlight-android/commit/fe32803c)); `uimode`, reported in [Moonlight #1625](https://github.com/moonlight-stream/moonlight-android/issues/1625).
+
 ### 120 fps on 120 Hz TVs and monitors
 - **If the device is plugged into a 120 Hz TV or monitor and you play at 60 fps, Lunimbo offers once to measure whether it keeps up with 120.** For TV boxes, sticks, Shield and Android TVs. It looks at the modes that output declares, not at the model: some devices give 120 Hz at 1080p and only 60 at 4K.
 - **If you play at 4K60 and the output has no more than 60 Hz there, it isn't offered:** it won't ask you to trade sharpness for smoothness.
@@ -39,12 +71,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Whose it is:** made for Lunimbo.
 
 ### Turn on and enter
-- **When you choose a PC that is off, *Turn on and enter* wakes it, waits up to two and a half minutes and enters by itself.** If a game was open, it goes back to it. It needs Wake-on-LAN and a PC that is already paired.
+- **When you choose a PC that is off, *Turn on and enter* wakes it, waits up to two and a half minutes and enters by itself.** If a game was open, it goes back to it. The PC has to be paired already.
+- **It depends on your PC and your network, not just on Lunimbo:** Wake-on-LAN has to be on in the BIOS and in Windows, with the PC on a cable. Away from home it depends on the router too: some let the order through and others don't.
 - **Not tried on any device.**
 - **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
 
 ### Close the game and suspend the PC
-- **New in the menu during a stream, and it asks first.** It uses an Apollo command called *Suspend*, *Sleep* or similar. If you don't have one, it explains how to add it ([guide](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). It doesn't work with Sunshine.
+- **New in the menu during a stream, and it asks first.** Lunimbo can't suspend it on its own: it uses a command that you add in Apollo, called *Suspend*, *Sleep* or similar. If you don't have one, it explains how to add it ([guide](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). It doesn't work with Sunshine.
 - **Not tried on any PC.**
 - **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
 

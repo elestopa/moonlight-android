@@ -18,6 +18,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.limelight.R;
+import com.limelight.lunimbo.net.ConnectHelpDialog;
 import com.limelight.lunimbo.ui.ShortcutsHelp;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.lunimbo.update.PackageMigration;
@@ -131,6 +132,8 @@ public final class FirstSteps {
             names.add(activity.getString(R.string.first_steps_pc_guide));
             actions.add(() -> HelpLauncher.launchSetupGuide(activity));
         }
+        names.add(activity.getString(R.string.connect_help_menu));
+        actions.add(() -> ConnectHelpDialog.startWithoutPc(activity));
         names.add(activity.getString(R.string.first_steps_settings));
         actions.add(() -> DeviceSetup.show(activity));
         names.add(activity.getString(R.string.presets_measure));

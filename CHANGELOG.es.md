@@ -6,6 +6,38 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Estadísticas en pantalla más grandes
+- **Nuevo ajuste *Tamaño de las estadísticas*: Normal, Grande o Muy grande,** para leerlas desde el sofá. Está con los demás ajustes de estadísticas y vale para la línea y para la lista completa.
+- **Si con letra grande no caben, se quedan tan grandes como quepan.** De serie siguen como estaban.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato.
+- **De quién es:** la idea de mejorar la accesibilidad es de elestopa; hecho para Lunimbo.
+
+### Intensidad de la vibración del mando
+- **Nuevo ajuste del 10 al 100 %,** para quien le moleste o le canse las manos. De serie, 100 %: lo que pide el juego. Hasta ahora solo se podía encender o apagar.
+- **También vale para los gatillos que vibran.** Muy baja, algunos mandos pueden no vibrar.
+- **Comprobado con pruebas automáticas el cálculo;** sin probar con ningún mando.
+- **De quién es:** hecho para Lunimbo.
+
+### «No me conecta»: ayuda paso a paso
+- **Pregunta al PC y te dice qué ha encontrado:** si este aparato no tiene red, si está en otra red, si el PC no contesta o si parece encendido pero sin Apollo. Debajo, qué probar y en qué orden.
+- **Dónde está:** en el botón *Ayuda* de los errores de conexión, en el menú de un PC apagado y en *Primeros pasos → Más ayuda*. La página web de Moonlight sigue a un botón de distancia.
+- **Límite:** solo mira si el PC contesta. No comprueba los puertos del vídeo y del sonido.
+- **Comprobado con pruebas automáticas cómo decide;** sin probar en ningún aparato.
+- **De quién es:** hecho para Lunimbo.
+
+### Imagen congelada en teles TCL MediaTek al salir el volumen
+- **En algunas TCL con chip MediaTek y Android 14 (C6K, C7K, QM6K…), la imagen se quedaba parada al salir el volumen o un menú.** Una capa invisible de 1 píxel lo evita, sin ajuste nuevo.
+- **Cuesta alrededor de un fotograma de retardo en esas teles,** según midió Pavel Bragin. Solo se usa con el firmware que tiene el fallo: anterior a V655 (T653T01) o V339 (T653T02). Las demás teles siguen igual, también las TCL Realtek.
+- **Sin probar en ningún aparato:** no tenemos ninguna de esas teles.
+- **De quién es:** la causa la encontró werwolfby ([Moonlight #1602](https://github.com/moonlight-stream/moonlight-android/issues/1602)); el arreglo es de Alexander Puzynia ([Moonlight, PR 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638)); las versiones de firmware y la medida, de Pavel Bragin ([Moonlight TCL](https://github.com/pabragin/moonlight-tcl)).
+
+### Cierres con algunos teclados y otros dos fallos
+- **La app podía cerrarse al empezar con algunos teclados, vistos en aparatos HONOR y Lenovo con Android 13 o superior.** Mandan códigos que no están en la tabla; ahora esas teclas se tratan como desconocidas.
+- **Al añadir un PC por su IP, el aviso de que está en otra red podía equivocarse.**
+- **La app ya no se cierra al abrirla en teles sin el servicio `uimode` de Android.**
+- **Los teclados y las redes, comprobados con pruebas automáticas; lo de `uimode`, no.** Nada probado en aparatos.
+- **De quién es:** los teclados, causa y arreglo propuestos en [Moonlight #1635](https://github.com/moonlight-stream/moonlight-android/issues/1635); el aviso de red, arreglo de Cameron Gutman ([fe32803c](https://github.com/moonlight-stream/moonlight-android/commit/fe32803c)); `uimode`, avisado en [Moonlight #1625](https://github.com/moonlight-stream/moonlight-android/issues/1625).
+
 ### 120 fps en teles y monitores de 120 Hz
 - **Si el aparato está conectado a una tele o un monitor de 120 Hz y juegas a 60 fps, Lunimbo te ofrece una vez medir si aguanta 120.** Vale para TV Box, sticks, Shield y teles con Android. Mira los modos que esa salida declara, no el modelo: hay aparatos que dan 120 Hz a 1080p y solo 60 a 4K.
 - **Si juegas a 4K a 60 y ahí la salida no pasa de 60 Hz, no te lo ofrece:** no te pide cambiar nitidez por fluidez.
@@ -39,12 +71,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **De quién es:** hecho para Lunimbo.
 
 ### Encender y entrar
-- **Al elegir un PC apagado, *Encender y entrar* lo enciende, espera hasta dos minutos y medio y entra solo.** Si había un juego abierto, vuelve a él. Necesita Wake-on-LAN y que el PC ya esté emparejado.
+- **Al elegir un PC apagado, *Encender y entrar* lo enciende, espera hasta dos minutos y medio y entra solo.** Si había un juego abierto, vuelve a él. Necesita que el PC ya esté emparejado.
+- **Depende de tu PC y de tu red, no solo de Lunimbo:** hay que tener Wake-on-LAN activado en la BIOS y en Windows, y el PC por cable. Desde fuera de casa depende también del router: unos dejan pasar la orden y otros no.
 - **Sin probar en ningún aparato.**
 - **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
 
 ### Cerrar el juego y suspender el PC
-- **Nuevo en el menú de la partida, y pregunta antes.** Usa un comando de Apollo que se llame *Suspender*, *Sleep* o parecido. Si no lo tienes, explica cómo añadirlo ([guía](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). Con Sunshine no funciona.
+- **Nuevo en el menú de la partida, y pregunta antes.** Lunimbo no puede suspenderlo por su cuenta: usa un comando que añades tú en Apollo y que se llame *Suspender*, *Sleep* o parecido. Si no lo tienes, explica cómo añadirlo ([guía](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). Con Sunshine no funciona.
 - **Sin probar en ningún PC.**
 - **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
 

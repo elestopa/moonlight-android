@@ -420,6 +420,10 @@ public class PreferenceConfiguration {
     public boolean gamepadMotionSensorsFallbackToDevice;
     public boolean forceMotionSensorsFallbackToDevice;
     public boolean enableRumble;
+    /** Percent of what the game asks for, on the gamepad's own motors. */
+    public int rumbleStrength = 100;
+    /** Percent of the usual size of the on-screen stats. */
+    public int perfOverlaySize = 100;
     public boolean preventPacketLoss;
 
     public boolean rememberZoomPan;
@@ -1241,6 +1245,14 @@ public class PreferenceConfiguration {
                 Build.FINGERPRINT.contains("PPR1.180610.011/4079208_2235.1395");
     }
 
+    private static int perfOverlaySize(String value) {
+        try {
+            return Math.max(100, Integer.parseInt(value));
+        } catch (NumberFormatException e) {
+            return 100;
+        }
+    }
+
     public static PreferenceConfiguration readPreferences(Context context) {
         return readPreferences(context, null);
     }
@@ -1571,6 +1583,8 @@ public class PreferenceConfiguration {
         config.gamepadMotionSensorsFallbackToDevice = prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, DEFAULT_GAMEPAD_MOTION_FALLBACK);
         config.forceMotionSensorsFallbackToDevice = prefs.getBoolean(FORCE_MOTION_SENSORS_FALLBACK_PREF_STRING, DEFAULT_FORCE_MOTION_SENSORS_FALLBACK);
         config.enableRumble = prefs.getBoolean(ENABLE_RUMBLE_PREF_STRING, DEFAULT_ENABLE_RUMBLE);
+        config.rumbleStrength = prefs.getInt("seekbar_rumble_strength", 100);
+        config.perfOverlaySize = perfOverlaySize(prefs.getString("list_perf_overlay_size", "100"));
         config.preventPacketLoss = prefs.getBoolean(PREVENT_PACKET_LOSS_PREF_STRING, DEFAULT_PREVENT_PACKET_LOSS);
 
         // Read custom values

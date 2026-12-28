@@ -140,6 +140,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int GAMESTREAM_EOL_ID = 11;
     private final static int TURN_ON_ID = 13;
     private final static int MEASURE_NETWORK_ID = 12;
+    private final static int CONNECT_HELP_ID = 14;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
     private final static int PAIR_ID_OTP = 21;
 
@@ -526,6 +527,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 menu.add(Menu.NONE, TURN_ON_ID, 1, getResources().getString(R.string.turn_on_menu));
             }
             menu.add(Menu.NONE, WOL_ID, 1, getResources().getString(R.string.pcview_menu_send_wol));
+            menu.add(Menu.NONE, CONNECT_HELP_ID, 1, getResources().getString(R.string.connect_help_menu));
         }
         else if (computer.details.pairState != PairState.PAIRED) {
             menu.add(Menu.NONE, PAIR_ID_OTP, 1, getResources().getString(R.string.pcview_menu_pair_pc_otp));
@@ -909,6 +911,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
             case VIEW_DETAILS_ID:
                 Dialog.displayDialog(PcView.this, getResources().getString(R.string.title_details), computer.details.toString(), false);
+                return true;
+
+            case CONNECT_HELP_ID:
+                com.limelight.lunimbo.net.ConnectHelpDialog.start(this, computer.details);
                 return true;
 
             case MEASURE_NETWORK_ID:

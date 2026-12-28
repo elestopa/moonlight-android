@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title_perf_overlay_size">Tamaño de las estadísticas</string>
+    <string name="summary_perf_overlay_size">Letra más grande, para leerlas desde el sofá. Si no caben, se quedan tan grandes como quepan.</string>
+    <string name="perf_overlay_size_normal">Normal</string>
+    <string name="perf_overlay_size_large">Grande</string>
+    <string name="perf_overlay_size_huge">Muy grande</string>
+    <string name="title_rumble_strength">Intensidad de la vibración del mando</string>
+    <string name="summary_rumble_strength">Baja la fuerza si te molesta o te cansa las manos. 100 % es lo que pide el juego. Muy baja, algunos mandos pueden no vibrar.</string>
+</resources>

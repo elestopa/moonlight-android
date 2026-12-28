@@ -252,6 +252,18 @@
             android:summary="@string/summary_enable_rumble"
             android:title="@string/title_enable_rumble"
             app:iconSpaceReserved="false" />
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="100"
+            android:dependency="checkbox_enable_rumble"
+            android:key="seekbar_rumble_strength"
+            android:max="100"
+            seekbar:min="10"
+            seekbar:step="10"
+            seekbar:keyStep="10"
+            android:summary="@string/summary_rumble_strength"
+            android:text="@string/suffix_seekbar_vibrate_fallback_strength"
+            android:title="@string/title_rumble_strength"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="checkbox_enable_rumble"
@@ -864,6 +876,15 @@
             android:key="checkbox_enable_perf_overlay_lite"
             android:summary="@string/summary_checkbox_enable_perf_overlay_lite"
             android:title="@string/title_checkbox_enable_perf_overlay_lite"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="100"
+            android:dependency="checkbox_enable_perf_overlay"
+            android:entries="@array/perf_overlay_size_names"
+            android:entryValues="@array/perf_overlay_size_values"
+            android:key="list_perf_overlay_size"
+            android:summary="@string/summary_perf_overlay_size"
+            android:title="@string/title_perf_overlay_size"
             app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"

@@ -3725,8 +3725,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     if (autoReconnect.gaveUp(errorCode)) {
                         // The automatic reconnection ran out of time: the ports and firewall
                         // worked minutes ago, so don't send the user looking there
-                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title),
-                                getResources().getString(R.string.conn_reconnect_gave_up) + " (error " + errorCode + ")", true);
+                        Dialog.displayConnectionDialog(Game.this, getResources().getString(R.string.conn_error_title),
+                                getResources().getString(R.string.conn_reconnect_gave_up) + " (error " + errorCode + ")",
+                                host, port, true);
                         finishSecondScreen();
                         return;
                     }
@@ -3758,7 +3759,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                                 ConnectionErrorText.ports(getResources(), portFlags, "\n");
                     }
 
-                    Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText, true);
+                    Dialog.displayConnectionDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText,
+                            host, port, true);
                     finishSecondScreen();
                 }
             }
@@ -3865,8 +3867,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                                     ConnectionErrorText.ports(getResources(), portFlags, "\n");
                         }
 
-                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
-                                message, true);
+                        switch (errorCode) {
+                            case MoonBridge.ML_ERROR_UNEXPECTED_EARLY_TERMINATION:
+                            case MoonBridge.ML_ERROR_PROTECTED_CONTENT:
+                            case MoonBridge.ML_ERROR_FRAME_CONVERSION:
+                                // Something in the PC itself: reaching it isn't the problem
+                                Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
+                                        message, true);
+                                break;
+                            default:
+                                Dialog.displayConnectionDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
+                                        message, host, port, true);
+                        }
                     }
                     else {
                         finish();

@@ -76,4 +76,23 @@ public class PerfOverlayTextTest {
         assertEquals("60 fps", big.getText().toString());
         assertEquals(ViewGroup.LayoutParams.WRAP_CONTENT, big.getLayoutParams().width);
     }
+
+    @Test
+    public void theChosenSizeAppliesToBothBoxes() {
+        float lite1 = lite.getTextSize(), big1 = big.getTextSize();
+        prefs.perfOverlaySize = 150;
+        new PerfOverlayText((View) lite.getParent(), lite, big, prefs);
+        assertEquals(lite1 * 1.5f, lite.getTextSize(), 0.01f);
+        assertEquals(big1 * 1.5f, big.getTextSize(), 0.01f);
+    }
+
+    @Test
+    public void largeTextShrinksUntilItFitsButNeverBelowNormal() {
+        assertEquals(20, PerfOverlayText.fittingSize(20, 10, 500, 1000, 20, 500), 0);
+        assertEquals(16, PerfOverlayText.fittingSize(20, 10, 1250, 1000, 20, 500), 0.01f);
+        assertEquals(16, PerfOverlayText.fittingSize(20, 10, 500, 1000, 625, 500), 0.01f);
+        assertEquals(10, PerfOverlayText.fittingSize(20, 10, 5000, 1000, 20, 500), 0);
+        // Before the first layout there is nothing to compare with
+        assertEquals(20, PerfOverlayText.fittingSize(20, 10, 500, -28, 20, 500), 0);
+    }
 }
