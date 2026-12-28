@@ -138,6 +138,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int FULL_APP_LIST_ID = 9;
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
+    private final static int TURN_ON_ID = 13;
     private final static int MEASURE_NETWORK_ID = 12;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
     private final static int PAIR_ID_OTP = 21;
@@ -521,6 +522,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Inflate the context menu
         if (computer.details.state == ComputerDetails.State.OFFLINE ||
             computer.details.state == ComputerDetails.State.UNKNOWN) {
+            if (ShortcutTrampoline.canTurnOn(computer.details)) {
+                menu.add(Menu.NONE, TURN_ON_ID, 1, getResources().getString(R.string.turn_on_menu));
+            }
             menu.add(Menu.NONE, WOL_ID, 1, getResources().getString(R.string.pcview_menu_send_wol));
         }
         else if (computer.details.pairState != PairState.PAIRED) {
@@ -847,6 +851,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
             case UNPAIR_ID:
                 doUnpair(computer.details);
+                return true;
+
+            case TURN_ON_ID:
+                startActivity(ShortcutTrampoline.createTurnOnIntent(this, computer.details));
                 return true;
 
             case WOL_ID:
