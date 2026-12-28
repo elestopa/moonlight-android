@@ -78,7 +78,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
 - **Where it comes from:** elestopa noticed delay on a TCL with two games, and *Intermediate* improved it. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
 - **Calculated, not measured on the screen:** replaying on a computer the real times of 2 minutes of Avatar on that TV, the delay since a frame arrives would be 57 ms with *Always*, 51 with *Automatic* and 44 with *Intermediate*. About 8, 19 and 113 frames a minute would be repeated or skipped.
-- **Tried only on that TCL G10,** at 1440p60 over cable. With test build 517 and everything on *Automatic*, one session of 1:34: smoother and with fewer micro-stutters than *Intermediate*, and a bit more delay (about 4-8 ms, calculated). 48% of the frames waited one more refresh and 17 a minute were skipped.
+- **Tried only on that TCL G10,** at 1440p60 over cable. With test build 517 and everything on *Automatic*, one session of 1:34: smoother and with fewer micro-stutters than *Intermediate*, and a bit more delay (about 4-8 ms, calculated). 48% of the frames waited one more refresh and 17 a minute were skipped. With 530, 6 minutes in the menu of the same game: 44% and 14 a minute, with no frames lost; nobody was watching how it looked.
 - **What it does not fix:** the micro-stutters that remain come from frames the TV takes longer to decode. Removing them altogether needs more delay. Nor does it remove delay that comes from the PC, the game or the TV itself.
 - **The options of *Sync frames to the screen* now say what you gain and what you lose with each one,** and which devices they act on.
 - **Not tried:** long sessions, HDR, other Realtek TVs, and this version on Fire TV. On a Poco X6 Pro, a 4-minute session with 517 went well.
@@ -105,7 +105,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **They are only sent if you have their box ticked,** and it comes unticked. If you already had it ticked, they are added to what you were sending; untick it in *Settings → Your sessions*. They still carry no ID.
 - **About "One frame per refresh":** how many frames land on the same refresh without the option, how much delay it adds and, if you try it, whether you keep it or turn it off. They are there to decide, model by model, whether it should ever be on by default. Sessions with the option, which were not sent before, are kept apart from the rest.
 - **About *Balanced*, when Lunimbo syncs the frames to the screen:** how many wait one more refresh and how many are skipped. They tell whether other TVs have the delay elestopa noticed on a TCL.
-- **They are Lunimbo's own counts,** not what the screen really showed. Checked with automatic tests; not tested on any device.
+- **They are Lunimbo's own counts,** not what the screen really showed. Those about *Balanced* arrived fine from a session on elestopa's TCL with test build 530; those about "One frame per refresh" have only been checked with automatic tests.
 - **Whose work it is:** made for Lunimbo. Claude's idea, approved by elestopa.
 
 ### False message on some TVs
