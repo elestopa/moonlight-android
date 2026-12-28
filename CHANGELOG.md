@@ -8,6 +8,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### 120 fps on 120 Hz TVs and monitors
 - **If the device is plugged into a 120 Hz TV or monitor and you play at 60 fps, Lunimbo offers once to measure whether it keeps up with 120.** For TV boxes, sticks, Shield and Android TVs. It looks at the modes that output declares, not at the model: some devices give 120 Hz at 1080p and only 60 at 4K.
+- **If you play at 4K60 and the output has no more than 60 Hz there, it isn't offered:** it won't ask you to trade sharpness for smoothness.
 - **What you gain:** a smoother picture and less delay, if the PC runs the game at 120 fps. Nothing changes without your permission.
 - ***Measure this device* sets the output to 120 Hz while it measures,** even if that means going down to 1080p, and then leaves it as it was. The screen may go black for a few seconds. Before, it stayed at whatever resolution it had and could say that it didn't reach 120.
 - **When you play above 60 fps on a TV or monitor, the 120 Hz mode is asked for directly.** On Android 12 or later, some devices could stay at 60 unless *Match content frame rate* was on *Always*.

@@ -1026,6 +1026,12 @@ public class PreferenceConfiguration {
                 com.limelight.lunimbo.setup.DeviceClass.hardwareDecoderHandles("video/hevc", 1920, 1080, 120);
     }
 
+    /** Whether it also has 120 Hz without going below this resolution, such as "3840x2160". */
+    public static boolean outputTakes120At(Context context, String resolution) {
+        return outputTakes1080p120(context) && com.limelight.lunimbo.video.OutputModes.maxHz(outputModes(context),
+                getWidthFromResolutionString(resolution), getHeightFromResolutionString(resolution)) >= 118;
+    }
+
     /** Whether the screen declares a mode at about this refresh rate. */
     static boolean hasRefreshRate(Context context, int hz) {
         Display display = getDefaultDisplay(context);

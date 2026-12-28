@@ -8,6 +8,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### 120 fps en teles y monitores de 120 Hz
 - **Si el aparato está conectado a una tele o un monitor de 120 Hz y juegas a 60 fps, Lunimbo te ofrece una vez medir si aguanta 120.** Vale para TV Box, sticks, Shield y teles con Android. Mira los modos que esa salida declara, no el modelo: hay aparatos que dan 120 Hz a 1080p y solo 60 a 4K.
+- **Si juegas a 4K a 60 y ahí la salida no pasa de 60 Hz, no te lo ofrece:** no te pide cambiar nitidez por fluidez.
 - **Qué ganas:** más fluidez y menos retardo, si el PC mueve el juego a 120 fps. No cambia nada sin tu permiso.
 - ***Medir este aparato* pone la salida a 120 Hz mientras mide,** aunque para eso baje a 1080p, y luego la deja como estaba. La pantalla puede quedarse en negro unos segundos. Antes la dejaba en la resolución que tuviera y podía decir que no llegaba a 120.
 - **Al jugar a más de 60 fps en una tele o un monitor, se pide el modo de 120 Hz directamente.** En Android 12 o superior, algunos aparatos podían quedarse a 60 si no tenías puesto *Ajustar la frecuencia al contenido* en *Siempre*.

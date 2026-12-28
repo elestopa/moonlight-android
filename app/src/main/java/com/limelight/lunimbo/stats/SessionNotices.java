@@ -98,8 +98,9 @@ final class SessionNotices {
         if (TvPictureNotice.maybeShow(activity)) {
             return true;
         }
+        // Not to somebody who plays well at 4K60 on an output that only has 120 Hz at 1080p
         if (!prefs.getBoolean(OFFERED_120_OUTPUT_PREF, false) && SessionVerdict.worthTrying120Output(ended) &&
-                PreferenceConfiguration.outputTakes1080p120(activity)) {
+                PreferenceConfiguration.outputTakes120At(activity, ended.resolution)) {
             prefs.edit().putBoolean(OFFERED_120_OUTPUT_PREF, true).putBoolean(OFFERED_120_PREF, true).apply();
             offerTest(activity, R.string.session_try_120_output_title,
                     activity.getString(R.string.session_try_120_output, ended.fps));
@@ -121,8 +122,10 @@ final class SessionNotices {
         if (!prefs.getBoolean(OFFERED_120_PREF, false) &&
                 SessionVerdict.worthTrying120(history, fireTv || tv && !PreferenceConfiguration.isRealtekSoc())) {
             prefs.edit().putBoolean(OFFERED_120_PREF, true).apply();
-            offerTest(activity, R.string.session_try_120_title, activity.getString(fireTv ?
-                    R.string.session_try_120 : R.string.session_try_120_tv, Math.round(ended.latencyMs)));
+            String message = activity.getString(fireTv ? R.string.session_try_120 : R.string.session_try_120_tv,
+                    Math.round(ended.latencyMs));
+            offerTest(activity, R.string.session_try_120_title, SessionVerdict.above1080(ended) ?
+                    message + "\n\n" + activity.getString(R.string.codec_test_extra_120_lower) : message);
             return true;
         }
         return false;

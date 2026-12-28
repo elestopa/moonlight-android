@@ -245,6 +245,14 @@ public class SessionVerdictTest {
         assertFalse(SessionVerdict.worthTrying120Output(s));
     }
 
+    @Test
+    public void above1080IsToldThatItLosesSharpness() {
+        SessionStats.Session s = s("latency", 60, 60, 60);
+        assertFalse(SessionVerdict.above1080(s));
+        s.resolution = "3840x2160";
+        assertTrue(SessionVerdict.above1080(s));
+    }
+
     private static List<SessionStats.Session> decoding(int fps, int... ms) {
         List<SessionStats.Session> l = new ArrayList<>();
         for (int decode : ms) {

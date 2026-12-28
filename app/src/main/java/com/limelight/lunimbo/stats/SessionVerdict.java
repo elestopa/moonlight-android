@@ -192,6 +192,12 @@ final class SessionVerdict {
         return s.codec.toUpperCase(Locale.ROOT).contains("HEVC") && size != null && Math.min(size[0], size[1]) < 1440;
     }
 
+    /** Going to 1080p would lose sharpness. */
+    static boolean above1080(SessionStats.Session s) {
+        int[] size = parse(s.resolution);
+        return size != null && Math.min(size[0], size[1]) > 1080;
+    }
+
     static final int SAME_SESSIONS = 3;
     /** Below this there is little to win. */
     static final float WORTH_TRYING_120_MS = 45;
