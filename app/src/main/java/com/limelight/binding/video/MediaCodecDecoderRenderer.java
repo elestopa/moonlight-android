@@ -517,7 +517,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     }
 
     // "Always" is the smoothest, but on a TCL with Realtek its wait was noticeable with gamepad and
-    // mouse. "Intermediate" was much better with some small jumps. Automatic is in between.
+    // mouse. "Intermediate" was much better with some micro-stutters. Automatic is in between.
     private static VsyncPresentPolicy newVsyncPolicy(String mode) {
         if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode)) {
             return new VsyncPresentPolicy(false);
@@ -2963,6 +2963,21 @@ this.initialWidth = invertResolution ? height : width;
         return text;
     }
 
+    /** Percent of the frames synced to the screen that waited one more refresh; -1 if off or too few to tell. */
+    public float getScreenSyncWaitedPercent() {
+        return screenSyncShare(1, 100f);
+    }
+
+    /** Frames skipped by that sync, per minute of 60 fps; -1 if off or too few to tell. */
+    public float getScreenSyncSkippedPerMin() {
+        return screenSyncShare(2, 3600f);
+    }
+
+    private float screenSyncShare(int which, float scale) {
+        int[] t = vsyncPolicy.totals();
+        return vsyncTargetedPresent && t[0] >= 900 ? scale * t[which] / t[0] : -1;
+    }
+
     /** The experimental "even motion" was working in this stream. */
     public boolean usedEvenMotion() {
         EvenSteps steps = evenSteps;
@@ -2976,6 +2991,12 @@ this.initialWidth = invertResolution ? height : width;
     public float getSharedRefreshPercent() {
         SharedRefreshes shared = sharedRefreshes;
         return shared != null ? shared.percent() : -1;
+    }
+
+    /** Average delay added by "one frame per refresh"; -1 if it was off or had too few frames to tell. */
+    public float getOnePerRefreshAddedMs() {
+        OneFramePerRefresh policy = onePerRefresh;
+        return policy != null ? policy.total().knownAddedMs() : -1;
     }
 
     /** The experimental "one frame per refresh" was working in this stream. */

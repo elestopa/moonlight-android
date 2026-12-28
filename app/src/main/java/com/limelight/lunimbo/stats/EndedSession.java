@@ -97,9 +97,12 @@ public final class EndedSession {
         s.mtkGame = prefs.mtkCodec2GameMode;
         s.asyncDecoder = prefs.enableAsyncDecoder;
         s.vsyncPresent = prefs.vsyncPresentMode;
+        s.waitedPercent = decoder.getScreenSyncWaitedPercent();
+        s.skippedPerMin = decoder.getScreenSyncSkippedPerMin();
         s.evenMotion = decoder.usedEvenMotion();
         s.onePerRefresh = decoder.usedOneFramePerRefresh();
         s.sharedRefreshPercent = decoder.getSharedRefreshPercent();
+        s.onePerRefreshAddedMs = decoder.getOnePerRefreshAddedMs();
         String decoderName = decoder.getActiveDecoderName();
         s.decoder = decoderName != null ? decoderName : "";
         s.when = System.currentTimeMillis();

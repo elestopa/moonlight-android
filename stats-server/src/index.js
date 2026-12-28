@@ -25,6 +25,10 @@ const REPORT_DAYS = 90;
 const CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
 const CODE_LENGTH = 6;
 
+// Ritmo con el que llegan las partidas de Menor latencia con «Un fotograma por refresco» puesta.
+// Van solo en su apartado del resumen: en los demás mezclarían su retardo con el de las otras.
+const ONE_REFRESH = "latency-one";
+
 const TEXT = { maxLen: 64 };
 const FIELDS = {
   schema:       { type: "int", min: 1, max: 1 },
@@ -72,6 +76,14 @@ const FIELDS = {
   rtt_max_ms:    { type: "int", min: -1, max: 6e4, optional: true, missing: null },
   rtt_var_ms:    { type: "num", min: -1, max: 6e4, optional: true, missing: null },
   channel:       { type: "enum", values: ["stable", "testing", "lunimbo120"], optional: true, missing: null },
+  // «Un fotograma por refresco» (migración 008). Con ella puesta, frame_pacing = ONE_REFRESH
+  shared_pct:           { type: "num", min: -1, max: 100, optional: true, missing: null }, // quitada: % que chocan
+  one_refresh_added_ms: { type: "num", min: -1, max: 100, optional: true, missing: null }, // puesta: retardo que añade
+  // Solo en la partida en que cambia, y cada palabra una vez por instalación (OnePerRefreshUse.java)
+  one_refresh_use: { type: "enum", values: ["first", "kept", "dropped", "dropped_later"], optional: true, missing: null },
+  // «Equilibrado» sincronizado con la pantalla (migración 009). -1 = no actuaba
+  waited_pct:  { type: "num", min: -1, max: 100, optional: true, missing: null },
+  skipped_min: { type: "num", min: -1, max: 3600, optional: true, missing: null }, // por cada 3.600 fotogramas
 };
 const COLUMNS = Object.keys(FIELDS);
 
@@ -167,7 +179,8 @@ async function listTesterSessions(request, env) {
             frame_pacing, network, remote, perf_overlay, latency_ms, decode_ms, shown_fps, rx_fps,
             peak_rx_fps, peak_shown_fps, display_hz, lost_pct, duration_min,
             ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder, pauses,
-            pauses_lost, pauses_pc, pause_max_ms, rtt_ms, rtt_max_ms, rtt_var_ms, channel
+            pauses_lost, pauses_pc, pause_max_ms, rtt_ms, rtt_max_ms, rtt_var_ms, channel,
+            shared_pct, one_refresh_added_ms, one_refresh_use, waited_pct, skipped_min
        FROM sessions
       WHERE tester = 1 AND day >= date('now', '-30 days')
       ORDER BY rowid DESC
@@ -316,6 +329,56 @@ async function activeInstalls(env) {
   };
 }
 
+// «Un fotograma por refresco»: qué arreglaría sin ella, qué cuesta con ella y si quien la prueba la
+// deja puesta. Cada cifra necesita 3 partidas (o 3 personas que la hayan probado); si no, null.
+async function oneFramePerRefresh(env) {
+  const models = await env.DB.prepare(
+    `WITH s AS (
+       SELECT *, shared_pct >= 0 AS off_ok,
+              frame_pacing = '${ONE_REFRESH}' AND one_refresh_added_ms >= 0 AS on_ok
+         FROM sessions
+        WHERE day >= date('now', '-90 days') AND tester = 0
+     ), g AS (
+       SELECT model, soc, device_type, fps,
+              SUM(off_ok) AS off_n, SUM(on_ok) AS on_n,
+              AVG(CASE WHEN off_ok THEN shared_pct END) AS shared,
+              -- El mismo 3 % con el que la app propone la opción (SHARED_REFRESH_PERCENT)
+              SUM(CASE WHEN off_ok AND shared_pct >= 3 THEN 1 ELSE 0 END) AS over,
+              AVG(CASE WHEN off_ok THEN decode_ms END) AS off_decode,
+              AVG(CASE WHEN on_ok THEN one_refresh_added_ms END) AS added,
+              AVG(CASE WHEN on_ok THEN decode_ms END) AS on_decode
+         FROM s
+        WHERE off_ok OR on_ok
+        GROUP BY model, soc, device_type, fps
+     )
+     SELECT model, soc, device_type, fps,
+            CASE WHEN off_n >= 3 THEN off_n END AS off_sessions,
+            CASE WHEN off_n >= 3 THEN ROUND(shared, 1) END AS shared_pct,
+            CASE WHEN off_n >= 3 THEN over END AS sessions_over_3_pct,
+            CASE WHEN off_n >= 3 THEN ROUND(off_decode, 1) END AS off_decode_ms,
+            CASE WHEN on_n >= 3 THEN on_n END AS on_sessions,
+            CASE WHEN on_n >= 3 THEN ROUND(added, 1) END AS added_ms,
+            CASE WHEN on_n >= 3 THEN ROUND(on_decode, 1) END AS on_decode_ms
+       FROM g
+      WHERE off_n >= 3 OR on_n >= 3
+      ORDER BY model, fps`
+  ).all();
+  const use = `SUM(one_refresh_use = 'first') AS tried, SUM(one_refresh_use = 'kept') AS kept,
+               SUM(one_refresh_use = 'dropped') AS dropped, SUM(one_refresh_use = 'dropped_later') AS dropped_later
+          FROM sessions
+         WHERE day >= date('now', '-90 days') AND tester = 0 AND one_refresh_use IS NOT NULL`;
+  const useByModel = await env.DB.prepare(
+    `SELECT model, soc, device_type, ${use}
+      GROUP BY model, soc, device_type HAVING tried >= 3 ORDER BY tried DESC, model`
+  ).all();
+  const total = await env.DB.prepare(`SELECT ${use}`).first();
+  return {
+    models: models.results,
+    use_total: total && total.tried >= 3 ? total : null,
+    use_by_model: useByModel.results,
+  };
+}
+
 async function summary(env) {
   // "groups" son las partidas sin las estadísticas en pantalla, porque dibujarlas suma latencia.
   // Casi todo el mundo las lleva puestas, así que esas van aparte en "groups_overlay".
@@ -335,7 +398,7 @@ async function summary(env) {
             SUM(CASE WHEN rx_fps > 0 AND shown_fps > 0 AND shown_fps <= rx_fps * 0.8 THEN 1 ELSE 0 END) AS low_ratio_sessions,
             ROUND(AVG(lost_pct), 2) AS lost_pct
        FROM sessions
-      WHERE day >= date('now', '-90 days') AND perf_overlay = ? AND tester = 0
+      WHERE day >= date('now', '-90 days') AND perf_overlay = ? AND tester = 0 AND frame_pacing <> '${ONE_REFRESH}'
       GROUP BY model, soc, device_type, resolution, fps, codec, network, frame_pacing
      HAVING COUNT(*) >= 3
       ORDER BY model, resolution, fps, codec, network, latency_ms`
@@ -363,12 +426,30 @@ async function summary(env) {
               ROUND(AVG(lost_pct), 2) AS lost_pct
          FROM sessions
         WHERE day >= date('now', '-90 days') AND perf_overlay = 0 AND tester = 0 AND ull IS NOT NULL
+          AND frame_pacing <> '${ONE_REFRESH}'
         GROUP BY model, soc, device_type, codec, fps, ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder
        HAVING COUNT(*) >= 3
         ORDER BY model, codec, fps, latency_ms`
     ).all());
   } catch {
     // Base de datos sin la migración 004
+  }
+  // Cuánto espera y cuánto salta «Equilibrado» en cada modelo, por ajuste y versión
+  let bySync = [];
+  try {
+    ({ results: bySync } = await env.DB.prepare(
+      `SELECT model, soc, app_build, fps, vsync_present, COUNT(*) AS sessions,
+              ROUND(AVG(waited_pct), 1) AS waited_pct,
+              ROUND(AVG(skipped_min), 1) AS skipped_min,
+              SUM(duration_min) AS minutes
+         FROM sessions
+        WHERE day >= date('now', '-90 days') AND tester = 0 AND waited_pct >= 0
+        GROUP BY model, soc, app_build, fps, vsync_present
+       HAVING COUNT(*) >= 3
+        ORDER BY model, fps, vsync_present, app_build`
+    ).all());
+  } catch {
+    // Base de datos sin la migración 009
   }
   // Las mismas partidas separadas por versión y por si se jugó fuera de casa: con una red de por
   // medio o con otra versión, las medias de "groups" mezclan cosas distintas. Van aparte para que
@@ -393,6 +474,7 @@ async function summary(env) {
             ROUND(AVG(CASE WHEN rtt_var_ms >= 0 THEN rtt_var_ms END), 1) AS rtt_var_ms
        FROM sessions
       WHERE day >= date('now', '-90 days') AND tester = 0 AND ${column} IS NOT NULL
+        AND frame_pacing <> '${ONE_REFRESH}'
       GROUP BY ${column}, model, device_type, resolution, fps, codec, frame_pacing, perf_overlay
      HAVING COUNT(*) >= 3
       ORDER BY model, resolution, fps, codec, frame_pacing, perf_overlay, ${column}`
@@ -404,6 +486,12 @@ async function summary(env) {
     byChannel = await splitBy("channel");
   } catch {
     // Base de datos sin las migraciones 006 y 007
+  }
+  let oneRefresh = null;
+  try {
+    oneRefresh = await oneFramePerRefresh(env);
+  } catch {
+    // Base de datos sin la migración 008
   }
   let active = null;
   try {
@@ -420,9 +508,11 @@ async function summary(env) {
     groups: results,
     groups_overlay: withOverlay,
     by_settings: bySettings,
+    by_sync: bySync,
     by_version: byVersion,
     by_remote: byRemote,
     by_channel: byChannel,
+    one_frame_per_refresh: oneRefresh,
     active,
   });
 }

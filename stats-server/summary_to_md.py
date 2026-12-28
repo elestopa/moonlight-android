@@ -11,10 +11,12 @@ PACING = {
     "warp2": "Warp 2",
     "warp": "Warp",
     "latency": "Menor latencia posible",
+    "latency-one": "Menor latencia, un fotograma por refresco",
     "balanced": "Equilibrado",
     "cap-fps": "Equilibrado (alt.)",
     "smoothness": "Fluidez",
 }
+SYNC = {"auto": "Automático", "fast": "Intermedio", "on": "Siempre", "off": "Nunca"}
 DEVICE = {"phone": "móvil", "tablet": "tablet", "tv": "TV", "firetv": "Fire TV"}
 NETWORK = {"wifi": "wifi", "ethernet": "cable", "mobile": "datos", "other": "otra"}
 
@@ -102,6 +104,59 @@ def split_table(out, title, label, value, groups):
         )
 
 
+def one_refresh(out, o):
+    """"One frame per refresh": what it would fix, what it costs and whether people keep it."""
+    models, total, by_model = o.get("models"), o.get("use_total"), o.get("use_by_model")
+    if not (models or total):
+        return
+    out.append("")
+    out.append("## «Un fotograma por refresco» (experimental)")
+    out.append("")
+    out.append("Solo *Menor latencia* en Android 13 o superior. «Chocan» es una cuenta de la app con la opción quitada, "
+               "no lo que Android tiró de verdad. «Añade» es el retardo medio con la opción puesta.")
+    if models:
+        out.append("")
+        out.append("| Modelo | FPS | Partidas sin ella | Chocan | Partidas con 3 % o más | Decod. sin ella "
+                   "| Partidas con ella | Añade | Decod. con ella |")
+        out.append("|---|---|---|---|---|---|---|---|---|")
+        for m in models:
+            out.append(
+                f"| {m['model']} | {m['fps']} | {num(m['off_sessions'])} | {num(m['shared_pct'], '{:.1f} %')} "
+                f"| {num(m['sessions_over_3_pct'])} | {num(m['off_decode_ms'], '{:.1f} ms')} "
+                f"| {num(m['on_sessions'])} | {num(m['added_ms'], '{:.1f} ms')} "
+                f"| {num(m['on_decode_ms'], '{:.1f} ms')} |"
+            )
+    if total:
+        out.append("")
+        out.append("Quien la prueba, ¿la deja? Cuenta instalaciones, sin identificarlas. «La dejan»: 3 partidas seguidas "
+                   "con ella y no la han quitado después. «La quitan»: 3 seguidas sin ella.")
+        out.append("")
+        out.append("| Modelo | La probaron | La dejan | La quitan | Sin decidir |")
+        out.append("|---|---|---|---|---|")
+        for u in [dict(total, model="Todos"), *(by_model or [])]:
+            # Someone may have tried it before the 90 days and decided within them
+            out.append(f"| {u['model']} | {u['tried']} | {max(0, u['kept'] - u['dropped_later'])} "
+                       f"| {u['dropped'] + u['dropped_later']} | {max(0, u['tried'] - u['kept'] - u['dropped'])} |")
+
+
+def sync_table(out, groups):
+    """Balanced synced to the screen: frames that wait one more refresh, and those skipped."""
+    out.append("")
+    out.append("## La espera de *Equilibrado*")
+    out.append("")
+    out.append("Cuando Lunimbo sincroniza los fotogramas con la pantalla. Es una cuenta de la app: «Esperan», los que "
+               "salen un refresco más tarde de lo posible; «Saltados», por cada 3.600 (un minuto a 60 fps).")
+    out.append("")
+    out.append("| Modelo | FPS | Ajuste | Versión | Partidas | Minutos | Esperan | Saltados |")
+    out.append("|---|---|---|---|---|---|---|---|")
+    for g in groups:
+        out.append(
+            f"| {g['model']} | {g['fps']} | {SYNC.get(g['vsync_present'], g['vsync_present'])} | {g['app_build']} "
+            f"| {g['sessions']} | {g['minutes']} | {num(g['waited_pct'], '{:.1f} %')} "
+            f"| {num(g['skipped_min'], '{:.1f}')} |"
+        )
+
+
 def main(src, dst):
     with open(src, encoding="utf-8") as f:
         data = safe(json.load(f))
@@ -175,6 +230,10 @@ def main(src, dst):
     if data.get("by_remote"):
         split_table(out, "## En casa y fuera", "Dónde", lambda g: "fuera" if g["remote"] else "en casa",
                     data["by_remote"])
+    if data.get("one_frame_per_refresh"):
+        one_refresh(out, data["one_frame_per_refresh"])
+    if data.get("by_sync"):
+        sync_table(out, data["by_sync"])
     out.append("")
     with open(dst, "w", encoding="utf-8") as f:
         f.write("\n".join(out))
