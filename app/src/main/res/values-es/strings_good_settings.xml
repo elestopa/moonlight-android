@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="good_settings_title">Antes iba mejor</string>
+    <string name="good_settings">La última partida que fue bien (%1$s) tenía otros ajustes:</string>
+    <string name="good_settings_line">%1$s: de %2$s a %3$s</string>
+    <string name="good_settings_resolution">Resolución</string>
+    <string name="good_settings_fps">Fps</string>
+    <string name="good_settings_others">Y algún otro ajuste de vídeo.</string>
+    <string name="good_settings_ask">¿Los recupero? Puede que no fuera por eso, y puedes volver a cambiarlos en Ajustes.</string>
+    <string name="good_settings_button">Volver a como iba bien</string>
+    <string name="good_settings_why">Qué pasó</string>
+</resources>

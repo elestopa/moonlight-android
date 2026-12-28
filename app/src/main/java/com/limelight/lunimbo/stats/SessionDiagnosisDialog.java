@@ -55,7 +55,7 @@ public final class SessionDiagnosisDialog {
     static void showFirstTry(Activity activity, SessionStats.Session s, Cause cause, OnClosed onClosed) {
         Fix fix = fix(activity, s, cause);
         snooze(activity, s, cause, topic(s, cause, fix));
-        show(activity, s, cause, fix, false, asksForReport(cause), onClosed, null);
+        show(activity, s, cause, fix, null, false, asksForReport(cause), onClosed, null);
     }
 
     /** After a stream that went badly, without repeating the same cause every time. True if it showed. */
@@ -80,10 +80,17 @@ public final class SessionDiagnosisDialog {
             LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told recently");
             return false;
         }
+        // It went well before changing the settings: going back says more than any other advice
+        Map<String, Object> back = GoodSettings.changes(activity, s, cause);
+        if (back != null && SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, GoodSettings.TOPIC))) {
+            snooze(activity, s, cause, GoodSettings.TOPIC);
+            GoodSettings.show(activity, s, back);
+            return true;
+        }
         // Asking for a report keeps the same pace as those questions. The advice doesn't need to wait for it
         boolean askReport = asksForReport(cause) && DeviceReport.takeTurnAfterBadSession(activity);
         snooze(activity, s, cause, topic);
-        show(activity, s, cause, fix, false, askReport, null, null);
+        show(activity, s, cause, fix, null, false, askReport, null, null);
         return true;
     }
 
@@ -104,7 +111,9 @@ public final class SessionDiagnosisDialog {
         if (fix == null && offersOneFramePerRefresh(activity, s, cause)) {
             fix = new Fix(PreferenceConfiguration.oneFramePerRefreshOn(), activity.getString(R.string.session_advice_switch));
         }
-        show(activity, s, cause, fix, true, false, null, onApplied);
+        // One button is enough: the other fix, if there is one, is the more direct
+        Map<String, Object> back = fix == null ? GoodSettings.changes(activity, s, cause) : null;
+        show(activity, s, cause, fix, back, true, false, null, onApplied);
     }
 
     /**
@@ -376,11 +385,17 @@ public final class SessionDiagnosisDialog {
 
     // ---- How ----
 
-    private static void show(Activity activity, SessionStats.Session s, Cause cause, Fix fix, boolean asked,
-                             boolean askReport, OnClosed onClosed, Runnable onApplied) {
+    /** @param back the settings of when it went well ({@link GoodSettings}), offered if there is no fix; or null */
+    private static void show(Activity activity, SessionStats.Session s, Cause cause, Fix fix, Map<String, Object> back,
+                             boolean asked, boolean askReport, OnClosed onClosed, Runnable onApplied) {
         LimeLog.info("SessionDiagnosis: " + cause + (fix != null ? ", offering " + fix.values : "") + ", " + s.flow.text());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         String message = message(activity, s, cause, fix);
+        // The texts above depend on the fix, so this one only takes its button
+        Fix press = back == null ? fix : new Fix(back, activity.getString(R.string.good_settings_button));
+        if (back != null) {
+            message += "\n\n" + GoodSettings.describe(activity, s, back);
+        }
         if (askReport) {
             message += "\n\n" + activity.getString(R.string.diagnosis_report_helps);
         }
@@ -397,9 +412,9 @@ public final class SessionDiagnosisDialog {
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(title(activity, s, cause, fix))
                 .setMessage(message);
-        if (fix != null) {
-            b.setPositiveButton(fix.button, (d, w) -> {
-                CodecTestActivity.apply(activity, fix.values);
+        if (press != null) {
+            b.setPositiveButton(press.button, (d, w) -> {
+                CodecTestActivity.apply(activity, press.values);
                 if (onApplied != null) {
                     onApplied.run();
                 }

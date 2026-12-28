@@ -88,6 +88,12 @@ public class PreferenceConfiguration {
     private static final String LEGACY_DISABLE_FRAME_DROP_PREF_STRING = "checkbox_disable_frame_drop";
     public static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
     private static final String CHECKBOX_ENABLE_ASYNC_DECODER = "checkbox_enable_async_decoder";
+    /** What decides how fast and how smooth the video is, for GoodSettings. */
+    public static final java.util.List<String> VIDEO_KEYS = java.util.Arrays.asList(RESOLUTION_PREF_STRING, FPS_PREF_STRING,
+            BITRATE_PREF_STRING, "video_format", "checkbox_enable_hdr", "frame_pacing",
+            ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, MTK_CODEC2_GAME_MODE_PREF_STRING, VSYNC_PRESENT_PREF_STRING,
+            EVEN_MOTION_PREF_STRING, ONE_FRAME_PER_REFRESH_PREF_STRING, CHECKBOX_ENABLE_ASYNC_DECODER,
+            ENFORCE_DISPLAY_MODE_PREF_STRING, "checkbox_reduce_refresh_rate");
 
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
     private static final String IDLE_DISCONNECT_PREF_STRING = "list_idle_disconnect_minutes";

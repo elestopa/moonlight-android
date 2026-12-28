@@ -41,6 +41,7 @@ public class SettingsBackup {
     // The same inside the main settings: what was measured on this device, what it still has to
     // send and what it already said. An import leaves the ones here as they are.
     private static final List<String> DEVICE_KEYS = Arrays.asList(
+            "lunimbo_good_settings",
             "diana_session_history_v1", "diana_session_advice_pending", "diana_first_try",
             "diana_anonymous_stats_queue", "diana_stats_last_status", "diana_stats_ping_day",
             "diana_stats_ping_week", "diana_stats_ping_month", "diana_home_recents", "performance_log",
