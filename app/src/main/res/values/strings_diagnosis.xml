@@ -51,7 +51,8 @@
     <string name="diagnosis_mixed">This device also took about %1$d ms to show the picture. It\'s not clear which came first.</string>
     <string name="diagnosis_mixed_60">Try 60 fps: it helps with both. You can change it back in Settings.</string>
     <string name="diagnosis_unclear_title">There were pauses, and it\'s not clear why</string>
-    <string name="diagnosis_unclear">The picture stopped %1$d times, for up to %2$.1f seconds, with no data lost. It may be the game loading, the PC or the network. Your report helps to find out.</string>
+    <string name="diagnosis_unclear">The picture stopped %1$d times, for up to %2$.1f seconds, with no data lost. It may be the game loading, the PC or the network.</string>
+    <string name="diagnosis_report_helps">Your report helps to find the cause.</string>
     <string name="diagnosis_unclear_wifi">Try a cable or move closer to the router: if it stays the same, check the PC.</string>
     <string name="diagnosis_unclear_cable">You are already on a cable, so check the PC first: other programs open, or the game pushing the graphics card to its limit.</string>
     <string name="diagnosis_pc_pauses_title">The PC stopped at times</string>

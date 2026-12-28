@@ -228,4 +228,26 @@ public class SessionDiagnosisDialogTest {
         messageOf(activity, s);
         assertNotEquals(guide, positiveButton());
     }
+
+    @Test
+    public void theAdviceDoesNotWaitForTheNextReport() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session s = stopping();
+        s.pacing = "balanced";
+        assertEquals(SessionDiagnosis.Cause.LATE_NETWORK, SessionDiagnosis.of(s));
+        assertTrue(DeviceReport.takeTurnAfterBadSession(activity)); // Asked a moment ago
+        assertTrue(SessionDiagnosisDialog.maybeShowFault(activity, s));
+        assertEquals(activity.getString(R.string.diagnosis_wifi_button), positiveButton());
+        // Still once a day at most
+        assertFalse(SessionDiagnosisDialog.maybeShowFault(activity, s));
+    }
+
+    @Test
+    public void asksForTheReportWhenItIsItsTurn() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session s = stopping();
+        s.pacing = "balanced";
+        assertTrue(SessionDiagnosisDialog.maybeShowFault(activity, s));
+        assertEquals(activity.getString(R.string.title_device_report), positiveButton());
+    }
 }

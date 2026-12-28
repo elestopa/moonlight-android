@@ -6,6 +6,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### The message after a stream helps more with the Wi-Fi
+- **If the picture stopped now and then, it says so even if there was another problem.** Before, if the network came in bunches, it only offered *Balanced*, which doesn't remove pauses. And if the PC sent few fps, it didn't mention them.
+- **New button, "Is it my Wi-Fi?":** how to check (over a cable or next to the router) and what to change, from the easiest to the router's settings. It shows if you play at home and without a cable. In other messages it is under *More…*.
+- **The advice about pauses no longer waits a week.** It was tied to the request for a report. Now it can show once a day at most, and doesn't come back until 10 streams later. The report is asked for once a week at most.
+- **Where it comes from:** other people's streams on a moto e15 and a Samsung SM-X610, with many pauses. Their Wi-Fi is the likely cause, but that isn't proven.
+- **Checked with automatic tests;** not seen on any device. The router part has only been tried on a TP-Link AX3000.
+- **Whose it is:** elestopa's idea; made for Lunimbo.
+
 ### More clues in the report, and the fast Wi-Fi asked for on its own
 - **The report says whether battery saver was on and how hot the device got** in the last stream (heat, on Android 10 or later). Both make a phone slow down or lower its Hz. It is not in the anonymous stats.
 - **The two Wi-Fi requests,** high performance and low latency, are now made separately. Before, if the phone refused the first one, as some Galaxy S10 do, the second was never made.

@@ -6,6 +6,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### El aviso al salir ayuda más con la wifi
+- **Si la imagen se paró a ratos, lo dice aunque hubiera otro problema.** Antes, si la red llegaba a golpes, solo ofrecía *Equilibrado*, que no quita los parones. Y si el PC enviaba pocos fps, no los mencionaba.
+- **Botón nuevo, «¿Es mi wifi?»:** cómo comprobarlo (por cable o junto al router) y qué cambiar, de lo más fácil a los ajustes del router. Sale si juegas en casa y sin cable. En otros avisos está en *Más…*.
+- **El consejo sobre los parones ya no espera una semana.** Iba unido a la petición del informe. Ahora puede salir como mucho una vez al día, y no se repite hasta pasadas 10 partidas. El informe se pide como mucho una vez por semana.
+- **De dónde sale:** de las partidas de otras personas con un moto e15 y una Samsung SM-X610, con muchos parones. Que sea su wifi es probable, no está demostrado.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. Lo del router solo está probado en un TP-Link AX3000.
+- **De quién es:** la idea es de elestopa; hecho para Lunimbo.
+
 ### Más pistas en el informe y la wifi rápida por separado
 - **El informe dice si estaba el ahorro de batería y cuánto se calentó el aparato** en la última partida (el calor, en Android 10 o superior). Las dos cosas hacen que un móvil vaya más lento o baje los Hz. No va en las estadísticas anónimas.
 - **La wifi se pide por separado de dos formas,** máximo rendimiento y baja latencia. Antes, si el móvil negaba la primera, como hacen algunos Galaxy S10, la segunda ni se pedía.

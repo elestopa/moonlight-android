@@ -54,7 +54,7 @@ public final class SessionDiagnosisDialog {
     static void showFirstTry(Activity activity, SessionStats.Session s, Cause cause, OnClosed onClosed) {
         Fix fix = fix(activity, s, cause);
         snooze(activity, s, cause, topic(s, cause, fix));
-        show(activity, s, cause, fix, false, onClosed, null);
+        show(activity, s, cause, fix, false, asksForReport(cause), onClosed, null);
     }
 
     /** After a stream that went badly, without repeating the same cause every time. True if it showed. */
@@ -79,12 +79,10 @@ public final class SessionDiagnosisDialog {
             LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told recently");
             return false;
         }
-        // This one mostly asks for a report, so it keeps the same pace as those questions
-        if (askedForReport(cause) && !DeviceReport.takeTurnAfterBadSession(activity)) {
-            return false;
-        }
+        // Asking for a report keeps the same pace as those questions. The advice doesn't need to wait for it
+        boolean askReport = asksForReport(cause) && DeviceReport.takeTurnAfterBadSession(activity);
         snooze(activity, s, cause, topic);
-        show(activity, s, cause, fix, false, null, null);
+        show(activity, s, cause, fix, false, askReport, null, null);
         return true;
     }
 
@@ -105,7 +103,7 @@ public final class SessionDiagnosisDialog {
         if (fix == null && offersOneFramePerRefresh(activity, s, cause)) {
             fix = new Fix(PreferenceConfiguration.oneFramePerRefreshOn(), activity.getString(R.string.session_advice_switch));
         }
-        show(activity, s, cause, fix, true, null, onApplied);
+        show(activity, s, cause, fix, true, false, null, onApplied);
     }
 
     /**
@@ -323,8 +321,8 @@ public final class SessionDiagnosisDialog {
                 R.string.diagnosis_network_cable : R.string.diagnosis_network_wifi);
     }
 
-    /** Pauses without lost frames: the message mostly asks for a report. */
-    private static boolean askedForReport(Cause cause) {
+    /** Pauses without lost frames: a report helps to find out why. */
+    private static boolean asksForReport(Cause cause) {
         return cause == Cause.UNCLEAR || cause == Cause.PC_PAUSES || cause == Cause.LATE_NETWORK;
     }
 
@@ -378,10 +376,13 @@ public final class SessionDiagnosisDialog {
     // ---- How ----
 
     private static void show(Activity activity, SessionStats.Session s, Cause cause, Fix fix, boolean asked,
-                             OnClosed onClosed, Runnable onApplied) {
+                             boolean askReport, OnClosed onClosed, Runnable onApplied) {
         LimeLog.info("SessionDiagnosis: " + cause + (fix != null ? ", offering " + fix.values : "") + ", " + s.flow.text());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         String message = message(activity, s, cause, fix);
+        if (askReport) {
+            message += "\n\n" + activity.getString(R.string.diagnosis_report_helps);
+        }
         if (asked) {
             // It may be from another day
             CharSequence when = System.currentTimeMillis() - s.when < DateUtils.MINUTE_IN_MILLIS ?
@@ -402,7 +403,7 @@ public final class SessionDiagnosisDialog {
                     onApplied.run();
                 }
             }).setNegativeButton(R.string.diagnosis_close, null);
-        } else if (askedForReport(cause) && !asked) {
+        } else if (askReport) {
             b.setPositiveButton(R.string.title_device_report, (d, w) -> {
                 left[0] = true;
                 DeviceReport.showStutter(activity);
