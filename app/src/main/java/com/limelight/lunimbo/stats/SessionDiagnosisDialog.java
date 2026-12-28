@@ -75,17 +75,18 @@ public final class SessionDiagnosisDialog {
             LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told today");
             return false;
         }
-        String topic = topic(s, cause, fix);
-        if (!SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, topic))) {
-            LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told recently");
-            return false;
-        }
-        // It went well before changing the settings: going back says more than any other advice
+        // It went well before changing the settings: going back says more than any other advice,
+        // also if this cause was told recently: the settings may have changed since
         Map<String, Object> back = GoodSettings.changes(activity, s, cause);
         if (back != null && SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, GoodSettings.TOPIC))) {
             snooze(activity, s, cause, GoodSettings.TOPIC);
             GoodSettings.show(activity, s, back);
             return true;
+        }
+        String topic = topic(s, cause, fix);
+        if (!SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, topic))) {
+            LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told recently");
+            return false;
         }
         // Asking for a report keeps the same pace as those questions. The advice doesn't need to wait for it
         boolean askReport = asksForReport(cause) && DeviceReport.takeTurnAfterBadSession(activity);

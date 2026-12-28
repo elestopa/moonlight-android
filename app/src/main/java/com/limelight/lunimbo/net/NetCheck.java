@@ -28,6 +28,9 @@ final class NetCheck {
     /** Most of the delays have to be on the same side to name it. */
     private static final float CLEAR_SHARE = 0.75f;
 
+    /** A router late more often than one in this many answers matches the PC's delays by chance. */
+    private static final int RELIABLE_SHARE = 20;
+
     enum Verdict {
         GOOD,
         /** The PC doesn't answer, so there is nothing to compare. */
@@ -107,7 +110,7 @@ final class NetCheck {
             return Verdict.GOOD;
         }
         // A router that is late far more often than the PC behind it is just not in a hurry to answer
-        if (!router.answers() || router.lateSteps() > Math.max(2 * pc.lateSteps(), pc.ms.length / 10)) {
+        if (!router.answers() || router.lateSteps() > Math.max(2 * pc.lateSteps(), pc.ms.length / RELIABLE_SHARE)) {
             return Verdict.ROUTER_UNKNOWN;
         }
         int together = 0;

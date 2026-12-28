@@ -74,8 +74,10 @@ final class GoodSettings {
         Map<String, ?> all = ProfilesManager.getInstance().getOverlayingSharedPreferences(context).getAll();
         Map<String, Object> values = new LinkedHashMap<>();
         for (String key : PreferenceConfiguration.VIDEO_KEYS) {
-            if (all.get(key) != null) {
-                values.put(key, all.get(key));
+            Object value = all.get(key);
+            if (value != null) {
+                // Read back from a saved profile, whole numbers come as Double
+                values.put(key, value instanceof Number ? (Object) ((Number) value).intValue() : value);
             }
         }
         return new GoodSettings(s.when, s.network, s.remote, profileId(), s.bitrateKbps, values);

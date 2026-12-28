@@ -148,12 +148,13 @@ public final class NetCheckDialog {
     // ---- Measuring ----
 
     private void run(long startMs) {
-        InetAddress router = router(activity);
+        // Before the first question: looking up a name can take long, and both sides have to start together
+        InetAddress router = router(activity), pc = pcAddress();
         Thread pings = new Thread(() -> askRouter(router), "NetCheck router");
-        if (router != null) {
+        if (router != null && pc != null) {
             pings.start();
         }
-        askPc();
+        askPc(pc);
         try {
             // It ends by itself about a second after its last question
             pings.join(NetCheck.NO_ANSWER_MS * 2);
@@ -218,13 +219,18 @@ public final class NetCheckDialog {
         }
     }
 
-    /** One connection per step, closed at once. How long it takes to open is one round trip. */
-    private void askPc() {
-        InetAddress address;
+    private InetAddress pcAddress() {
         try {
-            address = InetAddress.getByName(host);
+            return InetAddress.getByName(host);
         } catch (IOException e) {
             LimeLog.warning("NetCheck: PC address not found");
+            return null;
+        }
+    }
+
+    /** One connection per step, closed at once. How long it takes to open is one round trip. */
+    private void askPc(InetAddress address) {
+        if (address == null) {
             return;
         }
         long startMs = SystemClock.elapsedRealtime();

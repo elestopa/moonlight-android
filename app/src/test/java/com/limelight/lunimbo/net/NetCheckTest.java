@@ -63,6 +63,16 @@ public class NetCheckTest {
     }
 
     @Test
+    public void aRouterThatAnswersPoorlyIsNotBlamed() {
+        // One in ten, for its own reasons
+        int[] tenth = new int[NetCheck.STEPS / 10];
+        for (int i = 0; i < tenth.length; i++) {
+            tenth[i] = i * 10;
+        }
+        assertEquals(Verdict.ROUTER_UNKNOWN, NetCheck.verdict(path(Float.NaN, tenth), path(120, 11, 31, 51)));
+    }
+
+    @Test
     public void oneLongPauseIsOneDelay() {
         assertEquals(1, path(Float.NaN, 10, 11, 12, 13, 14).delays);
         assertEquals(3, path(80, 0, 1, 40, 149).delays);
