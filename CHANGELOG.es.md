@@ -6,6 +6,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Cinco datos nuevos en las estadísticas anónimas
+- **Solo se envían si tienes marcada su casilla,** que viene desmarcada. Si ya la tenías marcada, se añaden a lo que mandabas; se quita en *Ajustes → Tus partidas*. Siguen sin llevar ningún identificador.
+- **De «Un fotograma por refresco»:** cuántos fotogramas coinciden en un mismo refresco sin la opción, cuánto retardo añade con ella y, si la pruebas, si la dejas o la quitas. Sirven para decidir, por modelo, si algún día se enciende de serie. Las partidas con la opción, que antes no se enviaban, van aparte de las demás.
+- **De *Equilibrado*, cuando Lunimbo sincroniza los fotogramas con la pantalla:** qué parte espera un refresco más y cuántos se saltan. Sirven para saber si otras teles tienen el retardo que notó elestopa en su TCL.
+- **Son cuentas de Lunimbo,** no lo que la pantalla enseñó de verdad. Comprobado con pruebas automáticas; sin probar en ningún aparato.
+- **De quién es:** hecho para Lunimbo. Idea de Claude; preparar lo primero lo aprobó elestopa.
+
 ### Menos retardo con los altavoces de la tele
 - **Con los altavoces de la propia tele, el sonido *Automático* es ahora estéreo.** Algunas teles dicen que admiten muchos canales aunque suenen por sus altavoces, y Lunimbo les mandaba 5.1. Era un fallo nuestro.
 - **Por qué importa:** en la TCL de elestopa (Realtek), Android no dejaba pasar el 5.1 por su salida de sonido rápida. Había unos 99 ms de sonido en cola, frente a unos 60 en la salida estéreo.
@@ -34,13 +41,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.
 - **Qué ganas y qué pierdes:** más fluidez, a cambio de unos 3-4 ms más de retardo. Si lo que buscas es el mínimo retardo, déjala apagada.
 - **También se propone en *Recomendar ajustes*,** en los aparatos donde puede actuar. No se enciende sola: decides tú.
-- **Lunimbo cuenta si te haría falta.** Con la opción apagada, mira a ratos cuántos fotogramas de tu partida coinciden en el mismo refresco; el dato sale en el informe. Si pasan del 3 %, te propone encenderla al salir y en el resumen de la última partida. Es un cálculo de Lunimbo: no se ha comparado en una misma partida con los que Android tira de verdad.
+- **Lunimbo cuenta si te haría falta.** Con la opción apagada, mira a ratos cuántos fotogramas de tu partida coinciden en el mismo refresco; el dato sale en el informe y no se envía con las estadísticas anónimas. Si pasan del 3 %, te propone encenderla al salir y en el resumen de la última partida. Es un cálculo de Lunimbo: no se ha comparado en una misma partida con los que Android tira de verdad.
 - **Las propuestas que salen al terminar una partida ya no se cierran con un toque fuera del mensaje.** A elestopa se le cerró una a los 2 segundos, sin tiempo de leerla.
 - **Medido solo en un Poco X6 Pro,** por Wi‑Fi y a 120 fps en su pantalla de 120 Hz. En el escritorio, los fotogramas que tira Android bajaron de un 7 % a un 0,1-0,2 % (partidas de 44 segundos), y en un juego, del 7,7 % al 0,3 % (una partida de 40 segundos con la opción y otra sin ella). El retardo subió de unos 30,5 ms a 33,6-35,4 ms, sin contar la red ni la decodificación.
 - **Sin probar:** partidas largas, cualquier otro aparato y encenderla desde *Recomendar ajustes* (vista en la lista de un Poco X6 Pro, sin pulsarla). Si te da tirones o retardo, apágala y envía un informe.
 - **Cuándo no hace nada:** con otros ritmos, o si juegas a más fps que Hz tiene la pantalla, como 120 fps en una tele de 60 Hz.
 - **Si la encendiste en una versión de Pruebas antigua,** la verás apagada: no vuelve sola al actualizar.
-- **Las estadísticas anónimas mandan tres datos nuevos, solo si tienes marcada su casilla:** cuántos fotogramas coinciden sin la opción, cuánto retardo añade con ella y, si la pruebas, si la dejas o la quitas. Sirven para decidir, por modelo, si algún día se enciende de serie. No llevan ningún identificador, y las partidas con la opción van aparte de las de *Menor latencia* normal. Se desmarca en *Ajustes → Tus partidas*. Sin probar en ningún aparato. Idea de Claude, aprobada por elestopa.
+- **Las partidas con esta opción no entran en las estadísticas anónimas,** para no mezclar sus cifras con las de *Menor latencia* normal.
 - **De quién es:** está hecha para Lunimbo; no trae código de otro proyecto. elestopa la probó y decidió ofrecerla a todos.
 
 ### Aviso falso en algunas teles

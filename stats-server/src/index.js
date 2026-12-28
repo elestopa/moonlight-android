@@ -81,6 +81,9 @@ const FIELDS = {
   one_refresh_added_ms: { type: "num", min: -1, max: 100, optional: true, missing: null }, // puesta: retardo que añade
   // Solo en la partida en que cambia, y cada palabra una vez por instalación (OnePerRefreshUse.java)
   one_refresh_use: { type: "enum", values: ["first", "kept", "dropped", "dropped_later"], optional: true, missing: null },
+  // «Equilibrado» sincronizado con la pantalla (migración 009). -1 = no actuaba
+  waited_pct:  { type: "num", min: -1, max: 100, optional: true, missing: null },
+  skipped_min: { type: "num", min: -1, max: 3600, optional: true, missing: null }, // por cada 3.600 fotogramas
 };
 const COLUMNS = Object.keys(FIELDS);
 
@@ -177,7 +180,7 @@ async function listTesterSessions(request, env) {
             peak_rx_fps, peak_shown_fps, display_hz, lost_pct, duration_min,
             ull, mtk_game, tight, lfr, async_dec, vsync_present, decoder, pauses,
             pauses_lost, pauses_pc, pause_max_ms, rtt_ms, rtt_max_ms, rtt_var_ms, channel,
-            shared_pct, one_refresh_added_ms, one_refresh_use
+            shared_pct, one_refresh_added_ms, one_refresh_use, waited_pct, skipped_min
        FROM sessions
       WHERE tester = 1 AND day >= date('now', '-30 days')
       ORDER BY rowid DESC
@@ -431,6 +434,23 @@ async function summary(env) {
   } catch {
     // Base de datos sin la migración 004
   }
+  // Cuánto espera y cuánto salta «Equilibrado» en cada modelo, por ajuste y versión
+  let bySync = [];
+  try {
+    ({ results: bySync } = await env.DB.prepare(
+      `SELECT model, soc, app_build, fps, vsync_present, COUNT(*) AS sessions,
+              ROUND(AVG(waited_pct), 1) AS waited_pct,
+              ROUND(AVG(skipped_min), 1) AS skipped_min,
+              SUM(duration_min) AS minutes
+         FROM sessions
+        WHERE day >= date('now', '-90 days') AND tester = 0 AND waited_pct >= 0
+        GROUP BY model, soc, app_build, fps, vsync_present
+       HAVING COUNT(*) >= 3
+        ORDER BY model, fps, vsync_present, app_build`
+    ).all());
+  } catch {
+    // Base de datos sin la migración 009
+  }
   // Las mismas partidas separadas por versión y por si se jugó fuera de casa: con una red de por
   // medio o con otra versión, las medias de "groups" mezclan cosas distintas. Van aparte para que
   // "groups" no pierda los grupos que así se quedarían con menos de 3.
@@ -488,6 +508,7 @@ async function summary(env) {
     groups: results,
     groups_overlay: withOverlay,
     by_settings: bySettings,
+    by_sync: bySync,
     by_version: byVersion,
     by_remote: byRemote,
     by_channel: byChannel,

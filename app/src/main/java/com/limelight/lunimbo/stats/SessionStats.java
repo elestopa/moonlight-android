@@ -111,6 +111,8 @@ public final class SessionStats {
         /** Decoder settings in use, so the stats can tell which ones help on each model. */
         public boolean ull, mtkGame, tight, lfr, asyncDecoder;
         public String vsyncPresent = "";
+        /** With it working, frames that waited one more refresh and those skipped; -1 if unknown. */
+        public float waitedPercent = -1, skippedPerMin = -1;
         /** The experimental "even motion" (120 fps on 60 Hz) was on. */
         public boolean evenMotion;
         /** The experimental "one frame per refresh" was on. */

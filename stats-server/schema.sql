@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS sessions (
   channel       TEXT,                        -- stable, testing o lunimbo120
   shared_pct    REAL,                        -- «Un fotograma por refresco» quitada: % que choca (migración 008)
   one_refresh_added_ms REAL,                 -- puesta (frame_pacing = latency-one): retardo medio que añade
-  one_refresh_use TEXT                       -- first, kept, dropped, dropped_later; NULL casi siempre
+  one_refresh_use TEXT,                      -- first, kept, dropped, dropped_later; NULL casi siempre
+  waited_pct    REAL,                        -- % de fotogramas que esperó un refresco más (migración 009); -1 = no actuaba
+  skipped_min   REAL                         -- saltados por cada 3.600 fotogramas (un minuto a 60 fps)
 );
 CREATE INDEX IF NOT EXISTS sessions_model ON sessions (model, frame_pacing);
 CREATE INDEX IF NOT EXISTS sessions_day ON sessions (day);

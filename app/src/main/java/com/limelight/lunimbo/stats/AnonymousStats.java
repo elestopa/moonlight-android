@@ -35,7 +35,8 @@ import java.util.Calendar;
  * name or address, the games, the user's accounts or any ID that ties two sends together.
  *
  * "One frame per refresh" adds how many frames it would save (off) or how much delay it adds (on),
- * and whether whoever tries it keeps it: {@link OnePerRefreshUse}, also without any ID.
+ * and whether whoever tries it keeps it: {@link OnePerRefreshUse}, also without any ID. Balanced
+ * synced to the screen adds how many frames waited one more refresh and how many were skipped.
  *
  * With the same box ticked, it also sends at most one tiny "used today" ping a day (Diana build,
  * device type, and whether it's the first one this week or this month), so the summary can count
@@ -324,6 +325,9 @@ public final class AnonymousStats {
                 .put("lfr", s.lfr)
                 .put("async_dec", s.asyncDecoder)
                 .put("vsync_present", s.vsyncPresent == null || s.vsyncPresent.isEmpty() ? "auto" : s.vsyncPresent)
+                // Balanced synced to the screen: only the counts; -1 if it was off
+                .put("waited_pct", num(s.waitedPercent, -1, 100, 10))
+                .put("skipped_min", num(s.skippedPerMin, -1, 3600, 10))
                 .put("decoder", cut(s.decoder == null ? "" : s.decoder.replaceAll("[^A-Za-z0-9._-]", "_"), 64))
                 // Optional for the receiver: no schema bump needed (missing means false)
                 .put("tester", isTester(context));
