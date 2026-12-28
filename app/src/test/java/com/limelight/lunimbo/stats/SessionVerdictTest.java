@@ -253,6 +253,22 @@ public class SessionVerdictTest {
         assertTrue(SessionVerdict.above1080(s));
     }
 
+    @Test
+    public void offers4kOnlyAtHomeAndBelowIt() {
+        SessionStats.Session s = s("latency", 60, 60, 25);
+        s.decodeMs = 8;
+        assertTrue(SessionVerdict.worthTrying4k(s));
+        s.resolution = "3840x2160";
+        assertFalse(SessionVerdict.worthTrying4k(s));
+        s.resolution = "2560x1440";
+        assertTrue(SessionVerdict.worthTrying4k(s));
+        s.remote = true;
+        assertFalse(SessionVerdict.worthTrying4k(s));
+        s.remote = false;
+        s.lostPercent = 5;
+        assertFalse(SessionVerdict.worthTrying4k(s));
+    }
+
     private static List<SessionStats.Session> decoding(int fps, int... ms) {
         List<SessionStats.Session> l = new ArrayList<>();
         for (int decode : ms) {

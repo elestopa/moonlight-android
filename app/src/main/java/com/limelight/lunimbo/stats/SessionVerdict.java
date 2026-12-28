@@ -227,6 +227,17 @@ final class SessionVerdict {
      * before the next one is due: worth measuring at 120, for less delay and a smoother picture.
      */
     static boolean worthTrying120Output(SessionStats.Session s) {
+        return smoothAt60(s);
+    }
+
+    /** The same below 4K, at home: worth measuring at 4K60, for a sharper picture. */
+    static boolean worthTrying4k(SessionStats.Session s) {
+        int[] size = parse(s.resolution);
+        return smoothAt60(s) && !s.remote && !"mobile".equals(s.network) &&
+                size != null && Math.min(size[0], size[1]) < 2160;
+    }
+
+    private static boolean smoothAt60(SessionStats.Session s) {
         return s.fps >= 50 && s.fps <= 62 && s.flow.movingSec >= KEPT_UP_SEC && !networkUneven(s) &&
                 s.lostPercent <= SessionStats.PC_FPS_MAX_LOST &&
                 s.flow.receivedFps >= s.fps * FrameFlow.FULL_RATE &&

@@ -36,6 +36,8 @@ final class SessionNotices {
     static final String LAST_PREF = "lunimbo_notice_last";
     /** The 1080p120 test was offered once. */
     static final String OFFERED_120_PREF = "lunimbo_120_offered";
+    /** The 4K60 test was offered once. */
+    static final String OFFERED_4K_PREF = "lunimbo_4k_offered";
     /** The test was offered once because the output has 120 Hz. */
     static final String OFFERED_120_OUTPUT_PREF = "lunimbo_120_output_offered";
     /** The test was offered once because decoding is slow. */
@@ -98,6 +100,15 @@ final class SessionNotices {
         if (TvPictureNotice.maybeShow(activity)) {
             return true;
         }
+        // First, sharpness: with a strong device and PC, 4K60 is what most people can use
+        if (!prefs.getBoolean(OFFERED_4K_PREF, false) && SessionVerdict.worthTrying4k(ended) &&
+                PreferenceConfiguration.outputTakes4k60(activity)) {
+            prefs.edit().putBoolean(OFFERED_4K_PREF, true).apply();
+            offerTest(activity, R.string.session_try_4k_title,
+                    activity.getString(R.string.session_try_4k, DeviceSetup.resolutionLabel(ended.resolution)),
+                    CodecTestActivity.intentFor4k(activity));
+            return true;
+        }
         // Not to somebody who plays well at 4K60 on an output that only has 120 Hz at 1080p
         if (!prefs.getBoolean(OFFERED_120_OUTPUT_PREF, false) && SessionVerdict.worthTrying120Output(ended) &&
                 PreferenceConfiguration.outputTakes120At(activity, ended.resolution)) {
@@ -132,12 +143,16 @@ final class SessionNotices {
     }
 
     private static void offerTest(Activity activity, int title, String message) {
+        offerTest(activity, title, message, new Intent(activity, CodecTestActivity.class));
+    }
+
+    private static void offerTest(Activity activity, int title, String message, Intent test) {
         LimeLog.info("SessionNotices: offering the test: " + activity.getString(title));
         show(new AlertDialog.Builder(activity)
                 .setTitle(title)
                 .setMessage(message)
                 .setPositiveButton(R.string.device_setup_measure, (d, w) ->
-                        activity.startActivity(new Intent(activity, CodecTestActivity.class)))
+                        activity.startActivity(test))
                 .setNegativeButton(R.string.session_advice_later, null));
     }
 

@@ -258,6 +258,40 @@ public class DeviceAdviceTest {
         assertFalse(a.extra120);
     }
 
+    private static Result at60(Codec codec, Size size, float decodeMs, float screenMs) {
+        Result r = new Result(codec, size, 60);
+        r.supported = true;
+        r.sent = r.decoded = 600;
+        r.decodedFps = 60;
+        r.avgMs = decodeMs;
+        r.screenMs = screenMs;
+        return r;
+    }
+
+    @Test
+    public void takes4kOnlyInTimeAndWithoutMuchMoreDelay() {
+        DeviceAdvice.Device tv = device(1920, 1080, 60, Codec.H264, 60);
+        List<Result> done = new ArrayList<>();
+        assertEquals(Size.P1080, DeviceAdvice.nextFor4k(tv, done).size);
+        done.add(at60(Codec.H264, Size.P1080, 8, 40));
+        assertEquals(Size.P2160, DeviceAdvice.nextFor4k(tv, done).size);
+        assertFalse(DeviceAdvice.takes4k(tv, done));
+        done.add(at60(Codec.HEVC, Size.P2160, 12, 45));
+        assertNull(DeviceAdvice.nextFor4k(tv, done));
+        assertTrue(DeviceAdvice.takes4k(tv, done));
+        // Too slow to decode
+        done.set(1, at60(Codec.HEVC, Size.P2160, 20, 45));
+        assertFalse(DeviceAdvice.takes4k(tv, done));
+        // In time, but later on screen
+        done.set(1, at60(Codec.HEVC, Size.P2160, 12, 60));
+        assertFalse(DeviceAdvice.takes4k(tv, done));
+        // The system doesn't tell
+        done.set(1, at60(Codec.HEVC, Size.P2160, 12, -1));
+        assertTrue(DeviceAdvice.takes4k(tv, done));
+        done.get(1).decoded = 500;
+        assertFalse(DeviceAdvice.takes4k(tv, done));
+    }
+
     @Test
     public void tvPlayingAt120WithMoreDelayGoesBackTo60() {
         DeviceAdvice.Device tv = realtekTv(1920, 1080, 120);

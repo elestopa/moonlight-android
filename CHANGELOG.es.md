@@ -17,6 +17,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Sin probar en ningún aparato con salida a 120 Hz:** no tenemos ninguno. Si tienes uno, envía un informe.
 - **De quién es:** la idea de incluir los monitores es de elestopa; hecho para Lunimbo.
 
+### 4K a 60 fps en teles y TV Box que puedan
+- **Si juegas en casa a menos de 4K, la partida va bien y tu pantalla es 4K, Lunimbo te ofrece una vez medir si el aparato aguanta 4K a 60.** Si aguanta, sale un botón para usarlo. No cambia nada sin tu permiso.
+- **Qué ganas y qué pierdes:** más nitidez, a cambio de más trabajo para el PC y más datos por la red. La medida solo mira el aparato: no sabe si tu PC llega a 60 fps a 4K.
+- **En Fire TV no se ofrece:** en uno, 4K a 60 dio unos 71 ms; en otro, 1080p a 120 dio 34.
+- **Comprobado con pruebas automáticas cómo decide;** sin probar en ningún aparato.
+- **De quién es:** la idea de dar prioridad a 4K a 60 es de elestopa; hecho para Lunimbo.
+
 ### Ofrece medir cuando los datos dicen que puede ayudar
 - **Si el decodificador va lento en 3 partidas con los mismos ajustes, ofrece una vez *Medir este aparato*,** por si otro códec va más rápido. Sale si tarda al menos 1,25 veces lo que dura un fotograma (unos 21 ms a 60 fps).
 - **La oferta de medir 1080p a 120 fps en pantallas de 60 Hz ya no es solo para Fire TV.** Sale en otras teles y TV Box con 45 ms de retardo o más, nunca en Realtek. El botón para usarlo solo aparece si se mide menos retardo.

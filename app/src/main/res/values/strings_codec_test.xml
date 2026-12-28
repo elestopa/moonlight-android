@@ -37,6 +37,11 @@
     <string name="codec_test_keep">Leave it as it is</string>
     <string name="codec_test_applied">Settings changed</string>
     <string name="codec_test_extra_120_lower">That change lowers the resolution to 1080p: less sharpness in exchange for less delay.</string>
+    <string name="codec_test_4k_yes_title">This device can do 4K at 60</string>
+    <string name="codec_test_4k_yes">It decodes every frame in time. The picture will be sharper, but the PC works harder and the network carries more data: if the game doesn\'t reach 60 fps or it cuts out, go back to the resolution you had.</string>
+    <string name="codec_test_4k_no_title">Better stay as you are</string>
+    <string name="codec_test_4k_no">At 4K and 60 fps this device is at its limit: you would have more delay or lose frames.</string>
+    <string name="codec_test_4k_use">Use 4K at 60 fps</string>
     <string name="codec_test_120_yes">120 fps on this device? Yes: at %1$s the screen really runs at 120 Hz.</string>
     <string name="codec_test_120_less_delay">120 fps on this device? Yes, for less delay. The screen stays at %2$d Hz, so you won\'t see more images, but at %1$s each one arrives sooner: %3$s ms, against %4$s at 60 fps. Use it with \"Prefer lowest latency\" and the game at 120 fps on the PC.</string>
     <string name="codec_test_120_no_gain">120 fps on this device? Not worth it: the screen stays at %1$d Hz.</string>

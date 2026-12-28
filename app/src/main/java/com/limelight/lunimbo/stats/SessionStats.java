@@ -348,7 +348,7 @@ public final class SessionStats {
     public static void clear(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor ed = prefs.edit().remove(SessionNotices.OFFERED_CODEC_PREF)
-                .remove(SessionNotices.OFFERED_120_OUTPUT_PREF);
+                .remove(SessionNotices.OFFERED_120_OUTPUT_PREF).remove(SessionNotices.OFFERED_4K_PREF);
         for (String key : prefs.getAll().keySet()) {
             if (key.startsWith(SNOOZE_PREF_PREFIX)) {
                 ed.remove(key);

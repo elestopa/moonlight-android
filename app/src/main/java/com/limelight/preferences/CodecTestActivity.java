@@ -1,6 +1,7 @@
 package com.limelight.preferences;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.MediaCodecInfo;
 import android.os.Build;
@@ -50,6 +51,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
     private static final String PREFS = "codec_test";
     private static final String LAST_KEY = "last";
     private static final long LABEL_MS = 1500;
+    private static final String TRY_4K = "try4k";
 
     private View panel;
     private TextView title, message, details;
@@ -59,9 +61,16 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
     private volatile boolean stop;
     /** The output mode before measuring; 0 until then */
     private int originalMode;
+    /** Only whether it takes 4K60, instead of the whole test */
+    private boolean try4k;
+
+    public static Intent intentFor4k(Context context) {
+        return new Intent(context, CodecTestActivity.class).putExtra(TRY_4K, true);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        try4k = getIntent().getBooleanExtra(TRY_4K, false);
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setContentView(R.layout.activity_codec_test);
@@ -205,7 +214,8 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             List<CodecBenchmark.Result> results = new ArrayList<>();
             try {
                 DeviceAdvice.Step step;
-                while (!stop && (step = advisor.next(results)) != null) {
+                while (!stop && (step = try4k ? DeviceAdvice.nextFor4k(device, results) :
+                        advisor.next(results)) != null) {
                     final String label = getString(R.string.codec_test_running, results.size() + 1,
                             step.codec.label, step.size.label, step.fps);
                     runOnUiThread(() -> {
@@ -230,7 +240,11 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             } catch (Throwable t) {
                 LimeLog.warning("CodecTest: " + t);
             }
-            if (!stop) {
+            if (!stop && try4k) {
+                boolean takes = DeviceAdvice.takes4k(device, results);
+                save4k(getApplicationContext(), results, takes);
+                runOnUiThread(() -> show4k(results, takes));
+            } else if (!stop) {
                 DeviceAdvice.Advice advice = advisor.decide(results);
                 save(getApplicationContext(), results, config, advice);
                 runOnUiThread(() -> show(results, config, device, advice));
@@ -256,7 +270,8 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             originalMode = now;
         }
         int wanted = originalMode;
-        if (step.fps > DeviceAdvice.BASE_FPS + 2) {
+        // For 4K60, 4K too: the output may be at 1080p until something asks for more
+        if (step.fps > DeviceAdvice.BASE_FPS + 2 || try4k && step.size == CodecBenchmark.Size.P2160) {
             OutputModes.Mode fast = OutputModes.pick(modes, modes.get(0), step.size.width, step.size.height, step.fps);
             wanted = fast != null ? fast.id : now;
         }
@@ -296,24 +311,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         if (isFinishing()) {
             return;
         }
-        StringBuilder rows = new StringBuilder();
-        for (CodecBenchmark.Result r : results) {
-            if (rows.length() > 0) {
-                rows.append('\n');
-            }
-            if (!r.supported || r.failed) {
-                rows.append(getString(R.string.codec_test_row_failed, r.codec.label, r.size.label, r.fps));
-            } else if (r.holds()) {
-                rows.append(getString(R.string.codec_test_row_ok, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
-            } else if (r.decodesAll()) {
-                rows.append(getString(R.string.codec_test_row_slow, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
-            } else {
-                rows.append(getString(R.string.codec_test_row_short, r.codec.label, r.size.label, r.fps,
-                        r.decodedFps > 0 ? number(r.decodedFps) : "?", number(r.lostPercent())));
-            }
-        }
-        details.setText(rows);
-        details.setVisibility(rows.length() > 0 ? View.VISIBLE : View.GONE);
+        showRows(results);
 
         List<String> text = new ArrayList<>();
         boolean change = advice.verdict == DeviceAdvice.Verdict.CHANGE;
@@ -386,6 +384,55 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         close.setVisibility(View.VISIBLE);
         panel.setVisibility(View.VISIBLE);
         (change ? action : close).requestFocus();
+    }
+
+    private void showRows(List<CodecBenchmark.Result> results) {
+        StringBuilder rows = new StringBuilder();
+        for (CodecBenchmark.Result r : results) {
+            if (rows.length() > 0) {
+                rows.append('\n');
+            }
+            if (!r.supported || r.failed) {
+                rows.append(getString(R.string.codec_test_row_failed, r.codec.label, r.size.label, r.fps));
+            } else if (r.holds()) {
+                rows.append(getString(R.string.codec_test_row_ok, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
+            } else if (r.decodesAll()) {
+                rows.append(getString(R.string.codec_test_row_slow, r.codec.label, r.size.label, r.fps, number(r.avgMs)));
+            } else {
+                rows.append(getString(R.string.codec_test_row_short, r.codec.label, r.size.label, r.fps,
+                        r.decodedFps > 0 ? number(r.decodedFps) : "?", number(r.lostPercent())));
+            }
+        }
+        details.setText(rows);
+        details.setVisibility(rows.length() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void show4k(List<CodecBenchmark.Result> results, boolean takes) {
+        if (isFinishing()) {
+            return;
+        }
+        showRows(results);
+        title.setText(takes ? R.string.codec_test_4k_yes_title : R.string.codec_test_4k_no_title);
+        message.setText(getString(takes ? R.string.codec_test_4k_yes : R.string.codec_test_4k_no) + "\n\n" +
+                getString(R.string.codec_test_explain));
+        message.setVisibility(View.VISIBLE);
+        if (takes) {
+            action.setText(R.string.codec_test_4k_use);
+            action.setOnClickListener(v -> finishWith(values4k()));
+            action.setVisibility(View.VISIBLE);
+        }
+        close.setText(R.string.codec_test_keep);
+        close.setVisibility(View.VISIBLE);
+        panel.setVisibility(View.VISIBLE);
+        (takes ? action : close).requestFocus();
+    }
+
+    private static Map<String, Object> values4k() {
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put(PreferenceConfiguration.RESOLUTION_PREF_STRING, PreferenceConfiguration.RES_4K);
+        values.put(PreferenceConfiguration.FPS_PREF_STRING, "60");
+        values.put(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING, OptimizedPresets.HEVC);
+        return values;
     }
 
     /** "now -> recommended", one line per setting that changes. */
@@ -603,6 +650,16 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         sb.append('\n');
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit().putString(LAST_KEY, sb.toString()).apply();
+    }
+
+    private static void save4k(Context context, List<CodecBenchmark.Result> results, boolean takes) {
+        StringBuilder sb = new StringBuilder("- ")
+                .append(new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date())).append(", only 4K60\n");
+        for (CodecBenchmark.Result r : results) {
+            sb.append("- ").append(r.toLine()).append('\n');
+        }
+        sb.append("- Takes 4K60: ").append(takes).append('\n');
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(LAST_KEY, sb.toString()).apply();
     }
 
     /** The last test, in English, or "" if it was never run. Only numbers and decoder names. */

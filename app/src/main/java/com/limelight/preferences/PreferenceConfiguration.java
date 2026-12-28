@@ -1032,6 +1032,20 @@ public class PreferenceConfiguration {
                 getWidthFromResolutionString(resolution), getHeightFromResolutionString(resolution)) >= 118;
     }
 
+    /**
+     * A TV or box whose output has 4K at 60 Hz and whose decoder says it takes it. Not Fire TV: one took
+     * 71 ms at 4K60, and another 34 at 1080p120.
+     */
+    public static boolean outputTakes4k60(Context context) {
+        return com.limelight.lunimbo.setup.DeviceClass.isTv(context) &&
+                !com.limelight.lunimbo.setup.DeviceClass.isFireTv(context) &&
+                // Before Android 10 the decoder's answer can't be trusted, so not with little memory
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q || !com.limelight.lunimbo.setup.DeviceClass.isLowEnd(context)) &&
+                hasDisplayMode(context, 2160, 59) &&
+                com.limelight.lunimbo.setup.DeviceClass.hasHardwareDecoder("video/hevc") &&
+                com.limelight.lunimbo.setup.DeviceClass.hardwareDecoderHandles("video/hevc", 3840, 2160, 60);
+    }
+
     /** Whether the screen declares a mode at about this refresh rate. */
     static boolean hasRefreshRate(Context context, int hz) {
         Display display = getDefaultDisplay(context);

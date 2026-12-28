@@ -37,6 +37,11 @@
     <string name="codec_test_keep">Dejarlo como está</string>
     <string name="codec_test_applied">Ajustes cambiados</string>
     <string name="codec_test_extra_120_lower">Ese cambio baja la resolución a 1080p: menos nitidez a cambio de menos retardo.</string>
+    <string name="codec_test_4k_yes_title">Este aparato puede con 4K a 60</string>
+    <string name="codec_test_4k_yes">Decodifica a tiempo todos los fotogramas. Verás más nitidez, pero el PC trabaja más y la red mueve más datos: si el juego no llega a 60 fps o hay cortes, vuelve a la resolución de antes.</string>
+    <string name="codec_test_4k_no_title">Mejor quédate como estás</string>
+    <string name="codec_test_4k_no">A 4K y 60 fps este aparato va justo: tendrías más retardo o perderías fotogramas.</string>
+    <string name="codec_test_4k_use">Usar 4K a 60 fps</string>
     <string name="codec_test_120_yes">¿120 fps en este aparato? Sí: a %1$s la pantalla va de verdad a 120 Hz.</string>
     <string name="codec_test_120_less_delay">¿120 fps en este aparato? Sí, para tener menos retardo. La pantalla se queda a %2$d Hz, así que no verás más imágenes, pero a %1$s cada una llega antes: %3$s ms, frente a %4$s a 60 fps. Úsalo con «Menor latencia» y con el juego a 120 fps en el PC.</string>
     <string name="codec_test_120_no_gain">¿120 fps en este aparato? No merece la pena: la pantalla se queda a %1$d Hz.</string>
