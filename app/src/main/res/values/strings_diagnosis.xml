@@ -19,7 +19,7 @@
     <string name="diagnosis_network_again">%1$.1f%% of the picture was lost, and another recent session was similar.\n\nA lower bitrate usually loses less, with a slightly less sharp picture. Lower it from %2$d to %3$d Mbps? It applies at home and away, and you can raise it again in Settings.</string>
     <string name="diagnosis_use_bitrate">Lower to %1$d Mbps</string>
     <string name="diagnosis_uneven_title">The network was uneven</string>
-    <string name="diagnosis_uneven">Its delay varied by about %1$d ms, which shows as small jumps with \"%2$s\".\n\n\"%3$s\" smooths them out, for a little more delay.</string>
+    <string name="diagnosis_uneven">Its delay varied by about %1$d ms, which shows as micro-stutter with \"%2$s\".\n\n\"%3$s\" smooths them out, for a little more delay.</string>
     <string name="diagnosis_uneven_switch">Switch? You can change it back in Settings.</string>
     <string name="diagnosis_pc_title">The PC sent %1$d of %2$d fps</string>
     <string name="diagnosis_pc">The missing ones never left the PC.\n\nIf it looked smooth, leave it.</string>
@@ -34,6 +34,8 @@
     <string name="diagnosis_overloaded_title">This device can\'t keep up with %1$s at %2$d fps</string>
     <string name="diagnosis_overloaded">The picture took about %1$d ms to be shown. The network was steady.</string>
     <string name="diagnosis_overloaded_lost">The picture took about %1$d ms to be shown and frames were dropped. The network was steady.</string>
+    <string name="diagnosis_fell_behind_title">This device fell behind at %1$s and %2$d fps</string>
+    <string name="diagnosis_fell_behind">It has gone well before with these same settings, so it may be a one-off. If it keeps happening, lower the resolution or the fps in Settings.</string>
     <string name="diagnosis_device_title">This device didn\'t show everything</string>
     <string name="diagnosis_device">About %1$d fps arrived and %2$d were shown.\n\nLower the resolution or the fps in Settings.</string>
     <string name="diagnosis_screen_title">The screen was running at %1$d Hz</string>

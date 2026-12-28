@@ -5,11 +5,17 @@ package com.limelight.lunimbo.video;
  * logic, no Android calls, so it can be unit tested. The caller passes what Choreographer says
  * about the next refresh: when it will be on screen, the deadline to reach it and the period.
  *
- * Two ways of working:
+ * Three ways of working:
  *
- * - Smooth ("Always", automatic on Realtek): one frame per refresh. When a frame comes late, every frame after it waits
+ * - Smooth ("Always"): one frame per refresh. When a frame comes late, every frame after it waits
  *   one refresh more, so the next late one is not seen. That wait is delay, so it is given up (one
  *   skipped frame) as soon as the last 20 s say that it would have hidden one late frame at most.
+ *
+ * - Patient (automatic on Realtek): like intermediate, but the wait stays for about 2 s before one
+ *   frame is skipped to take it away. Most of the delay of "Always" goes, with fewer skips than
+ *   intermediate, because late frames often come close together. The size of the compressed frames
+ *   does not help to skip while little moves: with the constant bitrate of the PC they all measure
+ *   about the same (tried on a TCL: 0.8% of the frames looked still).
  *
  * - Intermediate: the same, with one frame waiting at most,
  *   and two things that take the extra wait away sooner:
@@ -33,6 +39,12 @@ public final class VsyncPresentPolicy {
     private static final int SMOOTH_MAX_WAIT = 2;
 
     private static final int FAST_CATCHUP_FRAMES = 3;
+    /**
+     * Patient: waiting frames before skipping one. 2 s at 60 fps. Replaying 2 minutes of a game on a
+     * TCL: 60 frames gave 49.0 ms and 27 skipped or repeated frames a minute; 120, 50.8 and 19; 240,
+     * 52.3 and 14. "Always" gives 56.8 and 8; intermediate, 44.3 and 113.
+     */
+    private static final int PATIENT_FRAMES = 120;
     /** Every waiting frame must have had this much time to spare, on top of the margin. */
     private static final long FAST_GUARD_NS = 1_000_000L;
     /** Each catch-up skips one frame, so never more than four per second. */
@@ -47,13 +59,16 @@ public final class VsyncPresentPolicy {
     private static final long REFERENCE_SLACK_NS = 6_000_000L;
     private static final int REFERENCE_MIN_FRAMES = 30;
 
-    private final boolean fast;
+    private final boolean fast, patient;
+    /** Time to spare of the last waiting frames, for the patient one. */
+    private final long[] lastSpares = new long[FAST_CATCHUP_FRAMES + 1];
     private long marginNs = SMOOTH_MARGIN_NS;
     private long lastTargetNs;
     private int behindStreak;
     private long minSpareNs = Long.MAX_VALUE;
     private long lastCatchupNs;
     private int deferred, catchups;
+    private int totalFrames, totalWaited, totalSkipped;
 
     // Smooth. The slot goes up one every time a refresh is left without a frame, and down one every
     // time a frame is skipped. For each frame, the lowest slot that would have shown it on time.
@@ -68,7 +83,21 @@ public final class VsyncPresentPolicy {
     private int offsetFrames;
 
     public VsyncPresentPolicy(boolean fast) {
+        this(fast, false);
+    }
+
+    private VsyncPresentPolicy(boolean fast, boolean patient) {
         this.fast = fast;
+        this.patient = patient;
+    }
+
+    /** Intermediate that keeps the wait for two seconds. */
+    public static VsyncPresentPolicy patient() {
+        return new VsyncPresentPolicy(true, true);
+    }
+
+    public boolean isPatient() {
+        return patient;
     }
 
     /** The decoder was flushed: nothing is queued any more. What was learned about the screen stays. */
@@ -92,10 +121,27 @@ public final class VsyncPresentPolicy {
             k = (minDeadline - deadlineNs + periodNs - 1) / periodNs;
         }
         final long earliest = presentNs + k * periodNs;
-        if (!fast) {
-            return pickSmooth(earliest, periodNs);
+        final long previousNs = lastTargetNs;
+        final long target = fast ?
+                pickFast(ptsUs, nowNs, earliest, deadlineNs + k * periodNs - minDeadline, periodNs) :
+                pickSmooth(earliest, periodNs);
+        count(target, earliest, previousNs, periodNs);
+        return target;
+    }
+
+    private void count(long target, long earliest, long previousNs, long periodNs) {
+        totalFrames++;
+        if (target - earliest > periodNs / 2) {
+            totalWaited++;
         }
-        final long spareNs = deadlineNs + k * periodNs - minDeadline;
+        // Counted here and not where it gives the wait up: two frames can also share a refresh
+        // because they came together
+        if (previousNs != 0 && target - previousNs < periodNs / 2) {
+            totalSkipped++;
+        }
+    }
+
+    private long pickFast(long ptsUs, long nowNs, long earliest, long spareNs, long periodNs) {
         final boolean taken = lastTargetNs != 0 && earliest < lastTargetNs + periodNs / 2;
 
         long target = earliest;
@@ -103,6 +149,7 @@ public final class VsyncPresentPolicy {
         if (taken) {
             // That refresh already has a frame queued for it
             minSpareNs = Math.min(minSpareNs, spareNs);
+            lastSpares[behindStreak % lastSpares.length] = spareNs;
             if (shouldCatchUp(nowNs)) {
                 // Let this frame replace the previous one to get back to the earliest refresh
                 behindStreak = 0;
@@ -191,6 +238,18 @@ public final class VsyncPresentPolicy {
     }
 
     private boolean shouldCatchUp(long nowNs) {
+        if (patient) {
+            if (behindStreak < PATIENT_FRAMES) {
+                return false;
+            }
+            // A streak this long would always have some frame without time to spare: only the last ones count
+            for (long spareNs : lastSpares) {
+                if (spareNs < FAST_GUARD_NS) {
+                    return false;
+                }
+            }
+            return true;
+        }
         return behindStreak >= FAST_CATCHUP_FRAMES && minSpareNs >= FAST_GUARD_NS
                 && (lastCatchupNs == 0 || nowNs - lastCatchupNs >= FAST_CATCHUP_GAP_NS);
     }
@@ -218,6 +277,14 @@ public final class VsyncPresentPolicy {
 
     public synchronized long getMarginNs() {
         return marginNs;
+    }
+
+    /**
+     * Whole stream: frames, those that waited for a later refresh than the earliest they could make,
+     * and those aimed at the refresh of the one before, so only one of the two is seen.
+     */
+    public synchronized int[] totals() {
+        return new int[]{totalFrames, totalWaited, totalSkipped};
     }
 
     /** {deferred, catch-ups} since the last call, for the log. */

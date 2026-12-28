@@ -66,6 +66,22 @@ public class UpdateNoticeTest {
     }
 
     @Test
+    public void notesAreASummaryOfEveryGroup() {
+        String notes = UpdateChecker.extractNotes("## Descargar\n- no\n\n## Novedades\n\n### Uno *(experimental)*\n" +
+                "- **La opción está a la vista, apagada.** Cuando dos llegan, espera.\n" +
+                "- **Qué ganas:** unos 8.000 fotogramas, p. ej. en un juego. Lo demás igual.\n- **Tercero.** Fuera.\n" +
+                "- **Sin probar:** partidas largas. Avisa.\n\n### Dos\n- **Arreglado** en teles.\n");
+        assertEquals("Uno (experimental)\n• La opción está a la vista, apagada.\n" +
+                "• Qué ganas: unos 8.000 fotogramas, p. ej. en un juego.\n• Sin probar: partidas largas.\n\n" +
+                "Dos\n• Arreglado en teles.", notes);
+    }
+
+    @Test
+    public void notesWithoutGroupsAreKeptWhole() {
+        assertEquals("• Uno. Dos. sigue\n• Tres", UpdateChecker.extractNotes("## Novedades\n- Uno. Dos.\nsigue\n- Tres"));
+    }
+
+    @Test
     public void tvShowsTheUpdateButtonUntilSkipped() {
         Context context = ApplicationProvider.getApplicationContext();
         packageManager(context).setSystemFeature(PackageManager.FEATURE_LEANBACK, true);

@@ -23,6 +23,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.limelight.BuildConfig;
+import com.limelight.binding.audio.AudioOutputCapabilities;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.session.TclGameMode;
@@ -366,7 +367,9 @@ public final class DeviceReport {
             sb.append("- Unlock FPS: ").append(prefs.unlockFps)
                     .append(", reduce refresh rate: ").append(prefs.reduceRefreshRate)
                     .append(", big cores: ").append(prefs.preferBigCores).append('\n');
-            sb.append("- Audio: ").append(audioName(prefs.audioConfiguration))
+            sb.append("- Audio: ").append(prefs.audioConfigAuto ?
+                            "Auto (now " + audioName(AudioOutputCapabilities.detect(context)) + ")" :
+                            audioName(prefs.audioConfiguration))
                     .append(", scale: ").append(prefs.videoScaleMode).append('\n');
         } catch (Throwable t) {
             sb.append("- ?\n");

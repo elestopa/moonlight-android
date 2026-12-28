@@ -14,6 +14,14 @@ Lunimbo es una versión de Moonlight para Android centrada en dos cosas: **la me
 
 Linaje: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. Se instala aparte (paquete `com.limelight.lunimbo`), así que convive con Moonlight o Artemis.
 
+> [!IMPORTANT]
+> ### ¿Tienes una versión antigua o Diana?
+> - **Lunimbo antigua:** *Ajustes → Otros → Ajustes avanzados → Actualizaciones*, o descarga [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) e instálala encima, sin desinstalar.
+> - **Diana:** para Android es otra app. Instala Lunimbo, ábrela para que traiga tus PCs y ajustes, y quita Diana después si quieres. Las Diana muy viejas no pueden hacerlo con su botón *Actualizar*, y quizá tengas que emparejar de nuevo.
+> - **En la tele:** app *Downloader*, código **8141310**.
+>
+> **[Descargar la última versión](https://github.com/elestopa/moonlight-android/releases/latest)**
+
 ## Empieza en 4 pasos
 
 1. **Prepara el PC.** Instala en él [Apollo](https://github.com/ClassicOldSong/Apollo) (recomendado) o [Sunshine](https://github.com/LizardByte/Sunshine), y [Lunimbo](#instalar) en el móvil o la tele, en la misma red. Cuando el PC salga en Lunimbo, elígelo y escribe en la página web de Apollo el PIN que verás. Si no sale, añádelo con el botón **+**.
@@ -112,7 +120,7 @@ Los nombres cambian según la marca; suelen estar en los ajustes avanzados o "pr
 
 ## Jugar fuera de casa
 
-- **Sirve para jugar fuera de casa, también con datos móviles.** En un Poco X6 Pro con 5G (versiones de prueba), con buena cobertura fue fluido, con algún saltito; con la red irregular, a ráfagas.
+- **Sirve para jugar fuera de casa, también con datos móviles.** En un Poco X6 Pro con 5G (versiones de prueba), con buena cobertura fue fluido, con algún microtirón; con la red irregular, a ráfagas.
 - **Bitrate:** fuera de casa, con Wi‑Fi, se usa tu bitrate normal, sin límite. Con datos móviles o compartiendo datos se usa ¼ del bitrate (*Bitrate con datos móviles*). Si la conexión es floja, baja a mano el *Bitrate de vídeo* y vuelve a subirlo en casa.
 - **En móviles y tabletas, la resolución con datos baja a los píxeles por pulgada (PPP) que se distinguen** en tu pantalla, y el bitrate en proporción (*Resolución según los PPP (datos móviles)*). En el X6 Pro, de 2592x1220 a 1872x880 y de 11,8 a 8,5 Mbps (de 5,3 a 3,8 GB/h). A cambio, a 8,5 Mbps se ve más borroso, sobre todo en movimiento; si te sobran gigas, sube el bitrate de datos. No se usa en teles, y en tabletas está sin probar.
 - **La latencia de Internet se suma** a la de casa: no esperes los mismos números que en el [salón](#medido).
@@ -135,7 +143,7 @@ Puedes pedir 120 fps aunque tu tele o monitor sea de 60 Hz. La pantalla sigue en
 | Juego | Límite a 120, Reflex activado y la GPU por debajo del 95 % |
 | Si no llega a 120 | Baja gráficos o DLSS, o prueba generación de fotogramas (FG) 2x |
 
-- **¿Saltitos sueltos a 120 fps, en cualquier pantalla?** Limita el juego a 120 fps en el PC, por ejemplo con RTSS. En una tablet Honor a 120 Hz desaparecieron.
+- **¿Microtirones sueltos a 120 fps, en cualquier pantalla?** Limita el juego a 120 fps en el PC, por ejemplo con RTSS. En una tablet Honor a 120 Hz desaparecieron.
 - **FG 2x** llena los 120, pero solo la mitad son fotogramas reales y añade retardo dentro del juego. Va bien en juegos tranquilos; en los de reflejos, mejor sin FG.
 - **Si no llegas a 120 estables, quédate en 60.** Subir solo el límite del juego, con Lunimbo a 60, carga la GPU y no baja el retardo.
 - **¿Tu aparato puede? Mídelo:** *Ajustes → Recomendar ajustes → Medir este aparato*. Sin usar el PC, compara 60 y 120 fps y te dice si los 120 merecen la pena y por qué. Lo definitivo es jugar un rato: si tu tele va peor a 120, Lunimbo te lo dice al salir.
@@ -318,7 +326,7 @@ Todo esto está en la [última versión estable](https://github.com/elestopa/moo
 - Reconexión automática tras un corte breve de red, sin volver al menú.
 - Menú de accesos directos con el mando y pantalla de ayuda con todos los [atajos](#atajos).
 - Estadísticas en una sola línea y más ligeras.
-- Sonido 5.1 automático si la tele o la barra lo admiten; si no, estéreo.
+- Sonido 5.1 automático con una barra o un receptor que lo admita; si no, estéreo.
 
 **En la tele**
 - Tus últimos 5 juegos en la pantalla de inicio, para abrirlos con un clic.

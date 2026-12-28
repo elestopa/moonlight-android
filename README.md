@@ -14,6 +14,14 @@ Lunimbo is a Moonlight build for Android focused on two things: **the lowest pos
 
 Lineage: [Moonlight](https://github.com/moonlight-stream/moonlight-android) → [Artemis](https://github.com/ClassicOldSong/moonlight-android) → [Artemide](https://github.com/derflacco/moonlight-android) → **Lunimbo**. It installs separately (package `com.limelight.lunimbo`), so it can live alongside Moonlight or Artemis.
 
+> [!IMPORTANT]
+> ### Running an old version, or Diana?
+> - **Old Lunimbo:** *Settings → Misc → Advanced → Software Update*, or download [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) and install it over the old one, without uninstalling.
+> - **Diana:** to Android it's a different app. Install Lunimbo, open it so it brings over your PCs and settings, and remove Diana afterwards if you like. Very old Dianas can't do this with their *Update* button, and you may have to pair again.
+> - **On a TV:** *Downloader* app, code **8141310**.
+>
+> **[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)**
+
 ## Get started in 4 steps
 
 1. **Get your PC ready.** Install [Apollo](https://github.com/ClassicOldSong/Apollo) (recommended) or [Sunshine](https://github.com/LizardByte/Sunshine) on it, and [Lunimbo](#install) on your phone or TV, on the same network. When the PC shows up in Lunimbo, choose it and type the PIN you see into Apollo's web page. If it doesn't show up, add it with the **+** button.
@@ -135,7 +143,7 @@ You can ask for 120 fps even if your TV or monitor is 60 Hz. The screen still sh
 | Game | 120 fps cap, Reflex on and the GPU below 95 % |
 | If it can't reach 120 | Lower the graphics or DLSS, or try 2x frame generation (FG) |
 
-- **Occasional small jumps at 120 fps, on any screen?** Cap the game at 120 fps on the PC, for example with RTSS. On a Honor tablet at 120 Hz they went away.
+- **Occasional micro-stutters at 120 fps, on any screen?** Cap the game at 120 fps on the PC, for example with RTSS. On a Honor tablet at 120 Hz they went away.
 - **2x FG** fills the 120, but only half of the frames are real and it adds latency inside the game. Fine for slower games; for fast reactions, better without FG.
 - **If you can't hold a steady 120, stay at 60.** Raising only the game's cap, with Lunimbo at 60, loads the GPU and doesn't lower the latency.
 - **Can your device do it? Measure it:** *Settings → Recommend settings → Measure this device*. Without using the PC, it compares 60 and 120 fps and tells you whether 120 is worth it and why. The final word is playing for a while: if your TV does worse at 120, Lunimbo tells you when you leave.
@@ -318,7 +326,7 @@ All of this is in the [latest stable version](https://github.com/elestopa/moonli
 - Automatic reconnect after a short network drop, without going back to the menu.
 - Gamepad shortcuts menu and a help screen with every [shortcut](#shortcuts).
 - Lighter one-line stats.
-- Automatic 5.1 sound when the TV or soundbar supports it; stereo otherwise.
+- Automatic 5.1 sound with a soundbar or receiver that supports it; stereo otherwise.
 
 **On the TV**
 - Your last 5 games on the home screen, one click away.

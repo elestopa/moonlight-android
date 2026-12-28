@@ -17,6 +17,12 @@ import java.util.List;
  * current audio output reports it can take (HDMI EDID on a TV box, ARC/eARC on a TV
  * with a soundbar). Anything we can't read or that says fewer than 6 channels stays
  * stereo, which is what every output can play.
+ *
+ * The device's own speakers are always stereo, whatever they report: a TCL (Realtek, Android 14)
+ * says 10 channels. Android only lets a 5.1 track into its fast output if that output is not
+ * stereo, so there it went through the deep buffer: about 99 ms of sound queued, against 60 in
+ * the stereo output. A TV with a soundbar that Android still sees as its own speakers gets stereo
+ * too; 5.1 can be forced in Settings.
  */
 public final class AudioOutputCapabilities {
     private AudioOutputCapabilities() {}
@@ -66,12 +72,24 @@ public final class AudioOutputCapabilities {
 
         int best = 0;
         for (AudioDeviceInfo dev : candidates) {
-            int ch = maxChannels(dev);
+            int ch = usableChannels(dev.getType(), maxChannels(dev));
             LimeLog.info("Audio auto: output type " + dev.getType() + " '" + dev.getProductName()
-                    + "' max channels " + ch);
+                    + "' max channels " + maxChannels(dev) + ", using up to " + ch);
             best = Math.max(best, ch);
         }
         return best;
+    }
+
+    /** What to count on from an output: 0, that is stereo, from the device's own speakers. */
+    static int usableChannels(int type, int reported) {
+        switch (type) {
+            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER:
+            case AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE:
+            case AudioDeviceInfo.TYPE_BUILTIN_EARPIECE:
+                return 0;
+            default:
+                return reported;
+        }
     }
 
     private static boolean isHdmi(int type) {

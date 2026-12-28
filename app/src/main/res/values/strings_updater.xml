@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="updater_available_message">Build %1$s is available (installed: %2$d). Lunimbo downloads and installs it; Android may ask you to confirm. It closes when done: open it again. Your settings and paired PCs are kept, and the downloaded file is deleted afterwards.</string>
+    <string name="updater_available_message">Build %1$s is available (installed: %2$d). Your settings and PCs are kept. Android may ask you to confirm. Lunimbo closes when done: open it again.</string>
     <string name="updater_whats_new">What\'s new:</string>
+    <string name="updater_all_notes">See everything that\'s new</string>
     <string name="updater_testing_title">New Lunimbo test build</string>
     <string name="updater_testing_warning">This is a test build: it may have bugs. To get only finished versions, set Settings > Update channel > Stable.</string>
     <string name="title_update_channel">Update channel</string>
@@ -56,7 +57,7 @@
     <string name="updater_confirm_install">Install</string>
     <!-- Summary after an update: short; when it changes, change WhatsNew.EDITION too -->
     <string name="whats_new_title">What\'s new in Lunimbo %1$d</string>
-    <string name="whats_new_text">• <b>Update notices on TVs:</b> Lunimbo tells you about a new version even if you never close it. The PC list shows an Update button.\n\n• <b>Settings put in order:</b> Video Settings keeps the 9 people really use; the rest is in its own sections.\n\n• <b>Less data away from home:</b> on mobile data, the resolution follows your screen.\n\nSee it again in Settings > Misc > What\'s new.</string>
+    <string name="whats_new_text">• <b>One frame per refresh (experimental):</b> smoother with Prefer lowest latency on Android 13 or later, for about 3-4 ms more delay. It is off; only measured on a Poco X6 Pro.\n\n• <b>No false messages:</b> if the TV doesn\'t tell which frames it showed, Lunimbo no longer blames it.\n\n• <b>Easier messages:</b> buttons are no longer cut, and a tap outside doesn\'t close the ones shown after playing.\n\nSee it again in Settings > Misc > What\'s new.</string>
     <string name="whats_new_full_list">Full list</string>
     <string name="whats_new_url">https://github.com/elestopa/moonlight-android/blob/moonlight-noir/CHANGELOG.md</string>
     <string name="title_whats_new">What\'s new</string>

@@ -37,7 +37,7 @@ public final class FrameFlow {
      * From this share of the requested fps, small frames count too: hosts only send that many when the
      * picture changes. A simple animation at 60 of 60 fps didn't reach the size above in 166 s.
      */
-    static final float FULL_RATE = 0.9f;
+    public static final float FULL_RATE = 0.9f;
     /**
      * Below this share it is what hosts send for a still picture, so the frames have to be clearly big: a
      * desktop at 11 of 60 fps, at 51 Mbps, passed the size above and looked like a PC that can't keep up.

@@ -27,11 +27,13 @@ import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
 import com.limelight.lunimbo.video.InputBufferSize;
 import com.limelight.lunimbo.video.OneFramePerRefresh;
+import com.limelight.lunimbo.video.RegularMarks;
 import com.limelight.lunimbo.video.SharedRefreshes;
 import com.limelight.lunimbo.video.OutputStall;
 import com.limelight.lunimbo.video.ScreenHz;
 import com.limelight.lunimbo.video.StreamMeter;
 import com.limelight.lunimbo.video.VsyncClock;
+import com.limelight.lunimbo.video.PresentLog;
 import com.limelight.lunimbo.video.VsyncPresentPolicy;
 import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 import com.limelight.nvstream.jni.MoonBridge;
@@ -282,7 +284,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // that already holds a frame. When frames bunch up, the later one moves one refresh forward
     // (instead of being dropped); if that keeps us one refresh behind for a while, we let one
     // frame replace the previous one to win the latency back. VsyncPresentPolicy decides how soon:
-    // later when smoothness comes first (automatic on Realtek), sooner in the intermediate mode.
+    // later with "Always", sooner in the intermediate mode, and in between on automatic (Realtek).
     private boolean vsyncTargetedPresent;
     private final VsyncClock vsyncClock = new VsyncClock(new VsyncClock.Listener() {
         @Override
@@ -307,6 +309,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     });
     private volatile VsyncPresentPolicy vsyncPolicy = new VsyncPresentPolicy(false);
+    // Testers only
+    private volatile PresentLog presentLog;
     // "Prefer lowest latency" with two frames per refresh, like 120 fps on a 60 Hz TV: measures how
     // even the steps are and, with the experimental option, evens them out. Null in any other case
     private volatile EvenSteps evenSteps;
@@ -316,6 +320,26 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile OneFramePerRefresh onePerRefresh;
     // With that option off: how many frames it would have saved. Null where it could not act
     private volatile SharedRefreshes sharedRefreshes;
+
+    // Realtek only: what the decoder gets as the time of each frame. Null: when it arrived. The times
+    // are changed back as soon as a frame comes out, so everything else works with the arrival
+    private volatile RegularMarks regularMarks;
+
+    // Kept when the decoder is restarted, so the times never go back
+    private void useRegularMarks(String decoderName) {
+        // The smoothest modes show each frame at its own time, which must be the arrival
+        if (regularMarks == null && MediaCodecHelper.isRealtekDecoder(decoderName) &&
+                prefs.framePacing != PreferenceConfiguration.FRAME_PACING_MAX_SMOOTHNESS &&
+                prefs.framePacing != PreferenceConfiguration.FRAME_PACING_CAP_FPS) {
+            regularMarks = new RegularMarks(targetFps);
+            LimeLog.info("RegularMarks: " + decoderName + " gets frames 1/" + targetFps + " s apart");
+        }
+    }
+
+    private long arrivalUs(long decoderTimeUs) {
+        RegularMarks marks = regularMarks;
+        return marks != null ? marks.arrival(decoderTimeUs) : decoderTimeUs;
+    }
 
     private EvenSteps newEvenSteps() {
         if (prefs == null || prefs.framePacing != PreferenceConfiguration.FRAME_PACING_MIN_LATENCY ||
@@ -369,6 +393,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             return -1;
         }
         final long target = vsyncPolicy.pick(ptsUs, nowNs, next.presentNs, next.deadlineNs, next.periodNs);
+        PresentLog log = presentLog;
+        if (log != null) {
+            log.add(ptsUs, nowNs, target);
+        }
         // Aim a quarter period early: SurfaceFlinger shows a buffer once its timestamp is not
         // after the refresh it is composing, so a few microseconds of prediction error must not
         // push the frame to the next refresh. The previous refresh is still a full period away.
@@ -400,11 +428,17 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         LimeLog.info(String.format(java.util.Locale.US,
                 "FramePacing: pacing=%d vsyncTarget=%s received=%.1f/s dropped=%d released=%.1f/s shown=%.1f/s "
                         + "arrival->screen=%.1fms release->screen=%.1fms deferred=%d catchups=%d fallbacks=%d vsync=%.3fHz margin=%.2fms screenTime=%s",
-                prefs.framePacing, vsyncTargetedPresent ? (policy.isFast() ? "fast" : "on") : "off",
+                prefs.framePacing, vsyncTargetedPresent ? (policy.isPatient() ? "patient" : policy.isFast() ? "fast" : "on") : "off",
                 w.received / w.secs, w.dropped, w.released / w.secs, w.shown / w.secs,
                 w.arrivalToScreenMs, w.releaseToScreenMs, counters[0], counters[1], w.vsyncFallbacks,
                 next != null ? 1e9 / next.periodNs : -1.0, policy.getMarginNs() / 1e6,
                 meter.isScreenTimeUnknown() ? "unknown" : "real") + evenStepsLog() + onePerRefreshLog());
+        PresentLog presents = presentLog;
+        if (presents != null) {
+            for (String line : presents.takeLines()) {
+                LimeLog.info(line);
+            }
+        }
         ArrivalLog arrivals = arrivalLog;
         if (arrivals != null) {
             for (String line : arrivals.takeLines()) {
@@ -479,6 +513,18 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         return Build.VERSION.SDK_INT >= 33 && prefs != null &&
                 prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MIN_LATENCY &&
                 prefs.framePacingWarpFactor <= 1;
+    }
+
+    // "Always" is the smoothest, but on a TCL with Realtek its wait was noticeable with gamepad and
+    // mouse. "Intermediate" was much better with some micro-stutters. Automatic is in between.
+    private static VsyncPresentPolicy newVsyncPolicy(String mode) {
+        if (PreferenceConfiguration.VSYNC_PRESENT_ON.equals(mode)) {
+            return new VsyncPresentPolicy(false);
+        }
+        if (PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(mode)) {
+            return new VsyncPresentPolicy(true);
+        }
+        return VsyncPresentPolicy.patient();
     }
 
     private boolean shouldUseVsyncTargetedPresent() {
@@ -1082,6 +1128,7 @@ android.media.MediaFormat __inF = null, __outF = null;
         boolean configured = false;
         try {
             videoDecoder = MediaCodec.createByCodecName(selectedDecoderInfo.getName());
+            useRegularMarks(selectedDecoderInfo.getName());
             configureAndStartDecoder(format);
             LimeLog.info("Using codec " + selectedDecoderInfo.getName() + " for hardware decoding " + format.getString(MediaFormat.KEY_MIME));
             activeDecoderName = selectedDecoderInfo.getName();
@@ -1216,7 +1263,7 @@ MediaFormat mediaFormat = createBaseMediaFormat(mimeType);
                 videoDecoder.setOnFrameRenderedListener(new MediaCodec.OnFrameRenderedListener() {
                     @Override
                     public void onFrameRendered(MediaCodec mediaCodec, long presentationTimeUs, long renderTimeNanos) {
-                        onFrameShown(presentationTimeUs, renderTimeNanos);
+                        onFrameShown(arrivalUs(presentationTimeUs), renderTimeNanos);
                     }
                 }, null);
             } catch (Throwable t) {
@@ -1249,6 +1296,7 @@ this.initialWidth = invertResolution ? height : width;
         this.initialHeight = invertResolution ? width : height;
         this.videoFormat = format;
         this.refreshRate = redrawRate;
+        regularMarks = null; // Another stream, maybe at another rate
 
         return initializeDecoder(false);
     }
@@ -2146,8 +2194,8 @@ this.initialWidth = invertResolution ? height : width;
     public void start() {
         outputStall.onStarted(System.nanoTime());
         vsyncTargetedPresent = shouldUseVsyncTargetedPresent();
-        // Automatic and "Always" keep the smoothest behaviour; "Intermediate" waits less
-        vsyncPolicy = new VsyncPresentPolicy(prefs != null && PreferenceConfiguration.VSYNC_PRESENT_FAST.equals(prefs.vsyncPresentMode));
+        vsyncPolicy = newVsyncPolicy(prefs != null ? prefs.vsyncPresentMode : null);
+        presentLog = vsyncTargetedPresent && AnonymousStats.isTester(activity) ? new PresentLog() : null;
         evenSteps = newEvenSteps();
         arrivalLog = evenSteps != null && AnonymousStats.isTester(activity) ? new ArrivalLog() : null;
         onePerRefresh = shouldUseOneFramePerRefresh() ? new OneFramePerRefresh(prefs.fps) : null;
@@ -2334,9 +2382,11 @@ this.initialWidth = invertResolution ? height : width;
         boolean codecRecovered;
 
         try {
+            RegularMarks marks = regularMarks;
+            boolean config = (codecFlags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0;
             videoDecoder.queueInputBuffer(nextInputBufferIndex,
                     0, nextInputBuffer.position(),
-                    timestampUs, codecFlags);
+                    marks != null && !config ? marks.next(timestampUs) : timestampUs, codecFlags);
             outputStall.onInput(System.nanoTime());
 
             // Track enqueue time for this PTS
@@ -2879,6 +2929,16 @@ this.initialWidth = invertResolution ? height : width;
         if (text.isEmpty()) {
             return text;
         }
+        if (vsyncTargetedPresent) {
+            VsyncPresentPolicy vsync = vsyncPolicy;
+            int[] t = vsync.totals();
+            if (t[0] > 0) {
+                text += String.format(java.util.Locale.US,
+                        "; frames synced to the screen (%s): %.1f%% waited one more refresh, %d skipped (%.1f per minute of 60 fps)",
+                        vsync.isPatient() ? "automatic" : vsync.isFast() ? "intermediate" : "always",
+                        100f * t[1] / t[0], t[2], 3600f * t[2] / t[0]);
+            }
+        }
         EvenSteps steps = evenSteps;
         if (steps != null) {
             EvenSteps.Counters c = steps.total();
@@ -3135,6 +3195,9 @@ this.initialWidth = invertResolution ? height : width;
         int idx = nextOutputIndexRaw(outInfo, timeoutUs);
         if (idx >= 0) {
             outputStall.onOutput(System.nanoTime());
+            if (regularMarks != null && outInfo != null) {
+                outInfo.set(outInfo.offset, outInfo.size, arrivalUs(outInfo.presentationTimeUs), outInfo.flags);
+            }
         }
         return idx;
     }

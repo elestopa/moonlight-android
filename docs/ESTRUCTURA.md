@@ -30,7 +30,7 @@ Lo propio está en `com.limelight.lunimbo`, por temas. Lo nuevo va ahí.
 | --- | --- |
 | `lunimbo.update`: actualizar y traspaso desde Diana | `SelfUpdater`, `UpdateChecker`, `WhatsNew`, `PackageMigration` |
 | `lunimbo.stats`: estadísticas e informes | `SessionStats`, `SessionVerdict`, `SessionNotices`, `SessionDiagnosis`, `SessionDiagnosisDialog`, `EndedSession`, `AnonymousStats`, `OnePerRefreshUse`, `DeviceReport`, `ReportSender`, `CrashLog` |
-| `lunimbo.video`: ritmo y medida del vídeo | `StreamMeter`, `FrameFlow`, `DecoderLoad`, `DecodeHints`, `EnqueueTimes`, `RttVariation`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `ScreenTime`, `VsyncClock`, `VsyncPresentPolicy`, `EvenSteps`, `OneFramePerRefresh`, `SharedRefreshes`, `ArrivalLog`, `CaptureTiming`, `InputBufferSize`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
+| `lunimbo.video`: ritmo y medida del vídeo | `StreamMeter`, `FrameFlow`, `DecoderLoad`, `DecodeHints`, `EnqueueTimes`, `RttVariation`, `DeliveryStats`, `ShownFps`, `ScreenHz`, `ScreenTime`, `VsyncClock`, `VsyncPresentPolicy`, `EvenSteps`, `OneFramePerRefresh`, `SharedRefreshes`, `ArrivalLog`, `PresentLog`, `CaptureTiming`, `InputBufferSize`, `SurfaceFrameRate`, `Uhd4kMode`, `NetRate` |
 | `lunimbo.setup`: tipo de aparato, primeros ajustes, guía y copias | `DeviceSetup`, `FirstSteps`, `DeviceClass`, `OptimizedPresets`, `OptimizedPresetsDialog`, `SettingsBackup`, `FilePicker` |
 | `lunimbo.session`: durante la partida | `AutoReconnect`, `ReconnectPolicy`, `IdleDisconnect`, `StreamModeGuard`, `StreamWindow`, `TclGameMode`, `ConnectionErrorText`, `GameProfiles` |
 | `lunimbo.ui`: interfaz | `TvFocus`, `ShortcutsHelp`, `MiracastNotice`, `TvPictureNotice`, `PerfOverlayText`, `PerfOverlayStats`, `HomeScreenGames` |
