@@ -201,4 +201,31 @@ public class SessionDiagnosisDialogTest {
         s.flow.pauses = 0;
         assertFalse(messageOf(activity, s).contains(activity.getString(R.string.diagnosis_network_wifi)));
     }
+
+    private static String positiveButton() {
+        return ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString();
+    }
+
+    @Test
+    public void offersTheWifiGuideOnlyAtHomeOverWifi() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        String guide = activity.getString(R.string.diagnosis_wifi_button);
+        SessionStats.Session s = stopping();
+        s.flow.pausesWithLoss = 40;
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
+        messageOf(activity, s);
+        assertEquals(guide, positiveButton());
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertEquals(activity.getString(R.string.diagnosis_wifi_title),
+                Shadow.<ShadowAlertDialog>extract(ShadowAlertDialog.getLatestAlertDialog()).getTitle().toString());
+
+        s.network = "ethernet";
+        messageOf(activity, s);
+        assertNotEquals(guide, positiveButton());
+        s.network = "wifi";
+        s.remote = true;
+        messageOf(activity, s);
+        assertNotEquals(guide, positiveButton());
+    }
 }

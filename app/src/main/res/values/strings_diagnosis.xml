@@ -13,6 +13,9 @@
     <string name="diagnosis_cuts_lost">There were %1$d cuts and %2$.1f%% of the picture was lost between the PC and this device.</string>
     <string name="diagnosis_lost">%1$.1f%% of the picture was lost between the PC and this device.</string>
     <string name="diagnosis_network_wifi">Try 5 GHz Wi-Fi, move closer to the router or use a cable. Check how the PC is connected too.</string>
+    <string name="diagnosis_wifi_button">Is it my Wi-Fi?</string>
+    <string name="diagnosis_wifi_title">How to tell if it\'s your Wi-Fi</string>
+    <string name="diagnosis_wifi_guide">Play the same over a cable, or with this device next to the router. If it gets better, it\'s the Wi-Fi.\n\nIf so, try in this order:\n\n1. Connect the PC to the router with a cable.\n2. Use 5 GHz Wi-Fi on this device.\n3. Move this device closer to the router.\n4. In the router\'s settings, turn off TWT, OFDMA and Airtime Fairness, if they are there. On a TP-Link AX3000 it cut the pauses a lot; on others it hasn\'t been tried.\n5. On the router, set a fixed 5 GHz channel instead of automatic.\n\nIf it\'s the same over a cable and near the router, check the PC: other programs open or the graphics card at its limit.</string>
     <string name="diagnosis_network_cable">You are already on a cable: try another cable or router port, and check how the PC is connected.</string>
     <string name="diagnosis_network_away">Away from home the connection changes a lot. Try another network or lower the bitrate in Settings.</string>
     <string name="diagnosis_network_again_title">The network failed again</string>

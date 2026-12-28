@@ -19,6 +19,7 @@ import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -327,6 +328,27 @@ public final class SessionDiagnosisDialog {
         return cause == Cause.UNCLEAR || cause == Cause.PC_PAUSES || cause == Cause.LATE_NETWORK;
     }
 
+    /**
+     * The Wi-Fi at home may be behind it, so telling how to find out and what to change helps. Away from
+     * home the router is somebody else's.
+     */
+    private static boolean mayBeHomeWifi(SessionStats.Session s, Cause cause) {
+        if (s.remote || "mobile".equals(s.network) || "ethernet".equals(s.network)) {
+            return false;
+        }
+        switch (cause) {
+            case NETWORK:
+            case LATE_NETWORK:
+            case UNCLEAR:
+                return true;
+            case UNEVEN_NETWORK:
+            case PC:
+                return SessionDiagnosis.stopsOnTheWay(s);
+            default:
+                return false;
+        }
+    }
+
     /** What went missing. A small percentage sounds harmless when it came in cuts, so then only the cuts. */
     private static String lost(Context c, SessionStats.Session s) {
         int cuts = s.flow.pausesWithLoss;
@@ -369,6 +391,7 @@ public final class SessionDiagnosisDialog {
                     sharedRefreshes(activity, s, cause);
         }
         final boolean[] left = {false};
+        boolean wifi = mayBeHomeWifi(s, cause);
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(title(activity, s, cause, fix))
                 .setMessage(message);
@@ -388,6 +411,11 @@ public final class SessionDiagnosisDialog {
             b.setPositiveButton(R.string.diagnosis_close, null)
                     .setNegativeButton(R.string.diagnosis_pc_fine, (d, w) ->
                             prefs.edit().putLong(topic(s, cause, null), SessionStats.SNOOZE_FOREVER).apply());
+        } else if (wifi) {
+            b.setPositiveButton(R.string.diagnosis_wifi_button, (d, w) -> {
+                left[0] = true;
+                showWifiGuide(activity);
+            }).setNegativeButton(R.string.diagnosis_close, null);
         } else if (cause == Cause.TOO_SHORT && onApplied == null) {
             // It needs neither the PC nor the network, so it helps whoever gave up at once
             b.setPositiveButton(R.string.presets_measure, (d, w) -> {
@@ -407,7 +435,7 @@ public final class SessionDiagnosisDialog {
         } else {
             b.setNeutralButton(R.string.report_more, (d, w) -> {
                 left[0] = true;
-                more(activity, prefs);
+                more(activity, prefs, wifi);
             });
         }
         AlertDialog dialog = b.create();
@@ -426,12 +454,28 @@ public final class SessionDiagnosisDialog {
         TvFocus.style(dialog);
     }
 
-    private static void more(Activity activity, SharedPreferences prefs) {
-        String[] options = {activity.getString(R.string.title_device_report), activity.getString(R.string.session_advice_never)};
+    /** How to tell whether it's the Wi-Fi, and what to change from the easiest to the hardest. */
+    private static void showWifiGuide(Activity activity) {
         TvFocus.style(new AlertDialog.Builder(activity)
-                .setItems(options, (d, which) -> {
+                .setTitle(R.string.diagnosis_wifi_title)
+                .setMessage(R.string.diagnosis_wifi_guide)
+                .setPositiveButton(R.string.diagnosis_close, null)
+                .show());
+    }
+
+    private static void more(Activity activity, SharedPreferences prefs, boolean wifi) {
+        List<String> options = new ArrayList<>();
+        options.add(activity.getString(R.string.title_device_report));
+        options.add(activity.getString(R.string.session_advice_never));
+        if (wifi) {
+            options.add(activity.getString(R.string.diagnosis_wifi_button));
+        }
+        TvFocus.style(new AlertDialog.Builder(activity)
+                .setItems(options.toArray(new String[0]), (d, which) -> {
                     if (which == 0) {
                         DeviceReport.show(activity);
+                    } else if (which == 2) {
+                        showWifiGuide(activity);
                     } else {
                         prefs.edit().putBoolean(SessionStats.ADVICE_PREF_STRING, false).apply();
                     }
