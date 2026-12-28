@@ -21,7 +21,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
 - **De dónde sale:** elestopa notaba retardo en su TCL con dos juegos, y con *Intermedio* mejoraba. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
 - **Calculado, no medido en pantalla:** repitiendo en el ordenador los tiempos reales de 2 minutos de Avatar en esa tele, el retardo desde que llega el fotograma sería de 57 ms con *Siempre*, 51 con *Automático* y 44 con *Intermedio*. Los fotogramas repetidos o saltados serían unos 8, 19 y 113 por minuto.
-- **Probado solo en su TCL G10,** a 1440p60 y por cable. Con la versión de pruebas 517 y todo en *Automático*, una partida de 1:34: más fluida y con menos microtirones que con *Intermedio*, y con algo más de retardo (unos 4-8 ms, calculado). Esperó un refresco más el 48 % de los fotogramas y se saltaron 17 por minuto.
+- **Probado solo en su TCL G10,** a 1440p60 y por cable. Con la versión de pruebas 517 y todo en *Automático*, una partida de 1:34: más fluida y con menos microtirones que con *Intermedio*, y con algo más de retardo (unos 4-8 ms, calculado). Esperó un refresco más el 48 % de los fotogramas y se saltaron 17 por minuto. Con la 530, 6 minutos en el menú del mismo juego: 44 % y 14 por minuto, sin fotogramas perdidos; ahí nadie miró cómo se veía.
 - **Lo que no arregla:** los microtirones que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo. Tampoco quita el retardo que venga del PC, del juego o de la propia tele.
 - **Las opciones de *Sincronizar fotogramas con la pantalla* dicen ahora qué ganas y qué pierdes con cada una,** y en qué aparatos actúan.
 - **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en Fire TV. En un Poco X6 Pro, una partida de 4 minutos con la 517 fue bien.
@@ -48,7 +48,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Solo se envían si tienes marcada su casilla,** que viene desmarcada. Si ya la tenías marcada, se añaden a lo que mandabas; se quita en *Ajustes → Tus partidas*. Siguen sin llevar ningún identificador.
 - **De «Un fotograma por refresco»:** cuántos fotogramas coinciden en un mismo refresco sin la opción, cuánto retardo añade con ella y, si la pruebas, si la dejas o la quitas. Sirven para decidir, por modelo, si algún día se enciende de serie. Las partidas con la opción, que antes no se enviaban, van aparte de las demás.
 - **De *Equilibrado*, cuando Lunimbo sincroniza los fotogramas con la pantalla:** qué parte espera un refresco más y cuántos se saltan. Sirven para saber si otras teles tienen el retardo que notó elestopa en su TCL.
-- **Son cuentas de Lunimbo,** no lo que la pantalla enseñó de verdad. Comprobado con pruebas automáticas; sin probar en ningún aparato.
+- **Son cuentas de Lunimbo,** no lo que la pantalla enseñó de verdad. Los de *Equilibrado* llegaron bien en una partida en la TCL de elestopa con la versión de pruebas 530; los de «Un fotograma por refresco» solo están comprobados con pruebas automáticas.
 - **De quién es:** hecho para Lunimbo. Idea de Claude, aprobada por elestopa.
 
 ### Aviso falso en algunas teles
