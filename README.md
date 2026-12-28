@@ -10,30 +10,54 @@
 
 </div>
 
-I'm elestopa. I started Lunimbo because I wanted to play my PC games on my phone and my TVs with as little latency as possible. I'm not an Android developer: I build it with AI help (Claude) and test it on the devices I have at home. I share it in case it runs better for you too, and if you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/discussions) and I'll fix it.
+I'm elestopa. I started Lunimbo because I wanted to play my PC games on my phone and on the TVs at home with as little latency as possible. It's a hobby to learn from: I'm not an Android developer, I build it with AI help (Claude) and test it on the devices I own. It's free, open and with nothing paid: one more option, in case it runs better for you. And if you see something wrong in the code, [tell me](https://github.com/elestopa/moonlight-android/discussions) and I'll fix it.
 
-With Lunimbo you play the games running on your PC from your phone, tablet or TV (Android TV, Google TV and Fire TV), over the network. It's a version of [Moonlight](https://github.com/moonlight-stream/moonlight-android) that tries to come already tuned for each device, and it builds on the work of [Artemis](https://github.com/ClassicOldSong/moonlight-android) and [Artemide](https://github.com/derflacco/moonlight-android). It installs separately (package `com.limelight.lunimbo`), so you can keep it next to Moonlight or Artemis.
+It runs on Android, Android TV, Google TV and Fire TV, with Apollo or Sunshine on the PC. It comes from [Moonlight](https://github.com/moonlight-stream/moonlight-android), [Artemis](https://github.com/ClassicOldSong/moonlight-android) and [Artemide](https://github.com/derflacco/moonlight-android), and tries to arrive already tuned for your device and to tell you what's wrong when something is.
 
-> [!IMPORTANT]
-> ### Running an old version, or Diana?
-> - **Old Lunimbo:** *Settings → Misc → Advanced → Software Update*, or download [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) and install it over the old one, without uninstalling.
-> - **Diana:** to Android it's a different app. Install Lunimbo, open it so it brings over your PCs and settings, and remove Diana afterwards if you like. Very old Dianas can't do this with their *Update* button, and you may have to pair again.
-> - **On a TV:** *Downloader* app, code **8141310**.
->
-> **[Download the latest version](https://github.com/elestopa/moonlight-android/releases/latest)**
+> **Already had Lunimbo or Diana?** [This is how to get the latest version](#already-had-lunimbo-or-diana).<br>
+> **Got a device I don't have?** [Give me a hand testing](#take-part).
 
-> [!IMPORTANT]
-> **I'm looking for people with other devices to test.** I only have mine. Go to *Settings → Misc → Advanced → Update channel → Testing*, press *Software Update* (under *Misc*), play and [send me the report](#bugs-reports-and-stats). Testing versions may break, and there isn't always one: in the meantime you get Stable.
->
-> To go back, choose *Stable* in the same place. The app doesn't downgrade by itself: you stay on the Testing one until a newer Stable comes out. If you don't want to wait, install Stable [by hand](#install) over it, without uninstalling.
+<p align="center">
+  <img src="store-assets/primeros-pasos.es.png" width="200" alt="First steps guide inside the app, in four points, in Spanish">
+  &nbsp;
+  <img src="store-assets/recomendar-ajustes.es.png" width="200" alt="The Recommend settings window with the setups it suggests for a Poco X6 Pro, in Spanish">
+  &nbsp;
+  <img src="store-assets/resumen-partida.es.png" width="200" alt="Summary shown after a session: about 117 of 120 fps arrived, in Spanish">
+  <br>
+  <sub>First steps, "Recommend settings" and the summary after a session, on a Poco X6 Pro (app in Spanish).</sub>
+</p>
 
-**Not running well? [Start here](#not-running-well-start-here).**
+<p align="center">
+<a href="#install"><b>Install</b></a> · <a href="#if-something-feels-off">If something feels off</a> · <a href="#to-get-more-out-of-it">Get more out of it</a> · <a href="#what-has-been-measured">Measurements</a> · <a href="#take-part">Take part</a> · <a href="#credits">Credits</a>
+</p>
 
-**[What I'm working on and what needs testing](https://github.com/elestopa/moonlight-android/discussions/143)**
+## Some numbers, for those who enjoy them
 
-[Install](#install) · [Not running well?](#not-running-well-start-here) · [120 fps](#120-fps-on-60-hz-screens) · [Away from home](#playing-away-from-home) · [Measurements](#what-has-been-measured) · [MediaTek and TCL](#mediatek-and-tcl-tvs) · [Credits](#credits)
+All measured on my own devices, one of each. They're my figures, not a promise about yours.
+
+- **Poco X6 Pro** (Dimensity 8300): AV1 at 2592x1220 and 120 Hz, ~117 fps. On AV1, decoding went from 11.9 to 7.0 ms with the MediaTek tuning.
+- **Fire TV 4K Max** on a 60 Hz TV: asking for 120 fps with 2x FG, ~34 ms from the picture arriving to the screen; at 60, ~60 ms.
+- **TCL G10** (Realtek): HEVC 1440p60 at 51 Mbps, 51-58 ms to the screen. With stereo sound, queued audio went from 99 to 59 ms.
+- **TP-Link AX3000 router:** without TWT, OFDMA and Airtime Fairness, gaps over 30 ms went from ~16 to ~3 per minute.
+
+The detail, caveats included, is under [What has been measured](#what-has-been-measured).
 
 ## Install
+
+**First, on the PC,** install [Apollo](https://github.com/ClassicOldSong/Apollo) or [Sunshine](https://github.com/LizardByte/Sunshine). I'd go with Apollo: it's what I test with and it's light on the GPU. [Vibepollo](https://github.com/Nonary/Vibepollo) works too; on my PC it had the same latency and used more GPU.
+
+**On a TV or Fire TV,** open *Downloader* (allow it to install apps) and enter code **8141310**.
+
+**On a phone or tablet,** [download `lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) or scan this:
+
+<img src="store-assets/qr-lunimbo.png" width="140" alt="QR code to download lunimbo.apk">
+
+Then open Lunimbo on the same network as the PC, choose the PC (if it doesn't show up, add it with the **+** button) and type the PIN you see into Apollo's web page. That's it: play without changing anything. To fine-tune, *Settings → Recommend settings → Measure this device*, which doesn't use the PC and takes 2 minutes at most.
+
+It's one APK for everything, 32 and 64 bits. It installs separately (package `com.limelight.lunimbo`), so it can live next to Moonlight or Artemis, and it updates from inside the app, keeping settings and pairing.
+
+<details>
+<summary>Minimum and recommended requirements</summary>
 
 | | Minimum | Recommended |
 |---|---|---|
@@ -43,53 +67,44 @@ With Lunimbo you play the games running on your PC from your phone, tablet or TV
 
 The PC and network minimums are the ones [Apollo](https://github.com/ClassicOldSong/Apollo#system-requirements) publishes; [Sunshine](https://github.com/LizardByte/Sunshine#%EF%B8%8F-system-requirements) also runs on Linux and macOS, and on Windows now asks for version 11. The recommendations come from my own tests, with a single PC and a few devices.
 
-On the PC, install [Apollo](https://github.com/ClassicOldSong/Apollo) or [Sunshine](https://github.com/LizardByte/Sunshine). I recommend Apollo: it's what I test with and it's light on the GPU. [Vibepollo](https://github.com/Nonary/Vibepollo) works too; on my PC it had the same latency and used more GPU.
+</details>
 
-- **TV or Fire TV:** install Downloader, allow it to install apps and enter code **8141310**.
-- **Phone or tablet:** download [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) or scan the code.
+### Already had Lunimbo or Diana?
 
-  <img src="store-assets/qr-lunimbo.png" width="160" alt="QR code to download lunimbo.apk">
+- **Old Lunimbo:** *Settings → Misc → Advanced → Software Update*, or install [`lunimbo.apk`](https://github.com/elestopa/moonlight-android/releases/latest/download/lunimbo.apk) over it, without uninstalling.
+- **Diana:** to Android it's a different app. Install Lunimbo, open it so it brings over your PCs and settings, and remove Diana afterwards if you like. Very old Dianas can't do this with their *Update* button, and you may have to pair again.
+- **On a TV:** *Downloader* app, code **8141310**.
 
-It's one APK for everything, 32 and 64 bits. Then:
+## If something feels off
 
-1. Open Lunimbo on the same network as the PC, choose the PC and type the PIN you see into Apollo's web page. If the PC doesn't show up, add it with the **+** button.
-2. Play without changing anything: the settings are already picked for your device.
-3. If it runs badly, see [Not running well?](#not-running-well-start-here).
-4. To fine-tune, *Settings → Recommend settings → Measure this device*. It doesn't use the PC and takes 2 minutes at most.
+Play for at least half a minute with something moving, then leave: Lunimbo tries to tell you whether it was the network, the PC, the device or the screen (you can also find it in *Settings → Your sessions → How your last session went*). And a bit of home advice: **change one thing at a time**.
 
-<p align="center">
-  <img src="store-assets/primeros-pasos.es.png" width="200" alt="First steps guide inside the app, in four points, in Spanish">
-  &nbsp;
-  <img src="store-assets/recomendar-ajustes.es.png" width="200" alt="The Recommend settings window with the setups it suggests for a Poco X6 Pro, in Spanish">
-  &nbsp;
-  <img src="store-assets/resumen-partida.es.png" width="200" alt="Summary shown after a session: about 117 of 120 fps arrived, in Spanish">
-  <br>
-  <sub>First steps, Recommend settings and the summary after a session, on my Poco X6 Pro (app in Spanish).</sub>
-</p>
+**It freezes or stutters now and then.** It's almost always the Wi‑Fi. Use the 5 GHz band, move closer to the router and, if you can, wire the PC.
 
-It updates from inside the app, keeping settings and pairing.
+**It runs badly almost all the time,** especially on a modest phone. Go down to 720p and 60 fps in *Video Settings*. Try *Measure this device* too: it doesn't use the network, so if it does well there and badly while playing, look at the Wi‑Fi and the PC.
 
-## Not running well? Start here
+**Only some games run badly.** The PC is probably at its limit: lower the quality or cap the fps to keep the GPU below 95 %, and close other programs.
 
-Play for at least half a minute with something moving, then leave: Lunimbo tries to tell you whether it was the network, the PC, the device or the screen. You can also find it in *Settings → Your sessions → How your last session went*. Change one thing at a time.
+**Micro-stutter.** Cap the game at the fps you ask for in Lunimbo, with NVIDIA App or RTSS.
 
-| What you notice | Most likely | What to try |
-|---|---|---|
-| It freezes or stutters now and then | The Wi‑Fi | Use the 5 GHz band, move closer to the router and wire the PC if you can. What to check on the router is further down |
-| It runs badly almost all the time, especially on a modest phone or tablet | The device can't keep up, or the Wi‑Fi | In *Video Settings*, go down to 720p and 60 fps. *Settings → Recommend settings → Measure this device* measures the device without using the network: if it does well there and badly while playing, look at the Wi‑Fi and the PC |
-| It runs badly in some games or scenes | The PC is at its limit | Lower the game's quality or cap its fps so the GPU stays below 95 %, and close other programs |
-| On the TV, the sound is late | How the TV puts out sound | In *Audio Settings → Surround sound configuration*, pick *Stereo*: on my TCL it made a big difference. With the TV's own speakers, *Automatic* already does it. Bluetooth headphones or speakers add delay |
-| On the TV, it responds late | Picture processing | Use *Game* mode. If you can't, turn off motion smoothing, AI enhancements, noise reduction and dynamic contrast (I haven't measured how much you gain) |
+**On the TV:**
+- If the **sound** is late, *Audio Settings → Surround sound configuration → Stereo*. With the TV's own speakers, *Automatic* already does it. Bluetooth always adds delay.
+- If it **responds** late, use *Game* mode. If you can't, turn off motion smoothing, AI enhancements, noise reduction and dynamic contrast.
+- If it's **Realtek** (like the TCLs I have tested), use *Balanced* pacing. If it still responds late and runs Android 13 or later, try *Settings → Advanced Settings → Sync frames to the screen → Intermediate*, with a few more micro-stutters.
+- Turn off Miracast or "screen mirroring" if you don't use it, and turn off the on-screen stats to play: they add latency.
 
-Other things:
+**Odds and ends.** If resolution or fps look wrong, use Apollo's virtual display, press *Quit Session* before switching devices and don't change resolution with a game open. If the sound is quiet, with a game streaming set *Steam Streaming Speakers* to 100% in Windows.
 
-- **Resolution or fps look wrong:** use Apollo's virtual display. Press *Quit Session* before switching devices and don't change resolution with a game open.
-- **Stutter:** *Prefer lowest latency* pacing works well almost everywhere. On Realtek TVs, like the TCLs I have tested, use *Balanced*.
-- **Smoother picture (experimental):** *One frame per refresh*, under *Settings → Advanced Settings*. If two frames arrive for the same refresh, the second waits for the next one instead of being lost. It needs Android 13 or later, *Prefer lowest latency* and a screen with at least as many Hz as the fps you ask for. It's off by default. *Recommend settings* suggests it where it can work, and so does the message after a session if it sees you need it. I have only measured it on my X6 Pro: dropped frames went from 7-8% to 0.1-0.3%, with about 3-4 ms more latency.
-- **Micro-stutter:** cap the game on the PC at the fps you ask for in Lunimbo (usually your screen's Hz), with NVIDIA App or RTSS. On a Poco X6 Pro at 120 (with *007*, a one-minute measurement) both arrived the same at the phone. On a Honor tablet at 120 Hz, the micro-stutter went away when capping with RTSS.
-- **Unexplained stutter on the TV:** turn off Miracast or "screen mirroring" if you don't use it.
-- **Quiet sound:** with a game streaming, set *Steam Streaming Speakers* to 100% in Windows.
-- **On-screen stats:** they add latency (the full ones, about 17 ms on a Fire TV; the rest not measured). Turn them off to play.
+<details>
+<summary>How much of this has been measured</summary>
+
+- **Micro-stutter:** on a Poco X6 Pro at 120 (with *007*, a one-minute measurement) NVIDIA App and RTSS arrived the same at the phone. On a Honor tablet at 120 Hz it went away when capping with RTSS.
+- **Stereo sound:** on my TCL it made a big difference.
+- **Picture processing:** I haven't measured how much you gain.
+- **Intermediate:** I noticed it on my TCL G10, but it is not measured on screen.
+- **On-screen stats:** the full ones add about 17 ms on a Fire TV; the rest is not measured.
+
+</details>
 
 <details>
 <summary>If it stutters, it's almost always the Wi‑Fi: what to check on the router</summary>
@@ -106,34 +121,51 @@ Also: a fixed 5 GHz channel, WMM on and *Smart Connect* (band steering) off (so 
 
 </details>
 
-## 120 fps on 60 Hz screens
+## To get more out of it
 
-It doesn't look smoother, because the screen still shows 60 pictures per second, but each one arrives fresher and latency can drop a lot. You need a powerful PC and a device that can decode 120 fps.
+### Smoother picture (experimental)
+
+*One frame per refresh*, under *Settings → Advanced Settings*, is off by default. If two frames arrive for the same refresh, the second waits for the next one instead of being lost. It needs Android 13 or later, *Prefer lowest latency* and a screen with at least as many Hz as the fps you ask for. I have only measured it on my X6 Pro: dropped frames went from 7-8% to 0.1-0.3%, with about 3-4 ms more latency.
+
+### 120 fps on 60 Hz screens
+
+It doesn't look smoother, but each picture arrives fresher and latency can drop a lot. You need a powerful PC and a device that can decode 120 fps. **It doesn't work on every device:** try it with *Measure this device*.
+
+<details>
+<summary>How to set it up and what I measured</summary>
 
 Under *Unlock all possible frame rates* pick 120, with *Prefer lowest latency*. In the game, cap at 120, turn Reflex on and keep the GPU below 95%. Change the fps with the game and the session closed. With 2x frame generation you reach 120 sooner, but half the frames aren't real and it adds latency inside the game. If you can't hold a steady 120, stay at 60.
 
 On my Fire TV 4K Max (HEVC 1080p, *Avatar: Frontiers of Pandora* on Ultra; PC with RTX 5070, Ryzen 7 5700X and 32 GB at 3600), from the picture arriving to the screen:
 
-- Lunimbo at 60, game at 60: ~60 ms (GPU 82%).
-- Lunimbo at 60, game at 120: ~62 ms (GPU 99%). Raising only the game doesn't help.
-- Lunimbo at 120, game at 120 with 2x FG: ~34 ms (GPU 97%). Doesn't include what FG adds.
+| Lunimbo | Game | Latency | GPU |
+|:---:|:---:|:---:|:---:|
+| 60 | 60 | ~60 ms | 82% |
+| 60 | 120 | ~62 ms | 99% |
+| 120 | 120 with 2x FG | ~34 ms (without what FG adds) | 97% |
 
-With AV1 that Fire TV went up to 71 ms: use HEVC. This is one PC and one game.
+Raising only the game doesn't help. With AV1 that Fire TV went up to 71 ms: use HEVC. This is one PC and one game.
 
-It doesn't work on every device. On a TCL G10, at 1080p120 latency goes up to ~246 ms and frames are lost, and the same happens at 1440p120; at 1440p60 in *Balanced* it stays at 51-58 ms. *Measure this device* tells you whether it's worth it on yours.
+On a TCL G10, at 1080p120 latency goes up to ~246 ms and frames are lost, and the same happens at 1440p120; at 1440p60 in *Balanced* it stays at 51-58 ms.
 
-## Playing away from home
+</details>
 
-It works, on mobile data too. On a Poco X6 Pro over 5G (test builds) it was smooth with good coverage and came in bursts on an uneven network. Internet latency adds on top of the home latency.
+### Playing away from home
 
+It works, on mobile data too. Internet latency adds on top of the home latency.
+
+<details>
+<summary>Mobile data, VPN and waking the PC</summary>
+
+- On a Poco X6 Pro over 5G (test builds) it was smooth with good coverage and came in bursts on an uneven network.
 - On Wi‑Fi it uses your normal bitrate. On mobile data, ¼ of it (*Bitrate on mobile data*).
 - On phones and tablets, on mobile data the resolution also drops to the pixels per inch you can tell apart (*Resolution by PPI (mobile data)*). On the X6 Pro, from 2592x1220 to 1872x880 and from 11.8 to 8.5 Mbps (5.3 to 3.8 GB/h). It looks blurrier, especially in motion. Not used on TVs, and not tested on tablets.
 - With a VPN, WireGuard adds 1-2 ms. If you get drops, try an MTU of 1280.
 - To wake the PC from outside, the reliable way is *Settings → PC and virtual display → Wake over the Internet: relay URL*, which asks a device that is always on at home (Home Assistant, router, Raspberry Pi). On Home Assistant: a `lunimbo-encender` webhook that calls `wake_on_lan.send_magic_packet` with `{{ trigger.json.mac }}`.
 
-## What has been measured
+</details>
 
-Latencies from the moment the picture arrives at the device, without PC or network. Don't compare phones with TVs: on TVs the figure includes the wait for the screen and on many phones it doesn't. On the X6 Pro at 120 Hz, add about 30 ms to the ~8 ms Lunimbo shows, going by what Android records (not checked with a camera).
+## What has been measured
 
 My test bench is what there is at home, one unit of each:
 
@@ -144,6 +176,11 @@ My test bench is what there is at home, one unit of each:
 | TCL G10 TV (Realtek) | HEVC 1440p at 60, Balanced, 51 Mbps | 51-58 ms to the screen, depending on the test |
 | Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60, Balanced, 50 Mbps | 42-48 ms, without the wait for the screen |
 
+<details>
+<summary>How to read these figures, comparison and data from other people</summary>
+
+Latencies from the moment the picture arrives at the device, without PC or network. Don't compare phones with TVs: on TVs the figure includes the wait for the screen and on many phones it doesn't. On the X6 Pro at 120 Hz, add about 30 ms to the ~8 ms Lunimbo shows, going by what Android records (not checked with a camera).
+
 On the X6 Pro, with the same game and equivalent settings, [Artemide](https://github.com/derflacco/moonlight-android) and Lunimbo (without *One frame per refresh*) tie on latency: 30.4 and 30.6-30.7 ms from the app to the screen. It is a single device and a few runs.
 
 On the Honor, *lowest latency* goes down to ~12 ms, but with the screen at 60 Hz it skips frames in bursts.
@@ -153,12 +190,14 @@ From other people, taken from the [anonymous statistics](https://github.com/eles
 - Poco X7 (Dimensity 7300), HEVC 2712x1220 at 60 and 120: ~11 ms (19 sessions).
 - Lenovo Tab P11 Pro 2nd gen (Kompanio 1300T), HEVC 1080p at 120: ~6 ms (3 sessions).
 
+</details>
+
 ## What else it has
 
-- Different settings for each game (long-press the game).
-- Automatic reconnect after a short drop.
-- A notice when you leave if the session went badly, with the likely cause.
-- On the TV, your last 5 games on the home screen, and 5.1 sound with a soundbar or receiver that supports it.
+- **Different settings for each game:** long-press the game.
+- **Automatic reconnect** after a short drop.
+- **A notice when you leave** if the session went badly, with the likely cause.
+- **On the TV:** your last 5 games on the home screen, and 5.1 sound with a soundbar or receiver that supports it.
 
 What changes in each version is in the [changelog](CHANGELOG.md).
 
@@ -206,7 +245,8 @@ Read the warnings before installing. It has only been tested on that tablet, it 
 
 </details>
 
-## MediaTek and TCL TVs
+<details>
+<summary>For the curious: what it does on MediaTek chips and TCL TVs, and who it comes from</summary>
 
 What it does on MediaTek chips (Dimensity, Kompanio, Fire TV 4K Max) and who it comes from:
 
@@ -233,13 +273,23 @@ Ideas from other projects, with Lunimbo's code:
 - On Realtek G15 TCLs without the update it doesn't ask for game mode above 1080p, because it corrupts the picture (bug found by [Moonlight TCL](https://github.com/pabragin/moonlight-tcl/issues/2)). Not tested on any device.
 - The report says whether a hitch starts on the PC or later ([Nova](https://github.com/papi-ux/nova), by papi, building on [Nonary](https://github.com/Nonary/moonlight-qt)'s work). Used on the X6 Pro and the G10.
 
-## Bugs, reports and stats
+</details>
 
-I can only test on my own devices, so I only know what happens on yours if you tell me. It's all optional and the app works the same without it.
+## Take part
+
+I can only test on my own devices, so I only know what happens on yours if you tell me. It's all optional and the app works the same without it. **[What I'm working on and what needs testing](https://github.com/elestopa/moonlight-android/discussions/143)**
+
+**If you want to try new things first,** this is the way:
+
+Go to *Settings → Misc → Advanced → Update channel → Testing* and press *Software Update* (under *Misc*). Testing versions may break, and there isn't always one: in the meantime you get Stable.
+
+To go back, choose *Stable* in the same place. The app doesn't downgrade by itself: you stay on the Testing one until a newer Stable comes out, or you install Stable [by hand](#install) over it, without uninstalling.
+
+## Bugs, reports and stats
 
 - **Report:** *Settings → Your sessions → Send a report*, or the speech bubble on the main screen. No account, you read the whole text before sending and you get a code.
 - **Questions, or telling me how it runs:** [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
-- **Anonymous stats:** *Settings → Your sessions → Send anonymous stats to improve Lunimbo*. Sessions of 10 minutes or more help the most.
+- **Anonymous stats:** *Settings → Your sessions → Send anonymous stats to improve Lunimbo*. They come unticked. Sessions of 10 minutes or more help the most.
 
 <details>
 <summary>Exactly what is sent</summary>
