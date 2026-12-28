@@ -17,6 +17,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLooper;
 
@@ -65,8 +66,9 @@ public class ConnectHelpDialogTest {
         try (ServerSocket pc = new ServerSocket(0)) {
             ConnectHelpDialog.start(activity, "127.0.0.1", pc.getLocalPort(), () -> ended[0] = true);
             AlertDialog result = result(ShadowAlertDialog.getLatestAlertDialog());
-            assertEquals(activity.getString(R.string.connect_help_answers_title),
-                    org.robolectric.Shadows.shadowOf(result).getTitle().toString());
+            // Not Shadows.shadowOf(): its overloads need Android classes that aren't in the test classpath
+            ShadowAlertDialog shadow = Shadow.extract(result);
+            assertEquals(activity.getString(R.string.connect_help_answers_title), shadow.getTitle().toString());
             assertFalse(ended[0]);
             result.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
             ShadowLooper.idleMainLooper();
