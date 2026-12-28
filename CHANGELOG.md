@@ -6,17 +6,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
-### Five new things in the anonymous stats
-- **They are only sent if you have their box ticked,** and it comes unticked. If you already had it ticked, they are added to what you were sending; untick it in *Settings → Your sessions*. They still carry no ID.
-- **About "One frame per refresh":** how many frames land on the same refresh without the option, how much delay it adds and, if you try it, whether you keep it or turn it off. They are there to decide, model by model, whether it should ever be on by default. Sessions with the option, which were not sent before, are kept apart from the rest.
-- **About *Balanced*, when Lunimbo syncs the frames to the screen:** how many wait one more refresh and how many are skipped. They tell whether other TVs have the delay elestopa noticed on a TCL.
-- **They are Lunimbo's own counts,** not what the screen really showed. Checked with automatic tests; not tested on any device.
-- **Whose work it is:** made for Lunimbo. Claude's idea; elestopa approved preparing the first part.
-
 ### Less delay with the TV's own speakers
 - **With the TV's own speakers, *Automatic* sound is now stereo.** Some TVs say they take many channels even when the sound comes out of their speakers, and Lunimbo sent them 5.1. That was our mistake.
-- **Why it matters:** on elestopa's TCL (Realtek), Android did not let 5.1 through its fast sound output. About 99 ms of sound were queued, against about 60 in the stereo output.
-- **Tried by hand by elestopa on that TCL:** going from *Automatic* to *Stereo* felt like far less delay while playing. That is what elestopa noticed, not a measurement, and we don't know yet why it changes so much. The automatic change in this version has not been tried on any TV.
+- **Measured on elestopa's TCL** (Realtek, Avatar at 1440p60, 5 minutes in stereo against the session in 5.1): the queued sound went from 99 to 59 ms. With 5.1, Android did not allow its fast sound output.
+- **What you notice:** elestopa felt far less delay while playing. The picture hardly changed (from 42.5 to 40.9 ms since it arrives), so we think what you notice is hearing each action sooner. Gamepad delay has not been measured.
+- **The automatic change worked on that TCL** with test build 517: it chose stereo by itself. Not tried: soundbars, receivers and other TVs.
 - **If you have a soundbar or receiver that takes 5.1,** *Automatic* still uses it. If your TV shows it to Android as its own speakers, you will get stereo: choose 5.1 in *Settings → Surround sound configuration*. Whatever you chose by hand doesn't change.
 - **The report now says which sound *Automatic* uses.** It used to say stereo even when it was 5.1.
 - **Whose it is:** made for Lunimbo, from elestopa's test.
@@ -27,28 +21,35 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Who it affects:** only devices with a Realtek decoder, Android 13 or later and *Balanced* frame pacing.
 - **Where it comes from:** elestopa noticed delay on a TCL with two games, and *Intermediate* improved it. On *Automatic*, 92% of the frames of a session waited that extra refresh; on *Intermediate*, 23%.
 - **Calculated, not measured on the screen:** replaying on a computer the real times of 2 minutes of Avatar on that TV, the delay since a frame arrives would be 57 ms with *Always*, 51 with *Automatic* and 44 with *Intermediate*. About 8, 19 and 113 frames a minute would be repeated or skipped.
-- **Tried only on that TCL G10,** about 2 minutes with each option in one game, at 1440p60 over cable, with an earlier, almost identical build. *Automatic* looked smoother and *Intermediate* responded a little better. This exact version has not been tried on any TV.
+- **Tried only on that TCL G10,** at 1440p60 over cable. With test build 517 and everything on *Automatic*, one session of 1:34: smoother and with fewer micro-stutters than *Intermediate*, and a bit more delay (about 4-8 ms, calculated). 48% of the frames waited one more refresh and 17 a minute were skipped.
 - **What it does not fix:** the micro-stutters that remain come from frames the TV takes longer to decode. Removing them altogether needs more delay. Nor does it remove delay that comes from the PC, the game or the TV itself.
-- **Not tried:** long sessions, HDR, other Realtek TVs, and this version on phones and Fire TV.
+- **The options of *Sync frames to the screen* now say what you gain and what you lose with each one,** and which devices they act on.
+- **Not tried:** long sessions, HDR, other Realtek TVs, and this version on Fire TV. On a Poco X6 Pro, a 4-minute session with 517 went well.
 - **Whose it is:** made for Lunimbo; it brings no code from another project.
 
 ### The report counts the frames that wait and the ones skipped
 - **If you play on *Balanced* and Lunimbo syncs the frames to the screen,** the report says how many waited one more refresh and how many were skipped. That tells, on other TVs, whether the wait is what causes the delay.
-- **It is only in the report,** which you read first and send if you want to. It is not part of the anonymous stats.
-- **It is Lunimbo's own count,** from the refreshes Android announces, not what the TV really showed. Checked with automated tests; not seen on any device.
+- **It is in the report,** which you read first and send if you want to, and, if you have their box ticked, in the anonymous stats (see below).
+- **It is Lunimbo's own count,** from the refreshes Android announces, not what the TV really showed. Seen in the report of elestopa's TCL.
 
 ### Smoother *Prefer lowest latency* (experimental)
 - **"One frame per refresh" is now there for everybody, off by default.** When two frames arrive for the same screen refresh, Android shows one and throws the other away. With the option, the second one waits for the next refresh. It is in *Settings → Advanced settings* and shows up if you use *Prefer lowest latency* on Android 13 or later.
 - **What you gain and what you lose:** a smoother picture, for about 3-4 ms more delay. If you want the lowest delay, leave it off.
 - **It is also offered in *Recommend settings*,** on devices where it can act. It never turns itself on: it's up to you.
-- **Lunimbo counts whether you would need it.** With the option off, it looks now and then at how many frames of your session land on the same refresh; the figure is in the report and is not sent with the anonymous stats. Above 3%, it offers the option when you leave and in the summary of your last session. It is worked out by Lunimbo: it has not been compared, in the same session, with the frames Android really throws away.
+- **Lunimbo counts whether you would need it.** With the option off, it looks now and then at how many frames of your session land on the same refresh; the figure is in the report. Above 3%, it offers the option when you leave and in the summary of your last session. It is worked out by Lunimbo: it has not been compared, in the same session, with the frames Android really throws away.
 - **The suggestions shown after a session no longer close with a tap outside the message.** One closed after 2 seconds, before elestopa could read it.
 - **Only measured on a Poco X6 Pro,** over Wi‑Fi, at 120 fps on its 120 Hz screen. On the desktop, the frames Android throws away went from 7% to 0.1-0.2% (44-second sessions), and in a game, from 7.7% to 0.3% (one 40-second session with the option and one without). The delay went from about 30.5 ms to 33.6-35.4 ms, not counting the network or decoding.
 - **Not tested:** long sessions, any other device and switching it on from *Recommend settings* (seen in the list on a Poco X6 Pro, not pressed). If it gives you stutter or delay, turn it off and send a report.
 - **When it does nothing:** with any other frame pacing, or if you play at more fps than your screen has Hz, like 120 fps on a 60 Hz TV.
 - **If you turned it on in an old test build,** you will find it off: it does not come back by itself with the update.
-- **Sessions with this option are left out of the anonymous stats,** so their figures don't mix with those of the normal *Prefer lowest latency*.
 - **Whose work it is:** it was made for Lunimbo; it brings no code from other projects. elestopa tried it and decided to offer it to everybody.
+
+### Five new things in the anonymous stats
+- **They are only sent if you have their box ticked,** and it comes unticked. If you already had it ticked, they are added to what you were sending; untick it in *Settings → Your sessions*. They still carry no ID.
+- **About "One frame per refresh":** how many frames land on the same refresh without the option, how much delay it adds and, if you try it, whether you keep it or turn it off. They are there to decide, model by model, whether it should ever be on by default. Sessions with the option, which were not sent before, are kept apart from the rest.
+- **About *Balanced*, when Lunimbo syncs the frames to the screen:** how many wait one more refresh and how many are skipped. They tell whether other TVs have the delay elestopa noticed on a TCL.
+- **They are Lunimbo's own counts,** not what the screen really showed. Checked with automatic tests; not tested on any device.
+- **Whose work it is:** made for Lunimbo. Claude's idea, approved by elestopa.
 
 ### False message on some TVs
 - **Lunimbo no longer says "This device didn't show everything" without knowing it.** On elestopa's TCL (Realtek), Android only tells which frames it showed while something is drawn over the video. Without the on-screen stats it stopped telling, and the message blamed the TV: it said 41 of 54 fps when nobody knew.

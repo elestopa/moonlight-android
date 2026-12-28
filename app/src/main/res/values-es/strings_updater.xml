@@ -53,7 +53,7 @@
     <string name="updater_confirm_install">Instalar</string>
     <!-- Resumen al actualizar: corto, y al cambiarlo cambia también WhatsNew.EDITION -->
     <string name="whats_new_title">Novedades de Lunimbo %1$d</string>
-    <string name="whats_new_text">• <b>Un fotograma por refresco (experimental):</b> más fluido con Menor latencia y Android 13 o superior, a cambio de unos 3-4 ms más de retardo. Está apagado; medido solo en un Poco X6 Pro.\n\n• <b>Sin avisos falsos:</b> si la tele no dice qué fotogramas enseñó, Lunimbo ya no le echa la culpa.\n\n• <b>Mensajes más cómodos:</b> los botones no se cortan y un toque fuera no cierra los que salen tras jugar.\n\nPuedes volver a verlo en Ajustes > Otros > Novedades.</string>
+    <string name="whats_new_text">• <b>Menos retardo del sonido en la tele:</b> con los altavoces de la propia tele, el sonido Automático es ahora estéreo. En una TCL, 40 ms menos en cola. Sin probar con barras de sonido.\n\n• <b>Un fotograma por refresco (experimental):</b> más fluido con Menor latencia y Android 13 o superior, a cambio de unos 3-4 ms más de retardo. Está apagado; medido solo en un Poco X6 Pro.\n\n• <b>Sin avisos falsos:</b> si la tele no dice qué fotogramas enseñó, Lunimbo ya no le echa la culpa.\n\n• <b>Estadísticas anónimas:</b> si las tienes activadas, mandan cinco datos más sobre el ritmo de la imagen. Detalle en la lista completa.\n\nPuedes volver a verlo en Ajustes > Otros > Novedades.</string>
     <string name="whats_new_full_list">Lista completa</string>
     <string name="whats_new_url">https://github.com/elestopa/moonlight-android/blob/moonlight-noir/CHANGELOG.es.md</string>
     <string name="title_whats_new">Novedades</string>
