@@ -79,7 +79,7 @@ Juega al menos medio minuto con algo en movimiento y sal: Lunimbo intenta decirt
 | Va mal casi todo el rato, sobre todo en un móvil o tablet modesto | El aparato no da abasto, o el Wi‑Fi | En *Ajustes de vídeo*, baja a 720p y 60 fps. *Ajustes → Recomendar ajustes → Medir este aparato* mide el aparato sin usar la red: si ahí sale bien y jugando va mal, mira el Wi‑Fi y el PC |
 | Va mal en algunos juegos o escenas | El PC va al límite | Baja la calidad del juego o limita sus fps para que la gráfica quede por debajo del 95 %, y cierra otros programas |
 | En la tele, el sonido llega tarde | Cómo saca el sonido la tele | En *Ajustes del audio → Sonido envolvente*, elige *Estéreo*: en mi TCL se notó mucho. Con los altavoces de la tele, *Automático* ya lo hace solo. Los auriculares o altavoces Bluetooth añaden retardo |
-| En la tele, responde tarde | Los procesados de imagen | Pon el modo *Juego*. Si no te deja, apaga el suavizado de movimiento, las mejoras por IA, la reducción de ruido y el contraste dinámico (no he medido cuánto se gana) |
+| En la tele, responde tarde | Los procesados de imagen | Pon el modo *Juego*. Si no te deja, apaga el suavizado de movimiento, las mejoras por IA, la reducción de ruido y el contraste dinámico (no he medido cuánto se gana). En teles Realtek (como las TCL que he probado), con *Equilibrado* y Android 13 o superior, prueba además *Ajustes → Configuración avanzada → Sincronizar fotogramas con la pantalla* en *Intermedio*: responde antes, con algún microtirón más. En mi TCL G10 lo noté, pero no está medido en pantalla. |
 
 Otras cosas:
 

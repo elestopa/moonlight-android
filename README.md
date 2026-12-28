@@ -79,7 +79,7 @@ Play for at least half a minute with something moving, then leave: Lunimbo tries
 | It runs badly almost all the time, especially on a modest phone or tablet | The device can't keep up, or the Wi‑Fi | In *Video Settings*, go down to 720p and 60 fps. *Settings → Recommend settings → Measure this device* measures the device without using the network: if it does well there and badly while playing, look at the Wi‑Fi and the PC |
 | It runs badly in some games or scenes | The PC is at its limit | Lower the game's quality or cap its fps so the GPU stays below 95 %, and close other programs |
 | On the TV, the sound is late | How the TV puts out sound | In *Audio Settings → Surround sound configuration*, pick *Stereo*: on my TCL it made a big difference. With the TV's own speakers, *Automatic* already does it. Bluetooth headphones or speakers add delay |
-| On the TV, it responds late | Picture processing | Use *Game* mode. If you can't, turn off motion smoothing, AI enhancements, noise reduction and dynamic contrast (I haven't measured how much you gain) |
+| On the TV, it responds late | Picture processing | Use *Game* mode. If you can't, turn off motion smoothing, AI enhancements, noise reduction and dynamic contrast (I haven't measured how much you gain). On Realtek TVs (like the TCLs I have tested), with *Balanced* and Android 13 or later, also try *Settings → Advanced Settings → Sync frames to the screen* set to *Intermediate*: it responds sooner, with a few more micro-stutters. I noticed it on my TCL G10, but it is not measured on screen. |
 
 Other things:
 
