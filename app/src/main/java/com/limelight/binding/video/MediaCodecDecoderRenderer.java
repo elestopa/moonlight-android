@@ -2962,17 +2962,19 @@ this.initialWidth = invertResolution ? height : width;
         return text;
     }
 
-    /**
-     * Frames synced to the screen: percent that waited one more refresh, and skipped per minute of 60
-     * fps; -1 if that was off or there were too few to tell.
-     */
-    public float[] getScreenSync() {
+    /** Percent of the frames synced to the screen that waited one more refresh; -1 if off or too few to tell. */
+    public float getScreenSyncWaitedPercent() {
+        return screenSyncShare(1, 100f);
+    }
+
+    /** Frames skipped by that sync, per minute of 60 fps; -1 if off or too few to tell. */
+    public float getScreenSyncSkippedPerMin() {
+        return screenSyncShare(2, 3600f);
+    }
+
+    private float screenSyncShare(int which, float scale) {
         int[] t = vsyncPolicy.totals();
-        if (!vsyncTargetedPresent || t[0] < 900) {
-            return new float[]{-1, -1};
-        }
-        // As in getSessionDelivery()
-        return new float[]{100f * t[1] / t[0], 3600f * t[2] / t[0]};
+        return vsyncTargetedPresent && t[0] >= 900 ? scale * t[which] / t[0] : -1;
     }
 
     /** The experimental "even motion" was working in this stream. */
