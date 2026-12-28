@@ -11,6 +11,7 @@ import androidx.preference.PreferenceManager;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.net.NetCheckDialog;
 import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.lunimbo.stats.SessionDiagnosis.Cause;
 import com.limelight.lunimbo.ui.TvFocus;
@@ -456,12 +457,17 @@ public final class SessionDiagnosisDialog {
     }
 
     /** How to tell whether it's the Wi-Fi, and what to change from the easiest to the hardest. */
-    private static void showWifiGuide(Activity activity) {
-        TvFocus.style(new AlertDialog.Builder(activity)
+    public static void showWifiGuide(Activity activity) {
+        AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(R.string.diagnosis_wifi_title)
-                .setMessage(R.string.diagnosis_wifi_guide)
-                .setPositiveButton(R.string.diagnosis_close, null)
-                .show());
+                .setMessage(R.string.diagnosis_wifi_guide);
+        if (NetCheckDialog.knowsPc()) {
+            b.setPositiveButton(R.string.net_check_button, (d, w) -> NetCheckDialog.startWithLastPc(activity))
+                    .setNegativeButton(R.string.diagnosis_close, null);
+        } else {
+            b.setPositiveButton(R.string.diagnosis_close, null);
+        }
+        TvFocus.style(b.show());
     }
 
     private static void more(Activity activity, SharedPreferences prefs, boolean wifi) {
