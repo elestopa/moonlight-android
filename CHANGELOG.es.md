@@ -8,8 +8,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Menos retardo con los altavoces de la tele
 - **Con los altavoces de la propia tele, el sonido *Automático* es ahora estéreo.** Algunas teles dicen que admiten muchos canales aunque suenen por sus altavoces, y Lunimbo les mandaba 5.1. Era un fallo nuestro.
-- **Por qué importa:** en la TCL de elestopa (Realtek), Android no dejaba pasar el 5.1 por su salida de sonido rápida. Había unos 99 ms de sonido en cola, frente a unos 60 en la salida estéreo.
-- **Probado a mano por elestopa en esa TCL:** al pasar de *Automático* a *Estéreo* notó muchísimo menos retardo al jugar. Es lo que notó, sin medirlo, y todavía no sabemos por qué cambia tanto. El cambio automático de esta versión no se ha probado en ninguna tele.
+- **Medido en la TCL de elestopa** (Realtek, Avatar a 1440p60, 5 minutos en estéreo frente a la partida en 5.1): el sonido en cola bajó de 99 a 59 ms. Con 5.1, Android no dejaba usar su salida de sonido rápida.
+- **Lo que se nota:** elestopa notó mucho menos retardo al jugar. La imagen casi no cambió (de 42,5 a 40,9 ms desde que llega), así que creemos que lo que se nota es oír antes cada acción. El retardo del mando no está medido.
+- **El cambio automático funcionó en esa TCL** con la versión de pruebas 517: eligió estéreo solo. Sin probar: barras de sonido, receptores y otras teles.
 - **Si tienes una barra o un receptor que admite 5.1,** *Automático* lo sigue usando. Si tu tele los presenta a Android como si fueran sus altavoces, pasarás a estéreo: elige 5.1 en *Ajustes → Sonido envolvente*. Lo que hayas elegido a mano no cambia.
 - **El informe dice ahora qué sonido usa *Automático*.** Antes ponía estéreo aunque fuera 5.1.
 - **De quién es:** hecho para Lunimbo, a partir de la prueba de elestopa.
@@ -20,15 +21,16 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **A quién afecta:** solo a aparatos con decodificador Realtek, Android 13 o superior y ritmo *Equilibrado*.
 - **De dónde sale:** elestopa notaba retardo en su TCL con dos juegos, y con *Intermedio* mejoraba. En *Automático* esperaba ese refresco de más el 92 % de los fotogramas de una partida; en *Intermedio*, el 23 %.
 - **Calculado, no medido en pantalla:** repitiendo en el ordenador los tiempos reales de 2 minutos de Avatar en esa tele, el retardo desde que llega el fotograma sería de 57 ms con *Siempre*, 51 con *Automático* y 44 con *Intermedio*. Los fotogramas repetidos o saltados serían unos 8, 19 y 113 por minuto.
-- **Probado solo en su TCL G10,** unos 2 minutos con cada opción en un juego, a 1440p60 y por cable, con una versión anterior casi igual. *Automático* se vio más fluido e *Intermedio* respondió algo mejor. Esta versión exacta no se ha probado en ninguna tele.
+- **Probado solo en su TCL G10,** a 1440p60 y por cable. Con la versión de pruebas 517 y todo en *Automático*, una partida de 1:34: más fluida y con menos microtirones que con *Intermedio*, y con algo más de retardo (unos 4-8 ms, calculado). Esperó un refresco más el 48 % de los fotogramas y se saltaron 17 por minuto.
 - **Lo que no arregla:** los microtirones que quedan salen de fotogramas que la tele tarda más en decodificar. Quitarlos del todo pide más retardo. Tampoco quita el retardo que venga del PC, del juego o de la propia tele.
-- **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en móviles y Fire TV.
+- **Las opciones de *Sincronizar fotogramas con la pantalla* dicen ahora qué ganas y qué pierdes con cada una,** y en qué aparatos actúan.
+- **Sin probar:** partidas largas, HDR, otras teles Realtek, y esta versión en Fire TV. En un Poco X6 Pro, una partida de 4 minutos con la 517 fue bien.
 - **De quién es:** hecho para Lunimbo; no trae código de otro proyecto.
 
 ### El informe cuenta los fotogramas que esperan y los que se saltan
 - **Si juegas en *Equilibrado* y Lunimbo sincroniza los fotogramas con la pantalla,** el informe dice qué parte esperó un refresco más y cuántos se saltaron. Con eso se puede saber, en otras teles, si la espera es la que da el retardo.
 - **Solo sale en el informe,** que lees antes y envías tú si quieres. No va en las estadísticas anónimas.
-- **Es la cuenta de Lunimbo,** con los refrescos que anuncia Android, no lo que la tele enseñó de verdad. Comprobado con pruebas automáticas; sin ver en ningún aparato.
+- **Es la cuenta de Lunimbo,** con los refrescos que anuncia Android, no lo que la tele enseñó de verdad. Visto en el informe de la TCL de elestopa.
 
 ### Más fluidez en *Menor latencia* (experimental)
 - **«Un fotograma por refresco» ya está a la vista para todos, apagada de serie.** Cuando dos fotogramas llegan para el mismo refresco de la pantalla, Android enseña uno y tira el otro. Con la opción, el segundo espera al refresco siguiente. Está en *Ajustes → Configuración avanzada* y sale si usas *Menor latencia* y tienes Android 13 o superior.
