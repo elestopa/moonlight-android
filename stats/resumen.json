@@ -1,9 +1,9 @@
 {
  "days": 90,
- "generated": "2026-12-27",
- "total_sessions": 265,
- "total_models": 12,
- "tester_sessions": 183,
+ "generated": "2026-12-28",
+ "total_sessions": 299,
+ "total_models": 15,
+ "tester_sessions": 226,
  "groups": [
   {
    "model": "24095PCADG",
@@ -35,9 +35,9 @@
    "codec": "HEVC",
    "network": "wifi",
    "frame_pacing": "latency",
-   "sessions": 8,
-   "latency_ms": 10.2,
-   "shown_fps": 27.7,
+   "sessions": 9,
+   "latency_ms": 10.1,
+   "shown_fps": 27,
    "rx_fps": null,
    "decode_ms": 8.1,
    "peak_rx_fps": null,
@@ -45,7 +45,7 @@
    "display_hz_min": null,
    "shown_rx_ratio": null,
    "low_ratio_sessions": 0,
-   "lost_pct": 0.35
+   "lost_pct": 0.32
   },
   {
    "model": "24095PCADG",
@@ -77,17 +77,17 @@
    "codec": "HEVC",
    "network": "wifi",
    "frame_pacing": "latency",
-   "sessions": 4,
+   "sessions": 5,
    "latency_ms": 10.6,
-   "shown_fps": 48.1,
+   "shown_fps": 48.2,
    "rx_fps": null,
-   "decode_ms": 8.5,
+   "decode_ms": 8.4,
    "peak_rx_fps": null,
    "peak_shown_fps": null,
    "display_hz_min": null,
    "shown_rx_ratio": null,
    "low_ratio_sessions": 0,
-   "lost_pct": 0.65
+   "lost_pct": 0.52
   },
   {
    "model": "TB132FU",
@@ -107,6 +107,27 @@
    "peak_shown_fps": 120.3,
    "display_hz_min": 120,
    "shown_rx_ratio": 0.999,
+   "low_ratio_sessions": 0,
+   "lost_pct": 0
+  },
+  {
+   "model": "TB132FU",
+   "soc": "Mediatek MT8797Z/CNZA",
+   "device_type": "tablet",
+   "resolution": "1920x1080",
+   "fps": 120,
+   "codec": "HEVC",
+   "network": "wifi",
+   "frame_pacing": "warp",
+   "sessions": 3,
+   "latency_ms": 6.7,
+   "shown_fps": 101.5,
+   "rx_fps": 101.5,
+   "decode_ms": 5.3,
+   "peak_rx_fps": 130.3,
+   "peak_shown_fps": 130.3,
+   "display_hz_min": 120,
+   "shown_rx_ratio": 1,
    "low_ratio_sessions": 0,
    "lost_pct": 0
   }
@@ -386,6 +407,48 @@
    "lost_pct": 0.55
   },
   {
+   "model": "MiTV-MOEU1",
+   "soc": "Mediatek MT9689",
+   "device_type": "tv",
+   "resolution": "3840x2160",
+   "fps": 60,
+   "codec": "HEVC HDR",
+   "network": "wifi",
+   "frame_pacing": "latency",
+   "sessions": 3,
+   "latency_ms": 4,
+   "shown_fps": 40.3,
+   "rx_fps": 40.2,
+   "decode_ms": 2,
+   "peak_rx_fps": 50,
+   "peak_shown_fps": 50,
+   "display_hz_min": 60,
+   "shown_rx_ratio": 1,
+   "low_ratio_sessions": 0,
+   "lost_pct": 0.01
+  },
+  {
+   "model": "SM-X610",
+   "soc": "Samsung s5e8835",
+   "device_type": "tablet",
+   "resolution": "2560x1600",
+   "fps": 90,
+   "codec": "HEVC",
+   "network": "wifi",
+   "frame_pacing": "latency",
+   "sessions": 6,
+   "latency_ms": 17.1,
+   "shown_fps": 40.3,
+   "rx_fps": 40.4,
+   "decode_ms": 15,
+   "peak_rx_fps": 67.8,
+   "peak_shown_fps": 68.3,
+   "display_hz_min": 90,
+   "shown_rx_ratio": 0.998,
+   "low_ratio_sessions": 0,
+   "lost_pct": 0.11
+  },
+  {
    "model": "Smart TV",
    "soc": "Realtek RTD2875P",
    "device_type": "tv",
@@ -520,13 +583,13 @@
    "codec": "HEVC",
    "network": "wifi",
    "frame_pacing": "latency",
-   "sessions": 5,
-   "latency_ms": 13.1,
-   "shown_fps": 65.3,
-   "rx_fps": 65.4,
-   "decode_ms": 12,
-   "peak_rx_fps": 72,
-   "peak_shown_fps": 72.2,
+   "sessions": 7,
+   "latency_ms": 13.3,
+   "shown_fps": 64.2,
+   "rx_fps": 64.4,
+   "decode_ms": 12.1,
+   "peak_rx_fps": 71.4,
+   "peak_shown_fps": 71.6,
    "display_hz_min": 90,
    "shown_rx_ratio": 0.997,
    "low_ratio_sessions": 0,
@@ -554,6 +617,27 @@
    "lost_pct": 0
   },
   {
+   "model": "TB373FU",
+   "soc": "Mediatek MT8792",
+   "device_type": "tablet",
+   "resolution": "1920x1080",
+   "fps": 60,
+   "codec": "HEVC",
+   "network": "wifi",
+   "frame_pacing": "latency",
+   "sessions": 4,
+   "latency_ms": 10.3,
+   "shown_fps": 52,
+   "rx_fps": 52,
+   "decode_ms": 7.5,
+   "peak_rx_fps": 60,
+   "peak_shown_fps": 60,
+   "display_hz_min": 120,
+   "shown_rx_ratio": 1,
+   "low_ratio_sessions": 0,
+   "lost_pct": 0
+  },
+  {
    "model": "moto e15",
    "soc": "Mediatek MT6769V/CB",
    "device_type": "phone",
@@ -562,17 +646,17 @@
    "codec": "HEVC",
    "network": "other",
    "frame_pacing": "latency",
-   "sessions": 6,
-   "latency_ms": 12.3,
-   "shown_fps": 85,
-   "rx_fps": 85.8,
-   "decode_ms": 10.3,
-   "peak_rx_fps": 90.5,
-   "peak_shown_fps": 90.7,
+   "sessions": 9,
+   "latency_ms": 11.9,
+   "shown_fps": 86.2,
+   "rx_fps": 86.9,
+   "decode_ms": 10,
+   "peak_rx_fps": 90.7,
+   "peak_shown_fps": 90.8,
    "display_hz_min": 60,
-   "shown_rx_ratio": 0.99,
+   "shown_rx_ratio": 0.992,
    "low_ratio_sessions": 0,
-   "lost_pct": 0.89
+   "lost_pct": 0.75
   },
   {
    "model": "moto e15",
@@ -604,17 +688,17 @@
    "codec": "HEVC",
    "network": "wifi",
    "frame_pacing": "latency",
-   "sessions": 38,
-   "latency_ms": 11.7,
-   "shown_fps": 81.2,
-   "rx_fps": 82.1,
-   "decode_ms": 9.9,
+   "sessions": 44,
+   "latency_ms": 11.8,
+   "shown_fps": 82.1,
+   "rx_fps": 82.9,
+   "decode_ms": 10,
    "peak_rx_fps": 90.2,
-   "peak_shown_fps": 90.4,
+   "peak_shown_fps": 90.5,
    "display_hz_min": 60,
-   "shown_rx_ratio": 0.989,
+   "shown_rx_ratio": 0.99,
    "low_ratio_sessions": 0,
-   "lost_pct": 2
+   "lost_pct": 1.99
   },
   {
    "model": "p291",
@@ -661,6 +745,7 @@
    "lost_pct": 0
   }
  ],
+ "by_sync": [],
  "by_version": [
   {
    "app_build": 263,
@@ -881,11 +966,11 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 0,
-   "sessions": 12,
+   "sessions": 13,
    "latency_ms": 10.4,
-   "shown_fps": 35.1,
+   "shown_fps": 34.1,
    "rx_fps": null,
-   "lost_pct": 0.72,
+   "lost_pct": 0.67,
    "pauses_10_min": null,
    "pauses_lost_pct": null,
    "pauses_pc_pct": null,
@@ -902,11 +987,11 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 0,
-   "sessions": 7,
+   "sessions": 8,
    "latency_ms": 10.8,
-   "shown_fps": 46.6,
+   "shown_fps": 46.9,
    "rx_fps": null,
-   "lost_pct": 0.79,
+   "lost_pct": 0.7,
    "pauses_10_min": null,
    "pauses_lost_pct": null,
    "pauses_pc_pct": null,
@@ -976,6 +1061,48 @@
    "pause_max_ms": null,
    "rtt_ms": null,
    "rtt_var_ms": null
+  },
+  {
+   "app_build": 475,
+   "model": "MiTV-MOEU1",
+   "device_type": "tv",
+   "resolution": "3840x2160",
+   "fps": 60,
+   "codec": "HEVC HDR",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 3,
+   "latency_ms": 4,
+   "shown_fps": 40.3,
+   "rx_fps": 40.2,
+   "lost_pct": 0.01,
+   "pauses_10_min": 1.9,
+   "pauses_lost_pct": 25,
+   "pauses_pc_pct": 67,
+   "pause_max_ms": 259,
+   "rtt_ms": 2.7,
+   "rtt_var_ms": 0.3
+  },
+  {
+   "app_build": 475,
+   "model": "SM-X610",
+   "device_type": "tablet",
+   "resolution": "2560x1600",
+   "fps": 90,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 6,
+   "latency_ms": 17.1,
+   "shown_fps": 40.3,
+   "rx_fps": 40.4,
+   "lost_pct": 0.11,
+   "pauses_10_min": 22,
+   "pauses_lost_pct": 9,
+   "pauses_pc_pct": 22,
+   "pause_max_ms": 3579,
+   "rtt_ms": 3.7,
+   "rtt_var_ms": 1
   },
   {
    "app_build": 175,
@@ -1188,6 +1315,27 @@
    "rtt_var_ms": null
   },
   {
+   "app_build": 475,
+   "model": "TB373FU",
+   "device_type": "tablet",
+   "resolution": "1920x1080",
+   "fps": 60,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 4,
+   "latency_ms": 10.3,
+   "shown_fps": 52,
+   "rx_fps": 52,
+   "lost_pct": 0,
+   "pauses_10_min": 0.3,
+   "pauses_lost_pct": 0,
+   "pauses_pc_pct": 0,
+   "pause_max_ms": 103,
+   "rtt_ms": 2.5,
+   "rtt_var_ms": 1
+  },
+  {
    "app_build": 263,
    "model": "moto e15",
    "device_type": "phone",
@@ -1280,17 +1428,17 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 1,
-   "sessions": 7,
-   "latency_ms": 13,
-   "shown_fps": 84.7,
-   "rx_fps": 85.3,
-   "lost_pct": 4.82,
-   "pauses_10_min": 543.1,
-   "pauses_lost_pct": 3,
-   "pauses_pc_pct": 0,
-   "pause_max_ms": 8842,
-   "rtt_ms": 94.9,
-   "rtt_var_ms": 14.7
+   "sessions": 16,
+   "latency_ms": 12.3,
+   "shown_fps": 86.5,
+   "rx_fps": 86.9,
+   "lost_pct": 2.91,
+   "pauses_10_min": 114.5,
+   "pauses_lost_pct": 5,
+   "pauses_pc_pct": 5,
+   "pause_max_ms": 9095,
+   "rtt_ms": 44.6,
+   "rtt_var_ms": 7
   },
   {
    "app_build": 263,
@@ -1555,11 +1703,11 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 0,
-   "sessions": 12,
+   "sessions": 13,
    "latency_ms": 10.4,
-   "shown_fps": 35.1,
+   "shown_fps": 34.1,
    "rx_fps": null,
-   "lost_pct": 0.72,
+   "lost_pct": 0.67,
    "pauses_10_min": null,
    "pauses_lost_pct": null,
    "pauses_pc_pct": null,
@@ -1576,11 +1724,11 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 0,
-   "sessions": 7,
+   "sessions": 8,
    "latency_ms": 10.8,
-   "shown_fps": 46.6,
+   "shown_fps": 46.9,
    "rx_fps": null,
-   "lost_pct": 0.79,
+   "lost_pct": 0.7,
    "pauses_10_min": null,
    "pauses_lost_pct": null,
    "pauses_pc_pct": null,
@@ -1629,6 +1777,48 @@
    "pause_max_ms": null,
    "rtt_ms": null,
    "rtt_var_ms": null
+  },
+  {
+   "remote": 0,
+   "model": "MiTV-MOEU1",
+   "device_type": "tv",
+   "resolution": "3840x2160",
+   "fps": 60,
+   "codec": "HEVC HDR",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 3,
+   "latency_ms": 4,
+   "shown_fps": 40.3,
+   "rx_fps": 40.2,
+   "lost_pct": 0.01,
+   "pauses_10_min": 1.9,
+   "pauses_lost_pct": 25,
+   "pauses_pc_pct": 67,
+   "pause_max_ms": 259,
+   "rtt_ms": 2.7,
+   "rtt_var_ms": 0.3
+  },
+  {
+   "remote": 0,
+   "model": "SM-X610",
+   "device_type": "tablet",
+   "resolution": "2560x1600",
+   "fps": 90,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 6,
+   "latency_ms": 17.1,
+   "shown_fps": 40.3,
+   "rx_fps": 40.4,
+   "lost_pct": 0.11,
+   "pauses_10_min": 22,
+   "pauses_lost_pct": 9,
+   "pauses_pc_pct": 22,
+   "pause_max_ms": 3579,
+   "rtt_ms": 3.7,
+   "rtt_var_ms": 1
   },
   {
    "remote": 0,
@@ -1743,6 +1933,27 @@
    "fps": 120,
    "codec": "HEVC",
    "frame_pacing": "warp",
+   "perf_overlay": 0,
+   "sessions": 3,
+   "latency_ms": 6.7,
+   "shown_fps": 101.5,
+   "rx_fps": 101.5,
+   "lost_pct": 0,
+   "pauses_10_min": 0.2,
+   "pauses_lost_pct": 0,
+   "pauses_pc_pct": 100,
+   "pause_max_ms": 949,
+   "rtt_ms": 2,
+   "rtt_var_ms": 1
+  },
+  {
+   "remote": 0,
+   "model": "TB132FU",
+   "device_type": "tablet",
+   "resolution": "1920x1080",
+   "fps": 120,
+   "codec": "HEVC",
+   "frame_pacing": "warp",
    "perf_overlay": 1,
    "sessions": 7,
    "latency_ms": 7.2,
@@ -1786,17 +1997,17 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 1,
-   "sessions": 5,
-   "latency_ms": 13.1,
-   "shown_fps": 65.3,
-   "rx_fps": 65.4,
+   "sessions": 7,
+   "latency_ms": 13.3,
+   "shown_fps": 64.2,
+   "rx_fps": 64.4,
    "lost_pct": 0.01,
-   "pauses_10_min": 6.2,
-   "pauses_lost_pct": null,
-   "pauses_pc_pct": null,
-   "pause_max_ms": null,
-   "rtt_ms": null,
-   "rtt_var_ms": null
+   "pauses_10_min": 5.8,
+   "pauses_lost_pct": 0,
+   "pauses_pc_pct": 21,
+   "pause_max_ms": 9821,
+   "rtt_ms": 3,
+   "rtt_var_ms": 1
   },
   {
    "remote": 0,
@@ -1821,6 +2032,27 @@
   },
   {
    "remote": 0,
+   "model": "TB373FU",
+   "device_type": "tablet",
+   "resolution": "1920x1080",
+   "fps": 60,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 4,
+   "latency_ms": 10.3,
+   "shown_fps": 52,
+   "rx_fps": 52,
+   "lost_pct": 0,
+   "pauses_10_min": 0.3,
+   "pauses_lost_pct": 0,
+   "pauses_pc_pct": 0,
+   "pause_max_ms": 103,
+   "rtt_ms": 2.5,
+   "rtt_var_ms": 1
+  },
+  {
+   "remote": 0,
    "model": "moto e15",
    "device_type": "phone",
    "resolution": "1528x720",
@@ -1828,17 +2060,17 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 1,
-   "sessions": 44,
+   "sessions": 53,
    "latency_ms": 11.8,
-   "shown_fps": 81.7,
-   "rx_fps": 82.6,
-   "lost_pct": 1.85,
-   "pauses_10_min": 192.5,
-   "pauses_lost_pct": 2,
+   "shown_fps": 82.8,
+   "rx_fps": 83.6,
+   "lost_pct": 1.78,
+   "pauses_10_min": 133.3,
+   "pauses_lost_pct": 3,
    "pauses_pc_pct": 28,
-   "pause_max_ms": 8842,
-   "rtt_ms": 44.1,
-   "rtt_var_ms": 7.5
+   "pause_max_ms": 9095,
+   "rtt_ms": 30.2,
+   "rtt_var_ms": 5.2
   },
   {
    "remote": 0,
@@ -1886,6 +2118,69 @@
  "by_channel": [
   {
    "channel": "stable",
+   "model": "MiTV-MOEU1",
+   "device_type": "tv",
+   "resolution": "3840x2160",
+   "fps": 60,
+   "codec": "HEVC HDR",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 3,
+   "latency_ms": 4,
+   "shown_fps": 40.3,
+   "rx_fps": 40.2,
+   "lost_pct": 0.01,
+   "pauses_10_min": 1.9,
+   "pauses_lost_pct": 25,
+   "pauses_pc_pct": 67,
+   "pause_max_ms": 259,
+   "rtt_ms": 2.7,
+   "rtt_var_ms": 0.3
+  },
+  {
+   "channel": "stable",
+   "model": "SM-X610",
+   "device_type": "tablet",
+   "resolution": "2560x1600",
+   "fps": 90,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 6,
+   "latency_ms": 17.1,
+   "shown_fps": 40.3,
+   "rx_fps": 40.4,
+   "lost_pct": 0.11,
+   "pauses_10_min": 22,
+   "pauses_lost_pct": 9,
+   "pauses_pc_pct": 22,
+   "pause_max_ms": 3579,
+   "rtt_ms": 3.7,
+   "rtt_var_ms": 1
+  },
+  {
+   "channel": "stable",
+   "model": "TB373FU",
+   "device_type": "tablet",
+   "resolution": "1920x1080",
+   "fps": 60,
+   "codec": "HEVC",
+   "frame_pacing": "latency",
+   "perf_overlay": 1,
+   "sessions": 4,
+   "latency_ms": 10.3,
+   "shown_fps": 52,
+   "rx_fps": 52,
+   "lost_pct": 0,
+   "pauses_10_min": 0.3,
+   "pauses_lost_pct": 0,
+   "pauses_pc_pct": 0,
+   "pause_max_ms": 103,
+   "rtt_ms": 2.5,
+   "rtt_var_ms": 1
+  },
+  {
+   "channel": "stable",
    "model": "moto e15",
    "device_type": "phone",
    "resolution": "1528x720",
@@ -1893,19 +2188,24 @@
    "codec": "HEVC",
    "frame_pacing": "latency",
    "perf_overlay": 1,
-   "sessions": 16,
-   "latency_ms": 13.7,
-   "shown_fps": 81.6,
-   "rx_fps": 82.4,
-   "lost_pct": 2.16,
-   "pauses_10_min": 412.5,
-   "pauses_lost_pct": 2,
+   "sessions": 25,
+   "latency_ms": 13,
+   "shown_fps": 83.9,
+   "rx_fps": 84.5,
+   "lost_pct": 1.9,
+   "pauses_10_min": 158.4,
+   "pauses_lost_pct": 3,
    "pauses_pc_pct": 28,
-   "pause_max_ms": 8842,
-   "rtt_ms": 44.1,
-   "rtt_var_ms": 7.5
+   "pause_max_ms": 9095,
+   "rtt_ms": 30.2,
+   "rtt_var_ms": 5.2
   }
  ],
+ "one_frame_per_refresh": {
+  "models": [],
+  "use_total": null,
+  "use_by_model": []
+ },
  "active": {
   "weeks": [
    {
@@ -1915,17 +2215,117 @@
    },
    {
     "week_start": "2026-12-21",
-    "installs": 16,
-    "daily_pings": 31
+    "installs": 21,
+    "daily_pings": 40
+   },
+   {
+    "week_start": "2026-12-28",
+    "installs": 2,
+    "daily_pings": 2
    }
   ],
   "months": [
    {
     "month": "2026-12",
-    "installs": 18
+    "installs": 23
    }
   ],
   "last_week": [
+   {
+    "app_build": 475,
+    "device_type": "phone",
+    "installs": 1
+   },
+   {
+    "app_build": 475,
+    "device_type": "tablet",
+    "installs": 3
+   },
+   {
+    "app_build": 475,
+    "device_type": "tv",
+    "installs": 1
+   },
+   {
+    "app_build": 434,
+    "device_type": "phone",
+    "installs": 0
+   },
+   {
+    "app_build": 353,
+    "device_type": "tablet",
+    "installs": 0
+   },
+   {
+    "app_build": 300,
+    "device_type": "tablet",
+    "installs": 0
+   },
+   {
+    "app_build": 263,
+    "device_type": "firetv",
+    "installs": 0
+   },
+   {
+    "app_build": 263,
+    "device_type": "phone",
+    "installs": 3
+   },
+   {
+    "app_build": 263,
+    "device_type": "tablet",
+    "installs": 2
+   },
+   {
+    "app_build": 263,
+    "device_type": "tv",
+    "installs": 1
+   },
+   {
+    "app_build": 241,
+    "device_type": "phone",
+    "installs": 1
+   },
+   {
+    "app_build": 241,
+    "device_type": "tablet",
+    "installs": 0
+   },
+   {
+    "app_build": 219,
+    "device_type": "tv",
+    "installs": 1
+   },
+   {
+    "app_build": 217,
+    "device_type": "firetv",
+    "installs": 1
+   },
+   {
+    "app_build": 206,
+    "device_type": "tv",
+    "installs": 1
+   },
+   {
+    "app_build": 199,
+    "device_type": "phone",
+    "installs": 1
+   },
+   {
+    "app_build": 193,
+    "device_type": "tablet",
+    "installs": 0
+   },
+   {
+    "app_build": 175,
+    "device_type": "phone",
+    "installs": 1
+   },
+   {
+    "app_build": 175,
+    "device_type": "tv",
+    "installs": 1
+   },
    {
     "app_build": 163,
     "device_type": "tablet",
@@ -1934,9 +2334,9 @@
    {
     "app_build": 163,
     "device_type": "tv",
-    "installs": 2
+    "installs": 1
    }
   ],
-  "tester_pings_90_days": 29
+  "tester_pings_90_days": 34
  }
 }
