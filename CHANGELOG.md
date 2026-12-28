@@ -72,7 +72,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Turn on and enter
 - **When you choose a PC that is off, *Turn on and enter* wakes it, waits up to two and a half minutes and enters by itself.** If a game was open, it goes back to it. The PC has to be paired already.
-- **It depends on your PC and your network, not just on Lunimbo:** Wake-on-LAN has to be on in the BIOS and in Windows, with the PC on a cable. Away from home it depends on the router too: some let the order through and others don't.
+- **It depends on your PC (Wake-on-LAN) and, away from home, on your router too.**
 - **Not tried on any device.**
 - **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
 

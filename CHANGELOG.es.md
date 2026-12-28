@@ -72,7 +72,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Encender y entrar
 - **Al elegir un PC apagado, *Encender y entrar* lo enciende, espera hasta dos minutos y medio y entra solo.** Si había un juego abierto, vuelve a él. Necesita que el PC ya esté emparejado.
-- **Depende de tu PC y de tu red, no solo de Lunimbo:** hay que tener Wake-on-LAN activado en la BIOS y en Windows, y el PC por cable. Desde fuera de casa depende también del router: unos dejan pasar la orden y otros no.
+- **Depende de tu PC (Wake-on-LAN) y, desde fuera de casa, también de tu router.**
 - **Sin probar en ningún aparato.**
 - **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
 
