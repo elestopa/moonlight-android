@@ -158,4 +158,33 @@ public class SessionDiagnosisDialogTest {
             ReflectionHelpers.setStaticField(DeviceClass.class, "cachedIsTv", tv);
         }
     }
+
+    private static String messageOf(Activity activity, SessionStats.Session s) {
+        SessionDiagnosisDialog.showFirstTry(activity, s, SessionDiagnosis.of(s), null);
+        return Shadow.<ShadowAlertDialog>extract(ShadowAlertDialog.getLatestAlertDialog()).getMessage().toString();
+    }
+
+    /** At home over Wi-Fi, with nothing lost and the picture stopping on the way every few seconds. */
+    private static SessionStats.Session stopping() {
+        SessionStats.Session s = at1440p60(System.currentTimeMillis(), 20);
+        s.network = "wifi";
+        s.pacing = "latency";
+        s.flow.pauses = 40;
+        s.flow.pausesWithLoss = 0;
+        s.flow.pausesFromPc = 2;
+        s.flow.longestPauseMs = 9000;
+        return s;
+    }
+
+    @Test
+    public void anUnevenNetworkThatAlsoStopsGetsTheWifiAdvice() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session s = stopping();
+        s.rttVarMs = 12;
+        assertEquals(SessionDiagnosis.Cause.UNEVEN_NETWORK, SessionDiagnosis.of(s));
+        String wifi = activity.getString(R.string.diagnosis_network_wifi);
+        assertTrue(messageOf(activity, s).contains(wifi));
+        s.flow.pauses = 0;
+        assertFalse(messageOf(activity, s).contains(wifi));
+    }
 }

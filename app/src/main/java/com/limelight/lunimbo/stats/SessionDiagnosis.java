@@ -106,6 +106,11 @@ final class SessionDiagnosis {
         return !SessionVerdict.delayFromFewFrames(s) && s.latencyMs >= SLOW_LATENCY_MS ? Cause.SLOW : Cause.GOOD;
     }
 
+    /** The picture kept stopping and it wasn't mostly the PC, whatever else this stream had. */
+    static boolean stopsOnTheWay(SessionStats.Session s) {
+        return often(s.flow.pauses, s.flow.totalSec) && pauseCause(s.flow) != Cause.PC_PAUSES;
+    }
+
     /** Most of the pauses without lost frames have to come from the same side to name it. */
     static final float CLEAR_SHARE = 0.75f;
 

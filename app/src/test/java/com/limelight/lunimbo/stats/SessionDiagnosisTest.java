@@ -308,4 +308,20 @@ public class SessionDiagnosisTest {
     public void neverAgainAtThatFrameRate() {
         assertFalse(SessionStats.snoozeOver(java.util.Collections.nCopies(20, good(60)), SessionStats.SNOOZE_FOREVER));
     }
+
+    @Test
+    public void saysIfThePictureKeptStoppingOnTheWay() {
+        SessionStats.Session s = good(600);
+        assertFalse(SessionDiagnosis.stopsOnTheWay(s));
+        // The averages of a moto e15: many pauses, hardly any with lost frames or from the PC
+        s.pacing = "latency";
+        s.rttVarMs = 7;
+        s.flow.pauses = 114;
+        s.flow.pausesWithLoss = 4;
+        s.flow.pausesFromPc = 6;
+        assertEquals(Cause.UNEVEN_NETWORK, SessionDiagnosis.of(s));
+        assertTrue(SessionDiagnosis.stopsOnTheWay(s));
+        s.flow.pausesFromPc = 100;
+        assertFalse(SessionDiagnosis.stopsOnTheWay(s));
+    }
 }

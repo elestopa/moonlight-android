@@ -20,7 +20,8 @@
     <string name="diagnosis_use_bitrate">Bajar a %1$d Mbps</string>
     <string name="diagnosis_uneven_title">La red llegaba a golpes</string>
     <string name="diagnosis_uneven">Su retardo variaba unos %1$d ms, y con \"%2$s\" eso se ve como saltitos.\n\n\"%3$s\" los suaviza, con algo más de retardo.</string>
-    <string name="diagnosis_uneven_switch">¿Cambio? Puedes volver al otro en Ajustes.</string>
+    <string name="diagnosis_uneven_paused">Además, la imagen se paró %1$d veces, hasta %2$.1f segundos, y eso no lo arregla \"%3$s\".</string>
+    <string name="diagnosis_uneven_switch">¿Cambio a \"%1$s\"? Puedes volver al otro en Ajustes.</string>
     <string name="diagnosis_pc_title">El PC envió %1$d de %2$d fps</string>
     <string name="diagnosis_pc">Los que faltan no salieron del PC.\n\nSi lo viste fluido, no toques nada.</string>
     <string name="diagnosis_pc_try_60">Si notaste tirones, prueba a poner Lunimbo a 60 fps. O quita el límite de fps del juego o baja su calidad, para acercarte a %1$d.</string>

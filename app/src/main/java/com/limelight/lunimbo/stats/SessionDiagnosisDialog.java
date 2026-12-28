@@ -65,7 +65,7 @@ public final class SessionDiagnosisDialog {
             return false;
         }
         Fix fix = fix(activity, s, cause);
-        if (cause == Cause.UNEVEN_NETWORK && fix == null) {
+        if (cause == Cause.UNEVEN_NETWORK && fix == null && !SessionDiagnosis.stopsOnTheWay(s)) {
             // The frame pacing was already changed
             return false;
         }
@@ -258,9 +258,14 @@ public final class SessionDiagnosisDialog {
             case DEVICE:
                 return c.getString(R.string.diagnosis_device, s.flow.receivedFps, shown);
             case UNEVEN_NETWORK:
-                return c.getString(R.string.diagnosis_uneven, Math.round(s.rttVarMs),
+                return (c.getString(R.string.diagnosis_uneven, Math.round(s.rttVarMs),
                         SessionStats.pacingName(c, "latency"), SessionStats.pacingName(c, "balanced")) +
-                        (fix != null ? " " + c.getString(R.string.diagnosis_uneven_switch) : "");
+                        // Balanced hides small jumps, not a picture that stops
+                        (SessionDiagnosis.stopsOnTheWay(s) ? "\n\n" + c.getString(R.string.diagnosis_uneven_paused,
+                                s.flow.pauses, s.flow.longestPauseMs / 1000f,
+                                SessionStats.pacingName(c, "balanced")) + " " + networkAdvice(c, s) + "\n\n" : " ") +
+                        (fix != null ? c.getString(R.string.diagnosis_uneven_switch,
+                                SessionStats.pacingName(c, "balanced")) : "")).trim();
             case UNCLEAR:
                 return c.getString(R.string.diagnosis_unclear, s.flow.pauses, s.flow.longestPauseMs / 1000f) + "\n\n" +
                         c.getString("ethernet".equals(s.network) ?
