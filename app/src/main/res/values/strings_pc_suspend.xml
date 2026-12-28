@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pc_suspend_menu">Close the game and suspend the PC</string>
+    <string name="pc_suspend_title">Suspend the PC</string>
+    <string name="pc_suspend_confirm">The game will be closed and \"%1$s\" will run on the PC. Anything you haven\'t saved will be lost.\n\nAre you sure?</string>
+    <string name="pc_suspend_how">Your PC doesn\'t have a command to suspend itself yet. It is added only once, on the PC, with Apollo:\n\n1. Open Apollo\'s web page and go to its configuration.\n2. In Server Commands, add one called Suspend.\n3. Copy the command from this guide:\ngithub.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md\n4. Save, restart Apollo and connect again from Lunimbo.\n\nIf you already did, check in Apollo that this device has the Server Command permission. Sunshine doesn\'t have these commands.</string>
+</resources>

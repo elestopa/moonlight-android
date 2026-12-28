@@ -4,6 +4,65 @@
 
 Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-android/releases) con el nombre `Lunimbo N` (la etiqueta sigue siendo `diana-N`, de cuando se llamaba Diana). En TV, el código **8141310** de Downloader siempre baja la última.
 
+## Próxima versión
+
+### Medir mi red, para saber si los tirones son de la wifi
+- **Pregunta 30 segundos al router y al PC a la vez.** Si los retrasos coinciden, están entre este aparato y el router; si solo aparecen con el PC, después. Si el router no contesta bien, dice que no se sabe.
+- **Dónde está:** en el menú del PC (mantén pulsado) y dentro de «¿Es mi wifi?».
+- **Envía muy pocos datos:** puede salir bien y fallar jugando.
+- **Comprobado con pruebas automáticas cómo decide;** sin probar en ningún aparato ni red.
+- **De quién es:** hecho para Lunimbo.
+
+### Encender y entrar
+- **Al elegir un PC apagado, *Encender y entrar* lo enciende, espera hasta dos minutos y medio y entra solo.** Si había un juego abierto, vuelve a él. Necesita Wake-on-LAN y que el PC ya esté emparejado.
+- **Sin probar en ningún aparato.**
+- **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
+
+### Cerrar el juego y suspender el PC
+- **Nuevo en el menú de la partida, y pregunta antes.** Usa un comando de Apollo que se llame *Suspender*, *Sleep* o parecido. Si no lo tienes, explica cómo añadirlo ([guía](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). Con Sunshine no funciona.
+- **Sin probar en ningún PC.**
+- **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
+
+### Volver a como iba bien
+- **Si una partida va mal después de cambiar ajustes de vídeo, enseña qué cambió y ofrece recuperar los de la última que fue bien.** Siempre pregunta. No sale si el problema es del PC o si juegas con otro tipo de red.
+- **Se guardan solo en tu aparato,** y no van en las estadísticas.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato.
+- **De quién es:** hecho para Lunimbo.
+
+### El aviso al salir ayuda más con la wifi
+- **Si la imagen se paró a ratos, lo dice aunque hubiera otro problema.** Antes, si la red llegaba a golpes, solo ofrecía *Equilibrado*, que no quita los parones. Y si el PC enviaba pocos fps, no los mencionaba.
+- **Botón nuevo, «¿Es mi wifi?»:** cómo comprobarlo (por cable o junto al router) y qué cambiar, de lo más fácil a los ajustes del router. Sale si juegas en casa y sin cable. En otros avisos está en *Más…*.
+- **El consejo sobre los parones ya no espera una semana.** Iba unido a la petición del informe. Ahora puede salir como mucho una vez al día, y no se repite hasta pasadas 10 partidas. El informe se pide como mucho una vez por semana.
+- **De dónde sale:** de las partidas de otras personas con un moto e15 y una Samsung SM-X610, con muchos parones. Que sea su wifi es probable, no está demostrado.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. Lo del router solo está probado en un TP-Link AX3000.
+- **De quién es:** la idea es de elestopa; hecho para Lunimbo.
+
+### Más pistas en el informe y la wifi rápida por separado
+- **El informe dice si estaba el ahorro de batería y cuánto se calentó el aparato** en la última partida (el calor, en Android 10 o superior). Las dos cosas hacen que un móvil vaya más lento o baje los Hz. No va en las estadísticas anónimas.
+- **La wifi se pide por separado de dos formas,** máximo rendimiento y baja latencia. Antes, si el móvil negaba la primera, como hacen algunos Galaxy S10, la segunda ni se pedía.
+- **Comprobado con pruebas automáticas la línea del informe;** lo de la wifi, sin probar en ningún aparato.
+- **De quién es:** hecho para Lunimbo.
+
+### En móviles, sonido *Automático* estéreo por USB y Bluetooth
+- **En móviles y tabletas, *Automático* solo usa 5.1 si el sonido sale por HDMI.** Por USB o Bluetooth casi siempre hay auriculares, y algunos adaptadores dicen admitir más canales. Con 5.1 Android puede negar la salida rápida, y entonces el sonido llega más tarde.
+- **En teles y TV Box no cambia nada:** barras y receptores, también por USB o salida óptica, siguen con 5.1 si lo admiten.
+- **Si tienes un equipo 5.1 por USB en el móvil,** elige 5.1 en *Ajustes → Sonido envolvente*. Lo que hayas elegido a mano no cambia.
+- **Es preventivo:** no hemos visto ningún móvil al que le pasara. Comprobado con pruebas automáticas, sin probar en aparatos.
+- **De quién es:** hecho para Lunimbo.
+
+### El informe cuenta cómo sonó la partida
+- **Dice por dónde salió el sonido, cuántos canales, si Android dio la salida rápida, el búfer, cuántas veces se quedó sin sonido y cuántos paquetes se tiraron.** Es la primera vez que se podrá saber en móviles: hasta ahora no había ningún dato.
+- **Solo sale en el informe,** que lees antes y envías tú si quieres. No va en las estadísticas anónimas.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. El sonido en sí no cambia.
+- **De quién es:** hecho para Lunimbo.
+
+### *Equilibrado* ya no pierde fotogramas en pantallas de 90, 120, 144 o 165 Hz
+- **Si los Hz de la pantalla no son múltiplo de los fps, *Equilibrado* enseñaba bastantes menos.** Con 60 fps en una pantalla a 90 Hz salían 45; con 90 fps a 120 Hz, 60. Los demás se tiraban. La regla venía de Moonlight, y ahí redondeaba la espera entre fotogramas a demasiados refrescos.
+- **Ahora caben todos.** Se reparten entre uno y dos refrescos, así que el paso no es tan parejo como con 60 fps a 120 Hz, pero no se pierde ninguno. También baja la espera en la cola: de unos 40 ms a unos 16 con 60 fps a 90 Hz.
+- **A quién no le cambia nada:** 60 o 120 fps a 120 Hz, 90 a 90 y 60 a 60 iban bien y siguen con la misma regla. Tampoco cambia *Menor latencia*.
+- **Calculado con pruebas automáticas, no visto en ningún aparato.** Salió de repasar el código, no de una queja.
+- **De quién es:** hecho para Lunimbo.
+
 ## Lunimbo 537 (28 de diciembre de 2026)
 
 ### Menos retardo con los altavoces de la tele

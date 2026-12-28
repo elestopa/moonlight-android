@@ -158,4 +158,96 @@ public class SessionDiagnosisDialogTest {
             ReflectionHelpers.setStaticField(DeviceClass.class, "cachedIsTv", tv);
         }
     }
+
+    private static String messageOf(Activity activity, SessionStats.Session s) {
+        SessionDiagnosisDialog.showFirstTry(activity, s, SessionDiagnosis.of(s), null);
+        return Shadow.<ShadowAlertDialog>extract(ShadowAlertDialog.getLatestAlertDialog()).getMessage().toString();
+    }
+
+    /** At home over Wi-Fi, with nothing lost and the picture stopping on the way every few seconds. */
+    private static SessionStats.Session stopping() {
+        SessionStats.Session s = at1440p60(System.currentTimeMillis(), 20);
+        s.network = "wifi";
+        s.pacing = "latency";
+        s.flow.pauses = 40;
+        s.flow.pausesWithLoss = 0;
+        s.flow.pausesFromPc = 2;
+        s.flow.longestPauseMs = 9000;
+        return s;
+    }
+
+    @Test
+    public void anUnevenNetworkThatAlsoStopsGetsTheWifiAdvice() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session s = stopping();
+        s.rttVarMs = 12;
+        assertEquals(SessionDiagnosis.Cause.UNEVEN_NETWORK, SessionDiagnosis.of(s));
+        String wifi = activity.getString(R.string.diagnosis_network_wifi);
+        assertTrue(messageOf(activity, s).contains(wifi));
+        s.flow.pauses = 0;
+        assertFalse(messageOf(activity, s).contains(wifi));
+    }
+
+    @Test
+    public void fewFpsFromThePcDoNotHideThePauses() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session s = stopping();
+        s.flow.sentFps = s.flow.receivedFps = s.flow.shownFps = 30;
+        s.flow.sentHighFps = 30;
+        assertEquals(SessionDiagnosis.Cause.PC, SessionDiagnosis.of(s));
+        assertTrue(messageOf(activity, s).contains(activity.getString(R.string.diagnosis_pc_late_too, 40, 9f)));
+        s.flow.pausesFromPc = 38;
+        assertTrue(messageOf(activity, s).contains(activity.getString(R.string.diagnosis_pc_paused_too, 40, 9f)));
+        s.flow.pauses = 0;
+        assertFalse(messageOf(activity, s).contains(activity.getString(R.string.diagnosis_network_wifi)));
+    }
+
+    private static String positiveButton() {
+        return ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString();
+    }
+
+    @Test
+    public void offersTheWifiGuideOnlyAtHomeOverWifi() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        String guide = activity.getString(R.string.diagnosis_wifi_button);
+        SessionStats.Session s = stopping();
+        s.flow.pausesWithLoss = 40;
+        assertEquals(SessionDiagnosis.Cause.NETWORK, SessionDiagnosis.of(s));
+        messageOf(activity, s);
+        assertEquals(guide, positiveButton());
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        assertEquals(activity.getString(R.string.diagnosis_wifi_title),
+                Shadow.<ShadowAlertDialog>extract(ShadowAlertDialog.getLatestAlertDialog()).getTitle().toString());
+
+        s.network = "ethernet";
+        messageOf(activity, s);
+        assertNotEquals(guide, positiveButton());
+        s.network = "wifi";
+        s.remote = true;
+        messageOf(activity, s);
+        assertNotEquals(guide, positiveButton());
+    }
+
+    @Test
+    public void theAdviceDoesNotWaitForTheNextReport() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session s = stopping();
+        s.pacing = "balanced";
+        assertEquals(SessionDiagnosis.Cause.LATE_NETWORK, SessionDiagnosis.of(s));
+        assertTrue(DeviceReport.takeTurnAfterBadSession(activity)); // Asked a moment ago
+        assertTrue(SessionDiagnosisDialog.maybeShowFault(activity, s));
+        assertEquals(activity.getString(R.string.diagnosis_wifi_button), positiveButton());
+        // Still once a day at most
+        assertFalse(SessionDiagnosisDialog.maybeShowFault(activity, s));
+    }
+
+    @Test
+    public void asksForTheReportWhenItIsItsTurn() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        SessionStats.Session s = stopping();
+        s.pacing = "balanced";
+        assertTrue(SessionDiagnosisDialog.maybeShowFault(activity, s));
+        assertEquals(activity.getString(R.string.title_device_report), positiveButton());
+    }
 }

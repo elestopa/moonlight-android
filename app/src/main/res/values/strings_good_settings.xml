@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="good_settings_title">It went better before</string>
+    <string name="good_settings">The last stream that went well (%1$s) had other settings:</string>
+    <string name="good_settings_line">%1$s: from %2$s to %3$s</string>
+    <string name="good_settings_resolution">Resolution</string>
+    <string name="good_settings_fps">Fps</string>
+    <string name="good_settings_others">And some other video setting.</string>
+    <string name="good_settings_ask">Bring them back? They may not be the reason, and you can change them again in Settings.</string>
+    <string name="good_settings_button">Go back to what worked</string>
+    <string name="good_settings_why">What happened</string>
+</resources>

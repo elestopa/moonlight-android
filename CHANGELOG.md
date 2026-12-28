@@ -4,6 +4,65 @@
 
 Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
+## Next version
+
+### Test my network, to know if the stutter comes from the Wi-Fi
+- **It asks the router and the PC at the same time for 30 seconds.** If the delays match, they are between this device and the router; if only the PC shows them, after it. If the router doesn't answer well, it says it can't tell.
+- **Where it is:** in the PC's menu (long press) and inside "Is it my Wi-Fi?".
+- **It sends very little data:** it can look fine and still fail while you play.
+- **How it decides is checked with automatic tests;** not tried on any device or network.
+- **Whose it is:** made for Lunimbo.
+
+### Turn on and enter
+- **When you choose a PC that is off, *Turn on and enter* wakes it, waits up to two and a half minutes and enters by itself.** If a game was open, it goes back to it. It needs Wake-on-LAN and a PC that is already paired.
+- **Not tried on any device.**
+- **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
+
+### Close the game and suspend the PC
+- **New in the menu during a stream, and it asks first.** It uses an Apollo command called *Suspend*, *Sleep* or similar. If you don't have one, it explains how to add it ([guide](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). It doesn't work with Sunshine.
+- **Not tried on any PC.**
+- **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
+
+### Go back to what worked
+- **If a stream goes badly after changing video settings, it shows what changed and offers to bring back those of the last one that went well.** It always asks. It doesn't show if the problem is the PC, or on another kind of network.
+- **They are kept only on your device,** and are not in the stats.
+- **Checked with automatic tests;** not seen on any device.
+- **Whose it is:** made for Lunimbo.
+
+### The message after a stream helps more with the Wi-Fi
+- **If the picture stopped now and then, it says so even if there was another problem.** Before, if the network came in bunches, it only offered *Balanced*, which doesn't remove pauses. And if the PC sent few fps, it didn't mention them.
+- **New button, "Is it my Wi-Fi?":** how to check (over a cable or next to the router) and what to change, from the easiest to the router's settings. It shows if you play at home and without a cable. In other messages it is under *More…*.
+- **The advice about pauses no longer waits a week.** It was tied to the request for a report. Now it can show once a day at most, and doesn't come back until 10 streams later. The report is asked for once a week at most.
+- **Where it comes from:** other people's streams on a moto e15 and a Samsung SM-X610, with many pauses. Their Wi-Fi is the likely cause, but that isn't proven.
+- **Checked with automatic tests;** not seen on any device. The router part has only been tried on a TP-Link AX3000.
+- **Whose it is:** elestopa's idea; made for Lunimbo.
+
+### More clues in the report, and the fast Wi-Fi asked for on its own
+- **The report says whether battery saver was on and how hot the device got** in the last stream (heat, on Android 10 or later). Both make a phone slow down or lower its Hz. It is not in the anonymous stats.
+- **The two Wi-Fi requests,** high performance and low latency, are now made separately. Before, if the phone refused the first one, as some Galaxy S10 do, the second was never made.
+- **The line in the report is checked with automatic tests;** the Wi-Fi part has not been tried on any device.
+- **Whose it is:** made for Lunimbo.
+
+### On phones, *Automatic* sound is stereo over USB and Bluetooth
+- **On phones and tablets, *Automatic* only uses 5.1 if the sound comes out through HDMI.** Over USB or Bluetooth it is nearly always headphones, and some adapters say they take more channels. With 5.1 Android may refuse its fast output, and then the sound comes later.
+- **Nothing changes on TVs and TV boxes:** soundbars and receivers, over USB or optical too, still get 5.1 if they take it.
+- **If you have a 5.1 system over USB on the phone,** choose 5.1 in *Settings → Surround sound configuration*. Whatever you chose by hand doesn't change.
+- **It is a precaution:** we haven't seen any phone where it happened. Checked with automatic tests, not tried on devices.
+- **Whose it is:** made for Lunimbo.
+
+### The report tells how the sound was played
+- **It says where the sound came out, how many channels, whether Android gave its fast output, the buffer, how many times it ran out of sound and how many packets were thrown away.** For the first time this can be known on phones: until now there was no data at all.
+- **It is only in the report,** which you read first and send yourself if you want to. It is not in the anonymous stats.
+- **Checked with automatic tests;** not seen on any device. The sound itself doesn't change.
+- **Whose it is:** made for Lunimbo.
+
+### *Balanced* no longer loses frames on 90, 120, 144 or 165 Hz screens
+- **When the screen's Hz are not a multiple of the fps, *Balanced* showed far fewer frames.** 60 fps on a screen at 90 Hz came out as 45; 90 fps at 120 Hz, as 60. The rest were dropped. The rule came from Moonlight, and there it rounded the wait between frames up to too many refreshes.
+- **Now they all fit.** They take one or two refreshes in turns, so the pace is not as even as 60 fps at 120 Hz, but none is lost. The wait in the queue goes down too: from about 40 ms to about 16 with 60 fps at 90 Hz.
+- **Who sees no change:** 60 or 120 fps at 120 Hz, 90 at 90 and 60 at 60 were fine and keep the same rule. *Lowest latency* doesn't change either.
+- **Calculated with automatic tests, not seen on any device.** It came from reviewing the code, not from a complaint.
+- **Whose it is:** made for Lunimbo.
+
 ## Lunimbo 537 (December 28, 2026)
 
 ### Less delay with the TV's own speakers

@@ -13,6 +13,9 @@
     <string name="diagnosis_cuts_lost">There were %1$d cuts and %2$.1f%% of the picture was lost between the PC and this device.</string>
     <string name="diagnosis_lost">%1$.1f%% of the picture was lost between the PC and this device.</string>
     <string name="diagnosis_network_wifi">Try 5 GHz Wi-Fi, move closer to the router or use a cable. Check how the PC is connected too.</string>
+    <string name="diagnosis_wifi_button">Is it my Wi-Fi?</string>
+    <string name="diagnosis_wifi_title">How to tell if it\'s your Wi-Fi</string>
+    <string name="diagnosis_wifi_guide">Play the same over a cable, or with this device next to the router. If it gets better, it\'s the Wi-Fi.\n\nIf so, try in this order:\n\n1. Connect the PC to the router with a cable.\n2. Use 5 GHz Wi-Fi on this device.\n3. Move this device closer to the router.\n4. In the router\'s settings, turn off TWT, OFDMA and Airtime Fairness, if they are there. On a TP-Link AX3000 it cut the pauses a lot; on others it hasn\'t been tried.\n5. On the router, set a fixed 5 GHz channel instead of automatic.\n\nIf it\'s the same over a cable and near the router, check the PC: other programs open or the graphics card at its limit.</string>
     <string name="diagnosis_network_cable">You are already on a cable: try another cable or router port, and check how the PC is connected.</string>
     <string name="diagnosis_network_away">Away from home the connection changes a lot. Try another network or lower the bitrate in Settings.</string>
     <string name="diagnosis_network_again_title">The network failed again</string>
@@ -20,9 +23,13 @@
     <string name="diagnosis_use_bitrate">Lower to %1$d Mbps</string>
     <string name="diagnosis_uneven_title">The network was uneven</string>
     <string name="diagnosis_uneven">Its delay varied by about %1$d ms, which shows as micro-stutter with \"%2$s\".\n\n\"%3$s\" smooths them out, for a little more delay.</string>
-    <string name="diagnosis_uneven_switch">Switch? You can change it back in Settings.</string>
+    <string name="diagnosis_uneven_paused">The picture also stopped %1$d times, for up to %2$.1f seconds, and \"%3$s\" doesn\'t fix that.</string>
+    <string name="diagnosis_uneven_switch">Switch to \"%1$s\"? You can change it back in Settings.</string>
     <string name="diagnosis_pc_title">The PC sent %1$d of %2$d fps</string>
     <string name="diagnosis_pc">The missing ones never left the PC.\n\nIf it looked smooth, leave it.</string>
+    <string name="diagnosis_pc_paused_too">The picture also stopped %1$d times, for up to %2$.1f seconds, and it nearly always left the PC that way.</string>
+    <string name="diagnosis_pc_late_too">The picture also stopped %1$d times, for up to %2$.1f seconds, nearly always on the way and not on the PC.</string>
+    <string name="diagnosis_pc_unclear_too">The picture also stopped %1$d times, for up to %2$.1f seconds. It may be the game loading, the PC or the network.</string>
     <string name="diagnosis_pc_try_60">If you noticed stutter, try setting Lunimbo to 60 fps. Or remove the game\'s fps limit or lower its quality, to get closer to %1$d.</string>
     <string name="diagnosis_pc_game">If you noticed stutter, turn off the game\'s fps limit and V-Sync or lower its quality, to get closer to %1$d.</string>
     <string name="diagnosis_pc_at_times">At its best it reached %1$d fps. The stretches with fewer may be loading screens, menus or another window in front of the game.\n\nIf you noticed stutter while playing, try lowering the game\'s quality.</string>
@@ -44,7 +51,8 @@
     <string name="diagnosis_mixed">This device also took about %1$d ms to show the picture. It\'s not clear which came first.</string>
     <string name="diagnosis_mixed_60">Try 60 fps: it helps with both. You can change it back in Settings.</string>
     <string name="diagnosis_unclear_title">There were pauses, and it\'s not clear why</string>
-    <string name="diagnosis_unclear">The picture stopped %1$d times, for up to %2$.1f seconds, with no data lost. It may be the game loading, the PC or the network. Your report helps to find out.</string>
+    <string name="diagnosis_unclear">The picture stopped %1$d times, for up to %2$.1f seconds, with no data lost. It may be the game loading, the PC or the network.</string>
+    <string name="diagnosis_report_helps">Your report helps to find the cause.</string>
     <string name="diagnosis_unclear_wifi">Try a cable or move closer to the router: if it stays the same, check the PC.</string>
     <string name="diagnosis_unclear_cable">You are already on a cable, so check the PC first: other programs open, or the game pushing the graphics card to its limit.</string>
     <string name="diagnosis_pc_pauses_title">The PC stopped at times</string>

@@ -88,7 +88,8 @@ public final class DeviceReport {
                                        float framesLostPercent, long durationSec, String framePacing,
                                        String network, int rttMs, int rttMaxMs, float rttVarMs,
                                        float displayHz, float displayHzLow, float rxFps, float shownFps,
-                                       FrameFlow.Summary flow, String delivery) {
+                                       FrameFlow.Summary flow, String delivery,
+                                       String sound, String deviceState) {
         try {
             JSONObject o = new JSONObject();
             o.put("codec", codec);
@@ -113,6 +114,8 @@ public final class DeviceReport {
             o.put("shownFps", shownFps);
             o.put("flow", flow.toJsonWithTimes());
             o.put("delivery", delivery);
+            o.put("sound", sound);
+            o.put("deviceState", deviceState);
             o.put("appVersion", appVersion());
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     .edit().putString(LAST_SESSION_KEY, o.toString()).apply();
@@ -428,6 +431,14 @@ public final class DeviceReport {
             }
             sb.append("- Avg decoding latency: ").append(last.optInt("avgDecoderMs")).append(" ms")
                     .append(", from arrival to decoded: ").append(last.optInt("avgEndToEndMs")).append(" ms").append('\n');
+            String sound = last.optString("sound");
+            if (!sound.isEmpty()) {
+                sb.append("- Sound: ").append(sound).append('\n');
+            }
+            String deviceState = last.optString("deviceState");
+            if (!deviceState.isEmpty()) {
+                sb.append("- Device: ").append(deviceState).append('\n');
+            }
             sb.append(String.format(Locale.US, "- Frames lost: %.2f%%", last.optDouble("framesLostPercent")))
                     .append(", duration: ").append(duration(last.optLong("durationSec")))
                     .append(", frame pacing: ").append(last.optString("framePacing")).append('\n');

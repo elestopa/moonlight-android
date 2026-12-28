@@ -240,6 +240,7 @@ public final class SessionStats {
                     history.remove(0);
                 }
                 save(prefs, history);
+                GoodSettings.remember(app, s);
                 if (prefs.getBoolean(ADVICE_PREF_STRING, true)) {
                     prefs.edit().putBoolean(PENDING_PREF, true).apply();
                 }
@@ -353,6 +354,7 @@ public final class SessionStats {
             }
         }
         ed.remove(HISTORY_PREF).remove(LAST_SESSION_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).remove(FIRST_TRY_PREF)
+                .remove(GoodSettings.PREF)
                 .remove(SessionNotices.LAST_PREF).remove(SessionNotices.OFFERED_120_PREF).apply();
     }
 

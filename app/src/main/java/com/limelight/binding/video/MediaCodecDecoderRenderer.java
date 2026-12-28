@@ -21,6 +21,7 @@ import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.stats.AnonymousStats;
 import com.limelight.lunimbo.ui.PerfOverlayStats;
 import com.limelight.lunimbo.video.ArrivalLog;
+import com.limelight.lunimbo.video.BalancedPacer;
 import com.limelight.lunimbo.video.DecodeHints;
 import com.limelight.lunimbo.video.EnqueueTimes;
 import com.limelight.lunimbo.video.EvenSteps;
@@ -260,7 +261,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         }
     }
 
-    private long lastRenderedFrameTimeNanos;
+    private volatile BalancedPacer balancedPacer;
     private HandlerThread choreographerHandlerThread;
     private Handler choreographerHandler;
     private Handler choreographerQuitHandler; // The one we already asked to quit
@@ -1296,6 +1297,7 @@ this.initialWidth = invertResolution ? height : width;
         this.initialHeight = invertResolution ? width : height;
         this.videoFormat = format;
         this.refreshRate = redrawRate;
+        balancedPacer = new BalancedPacer(targetFps);
         regularMarks = null; // Another stream, maybe at another rate
 
         return initializeDecoder(false);
@@ -1622,9 +1624,8 @@ this.initialWidth = invertResolution ? height : width;
     private void renderQueuedFrame(long frameTimeNanos) {
         // Don't render unless a new frame is due. This prevents microstutter when streaming
         // at a frame rate that doesn't match the display (such as 60 FPS on 120 Hz).
-        long actualFrameTimeDeltaNs = frameTimeNanos - lastRenderedFrameTimeNanos;
-        long expectedFrameTimeDeltaNs = 800000000 / refreshRate; // within 80% of the next frame
-        if (actualFrameTimeDeltaNs >= expectedFrameTimeDeltaNs) {
+        BalancedPacer pacer = balancedPacer;
+        if (pacer != null && pacer.isDue(frameTimeNanos)) {
             // Render up to one frame when in frame pacing mode.
             //
             // NB: Since the queue limit is 2, we won't starve the decoder of output buffers
@@ -1651,7 +1652,7 @@ this.initialWidth = invertResolution ? height : width;
                         }
                     }
 
-                    lastRenderedFrameTimeNanos = frameTimeNanos;
+                    pacer.onShown(frameTimeNanos, outputBufferQueue.size());
                     activeWindowVideoStats.totalFramesRendered++;
                 } catch (IllegalStateException ignored) {
                     try {

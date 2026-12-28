@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="net_check_menu">Test my network (30 seconds)</string>
+    <string name="net_check_button">Test my network</string>
+    <string name="net_check_title">Testing your network</string>
+    <string name="net_check_running">It asks the router and the PC at the same time to see where the delays are.\n\n%1$d seconds left.</string>
+    <string name="net_check_again">Repeat</string>
+    <string name="net_check_what_to_do">What can I do?</string>
+    <string name="net_check_good_title">The network is fine right now</string>
+    <string name="net_check_good">Nearly everything got to the PC on time. If the stutter comes and goes, repeat the test right after you notice it.</string>
+    <string name="net_check_no_pc_title">The PC doesn\'t answer</string>
+    <string name="net_check_no_pc">There is nothing to compare without it. Check that it is on, with Apollo or Sunshine open, and repeat the test.</string>
+    <string name="net_check_wifi_title">It looks like this device\'s Wi-Fi</string>
+    <string name="net_check_wifi">The delays already show between this device and the router, so the PC doesn\'t look like the cause.</string>
+    <string name="net_check_before_title">The problem is between this device and the router</string>
+    <string name="net_check_before">The delays already show there, so the PC doesn\'t look like the cause. Try another cable or another port on the router.</string>
+    <string name="net_check_after_title">The problem is between the router and the PC</string>
+    <string name="net_check_after">This device reaches the router fine, and the delays show after it. At home, connect the PC to the router with a cable, or try another cable. If you play away from home, it may be the Internet.</string>
+    <string name="net_check_unknown_title">The network is delayed, but it isn\'t clear where</string>
+    <string name="net_check_router_silent">There were delays to the PC, but the router doesn\'t answer this test well, so there is no telling where. Repeat it next to the router: if it gets better, it\'s the Wi-Fi.</string>
+    <string name="net_check_both">Some delays show before the router and others after it. Start by connecting the PC to the router with a cable, and repeat the test.</string>
+    <string name="net_check_router_line">To the router: %1$.0f ms, delays: %2$d</string>
+    <string name="net_check_router_line_silent">To the router: no answer</string>
+    <string name="net_check_pc_line">To the PC: %1$.0f ms, delays: %2$d</string>
+    <string name="net_check_limits">This test sends very little data. While you play the network works much harder, and it can fail even if it looks fine here.</string>
+</resources>

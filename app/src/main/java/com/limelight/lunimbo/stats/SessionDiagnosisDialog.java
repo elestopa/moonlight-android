@@ -11,6 +11,7 @@ import androidx.preference.PreferenceManager;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.lunimbo.net.NetCheckDialog;
 import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.lunimbo.stats.SessionDiagnosis.Cause;
 import com.limelight.lunimbo.ui.TvFocus;
@@ -19,6 +20,7 @@ import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +55,7 @@ public final class SessionDiagnosisDialog {
     static void showFirstTry(Activity activity, SessionStats.Session s, Cause cause, OnClosed onClosed) {
         Fix fix = fix(activity, s, cause);
         snooze(activity, s, cause, topic(s, cause, fix));
-        show(activity, s, cause, fix, false, onClosed, null);
+        show(activity, s, cause, fix, null, false, asksForReport(cause), onClosed, null);
     }
 
     /** After a stream that went badly, without repeating the same cause every time. True if it showed. */
@@ -65,7 +67,7 @@ public final class SessionDiagnosisDialog {
             return false;
         }
         Fix fix = fix(activity, s, cause);
-        if (cause == Cause.UNEVEN_NETWORK && fix == null) {
+        if (cause == Cause.UNEVEN_NETWORK && fix == null && !SessionDiagnosis.stopsOnTheWay(s)) {
             // The frame pacing was already changed
             return false;
         }
@@ -73,17 +75,23 @@ public final class SessionDiagnosisDialog {
             LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told today");
             return false;
         }
+        // It went well before changing the settings: going back says more than any other advice,
+        // also if this cause was told recently: the settings may have changed since
+        Map<String, Object> back = GoodSettings.changes(activity, s, cause);
+        if (back != null && SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, GoodSettings.TOPIC))) {
+            snooze(activity, s, cause, GoodSettings.TOPIC);
+            GoodSettings.show(activity, s, back);
+            return true;
+        }
         String topic = topic(s, cause, fix);
         if (!SessionStats.snoozeOver(SessionStats.load(prefs), SessionStats.readSnooze(prefs, topic))) {
             LimeLog.info("SessionDiagnosis: " + cause + ", not shown: told recently");
             return false;
         }
-        // This one mostly asks for a report, so it keeps the same pace as those questions
-        if (askedForReport(cause) && !DeviceReport.takeTurnAfterBadSession(activity)) {
-            return false;
-        }
+        // Asking for a report keeps the same pace as those questions. The advice doesn't need to wait for it
+        boolean askReport = asksForReport(cause) && DeviceReport.takeTurnAfterBadSession(activity);
         snooze(activity, s, cause, topic);
-        show(activity, s, cause, fix, false, null, null);
+        show(activity, s, cause, fix, null, false, askReport, null, null);
         return true;
     }
 
@@ -104,7 +112,9 @@ public final class SessionDiagnosisDialog {
         if (fix == null && offersOneFramePerRefresh(activity, s, cause)) {
             fix = new Fix(PreferenceConfiguration.oneFramePerRefreshOn(), activity.getString(R.string.session_advice_switch));
         }
-        show(activity, s, cause, fix, true, null, onApplied);
+        // One button is enough: the other fix, if there is one, is the more direct
+        Map<String, Object> back = fix == null ? GoodSettings.changes(activity, s, cause) : null;
+        show(activity, s, cause, fix, back, true, false, null, onApplied);
     }
 
     /**
@@ -252,15 +262,20 @@ public final class SessionDiagnosisDialog {
                 return c.getString(R.string.diagnosis_pc) + "\n\n" + (SessionDiagnosis.pcSendsMoreAtTimes(s) ?
                         c.getString(R.string.diagnosis_pc_at_times, Math.min(s.fps, s.flow.sentHighFps)) :
                         c.getString(SessionVerdict.worthTrying60(s) ?
-                                R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps));
+                                R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps)) + pausesToo(c, s);
             case SCREEN:
                 return c.getString(R.string.diagnosis_screen, s.flow.receivedFps, shown);
             case DEVICE:
                 return c.getString(R.string.diagnosis_device, s.flow.receivedFps, shown);
             case UNEVEN_NETWORK:
-                return c.getString(R.string.diagnosis_uneven, Math.round(s.rttVarMs),
+                return (c.getString(R.string.diagnosis_uneven, Math.round(s.rttVarMs),
                         SessionStats.pacingName(c, "latency"), SessionStats.pacingName(c, "balanced")) +
-                        (fix != null ? " " + c.getString(R.string.diagnosis_uneven_switch) : "");
+                        // Balanced hides small jumps, not a picture that stops
+                        (SessionDiagnosis.stopsOnTheWay(s) ? "\n\n" + c.getString(R.string.diagnosis_uneven_paused,
+                                s.flow.pauses, s.flow.longestPauseMs / 1000f,
+                                SessionStats.pacingName(c, "balanced")) + " " + networkAdvice(c, s) + "\n\n" : " ") +
+                        (fix != null ? c.getString(R.string.diagnosis_uneven_switch,
+                                SessionStats.pacingName(c, "balanced")) : "")).trim();
             case UNCLEAR:
                 return c.getString(R.string.diagnosis_unclear, s.flow.pauses, s.flow.longestPauseMs / 1000f) + "\n\n" +
                         c.getString("ethernet".equals(s.network) ?
@@ -294,6 +309,18 @@ public final class SessionDiagnosisDialog {
         }
     }
 
+    /** The pauses of a stream that was also short of fps from the PC, which say nothing about the network. */
+    private static String pausesToo(Context c, SessionStats.Session s) {
+        Cause pauses = SessionDiagnosis.pausesToo(s);
+        if (pauses == null) {
+            return "";
+        }
+        int text = pauses == Cause.PC_PAUSES ? R.string.diagnosis_pc_paused_too : pauses == Cause.LATE_NETWORK ?
+                R.string.diagnosis_pc_late_too : R.string.diagnosis_pc_unclear_too;
+        return "\n\n" + c.getString(text, s.flow.pauses, s.flow.longestPauseMs / 1000f) +
+                (pauses == Cause.LATE_NETWORK ? " " + networkAdvice(c, s) : "");
+    }
+
     /** The same settings went well here before, so the message can't say that this device isn't able to. */
     private static boolean keptUpBefore(Context c, SessionStats.Session s) {
         return SessionVerdict.keptUpBefore(SessionStats.load(PreferenceManager.getDefaultSharedPreferences(c)), s);
@@ -305,9 +332,30 @@ public final class SessionDiagnosisDialog {
                 R.string.diagnosis_network_cable : R.string.diagnosis_network_wifi);
     }
 
-    /** Pauses without lost frames: the message mostly asks for a report. */
-    private static boolean askedForReport(Cause cause) {
+    /** Pauses without lost frames: a report helps to find out why. */
+    private static boolean asksForReport(Cause cause) {
         return cause == Cause.UNCLEAR || cause == Cause.PC_PAUSES || cause == Cause.LATE_NETWORK;
+    }
+
+    /**
+     * The Wi-Fi at home may be behind it, so telling how to find out and what to change helps. Away from
+     * home the router is somebody else's.
+     */
+    private static boolean mayBeHomeWifi(SessionStats.Session s, Cause cause) {
+        if (s.remote || "mobile".equals(s.network) || "ethernet".equals(s.network)) {
+            return false;
+        }
+        switch (cause) {
+            case NETWORK:
+            case LATE_NETWORK:
+            case UNCLEAR:
+                return true;
+            case UNEVEN_NETWORK:
+            case PC:
+                return SessionDiagnosis.stopsOnTheWay(s);
+            default:
+                return false;
+        }
     }
 
     /** What went missing. A small percentage sounds harmless when it came in cuts, so then only the cuts. */
@@ -338,11 +386,20 @@ public final class SessionDiagnosisDialog {
 
     // ---- How ----
 
-    private static void show(Activity activity, SessionStats.Session s, Cause cause, Fix fix, boolean asked,
-                             OnClosed onClosed, Runnable onApplied) {
+    /** @param back the settings of when it went well ({@link GoodSettings}), offered if there is no fix; or null */
+    private static void show(Activity activity, SessionStats.Session s, Cause cause, Fix fix, Map<String, Object> back,
+                             boolean asked, boolean askReport, OnClosed onClosed, Runnable onApplied) {
         LimeLog.info("SessionDiagnosis: " + cause + (fix != null ? ", offering " + fix.values : "") + ", " + s.flow.text());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         String message = message(activity, s, cause, fix);
+        // The texts above depend on the fix, so this one only takes its button
+        Fix press = back == null ? fix : new Fix(back, activity.getString(R.string.good_settings_button));
+        if (back != null) {
+            message += "\n\n" + GoodSettings.describe(activity, s, back);
+        }
+        if (askReport) {
+            message += "\n\n" + activity.getString(R.string.diagnosis_report_helps);
+        }
         if (asked) {
             // It may be from another day
             CharSequence when = System.currentTimeMillis() - s.when < DateUtils.MINUTE_IN_MILLIS ?
@@ -352,17 +409,18 @@ public final class SessionDiagnosisDialog {
                     sharedRefreshes(activity, s, cause);
         }
         final boolean[] left = {false};
+        boolean wifi = mayBeHomeWifi(s, cause);
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(title(activity, s, cause, fix))
                 .setMessage(message);
-        if (fix != null) {
-            b.setPositiveButton(fix.button, (d, w) -> {
-                CodecTestActivity.apply(activity, fix.values);
+        if (press != null) {
+            b.setPositiveButton(press.button, (d, w) -> {
+                CodecTestActivity.apply(activity, press.values);
                 if (onApplied != null) {
                     onApplied.run();
                 }
             }).setNegativeButton(R.string.diagnosis_close, null);
-        } else if (askedForReport(cause) && !asked) {
+        } else if (askReport) {
             b.setPositiveButton(R.string.title_device_report, (d, w) -> {
                 left[0] = true;
                 DeviceReport.showStutter(activity);
@@ -371,6 +429,11 @@ public final class SessionDiagnosisDialog {
             b.setPositiveButton(R.string.diagnosis_close, null)
                     .setNegativeButton(R.string.diagnosis_pc_fine, (d, w) ->
                             prefs.edit().putLong(topic(s, cause, null), SessionStats.SNOOZE_FOREVER).apply());
+        } else if (wifi) {
+            b.setPositiveButton(R.string.diagnosis_wifi_button, (d, w) -> {
+                left[0] = true;
+                showWifiGuide(activity);
+            }).setNegativeButton(R.string.diagnosis_close, null);
         } else if (cause == Cause.TOO_SHORT && onApplied == null) {
             // It needs neither the PC nor the network, so it helps whoever gave up at once
             b.setPositiveButton(R.string.presets_measure, (d, w) -> {
@@ -390,7 +453,7 @@ public final class SessionDiagnosisDialog {
         } else {
             b.setNeutralButton(R.string.report_more, (d, w) -> {
                 left[0] = true;
-                more(activity, prefs);
+                more(activity, prefs, wifi);
             });
         }
         AlertDialog dialog = b.create();
@@ -409,12 +472,33 @@ public final class SessionDiagnosisDialog {
         TvFocus.style(dialog);
     }
 
-    private static void more(Activity activity, SharedPreferences prefs) {
-        String[] options = {activity.getString(R.string.title_device_report), activity.getString(R.string.session_advice_never)};
+    /** How to tell whether it's the Wi-Fi, and what to change from the easiest to the hardest. */
+    public static void showWifiGuide(Activity activity) {
+        AlertDialog.Builder b = new AlertDialog.Builder(activity)
+                .setTitle(R.string.diagnosis_wifi_title)
+                .setMessage(R.string.diagnosis_wifi_guide);
+        if (NetCheckDialog.knowsPc()) {
+            b.setPositiveButton(R.string.net_check_button, (d, w) -> NetCheckDialog.startWithLastPc(activity))
+                    .setNegativeButton(R.string.diagnosis_close, null);
+        } else {
+            b.setPositiveButton(R.string.diagnosis_close, null);
+        }
+        TvFocus.style(b.show());
+    }
+
+    private static void more(Activity activity, SharedPreferences prefs, boolean wifi) {
+        List<String> options = new ArrayList<>();
+        options.add(activity.getString(R.string.title_device_report));
+        options.add(activity.getString(R.string.session_advice_never));
+        if (wifi) {
+            options.add(activity.getString(R.string.diagnosis_wifi_button));
+        }
         TvFocus.style(new AlertDialog.Builder(activity)
-                .setItems(options, (d, which) -> {
+                .setItems(options.toArray(new String[0]), (d, which) -> {
                     if (which == 0) {
                         DeviceReport.show(activity);
+                    } else if (which == 2) {
+                        showWifiGuide(activity);
                     } else {
                         prefs.edit().putBoolean(SessionStats.ADVICE_PREF_STRING, false).apply();
                     }

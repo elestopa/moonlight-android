@@ -473,13 +473,16 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
 
     /**
      * Writes the values in the normal settings and, where the active profile has its own (they win
-     * over the normal ones), in the profile too. An automatic bitrate keeps being automatic.
+     * over the normal ones), in the profile too. An automatic bitrate keeps being automatic. A null
+     * value unsets it.
      */
     public static void apply(Context context, Map<String, ?> values) {
         boolean keepBitrate = values.containsKey(PreferenceConfiguration.BITRATE_PREF_STRING) || bitrateIsManual(context);
         SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(context).edit();
         for (Map.Entry<String, ?> e : values.entrySet()) {
-            if (PreferenceConfiguration.FRAME_PACING_PREF_STRING.equals(e.getKey())) {
+            if (e.getValue() == null) {
+                ed.remove(e.getKey());
+            } else if (PreferenceConfiguration.FRAME_PACING_PREF_STRING.equals(e.getKey())) {
                 PreferenceConfiguration.putFramePacing(ed, (String) e.getValue());
             } else if (e.getValue() instanceof Boolean) {
                 ed.putBoolean(e.getKey(), (Boolean) e.getValue());
@@ -500,7 +503,9 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         if (active != null && active.getOptions() != null) {
             Map<String, Object> options = new LinkedHashMap<>(active.getOptions());
             for (Map.Entry<String, ?> e : values.entrySet()) {
-                if (options.containsKey(e.getKey())) {
+                if (e.getValue() == null) {
+                    options.remove(e.getKey());
+                } else if (options.containsKey(e.getKey())) {
                     options.put(e.getKey(), e.getValue());
                 }
             }
