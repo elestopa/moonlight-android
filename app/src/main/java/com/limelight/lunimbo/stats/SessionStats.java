@@ -346,15 +346,14 @@ public final class SessionStats {
     /** Settings > "Forget the measurements": drops the history kept on this device. */
     public static void clear(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        SharedPreferences.Editor ed = prefs.edit();
+        SharedPreferences.Editor ed = prefs.edit().remove(SessionNotices.OFFERED_CODEC_PREF);
         for (String key : prefs.getAll().keySet()) {
             if (key.startsWith(SNOOZE_PREF_PREFIX)) {
                 ed.remove(key);
             }
         }
         ed.remove(HISTORY_PREF).remove(LAST_SESSION_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).remove(FIRST_TRY_PREF)
-                .remove(SessionNotices.LAST_PREF).remove(SessionNotices.OFFERED_120_PREF)
-                .remove(SessionNotices.OFFERED_CODEC_PREF).apply();
+                .remove(SessionNotices.LAST_PREF).remove(SessionNotices.OFFERED_120_PREF).apply();
     }
 
     /** For "Send a report": the latest sessions, one line each, newest first. Only the date, not the time. */
