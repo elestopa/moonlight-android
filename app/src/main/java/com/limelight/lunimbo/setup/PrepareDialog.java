@@ -5,12 +5,16 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.ScrollView;
 
 import androidx.preference.PreferenceManager;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.net.NetCheckDialog;
+import com.limelight.lunimbo.stats.PrepareShare;
 import com.limelight.lunimbo.stats.SessionStats;
 import com.limelight.lunimbo.stats.SyncAdvice;
 import com.limelight.lunimbo.ui.TvFocus;
@@ -18,6 +22,10 @@ import com.limelight.lunimbo.video.SyncTrials;
 import com.limelight.preferences.CodecTestActivity;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * "Prepare this device": the tests there are, one after the other, and what to change at the end. What
@@ -29,6 +37,10 @@ public final class PrepareDialog {
 
     /** Waiting for a game to finish the preparation. */
     private static final String WAITING_PREF = "lunimbo_prepare_waiting";
+    /** The settings there were before applying the result, to undo it with one press. */
+    private static final String UNDO_PREF = "lunimbo_prepare_undo";
+    /** The ones it left, to know whether they are still there. */
+    private static final String APPLIED_PREF = "lunimbo_prepare_applied";
     /** Back from the test, to go on with the next step. */
     private static boolean measuring;
 
@@ -45,7 +57,11 @@ public final class PrepareDialog {
         String device = CodecTestActivity.lastResult(activity);
         String network = NetCheckDialog.lastResult(activity);
         boolean canCompare = Build.VERSION.SDK_INT >= 33;
-        boolean compared = s != null && s.trials != null;
+        boolean measured = s != null && s.trials != null;
+        boolean compared = measured && SyncAdvice.reliable(s);
+
+        boolean result = compared && !device.isEmpty() && (network != null || !NetCheckDialog.knowsPc());
+        prefs.edit().putBoolean(WAITING_PREF, !compared && canCompare).apply();
 
         StringBuilder msg = new StringBuilder();
         msg.append(step(activity, 1, R.string.prepare_device, !device.isEmpty())).append('\n')
@@ -59,9 +75,16 @@ public final class PrepareDialog {
             msg.append(activity.getString(R.string.prepare_game_arrived, s.flow.receivedFps, s.fps, s.lostPercent,
                     s.decodeMs)).append('\n');
         }
+        if (result) {
+            showResult(activity, prefs, s, msg, onApplied);
+            return;
+        }
         if (compared) {
-            msg.append(SyncAdvice.table(activity, s)).append('\n').append(activity.getString(R.string.sync_calculated));
+            msg.append(activity.getString(R.string.prepare_game_compared));
         } else {
+            if (measured) {
+                msg.append(activity.getString(R.string.prepare_game_bad)).append('\n');
+            }
             msg.append(activity.getString(canCompare ? R.string.prepare_game_pending : R.string.prepare_game_old_android));
         }
 
@@ -78,41 +101,138 @@ public final class PrepareDialog {
         } else if (network == null && NetCheckDialog.knowsPc()) {
             b.setPositiveButton(R.string.net_check_button, (d, w) ->
                     NetCheckDialog.startWithLastPc(activity, () -> show(activity, onApplied, onMeasure)));
-        } else if (compared) {
-            finish(activity, prefs, s, msg, b, onApplied);
         }
-        prefs.edit().putBoolean(WAITING_PREF, !compared && canCompare).apply();
-        AlertDialog dialog = b.setMessage(msg)
-                .setNegativeButton(R.string.presets_close, null)
-                .create();
+        open(b.setMessage(msg).setNegativeButton(R.string.presets_close, null).create());
+    }
+
+    private static void open(AlertDialog dialog) {
         dialog.setCanceledOnTouchOutside(false);
         dialog.setOnShowListener(d -> DeviceSetup.focusPositive(dialog));
         dialog.show();
         TvFocus.style(dialog);
     }
 
-    /** What to turn on and off, and the buttons to do it. */
-    private static void finish(Activity activity, SharedPreferences prefs, SessionStats.Session s, StringBuilder msg,
-                               AlertDialog.Builder b, Runnable onApplied) {
-        SyncTrials.Mode best = SyncAdvice.best(s), smoothest = SyncAdvice.smoothest(s);
-        boolean ready = SyncAdvice.inUse(activity, best, s);
-        msg.append("\n\n").append(activity.getString(ready ? R.string.prepare_ready : R.string.prepare_best)).append('\n')
-                .append(SyncAdvice.settings(activity, best));
-        if (!ready) {
-            b.setPositiveButton(R.string.device_setup_use, (d, w) -> apply(activity, prefs, best, false, onApplied));
+    /** For the tests. */
+    static final String OPTIONS_TAG = "prepare_options";
+
+    /**
+     * The end: best latency, in between or smoothest, with what each one gives on this device, and the way
+     * back if it was already applied. The names of the settings are only in the details.
+     */
+    private static void showResult(Activity activity, SharedPreferences prefs, SessionStats.Session s,
+                                   CharSequence steps, Runnable onApplied) {
+        Map<SyncTrials.Mode, Integer> options = SyncAdvice.options(activity, s);
+        SyncTrials.Mode best = options.keySet().iterator().next();
+        List<SyncTrials.Mode> modes = new ArrayList<>(options.keySet());
+        Map<String, Object> before = undoable(activity, prefs);
+
+        RadioGroup group = new RadioGroup(activity);
+        group.setTag(OPTIONS_TAG);
+        int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
+        group.setPadding(pad, pad / 4, pad, 0);
+        int checked = 0;
+        for (int i = 0; i < modes.size(); i++) {
+            SyncTrials.Mode m = modes.get(i);
+            boolean now = SyncAdvice.inUse(activity, m, s);
+            String name = activity.getString(options.get(m));
+            if (now) {
+                name = activity.getString(R.string.presets_in_use, name);
+            } else if (m == best && modes.size() > 1) {
+                name = activity.getString(R.string.prepare_recommended, name);
+            }
+            addOption(group, i, name + "\n" + activity.getString(info(options.get(m))) + "\n" +
+                    SyncAdvice.numbers(activity, s, m));
+            if (now && SyncAdvice.prefersSmooth(prefs)) {
+                checked = i; // Their own choice, from the last time
+            }
         }
-        if (smoothest != best && !SyncAdvice.inUse(activity, smoothest, s)) {
-            msg.append("\n\n").append(activity.getString(R.string.prepare_smoother)).append('\n')
-                    .append(SyncAdvice.settings(activity, smoothest));
-            b.setNeutralButton(R.string.preset_smoother, (d, w) -> apply(activity, prefs, smoothest, true, onApplied));
+        if (before != null) {
+            addOption(group, modes.size(), activity.getString(R.string.prepare_undo));
         }
+        group.check(checked);
+        ScrollView scroll = new ScrollView(activity);
+        scroll.addView(group);
+
+        open(new AlertDialog.Builder(activity)
+                .setTitle(R.string.prepare_title)
+                .setMessage(SyncAdvice.inUse(activity, best, s) ? R.string.prepare_ready : R.string.prepare_best)
+                .setView(scroll)
+                .setPositiveButton(R.string.prepare_apply, (d, w) -> {
+                    int which = group.getCheckedRadioButtonId();
+                    if (which == modes.size() && before != null) {
+                        undo(activity, prefs, before, onApplied);
+                        return;
+                    }
+                    SyncTrials.Mode mode = modes.get(Math.max(0, which));
+                    boolean change = !SyncAdvice.inUse(activity, mode, s);
+                    if (change) {
+                        apply(activity, prefs, mode, mode != best, onApplied);
+                    }
+                    PrepareShare.afterResult(activity, s, best, !change ? PrepareShare.NOTHING : mode == best ?
+                            PrepareShare.BEST : options.get(mode) == R.string.prepare_middle ?
+                            PrepareShare.MIDDLE : PrepareShare.SMOOTHEST);
+                })
+                .setNegativeButton(R.string.presets_close, (d, w) ->
+                        PrepareShare.afterResult(activity, s, best, PrepareShare.NOTHING))
+                .setNeutralButton(R.string.prepare_details, (d, w) -> {
+                    StringBuilder msg = new StringBuilder(steps).append('\n').append(SyncAdvice.table(activity, s))
+                            .append('\n').append(activity.getString(R.string.sync_calculated));
+                    for (SyncTrials.Mode m : modes) {
+                        msg.append("\n\n").append(activity.getString(options.get(m))).append('\n')
+                                .append(SyncAdvice.settings(activity, m));
+                    }
+                    TvFocus.style(new AlertDialog.Builder(activity)
+                            .setTitle(R.string.prepare_details)
+                            .setMessage(msg)
+                            .setPositiveButton(R.string.presets_back, null)
+                            .setOnDismissListener(x -> {
+                                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                                    showResult(activity, prefs, s, steps, onApplied);
+                                }
+                            })
+                            .show());
+                })
+                .create());
+    }
+
+    private static int info(int name) {
+        return name == R.string.prepare_sooner ? R.string.prepare_sooner_info :
+                name == R.string.prepare_middle ? R.string.prepare_middle_info : R.string.prepare_smoother_info;
+    }
+
+    private static void addOption(RadioGroup group, int id, String text) {
+        RadioButton button = new RadioButton(group.getContext());
+        button.setId(id);
+        button.setText(text);
+        int pad = Math.round(8 * group.getResources().getDisplayMetrics().density);
+        button.setPadding(pad, pad, pad, pad);
+        group.addView(button, new RadioGroup.LayoutParams(RadioGroup.LayoutParams.MATCH_PARENT,
+                RadioGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private static void apply(Activity activity, SharedPreferences prefs, SyncTrials.Mode mode, boolean smooth,
                               Runnable onApplied) {
+        String before = SyncAdvice.snapshot(activity);
         CodecTestActivity.apply(activity, SyncAdvice.values(mode));
+        prefs.edit().putString(UNDO_PREF, before).putString(APPLIED_PREF, SyncAdvice.snapshot(activity)).apply();
         SyncAdvice.rememberChoice(prefs, smooth);
         LimeLog.info("Prepare: applied " + mode);
+        if (onApplied != null) {
+            onApplied.run();
+        }
+    }
+
+    /** The settings from before applying the result; null if they were changed by hand since, which counts more. */
+    private static Map<String, Object> undoable(Activity activity, SharedPreferences prefs) {
+        return SyncAdvice.snapshot(activity).equals(prefs.getString(APPLIED_PREF, null)) ?
+                SyncAdvice.fromSnapshot(prefs.getString(UNDO_PREF, "")) : null;
+    }
+
+    private static void undo(Activity activity, SharedPreferences prefs, Map<String, Object> before, Runnable onApplied) {
+        CodecTestActivity.apply(activity, before);
+        prefs.edit().remove(UNDO_PREF).remove(APPLIED_PREF).apply();
+        SyncAdvice.rememberChoice(prefs, false);
+        LimeLog.info("Prepare: undone");
         if (onApplied != null) {
             onApplied.run();
         }
@@ -147,7 +267,7 @@ public final class PrepareDialog {
 
     /** After a stream, if the preparation was only waiting for it. True if it showed the result. */
     public static boolean maybeFinish(Activity activity, SessionStats.Session ended) {
-        if (ended == null || ended.trials == null ||
+        if (ended == null || ended.trials == null || !SyncAdvice.reliable(ended) ||
                 !PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(WAITING_PREF, false) ||
                 lastWithTheseSettings(activity) == null) {
             return false;

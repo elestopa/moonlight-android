@@ -36,6 +36,7 @@ public class GoodSettingsTest {
 
     @Before
     public void setUp() {
+        com.limelight.binding.video.MediaCodecHelper.initialize(org.robolectric.RuntimeEnvironment.getApplication(), "Mali-G57");
         activity = Robolectric.buildActivity(Activity.class).setup().get();
         prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         use("1920x1080", "60", 20000, "latency");
@@ -163,6 +164,51 @@ public class GoodSettingsTest {
         assertEquals(activity.getString(R.string.good_settings_title), shadow.getTitle().toString());
         // Once a day at most
         assertFalse(SessionDiagnosisDialog.maybeShowFault(activity, lossy(4)));
+    }
+
+    private SessionStats.Session stuttering(long when, float rough) {
+        SessionStats.Session s = played(when);
+        s.syncMode = com.limelight.lunimbo.video.SyncTrials.Mode.LATENCY;
+        s.trials = com.limelight.lunimbo.video.SyncTrials.Result.parse("LATENCY 40 1 " + rough);
+        return s;
+    }
+
+    @Test
+    public void saysWhenNothingFailedButItWentWorse() {
+        GoodSettings.remember(activity, stuttering(1, 5));
+        String good = prefs.getString(GoodSettings.PREF, "");
+        // Nothing changed: it was the game
+        assertNull(GoodSettings.worse(activity, stuttering(2, 60)));
+        use("2560x1440", "60", 20000, "latency");
+        assertNull(GoodSettings.worse(activity, stuttering(2, 15)));
+        // Not the fault of the settings
+        SessionStats.Session network = stuttering(2, 60);
+        network.lostPercent = 9;
+        assertNull(GoodSettings.worse(activity, network));
+        SessionStats.Session pc = stuttering(2, 60);
+        pc.flow.sentFps = pc.flow.receivedFps = pc.flow.shownFps = 40;
+        assertNull(GoodSettings.worse(activity, pc));
+
+        SessionStats.Session bad = stuttering(2, 60);
+        GoodSettings.remember(activity, bad);
+        assertEquals(good, prefs.getString(GoodSettings.PREF, ""));
+        assertTrue(GoodSettings.maybeShowWorse(activity, bad));
+        ShadowAlertDialog shadow = Shadow.extract(ShadowAlertDialog.getLatestAlertDialog());
+        assertTrue(shadow.getMessage().toString().contains("60%"));
+        assertFalse(GoodSettings.maybeShowWorse(activity, bad));
+        // Kept anyway: the new ones are the reference now
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertNull(GoodSettings.worse(activity, stuttering(3, 60)));
+    }
+
+    @Test
+    public void framesNeverSeenCountToo() {
+        GoodSettings.remember(activity, played(1));
+        use("1920x1080", "60", 20000, "balanced");
+        SessionStats.Session bad = played(2);
+        bad.flow.shownFps = 55;
+        assertNotNull(GoodSettings.worse(activity, bad));
     }
 
     @Test

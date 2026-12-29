@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="prepare_title">Preparar este aparato</string>
-    <string name="prepare_info">Mide el aparato y la red, compara cómo se ven los fotogramas en una partida tuya y te dice qué encender y qué apagar. No cambia nada hasta que lo confirmas.</string>
+    <string name="prepare_info">Mide el aparato, la red y una partida tuya, y te dice cómo va mejor aquí. No cambia nada hasta que pulsas Aplicar.</string>
     <string name="prepare_step">%1$d. %2$s: pendiente</string>
     <string name="prepare_step_done">%1$d. %2$s: hecho</string>
     <string name="prepare_device">El aparato</string>
@@ -14,23 +14,42 @@
     <string name="prepare_game_pending">Juega unos 5 minutos a algo con movimiento, con el juego a tantos fps como has puesto en Lunimbo. Mientras, compara las formas de mostrar los fotogramas y al salir te dice cuál te conviene. Solo puede si los fps coinciden con los Hz de la pantalla.</string>
     <string name="prepare_game_old_android">Comparar las formas de mostrar los fotogramas necesita Android 13 o superior. En este aparato siguen saliendo los avisos de siempre al acabar una partida.</string>
     <string name="prepare_game_arrived">En la última llegaron %1$d de %2$d fps, se perdió el %3$.1f %% y decodificar tardó %4$d ms.</string>
-    <string name="prepare_ready">Ya tienes lo que mejor va aquí, con el menor retardo sin perder fluidez:</string>
-    <string name="prepare_best">Lo que te conviene, con el menor retardo sin perder fluidez:</string>
-    <string name="prepare_smoother">Si prefieres más fluidez, aunque responda algo más tarde:</string>
+    <string name="prepare_ready">Ya usas lo que recomiendo para este aparato. ¿Prefieres otra cosa? Las cifras son de tu partida.</string>
+    <string name="prepare_best">¿Qué prefieres en este aparato? Las cifras son de tu partida.</string>
+    <string name="prepare_smoother">Mejor fluidez</string>
     <string name="prepare_next">Seguir</string>
     <string name="sync_latency">Menor latencia</string>
     <string name="sync_one_per_refresh">Menor latencia + Un fotograma por refresco</string>
     <string name="sync_intermediate">Equilibrado, Intermedio</string>
     <string name="sync_automatic">Equilibrado, Automático</string>
     <string name="sync_always">Equilibrado, Siempre</string>
-    <string name="sync_line">• %1$s: %2$d ms, %3$s</string>
-    <string name="sync_smooth">fluido</string>
+    <string name="sync_smooth">sin microtirones</string>
     <string name="sync_rough">con microtirones el %1$d %% del rato</string>
     <string name="sync_calculated">Calculado en este aparato con los fotogramas de tu partida, no medido en la pantalla. Los ms van desde que llega el fotograma hasta que se ve; no cuentan el mando ni el juego.</string>
     <string name="sync_setting">• %1$s: %2$s</string>
     <string name="sync_on">encendido</string>
     <string name="sync_off">apagado</string>
     <string name="sync_offer_title">Hay un ajuste que te va mejor</string>
-    <string name="sync_offer">Mientras jugabas, Lunimbo ha comparado las formas de mostrar los fotogramas:</string>
+    <string name="sync_offer">Lo he calculado con los fotogramas de tu partida:\n• Ahora: %1$s\n• Con el cambio: %2$s</string>
     <string name="sync_offer_change">¿Lo cambio? Puedes volver atrás en Ajustes:</string>
+    <string name="prepare_game_bad">Esta no sirve para decidir: hubo cortes o pérdidas en la red, o este aparato no dio abasto. Hace falta otra.</string>
+    <string name="prepare_undo">Volver a los ajustes de antes</string>
+    <string name="share_title">¿Compartes este resultado?</string>
+    <string name="share_message">Ayuda a que Lunimbo acierte en aparatos como el tuyo. Se envía el modelo, lo medido, lo que te ha propuesto y si lo has aplicado. Nada de tu IP, el nombre de tu PC ni tus juegos.\n\nSolo se envía este resultado y no activa las estadísticas. Lunimbo funciona igual si dices que no.</string>
+    <string name="share_yes">Compartir</string>
+    <string name="share_what">Ver qué se envía</string>
+    <string name="share_told_title">Las estadísticas incluyen algo nuevo</string>
+    <string name="share_told">Ya envías estadísticas anónimas, y desde ahora llevarán también el resultado de «Preparar este aparato»: el modelo, lo medido, lo que propone y si lo aplicas. Nada de tu IP, el nombre de tu PC ni tus juegos.</string>
+    <string name="share_told_ok">De acuerdo</string>
+    <string name="share_told_no">Esto no</string>
+    <string name="prepare_sooner">Mejor latencia</string>
+    <string name="prepare_middle">Latencia y fluidez</string>
+    <string name="prepare_recommended">%1$s (recomendado)</string>
+    <string name="prepare_apply">Aplicar</string>
+    <string name="prepare_details">Ver detalles</string>
+    <string name="prepare_game_compared">Ya está comparada: el resultado sale al acabar los otros pasos.</string>
+    <string name="sync_numbers">%1$d ms, %2$s</string>
+    <string name="prepare_sooner_info">Lo que pulsas se ve antes en pantalla. Puede haber algún microtirón. Para disparos, carreras y juegos rápidos.</string>
+    <string name="prepare_middle_info">Un término medio. Para jugar a un poco de todo.</string>
+    <string name="prepare_smoother_info">La imagen va más suave, a cambio de algo más de latencia. Para aventuras y juegos tranquilos.</string>
 </resources>

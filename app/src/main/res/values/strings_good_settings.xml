@@ -9,4 +9,6 @@
     <string name="good_settings_ask">Bring them back? They may not be the reason, and you can change them again in Settings.</string>
     <string name="good_settings_button">Go back to what worked</string>
     <string name="good_settings_why">What happened</string>
+    <string name="good_settings_rough">This stream went worse: micro-stutter %1$d%% of the time, against %2$d%% before changing the settings. The network and the PC don\'t look like the reason.</string>
+    <string name="good_settings_shown">This stream went worse: %1$d%% of the frames were never seen, against %2$d%% before changing the settings. The network and the PC don\'t look like the reason.</string>
 </resources>

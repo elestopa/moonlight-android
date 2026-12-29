@@ -8,10 +8,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Preparar este aparato
 - **Una sola prueba que lo junta todo:** mide el aparato, mide la red y, en una partida tuya de unos 5 minutos, compara las formas de mostrar los fotogramas. Al final dice qué encender y qué apagar, con un botón para hacerlo.
-- **Manda la latencia:** elige la opción con menos retardo que se vea fluida casi todo el rato. Si prefieres más fluidez, hay otro botón.
+- **Tú solo eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*,** cada una con su explicación, los ms y los microtirones de cada una en tu aparato. Viene marcada la de menos retardo que se vea fluida casi todo el rato. Si dos coinciden, sale solo la que cambia algo. Los nombres de los ajustes están en *Ver detalles*.
+- **La regla es la misma para todos y el resultado, de cada aparato:** sale de medir, no de una lista de modelos. Lo que cambies a mano se respeta.
 - **Compara sin que notes nada:** juegas con tus ajustes y Lunimbo calcula, con esos mismos fotogramas, qué habrían dado las demás. Si otra te va mejor, te lo dice también aunque no hayas hecho la preparación, y nunca cambia nada sin tu permiso.
 - **Dónde está:** en *Ajustes → Recomendar ajustes* y en *Primeros pasos → Más ayuda*.
-- **Todo se calcula en tu aparato:** no se envía ningún dato nuevo.
+- **Se puede volver a los ajustes de antes,** no propone cambiar por diferencias pequeñas y no decide con una partida con cortes, pérdidas o el decodificador colgado: pide otra.
+- **Al final pregunta si quieres compartir el resultado,** y puedes ver antes qué se envía: modelo, versiones, lo medido en el aparato, la red y la partida, lo propuesto y si lo aplicaste. Sin IP, nombre del PC ni juegos. La prueba es igual de completa si dices que no. Si ya envías estadísticas, te avisa una vez de que ahora incluyen esto y puedes negarte.
 - **Límites:** la comparación necesita Android 13 o superior y tantos fps como Hz tiene la pantalla (60 en una de 60, 120 en una de 120). En los demás casos hace las otras dos pruebas y siguen los avisos de siempre. No detecta decodificadores que se cuelgan.
 - **De dónde sale:** de unos 8 minutos de partidas grabadas en la TCL Realtek de elestopa a 1440p60. Calculado, no medido en pantalla: *Menor latencia* da 40 ms con microtirones el 38 % del rato; *Intermedio*, 42 ms y 25 %; *Menor latencia* con *Un fotograma por refresco*, 45 ms y ninguno; *Automático*, 50, y *Siempre*, 56, también sin ellos.
 - **Sin probar en ningún aparato,** y los límites que usa salen de esa única tele.
@@ -104,8 +106,9 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Volver a como iba bien
 - **Si una partida va mal después de cambiar ajustes de vídeo, enseña qué cambió y ofrece recuperar los de la última que fue bien.** Siempre pregunta. No sale si el problema es del PC o si juegas con otro tipo de red.
 - **Se guardan solo en tu aparato,** y no van en las estadísticas.
-- **Comprobado con pruebas automáticas;** sin ver en ningún aparato.
-- **De quién es:** hecho para Lunimbo.
+- **También si la partida no falló pero fue peor:** con al menos 20 puntos más de microtirones, o un 5 % más de fotogramas que no se llegan a ver, te lo dice con los dos números. Solo si llegó todo bien, para no culpar a los ajustes de algo de la red o del PC. Que tenga más retardo no cuenta como ir peor.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. Esos dos límites son una estimación, sin comprobar con partidas reales.
+- **De quién es:** hecho para Lunimbo; avisar de que antes iba mejor es idea de elestopa.
 
 ### El aviso al salir ayuda más con la wifi
 - **Si la imagen se paró a ratos, lo dice aunque hubiera otro problema.** Antes, si la red llegaba a golpes, solo ofrecía *Equilibrado*, que no quita los parones. Y si el PC enviaba pocos fps, no los mencionaba.

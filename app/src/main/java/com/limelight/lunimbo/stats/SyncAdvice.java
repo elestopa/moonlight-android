@@ -10,6 +10,9 @@ import com.limelight.lunimbo.video.SyncTrials.Mode;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -34,7 +37,7 @@ public final class SyncAdvice {
     }
 
     /** The least delay that looks smooth. */
-    public static Mode best(SessionStats.Session s) {
+    private static Mode best(SessionStats.Session s) {
         return s.trials.best(realtek(s));
     }
 
@@ -57,10 +60,66 @@ public final class SyncAdvice {
         return !prefersSmooth && r.isSmooth(best) && r.delayMs(best) <= r.delayMs(used) - WORTH_MS ? best : null;
     }
 
+    /**
+     * Whether that stream says something about the device. On an uneven network, with losses, or with the
+     * decoder hanging or falling behind, the numbers are of that, and another one is needed.
+     */
+    public static boolean reliable(SessionStats.Session s) {
+        return s.lostPercent <= SessionStats.PC_FPS_MAX_LOST && !SessionVerdict.networkUneven(s) &&
+                !SessionVerdict.deviceOverloaded(s) && s.hangs == 0;
+    }
+
+    /** What to propose: what is in use already, unless another one is clearly better. */
+    public static Mode recommended(Context context, SessionStats.Session s) {
+        for (Mode m : Mode.values()) {
+            if (s.trials.has(m) && inUse(context, m, s)) {
+                Mode better = better(s.trials, m, realtek(s), false);
+                return better != null ? better : m;
+            }
+        }
+        return best(s);
+    }
+
+    /**
+     * What to choose from, with its name for people who don't know the settings: the proposed one first and,
+     * if there is something smoother, that one and the one in between.
+     */
+    public static Map<Mode, Integer> options(Context context, SessionStats.Session s) {
+        Map<Mode, Integer> options = new LinkedHashMap<>();
+        Mode first = recommended(context, s), last = smoothest(s), middle = null;
+        options.put(first, R.string.prepare_sooner);
+        if (last == first || s.trials.delayMs(last) <= s.trials.delayMs(first)) {
+            return options;
+        }
+        for (Mode m : Mode.values()) {
+            if (s.trials.has(m) && (m != Mode.PATIENT || realtek(s)) && s.trials.isSmooth(m) &&
+                    s.trials.delayMs(m) >= s.trials.delayMs(first) + WORTH_MS &&
+                    s.trials.delayMs(m) <= s.trials.delayMs(last) - WORTH_MS &&
+                    s.trials.unevenPercent(m) < s.trials.unevenPercent(first) &&
+                    (middle == null || s.trials.unevenPercent(m) < s.trials.unevenPercent(middle))) {
+                middle = m;
+            }
+        }
+        if (middle != null) {
+            options.put(middle, R.string.prepare_middle);
+        }
+        options.put(last, R.string.prepare_smoother);
+        return options;
+    }
+
+    public static boolean prefersSmooth(SharedPreferences prefs) {
+        return prefs.getBoolean(PREFERS_SMOOTH_PREF, false);
+    }
+
+    /** "45 ms, smooth" */
+    public static String numbers(Context c, SessionStats.Session s, Mode mode) {
+        int rough = Math.round(s.trials.roughPercent(mode));
+        return c.getString(R.string.sync_numbers, Math.round(s.trials.delayMs(mode)),
+                rough == 0 ? c.getString(R.string.sync_smooth) : c.getString(R.string.sync_rough, rough));
+    }
+
     static Mode offer(Context context, SharedPreferences prefs, SessionStats.Session s) {
-        // On an uneven network or with losses the numbers are of that day, not of the device
-        if (s.trials == null || s.syncMode == null || s.lostPercent > SessionStats.PC_FPS_MAX_LOST ||
-                SessionVerdict.networkUneven(s) || SessionVerdict.deviceOverloaded(s) || !inUse(context, s.syncMode, realtek(s))) {
+        if (s.trials == null || s.syncMode == null || !reliable(s) || !inUse(context, s.syncMode, realtek(s))) {
             return null;
         }
         return better(s.trials, s.syncMode, realtek(s), prefs.getBoolean(PREFERS_SMOOTH_PREF, false));
@@ -111,7 +170,41 @@ public final class SyncAdvice {
         return inUse(context, mode, realtek(s));
     }
 
+    /** The settings of now, to be able to go back. */
+    public static String snapshot(Context context) {
+        SharedPreferences p = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
+        JSONObject j = new JSONObject();
+        try {
+            j.put(PreferenceConfiguration.FRAME_PACING_PREF_STRING,
+                    p.getString(PreferenceConfiguration.FRAME_PACING_PREF_STRING, PreferenceConfiguration.DEFAULT_FRAME_PACING));
+            j.put(PreferenceConfiguration.VSYNC_PRESENT_PREF_STRING,
+                    p.getString(PreferenceConfiguration.VSYNC_PRESENT_PREF_STRING, PreferenceConfiguration.VSYNC_PRESENT_AUTO));
+            j.put(PreferenceConfiguration.ONE_FRAME_PER_REFRESH_PREF_STRING,
+                    p.getBoolean(PreferenceConfiguration.ONE_FRAME_PER_REFRESH_PREF_STRING, false));
+        } catch (JSONException e) {
+            return "";
+        }
+        return j.toString();
+    }
+
+    /** Null if there is nothing to go back to. */
+    public static Map<String, Object> fromSnapshot(String snapshot) {
+        try {
+            JSONObject j = new JSONObject(snapshot);
+            Map<String, Object> values = new LinkedHashMap<>();
+            for (String key : new String[]{PreferenceConfiguration.FRAME_PACING_PREF_STRING,
+                    PreferenceConfiguration.VSYNC_PRESENT_PREF_STRING, PreferenceConfiguration.ONE_FRAME_PER_REFRESH_PREF_STRING}) {
+                values.put(key, j.get(key));
+            }
+            return values;
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
     public static void rememberChoice(SharedPreferences prefs, boolean smooth) {
+        // New settings: if they go worse, it has to be said, whatever was said about the old ones
+        prefs.edit().remove(GoodSettings.TOPIC).apply();
         prefs.edit().putBoolean(PREFERS_SMOOTH_PREF, smooth).apply();
     }
 
@@ -146,9 +239,7 @@ public final class SyncAdvice {
             if (!s.trials.has(m) || m == Mode.PATIENT && !realtek(s)) {
                 continue;
             }
-            int rough = Math.round(s.trials.roughPercent(m));
-            String line = c.getString(R.string.sync_line, name(c, m), Math.round(s.trials.delayMs(m)),
-                    rough == 0 ? c.getString(R.string.sync_smooth) : c.getString(R.string.sync_rough, rough));
+            String line = c.getString(R.string.sync_setting, name(c, m), numbers(c, s, m));
             sb.append(sb.length() > 0 ? "\n" : "")
                     .append(m == s.syncMode ? c.getString(R.string.presets_in_use, line) : line);
         }

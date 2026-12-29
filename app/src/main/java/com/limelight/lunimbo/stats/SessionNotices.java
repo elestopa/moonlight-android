@@ -84,7 +84,8 @@ final class SessionNotices {
         SyncTrials.Mode sync = SyncAdvice.offer(activity, prefs, ended);
         if (sync != null && ask(activity, prefs, history, "sync:" + sync, ended.when,
                 activity.getString(R.string.sync_offer_title),
-                activity.getString(R.string.sync_offer) + "\n\n" + SyncAdvice.table(activity, ended) + "\n" +
+                activity.getString(R.string.sync_offer, SyncAdvice.numbers(activity, ended, ended.syncMode),
+                        SyncAdvice.numbers(activity, ended, sync)) + "\n\n" +
                         activity.getString(R.string.sync_calculated) + "\n\n" +
                         activity.getString(R.string.sync_offer_change) + "\n" + SyncAdvice.settings(activity, sync),
                 SyncAdvice.values(sync))) {

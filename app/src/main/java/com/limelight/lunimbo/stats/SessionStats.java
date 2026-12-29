@@ -729,6 +729,14 @@ public final class SessionStats {
             endedSessionSec = 0;
             return;
         }
+        // Said right after the change, or it would be too late to tie one thing to the other
+        if (ended != null && GoodSettings.maybeShowWorse(activity, ended)) {
+            SharedPreferences p = PreferenceManager.getDefaultSharedPreferences(activity);
+            p.edit().putBoolean(PENDING_PREF, false).apply();
+            SessionNotices.markShown(p);
+            endedSessionSec = 0;
+            return;
+        }
         boolean asked = false;
         try {
             asked = ended != null && maybeShowFirstTry(activity, ended);

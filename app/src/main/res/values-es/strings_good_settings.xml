@@ -9,4 +9,6 @@
     <string name="good_settings_ask">¿Los recupero? Puede que no fuera por eso, y puedes volver a cambiarlos en Ajustes.</string>
     <string name="good_settings_button">Volver a como iba bien</string>
     <string name="good_settings_why">Qué pasó</string>
+    <string name="good_settings_rough">Esta partida ha ido peor: microtirones el %1$d %% del rato, y antes de cambiar los ajustes, el %2$d %%. La red y el PC no parecen el motivo.</string>
+    <string name="good_settings_shown">Esta partida ha ido peor: no se ha llegado a ver el %1$d %% de los fotogramas, y antes de cambiar los ajustes, el %2$d %%. La red y el PC no parecen el motivo.</string>
 </resources>

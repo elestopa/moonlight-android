@@ -5,9 +5,12 @@ import static org.junit.Assert.*;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 
 import androidx.preference.PreferenceManager;
 
+import com.limelight.R;
 import com.limelight.lunimbo.setup.PrepareDialog;
 import com.limelight.lunimbo.video.SyncTrials;
 import com.limelight.lunimbo.video.SyncTrials.Mode;
@@ -35,6 +38,7 @@ public class SyncAdviceTest {
 
     @Before
     public void setUp() {
+        com.limelight.binding.video.MediaCodecHelper.initialize(org.robolectric.RuntimeEnvironment.getApplication(), "Mali-G57");
         activity = Robolectric.buildActivity(Activity.class).setup().get();
         prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         prefs.edit().putString(PreferenceConfiguration.RESOLUTION_PREF_STRING, "2560x1440")
@@ -108,10 +112,80 @@ public class SyncAdviceTest {
         assertTrue(PrepareDialog.maybeFinish(activity, s));
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         String text = ((ShadowAlertDialog) Shadow.extract(dialog)).getMessage().toString();
-        assertTrue(text, text.contains("45 ms") && text.contains("25%"));
+        assertEquals(activity.getString(R.string.prepare_best), text);
+        RadioGroup options = options(dialog);
+        assertEquals(3, options.getChildCount());
+        String first = ((RadioButton) options.getChildAt(0)).getText().toString();
+        assertTrue(first, first.contains("45 ms"));
+        assertEquals(0, options.getCheckedRadioButtonId());
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         ShadowLooper.idleMainLooper();
         assertTrue(SyncAdvice.inUse(activity, Mode.ONE_PER_REFRESH, true));
         assertFalse(PrepareDialog.maybeFinish(activity, s)); // Only once
+
+        // The way back is one more option
+        PrepareDialog.show(activity, null, null);
+        dialog = ShadowAlertDialog.getLatestAlertDialog();
+        options = options(dialog);
+        assertEquals(4, options.getChildCount());
+        options.check(3);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
+        assertTrue(SyncAdvice.inUse(activity, Mode.INTERMEDIATE, true));
+    }
+
+    private static RadioGroup options(AlertDialog dialog) {
+        return dialog.getWindow().getDecorView().findViewWithTag("prepare_options");
+    }
+
+    @Test
+    public void onlyTheOptionsThatChangeSomething() {
+        SessionStats.Session s = played();
+        assertEquals(java.util.Arrays.asList(Mode.ONE_PER_REFRESH, Mode.PATIENT, Mode.ALWAYS),
+                new java.util.ArrayList<>(SyncAdvice.options(activity, s).keySet()));
+        CodecTestActivity.apply(activity, SyncAdvice.values(Mode.LATENCY));
+        s.trials = SyncTrials.Result.parse("LATENCY 20 0 0;INTERMEDIATE 24 0 0;ALWAYS 30 0 0");
+        assertEquals(java.util.Collections.singleton(Mode.LATENCY), SyncAdvice.options(activity, s).keySet());
+    }
+
+    @Test
+    public void aBadStreamDecidesNothing() throws Exception {
+        activity.getSharedPreferences("codec_test", 0).edit().putString("last", "- done").commit();
+        PrepareDialog.show(activity, null, null);
+        SessionStats.Session s = played();
+        s.hangs = 4;
+        prefs.edit().putString("lunimbo_last_session", s.toJson().toString()).commit();
+        assertFalse(PrepareDialog.maybeFinish(activity, s));
+    }
+
+    @Test
+    public void whatIsInUseStaysUnlessAnotherIsClearlyBetter() {
+        SessionStats.Session s = played();
+        s.trials = SyncTrials.Result.parse("LATENCY 40 0.5 0;INTERMEDIATE 41.5 0.4 0;ALWAYS 55 0.2 0");
+        assertEquals(Mode.INTERMEDIATE, SyncAdvice.recommended(activity, s));
+        s.trials = TCL;
+        assertEquals(Mode.ONE_PER_REFRESH, SyncAdvice.recommended(activity, s));
+    }
+
+    @Test
+    public void canBeUndone() {
+        String before = SyncAdvice.snapshot(activity);
+        CodecTestActivity.apply(activity, SyncAdvice.values(Mode.ONE_PER_REFRESH));
+        assertFalse(SyncAdvice.inUse(activity, Mode.INTERMEDIATE, true));
+        CodecTestActivity.apply(activity, SyncAdvice.fromSnapshot(before));
+        assertTrue(SyncAdvice.inUse(activity, Mode.INTERMEDIATE, true));
+        assertNull(SyncAdvice.fromSnapshot(""));
+    }
+
+    @Test
+    public void whatIsSharedHasNothingElse() throws Exception {
+        JSONObject item = PrepareShare.build(activity, played(), Mode.ONE_PER_REFRESH, PrepareShare.BEST);
+        assertEquals("one_per_refresh", item.getString("proposed"));
+        assertEquals("intermediate", item.getString("used"));
+        assertEquals(25, item.getInt("intermediate_rough"));
+        assertEquals("none", item.getString("net_verdict"));
+        // The 17 of a stream, 3 of the network, 2 for each mode and 3 more. The server knows no others
+        assertEquals(17 + 3 + 10 + 3, item.length());
+        assertTrue(PrepareShare.readable(item).contains("applied: best"));
     }
 }
