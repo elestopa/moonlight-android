@@ -121,6 +121,8 @@ public final class SessionStats {
         public float sharedRefreshPercent = -1;
         /** Average delay that option added, when on; -1 if unknown. */
         public float onePerRefreshAddedMs = -1;
+        /** Times the decoder hung, if it kept doing it to the end; 0 if not. */
+        public int hangs;
         /** MediaCodec decoder name (e.g. c2.mtk.hevc.decoder); "" if unknown. */
         public String decoder = "";
         /** What the PC sent, the worst seconds and the pauses; empty in older builds. */
@@ -150,7 +152,7 @@ public final class SessionStats {
                     .put("hzlow", displayHzLow).put("panel", panelLines)
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when)
                     .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
-                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("even", evenMotion).put("onerefresh", onePerRefresh).put("shared", sharedRefreshPercent).put("oneadded", onePerRefreshAddedMs).put("decoder", decoder)
+                    .put("async", asyncDecoder).put("vsync", vsyncPresent).put("even", evenMotion).put("onerefresh", onePerRefresh).put("shared", sharedRefreshPercent).put("oneadded", onePerRefreshAddedMs).put("decoder", decoder).put("hangs", hangs)
                     .put("flow", flow.toJson());
         }
 
@@ -191,6 +193,7 @@ public final class SessionStats {
             s.sharedRefreshPercent = (float) j.optDouble("shared", -1);
             s.onePerRefreshAddedMs = (float) j.optDouble("oneadded", -1);
             s.decoder = j.optString("decoder");
+            s.hangs = j.optInt("hangs");
             s.flow = FrameFlow.Summary.fromJson(j.optJSONObject("flow"));
             return s;
         }

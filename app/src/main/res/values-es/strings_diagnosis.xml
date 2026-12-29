@@ -47,6 +47,10 @@
     <string name="diagnosis_device">Llegaban unos %1$d fps y se vieron %2$d.\n\nBaja la resolución o los fps en Ajustes.</string>
     <string name="diagnosis_screen_title">La pantalla iba a %1$d Hz</string>
     <string name="diagnosis_screen">Llegaban unos %1$d fps y se vieron %2$d.\n\nSube los Hz en los ajustes de pantalla del aparato, si los tiene, o baja los fps en Ajustes.</string>
+    <string name="diagnosis_hangs_title">El decodificador se colgaba</string>
+    <string name="diagnosis_hangs">El decodificador de vídeo de este aparato se colgó %1$d veces y la imagen se quedaba parada. No parece culpa de la red.</string>
+    <string name="diagnosis_hangs_h264">A veces otro códec lo evita. ¿Pruebo con H.264? No tiene HDR, y puedes volver al de antes en Ajustes.</string>
+    <string name="diagnosis_hangs_button">Usar H.264</string>
     <string name="diagnosis_mixed_title">Fallaron varias cosas a la vez</string>
     <string name="diagnosis_mixed">Además, este aparato tardaba unos %1$d ms en mostrar la imagen. No está claro cuál fue primero.</string>
     <string name="diagnosis_mixed_60">Prueba a 60 fps: alivia a los dos. Puedes volver a cambiarlo en Ajustes.</string>

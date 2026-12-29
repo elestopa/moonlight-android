@@ -250,4 +250,30 @@ public class SessionDiagnosisDialogTest {
         assertTrue(SessionDiagnosisDialog.maybeShowFault(activity, s));
         assertEquals(activity.getString(R.string.title_device_report), positiveButton());
     }
+
+    @Test
+    public void aDecoderThatKeepsHangingOffersH264() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
+        SessionStats.Session s = new SessionStats.Session();
+        s.when = System.currentTimeMillis();
+        s.resolution = "1920x1080";
+        s.fps = 60;
+        s.pacing = "latency";
+        s.codec = "HEVC";
+        s.hangs = 4;
+        SessionDiagnosisDialog.showFirstTry(activity, s, SessionDiagnosis.of(s), null);
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals(activity.getString(R.string.diagnosis_hangs_button),
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals("neverh265", prefs.getString(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING, null));
+
+        // Already with H.264 there is nothing to switch to
+        s.codec = "H.264";
+        SessionDiagnosisDialog.showFirstTry(activity, s, SessionDiagnosis.of(s), null);
+        assertNotEquals(activity.getString(R.string.diagnosis_hangs_button),
+                ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+    }
 }

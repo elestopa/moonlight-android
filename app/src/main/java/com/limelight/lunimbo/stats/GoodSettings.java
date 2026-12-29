@@ -145,6 +145,7 @@ final class GoodSettings {
             return null;
         }
         switch (cause) {
+            case HANGS:
             case OVERLOADED:
             case MIXED:
             case DEVICE:

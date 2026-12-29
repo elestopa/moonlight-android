@@ -6,6 +6,15 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Frozen picture on boxes with an Amlogic chip
+- **If the decoder of an Amlogic box hangs twice in a minute, Lunimbo restarts it without the low latency options.** Until now it restarted it the same way and it hung again. It stays like that until you close the app; the delay may be somewhat higher.
+- **It now also notices a decoder that takes the video in and gives almost nothing back.** Before, it only noticed when it stopped taking video.
+- **If it still hangs, it offers to try H.264 when you leave.** Nothing changes without your permission. This message can show up on any device whose decoder hangs several times; before, those cuts were blamed on the network.
+- **Who sees no change:** devices that work well. Restarting without low latency is only for Amlogic, and never on Fire TV, where those options prevent hangs.
+- **Where it comes from:** a report from someone with a Technicolor box on Android TV 9. 55 fps arrived and 4 were seen, with 4 hangs in 48 seconds.
+- **The cause isn't proven, and we don't know whether this fixes it:** we have no such box. The rules that decide are checked with automated tests, the decoder isn't. If you have one, send a report: it now says how many times it hung and whether it went on without low latency.
+- **Whose it is:** made for Lunimbo. Moonlight already knew that those options hang some Amlogic devices, from a Xiaomi TV.
+
 ### Larger on-screen stats
 - **New setting *Size of the stats*: Normal, Large or Very large,** to read them from the couch. It is with the other stats settings and works for the single line and for the full list.
 - **If large text doesn't fit, it stays as large as it can.** By default nothing changes.

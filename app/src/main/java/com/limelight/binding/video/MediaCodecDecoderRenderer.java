@@ -227,6 +227,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     // while we're waiting for an input buffer, restart it through the usual codec recovery path
     // (which also requests an IDR frame).
     private final OutputStall outputStall = new OutputStall();
+    private volatile boolean lowLatencyDropped;
 
     private MediaFormat inputFormat;
     private MediaFormat outputFormat;
@@ -2356,6 +2357,47 @@ this.initialWidth = invertResolution ? height : width;
         }
     }
 
+    // Amlogic boxes only (see MediaCodecHelper.canDropLowLatency()): the second time the decoder
+    // hangs in a minute, the next restart goes without the low latency options. Called from the
+    // video thread, which the recovery waits for, so nobody is using configuredFormat meanwhile.
+    private boolean dropLowLatencyIfItKeepsHanging() {
+        if (!outputStall.keepsHanging() || !canDropLowLatency()) {
+            return false;
+        }
+        try {
+            MediaCodecInfo info = videoDecoder.getCodecInfo();
+            String mimeType = configuredFormat.getString(MediaFormat.KEY_MIME);
+            MediaFormat plain = createBaseMediaFormat(mimeType);
+            MediaCodecHelper.dropLowLatency(info.getName());
+            MediaCodecHelper.setDecoderLowLatencyOptions(plain, info, false, 0);
+            configuredFormat = plain;
+            lowLatencyDropped = true;
+            outputStall.onOptionsDropped();
+            LimeLog.warning("Decoder keeps hanging: going on without low latency options");
+            return true;
+        } catch (RuntimeException e) {
+            LimeLog.warning("Could not drop the low latency options: " + e);
+            return false;
+        }
+    }
+
+    private boolean canDropLowLatency() {
+        return configuredFormat != null && MediaCodecHelper.canDropLowLatency(activeDecoderName,
+                configuredFormat.getString(MediaFormat.KEY_MIME));
+    }
+
+    // The decoder takes video in and gives nearly nothing back. As it never runs out of input
+    // buffers, checkOutputStall() doesn't see it. Restarted only where there is something else to
+    // try; elsewhere it's just counted, for the message at the end.
+    private void onOutputStarved() {
+        if (stopping || codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE || !canDropLowLatency()) {
+            return;
+        }
+        LimeLog.warning("Decoder takes video in but gives nearly nothing back: restarting it");
+        codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE,
+                dropLowLatencyIfItKeepsHanging() ? CR_RECOVERY_TYPE_RESET : CR_RECOVERY_TYPE_RESTART);
+    }
+
     // Returns true if a codec restart was requested because output stalled
     private boolean checkOutputStall() {
         if (codecRecoveryType.get() != CR_RECOVERY_TYPE_NONE) {
@@ -2373,9 +2415,10 @@ this.initialWidth = invertResolution ? height : width;
         }
         LimeLog.warning("Decoder output stalled with no free input buffer: " + action);
         fallBackFromLowLatencyIfHung();
+        boolean plainer = dropLowLatencyIfItKeepsHanging();
         // If another thread asked for a recovery meanwhile, that one does
         codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE,
-                action == OutputStall.Action.RESTART ? CR_RECOVERY_TYPE_RESTART : CR_RECOVERY_TYPE_RESET);
+                action == OutputStall.Action.RESTART && !plainer ? CR_RECOVERY_TYPE_RESTART : CR_RECOVERY_TYPE_RESET);
         return true;
     }
 
@@ -2388,7 +2431,9 @@ this.initialWidth = invertResolution ? height : width;
             videoDecoder.queueInputBuffer(nextInputBufferIndex,
                     0, nextInputBuffer.position(),
                     marks != null && !config ? marks.next(timestampUs) : timestampUs, codecFlags);
-            outputStall.onInput(System.nanoTime());
+            if (outputStall.onInput(System.nanoTime())) {
+                onOutputStarved();
+            }
 
             // Track enqueue time for this PTS
             enqueueTimes.add(timestampUs, System.nanoTime());
@@ -2960,7 +3005,16 @@ this.initialWidth = invertResolution ? height : width;
                     "; one frame per refresh off: %.1f%% shared a refresh with the next one (%d frames looked at)",
                     shared.percent(), shared.frames());
         }
+        if (outputStall.hangs() > 0) {
+            text += "; decoder hung " + outputStall.hangs() + " times" + (!lowLatencyDropped ? "" :
+                    ", went on without low latency options" + (outputStall.keepsHanging() ? " and hung again" : ""));
+        }
         return text;
+    }
+
+    /** Times the decoder hung, if it kept doing it whatever was tried; 0 if not. */
+    public int getUnsolvedHangs() {
+        return outputStall.keepsHanging() ? outputStall.hangs() : 0;
     }
 
     /** Percent of the frames synced to the screen that waited one more refresh; -1 if off or too few to tell. */

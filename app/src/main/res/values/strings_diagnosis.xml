@@ -47,6 +47,10 @@
     <string name="diagnosis_device">About %1$d fps arrived and %2$d were shown.\n\nLower the resolution or the fps in Settings.</string>
     <string name="diagnosis_screen_title">The screen was running at %1$d Hz</string>
     <string name="diagnosis_screen">About %1$d fps arrived and %2$d were shown.\n\nRaise the refresh rate in the device\'s display settings, if it has the option, or lower the fps in Settings.</string>
+    <string name="diagnosis_hangs_title">The decoder kept hanging</string>
+    <string name="diagnosis_hangs">The video decoder on this device hung %1$d times and the picture froze. It doesn\'t look like the network.</string>
+    <string name="diagnosis_hangs_h264">Another codec sometimes avoids it. Try H.264? It has no HDR, and you can go back in Settings.</string>
+    <string name="diagnosis_hangs_button">Use H.264</string>
     <string name="diagnosis_mixed_title">Several things failed at once</string>
     <string name="diagnosis_mixed">This device also took about %1$d ms to show the picture. It\'s not clear which came first.</string>
     <string name="diagnosis_mixed_60">Try 60 fps: it helps with both. You can change it back in Settings.</string>

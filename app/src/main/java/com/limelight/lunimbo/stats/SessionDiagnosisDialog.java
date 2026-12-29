@@ -13,6 +13,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.net.NetCheckDialog;
 import com.limelight.lunimbo.setup.DeviceSetup;
+import com.limelight.lunimbo.setup.OptimizedPresets;
 import com.limelight.lunimbo.stats.SessionDiagnosis.Cause;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.preferences.CodecTestActivity;
@@ -152,6 +153,11 @@ public final class SessionDiagnosisDialog {
     /** Null if there is nothing to change with one press, or the settings are no longer those of that stream. */
     private static Fix fix(Context context, SessionStats.Session s, Cause cause) {
         switch (cause) {
+            case HANGS:
+                return "H.264".equals(s.codec) || SessionNotices.inUse(context, PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING,
+                        PreferenceConfiguration.DEFAULT_VIDEO_FORMAT, OptimizedPresets.H264) ? null :
+                        new Fix(Collections.singletonMap(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING, OptimizedPresets.H264),
+                                context.getString(R.string.diagnosis_hangs_button));
             case OVERLOADED:
             case MIXED:
                 if (s.fps <= 60 || !SessionNotices.inUse(context, PreferenceConfiguration.FPS_PREF_STRING,
@@ -216,6 +222,7 @@ public final class SessionDiagnosisDialog {
             case OVERLOADED: return c.getString(keptUpBefore(c, s) ?
                             R.string.diagnosis_fell_behind_title : R.string.diagnosis_overloaded_title,
                     DeviceSetup.resolutionLabel(s.resolution), s.fps);
+            case HANGS: return c.getString(R.string.diagnosis_hangs_title);
             case MIXED: return c.getString(R.string.diagnosis_mixed_title);
             case NETWORK: return c.getString(fix != null ?
                     R.string.diagnosis_network_again_title : R.string.diagnosis_network_title);
@@ -249,6 +256,9 @@ public final class SessionDiagnosisDialog {
                         c.getString(fix == null ? keptUpBefore(c, s) ?
                                 R.string.diagnosis_fell_behind : R.string.first_try_overloaded_lower : fix.values.size() > 1 ?
                                 R.string.first_try_overloaded_1440 : R.string.first_try_overloaded_60);
+            case HANGS:
+                return c.getString(R.string.diagnosis_hangs, s.hangs) + "\n\n" + c.getString(fix != null ?
+                        R.string.diagnosis_hangs_h264 : R.string.first_try_overloaded_lower);
             case MIXED:
                 return lost(c, s) + " " + c.getString(R.string.diagnosis_mixed, slowest) + "\n\n" +
                         c.getString(fix != null ? R.string.diagnosis_mixed_60 : R.string.first_try_overloaded_lower);
@@ -371,6 +381,7 @@ public final class SessionDiagnosisDialog {
     /** Whether Settings is where the advice is followed. */
     private static boolean settingsHelp(SessionStats.Session s, Cause cause) {
         switch (cause) {
+            case HANGS:
             case OVERLOADED:
             case MIXED:
             case SCREEN:

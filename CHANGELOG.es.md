@@ -6,6 +6,15 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Imagen parada en cajas con chip Amlogic
+- **Si el decodificador de una caja Amlogic se cuelga dos veces en un minuto, Lunimbo lo reinicia sin las opciones de baja latencia.** Hasta ahora lo reiniciaba igual y se volvía a colgar. Sigue así hasta que cierres la app; puede tener algo más de retardo.
+- **También nota ahora al decodificador que recibe el vídeo y no devuelve casi nada.** Antes solo lo veía cuando dejaba de aceptar vídeo.
+- **Si aun así se cuelga, al salir te ofrece probar con H.264.** No cambia nada sin tu permiso. Este aviso puede salir en cualquier aparato cuyo decodificador se cuelgue varias veces; antes, esos cortes se achacaban a la red.
+- **A quién no le cambia nada:** a los aparatos que van bien. Lo de reiniciar sin baja latencia es solo para Amlogic, y nunca en Fire TV, donde esas opciones evitan cuelgues.
+- **De dónde sale:** del informe de una persona con una caja Technicolor con Android TV 9. Le llegaban 55 fps y se veían 4, con 4 cuelgues en 48 segundos.
+- **La causa no está demostrada, y no sabemos si esto lo arregla:** no tenemos ninguna caja así. Comprobadas con pruebas automáticas las reglas que deciden, no el decodificador. Si tienes una, envía un informe: ahora dice cuántas veces se colgó y si siguió sin baja latencia.
+- **De quién es:** hecho para Lunimbo. Que esas opciones cuelgan algunos Amlogic ya lo sabía Moonlight, por una tele Xiaomi.
+
 ### Estadísticas en pantalla más grandes
 - **Nuevo ajuste *Tamaño de las estadísticas*: Normal, Grande o Muy grande,** para leerlas desde el sofá. Está con los demás ajustes de estadísticas y vale para la línea y para la lista completa.
 - **Si con letra grande no caben, se quedan tan grandes como quepan.** De serie siguen como estaban.

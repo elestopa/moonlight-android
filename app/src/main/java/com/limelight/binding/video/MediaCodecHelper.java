@@ -22,6 +22,8 @@ import android.media.MediaCodecInfo.CodecProfileLevel;
 import android.media.MediaFormat;
 import android.os.Build;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.limelight.LimeLog;
 import com.limelight.preferences.PreferenceConfiguration;
 
@@ -399,7 +401,38 @@ public class MediaCodecHelper {
     }
 
     private static boolean amlogicHevcLowLatencyStalls(String decoderName, String mimeType) {
-        return amlogicHevcLowLatencyStalls(decoderName, mimeType, isFireDevice, Build.VERSION.SDK_INT);
+        return amlogicHevcLowLatencyStalls(decoderName, mimeType, isFireDevice, Build.VERSION.SDK_INT) ||
+                decoderName != null && hungWithLowLatency.contains(decoderName.toLowerCase(Locale.US));
+    }
+
+    // Amlogic decoders that kept hanging in a stream with the low latency options. Not saved: the
+    // options are only a suspect, so each time the app starts they get another chance.
+    private static final java.util.Set<String> hungWithLowLatency =
+            java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+
+    /**
+     * Whether an Amlogic decoder that keeps hanging can still be tried without the low latency
+     * options. Seen on a Technicolor box with Android 9 (OMX.amlogic.hevc.decoder.awesome): 4 fps
+     * shown of 55. Moonlight already knew an Amlogic TV, the MITV4-ANSM0, that gives no HEVC frames
+     * with vdec-lowlatency. Never on Fire TV, where that same option is what keeps HEVC from hanging.
+     */
+    static boolean canDropLowLatency(String decoderName, String mimeType, boolean fireDevice) {
+        return decoderName != null && !fireDevice && isDecoderInList(amlogicDecoderPrefixes, decoderName) &&
+                !amlogicHevcLowLatencyStalls(decoderName, mimeType);
+    }
+
+    static boolean canDropLowLatency(String decoderName, String mimeType) {
+        return canDropLowLatency(decoderName, mimeType, isFireDevice);
+    }
+
+    /** From now on, and until the app is closed, this decoder is configured without them. */
+    static void dropLowLatency(String decoderName) {
+        hungWithLowLatency.add(decoderName.toLowerCase(Locale.US));
+    }
+
+    @VisibleForTesting
+    static void forgetDroppedLowLatency() {
+        hungWithLowLatency.clear();
     }
 
     /**

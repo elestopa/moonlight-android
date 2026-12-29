@@ -324,4 +324,21 @@ public class SessionDiagnosisTest {
         s.flow.pausesFromPc = 100;
         assertFalse(SessionDiagnosis.stopsOnTheWay(s));
     }
+
+    /** Report RMQ6Y7: the restarts lost frames and stopped the picture, and the network got the blame. */
+    @Test
+    public void aDecoderThatKeepsHangingIsNotTheNetwork() throws Exception {
+        SessionStats.Session s = good(46);
+        s.fps = 60;
+        s.flow.sentFps = s.flow.receivedFps = 60;
+        s.flow.shownFps = 0;
+        s.flow.pauses = s.flow.pausesWithLoss = 4;
+        s.lostPercent = 1.35f;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        s.hangs = 4;
+        assertEquals(Cause.HANGS, SessionDiagnosis.of(s));
+        assertTrue(SessionDiagnosis.isClearFault(Cause.HANGS));
+        assertTrue(SessionDiagnosis.isFault(Cause.HANGS));
+        assertEquals(4, SessionStats.Session.fromJson(s.toJson()).hangs);
+    }
 }

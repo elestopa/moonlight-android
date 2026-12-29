@@ -20,7 +20,7 @@ public final class OptimizedPresets {
 
     static final String PACING_BALANCED = "balanced";
     public static final String PACING_LATENCY = "latency";
-    static final String H264 = "neverh265";
+    public static final String H264 = "neverh265";
     public static final String HEVC = "forceh265";
     public static final String RES_1080P = "1920x1080";
     static final String RES_4K = "3840x2160";
