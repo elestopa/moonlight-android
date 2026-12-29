@@ -57,6 +57,31 @@ public class SyncTrialsTest {
         assertNull(t.result());
     }
 
+    /** With the refreshes looked at for 40 s of every 80, and that many gaps for each frame of the rest. */
+    private static String playInTurns(int gapsPerFrame) {
+        Random random = new Random(1);
+        SyncTrials t = new SyncTrials(60);
+        for (int i = 0; i < 60 * 400; i++) {
+            long arrival = (long) (1e9 + i * P * 1.0003);
+            long now = arrival + (long) ((12 + 2 * random.nextGaussian()) * MS);
+            long deadline = (now / P + 1) * P;
+            if (i / 2400 % 2 == 0) {
+                t.add(arrival, now, deadline + TO_SCREEN, deadline, P);
+            } else if (i % 2400 == 0) {
+                t.gap();
+            }
+            for (int g = 1; g < gapsPerFrame && i / 2400 % 2 != 0; g++) {
+                t.gap();
+            }
+        }
+        return t.result().text();
+    }
+
+    @Test
+    public void startingOverAgainAndAgainChangesNothing() {
+        assertEquals(playInTurns(1), playInTurns(3));
+    }
+
     @Test
     public void aSlowGameDoesNotCount() {
         SyncTrials t = new SyncTrials(60);

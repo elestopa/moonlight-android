@@ -66,6 +66,8 @@ public final class SyncTrials {
     private long lastArrivalNs;
     private int settling;
     private int inStretch, stretches;
+    /** Nothing seen since the last gap: it is called for every frame while nobody is looking. */
+    private boolean clean;
     private long stretchNs;
 
     public SyncTrials(float streamFps) {
@@ -79,6 +81,11 @@ public final class SyncTrials {
 
     /** What came before says nothing about the next frame. */
     public synchronized void gap() {
+        if (clean) {
+            // Starting over makes 15 KB of new objects, too much for every frame
+            return;
+        }
+        clean = true;
         lastArrivalNs = 0;
         settling = SETTLE_SECONDS * fps;
         inStretch = 0;
@@ -101,6 +108,7 @@ public final class SyncTrials {
         if (lastArrivalNs != 0 && (sinceLast <= 0 || sinceLast > STOP_NS)) {
             gap();
         }
+        clean = false;
         lastArrivalNs = arrivalNs;
         boolean counts = settling <= 0;
         if (!counts) {

@@ -3074,13 +3074,13 @@ this.initialWidth = invertResolution ? height : width;
         return policy != null ? policy.total().knownAddedMs() : -1;
     }
 
-    /** What each way of syncing would have given; null if unknown. */
     /** Seconds of video compared so far */
     public int getSyncTrialSeconds() {
         SyncTrials trials = syncTrials;
         return trials == null ? 0 : trials.seconds();
     }
 
+    /** What each way of syncing would have given; null if unknown. */
     public SyncTrials.Result getSyncTrials() {
         SyncTrials trials = syncTrials;
         return trials != null ? trials.result() : null;
