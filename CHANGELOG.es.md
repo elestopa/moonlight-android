@@ -19,6 +19,12 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Sin probar en ningún aparato,** y los límites que usa salen de esa única tele.
 - **De quién es:** la idea es de elestopa; hecho para Lunimbo.
 
+### Consejo sobre la generación de fotogramas
+- **Si el juego no llega a 90 o 120 fps y en tu aparato esos fps tienen menos retardo que 60,** el aviso al salir te dice que la generación de fotogramas en 2x puede ayudar, con las dos cifras y su pega: la mitad de los fotogramas no son reales y añade retardo dentro del juego, que Lunimbo no mide.
+- **Solo sale con al menos 3 partidas tuyas a cada velocidad,** con la misma resolución. Lunimbo no sabe si el juego ya la usa.
+- **De dónde sale:** del Fire TV 4K Max de elestopa, con unos 34 ms a 120 fps y 60 a 60. Comprobado con pruebas automáticas; sin ver en ningún aparato.
+- **De quién es:** la idea es de elestopa; hecho para Lunimbo.
+
 ### Imagen parada en cajas con chip Amlogic
 - **Si el decodificador de una caja Amlogic se cuelga dos veces en un minuto, Lunimbo lo reinicia sin las opciones de baja latencia.** Hasta ahora lo reiniciaba igual y se volvía a colgar. Sigue así hasta que cierres la app; puede tener algo más de retardo.
 - **También nota ahora al decodificador que recibe el vídeo y no devuelve casi nada.** Antes solo lo veía cuando dejaba de aceptar vídeo.

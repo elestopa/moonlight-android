@@ -19,6 +19,12 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Not tried on any device,** and the limits it uses come from that single TV.
 - **Whose it is:** elestopa's idea; made for Lunimbo.
 
+### Advice about frame generation
+- **If the game doesn't reach 90 or 120 fps and on your device those fps have less delay than 60,** the message when you leave says that 2x frame generation can help, with both figures and its catch: half the frames aren't real and it adds latency inside the game, which Lunimbo doesn't measure.
+- **It only shows with at least 3 of your streams at each rate,** at the same resolution. Lunimbo can't know whether the game already uses it.
+- **Where it comes from:** elestopa's Fire TV 4K Max, about 34 ms at 120 fps and 60 at 60. Checked with automatic tests; not seen on any device.
+- **Whose it is:** elestopa's idea; made for Lunimbo.
+
 ### Frozen picture on boxes with an Amlogic chip
 - **If the decoder of an Amlogic box hangs twice in a minute, Lunimbo restarts it without the low latency options.** Until now it restarted it the same way and it hung again. It stays like that until you close the app; the delay may be somewhat higher.
 - **It now also notices a decoder that takes the video in and gives almost nothing back.** Before, it only noticed when it stopped taking video.

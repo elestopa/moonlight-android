@@ -189,6 +189,41 @@ final class SessionVerdict {
                 !SessionDiagnosis.pcSendsMoreAtTimes(s) && !highFpsMayHelpOnTv(s);
     }
 
+    /** Delay to win, in ms, for a higher frame rate to be worth reaching with frame generation. */
+    static final float HIGH_FPS_GAIN_MS = 5;
+
+    /**
+     * The game fell short of a high frame rate that lowers the delay on this device, by its own streams at
+     * the same resolution: on a Fire TV Stick 4K Max about 34 ms at 120 fps, and 60 at 60. Generating one
+     * frame for each real one may get there, so not if even twice as many would be too few.
+     *
+     * @return the usual delay at that frame rate and at 60, or null if it isn't known or isn't lower
+     */
+    static float[] highFpsGain(List<SessionStats.Session> history, SessionStats.Session s) {
+        if (s.fps < 90 || s.flow.sentFps <= 0 || s.flow.sentFps * 2 < s.fps * FrameFlow.FULL_RATE) {
+            return null;
+        }
+        List<Float> high = new ArrayList<>(), at60 = new ArrayList<>();
+        for (SessionStats.Session o : history) {
+            // Without the wait for the screen there is nothing to compare
+            if (o.latencyMs > 0 && o.toScreen == 1 && !delayFromFewFrames(o) && o.resolution.equals(s.resolution) &&
+                    o.codec.equals(s.codec) && o.pacing.equals(s.pacing)) {
+                if (o.fps == s.fps) {
+                    high.add(o.latencyMs);
+                } else if (o.fps >= 50 && o.fps <= 62) {
+                    at60.add(o.latencyMs);
+                }
+            }
+        }
+        if (high.size() < SAME_SESSIONS || at60.size() < SAME_SESSIONS) {
+            return null;
+        }
+        Collections.sort(high);
+        Collections.sort(at60);
+        float a = high.get(high.size() / 2), b = at60.get(at60.size() / 2);
+        return a <= b - HIGH_FPS_GAIN_MS ? new float[]{a, b} : null;
+    }
+
     /** HEVC below 1440p: on Realtek TVs it smears colours, so 60 fps alone isn't a good way back. */
     static boolean hevcBelow1440(SessionStats.Session s) {
         int[] size = parse(s.resolution);

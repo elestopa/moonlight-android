@@ -72,4 +72,5 @@
     <string name="diagnosis_good_tv">La pantalla va a %1$d Hz, así que no se ven más de %1$d fps. Aun así, pedir %2$d puede bajar el retardo: este aparato añadió unos %3$d ms.\n\nSi notaste algo raro, envía un informe.</string>
     <string name="diagnosis_good_untold">Llegaron bien unos %1$d de %2$d fps. Este aparato no dice cuántos enseñó ni cuánto tardaron en verse.\n\nSi notaste algo raro, envía un informe.</string>
     <string name="diagnosis_good_unseen">Llegaron bien unos %1$d de %2$d fps. Este aparato añadió unos %3$d ms de retardo, más lo que tarde la pantalla.\n\nSi notaste algo raro, envía un informe.</string>
+    <string name="diagnosis_pc_frame_generation">En este aparato, a %1$d fps la imagen tarda menos en verse que a 60: %2$d ms frente a %3$d. Si el juego tiene generación de fotogramas (DLSS o FSR) y no la usas, en 2x puede ayudarte a llegar. La pega: la mitad de los fotogramas no son reales y añade retardo dentro del juego, que Lunimbo no puede medir. Pruébalo y quédate con lo que notes mejor.</string>
 </resources>

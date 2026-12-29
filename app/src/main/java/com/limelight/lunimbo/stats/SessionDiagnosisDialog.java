@@ -242,6 +242,13 @@ public final class SessionDiagnosisDialog {
         }
     }
 
+    /** Only where more fps were measured to lower the delay. Whether the game already does it can't be known. */
+    private static String frameGeneration(Context c, SessionStats.Session s) {
+        float[] ms = SessionVerdict.highFpsGain(SessionStats.load(PreferenceManager.getDefaultSharedPreferences(c)), s);
+        return ms == null ? "" : "\n\n" + c.getString(R.string.diagnosis_pc_frame_generation, s.fps,
+                Math.round(ms[0]), Math.round(ms[1]));
+    }
+
     private static String message(Context c, SessionStats.Session s, Cause cause, Fix fix) {
         int shown = Math.min(s.fps, s.flow.shownFps > 0 ? s.flow.shownFps : s.flow.receivedFps);
         int slowest = Math.round(SessionVerdict.deviceDelayMs(s));
@@ -272,7 +279,7 @@ public final class SessionDiagnosisDialog {
                 return c.getString(R.string.diagnosis_pc) + "\n\n" + (SessionDiagnosis.pcSendsMoreAtTimes(s) ?
                         c.getString(R.string.diagnosis_pc_at_times, Math.min(s.fps, s.flow.sentHighFps)) :
                         c.getString(SessionVerdict.worthTrying60(s) ?
-                                R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps)) + pausesToo(c, s);
+                                R.string.diagnosis_pc_try_60 : R.string.diagnosis_pc_game, s.fps)) + frameGeneration(c, s) + pausesToo(c, s);
             case SCREEN:
                 return c.getString(R.string.diagnosis_screen, s.flow.receivedFps, shown);
             case DEVICE:

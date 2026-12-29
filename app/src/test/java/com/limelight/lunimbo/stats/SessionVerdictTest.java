@@ -470,4 +470,38 @@ public class SessionVerdictTest {
         s.flow.shownFps = 60;
         assertFalse(SessionVerdict.balancedWouldShowMore(s));
     }
+
+    @Test
+    public void frameGenerationOnlyWhereHighFpsWereFaster() {
+        java.util.List<SessionStats.Session> history = new java.util.ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            history.add(at(i < 3 ? 120 : 60, i < 3 ? 34 : 60));
+        }
+        SessionStats.Session s = at(120, 34);
+        s.flow.sentFps = 75;
+        float[] ms = SessionVerdict.highFpsGain(history, s);
+        org.junit.Assert.assertNotNull(ms);
+        org.junit.Assert.assertEquals(34, ms[0], 0);
+        org.junit.Assert.assertEquals(60, ms[1], 0);
+        s.flow.sentFps = 40; // Not even with twice as many
+        org.junit.Assert.assertNull(SessionVerdict.highFpsGain(history, s));
+        s.flow.sentFps = 75;
+        org.junit.Assert.assertNull(SessionVerdict.highFpsGain(history.subList(0, 4), s));
+        for (SessionStats.Session o : history) {
+            o.latencyMs = 40;
+        }
+        org.junit.Assert.assertNull(SessionVerdict.highFpsGain(history, s));
+    }
+
+    private static SessionStats.Session at(int fps, float latencyMs) {
+        SessionStats.Session s = new SessionStats.Session();
+        s.resolution = "1920x1080";
+        s.codec = "HEVC";
+        s.pacing = "latency";
+        s.fps = fps;
+        s.latencyMs = latencyMs;
+        s.toScreen = 1;
+        s.flow.shownFps = 60;
+        return s;
+    }
 }
