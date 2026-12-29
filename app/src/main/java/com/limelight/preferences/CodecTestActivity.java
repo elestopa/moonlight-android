@@ -28,6 +28,7 @@ import com.limelight.R;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.lunimbo.setup.OptimizedPresets;
+import com.limelight.lunimbo.setup.PrepareDialog;
 import com.limelight.lunimbo.video.OutputModes;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
@@ -115,6 +116,9 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         if (worker == null) {
             action.setEnabled(true);
             action.requestFocus();
+            if (PrepareDialog.isMeasuring() && !try4k) {
+                start(); // They already pressed the button of the whole preparation
+            }
         } else if (stop && !isFinishing()) {
             // The surface went away in the middle of a test, e.g. when the output changed: nothing to show
             LimeLog.warning("CodecTest: surface lost while measuring");
@@ -311,6 +315,11 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         if (isFinishing()) {
             return;
         }
+        boolean preparing = PrepareDialog.isMeasuring();
+        if (preparing && advice.verdict == DeviceAdvice.Verdict.KEEP && !advice.extra120 && advice.screenStayedAt <= 0) {
+            finish(); // Nothing to decide here: on to the next step
+            return;
+        }
         showRows(results);
 
         List<String> text = new ArrayList<>();
@@ -380,7 +389,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
             extra.setOnClickListener(v -> finishWith(values120()));
             extra.setVisibility(View.VISIBLE);
         }
-        close.setText(R.string.codec_test_keep);
+        close.setText(preparing && !change && !advice.extra120 ? R.string.prepare_next : R.string.codec_test_keep);
         close.setVisibility(View.VISIBLE);
         panel.setVisibility(View.VISIBLE);
         (change ? action : close).requestFocus();

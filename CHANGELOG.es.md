@@ -7,7 +7,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Preparar este aparato
-- **Una sola prueba que lo junta todo:** mide el aparato, mide la red y, en una partida tuya de unos 5 minutos, compara las formas de mostrar los fotogramas. Al final dice qué encender y qué apagar, con un botón para hacerlo.
+- **Una sola prueba, seguida, con un botón:** mide el aparato y la red, abre tu lista de juegos y, en una partida de unos 3 minutos, compara las formas de mostrar los fotogramas. Solo se para si hay algo que decidir. Te avisa cuando tiene bastante y al salir sale el resultado, con *Aplicar*. Hace falta un juego abierto: mejor jugando, y si no, en una escena sin pausa. Con el escritorio no llegan bastantes fotogramas, y te lo dice. Si no puedes en ese momento, acaba en tu próxima partida.
 - **Tú solo eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*,** cada una con su explicación, los ms y los microtirones de cada una en tu aparato. Viene marcada la de menos retardo que se vea fluida casi todo el rato. Si dos coinciden, sale solo la que cambia algo. Los nombres de los ajustes están en *Ver detalles*.
 - **La regla es la misma para todos y el resultado, de cada aparato:** sale de medir, no de una lista de modelos. Lo que cambies a mano se respeta.
 - **Compara sin que notes nada:** juegas con tus ajustes y Lunimbo calcula, con esos mismos fotogramas, qué habrían dado las demás. Si otra te va mejor, te lo dice también aunque no hayas hecho la preparación, y nunca cambia nada sin tu permiso.

@@ -5,12 +5,15 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.os.Handler;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
+import com.limelight.AppView;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.net.NetCheckDialog;
@@ -41,8 +44,15 @@ public final class PrepareDialog {
     private static final String UNDO_PREF = "lunimbo_prepare_undo";
     /** The ones it left, to know whether they are still there. */
     private static final String APPLIED_PREF = "lunimbo_prepare_applied";
+    /** When it was started again: the streams from before don't count. */
+    private static final String SINCE_PREF = "lunimbo_prepare_since";
+    /** Compared video after which they are told that they can leave: over the 2 minutes it needs, to be surer. */
+    private static final int ENOUGH_SEC = 180;
+    private static final long WATCH_MS = 5000;
     /** Back from the test, to go on with the next step. */
     private static boolean measuring;
+    /** The game was opened from here: they expect an answer when they leave, also if it wasn't enough. */
+    private static boolean gameOpened;
 
     /**
      * @param onApplied for Settings, which has to show the new values; null elsewhere
@@ -52,6 +62,11 @@ public final class PrepareDialog {
         if (activity == null || activity.isFinishing()) {
             return;
         }
+        show(activity, onApplied, onMeasure, false);
+    }
+
+    /** @param played they come from a game opened from here */
+    private static void show(Activity activity, Runnable onApplied, Runnable onMeasure, boolean played) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         SessionStats.Session s = lastWithTheseSettings(activity);
         String device = CodecTestActivity.lastResult(activity);
@@ -76,33 +91,80 @@ public final class PrepareDialog {
                     s.decodeMs)).append('\n');
         }
         if (result) {
-            showResult(activity, prefs, s, msg, onApplied);
+            showResult(activity, prefs, s, msg, onApplied, onMeasure);
             return;
         }
         if (compared) {
             msg.append(activity.getString(R.string.prepare_game_compared));
         } else {
-            if (measured) {
-                msg.append(activity.getString(R.string.prepare_game_bad)).append('\n');
+            if (measured || played) {
+                msg.append(activity.getString(measured ? R.string.prepare_game_bad : R.string.prepare_game_few)).append('\n');
             }
             msg.append(activity.getString(canCompare ? R.string.prepare_game_pending : R.string.prepare_game_old_android));
         }
 
         AlertDialog.Builder b = new AlertDialog.Builder(activity).setTitle(R.string.prepare_title);
         if (device.isEmpty()) {
-            b.setPositiveButton(R.string.presets_measure, (d, w) -> {
-                measuring = true;
-                if (onMeasure != null) {
-                    onMeasure.run();
-                } else {
-                    activity.startActivity(new Intent(activity, CodecTestActivity.class));
-                }
-            });
+            b.setPositiveButton(R.string.prepare_start, (d, w) -> start(activity, onMeasure));
         } else if (network == null && NetCheckDialog.knowsPc()) {
             b.setPositiveButton(R.string.net_check_button, (d, w) ->
                     NetCheckDialog.startWithLastPc(activity, () -> show(activity, onApplied, onMeasure)));
+        } else if (!compared && canCompare && NetCheckDialog.lastPc() != null) {
+            b.setPositiveButton(R.string.prepare_choose_game, (d, w) -> openGames(activity));
         }
         open(b.setMessage(msg).setNegativeButton(R.string.presets_close, null).create());
+    }
+
+    private static void start(Activity activity, Runnable onMeasure) {
+        measuring = true;
+        if (onMeasure != null) {
+            onMeasure.run();
+        } else {
+            activity.startActivity(new Intent(activity, CodecTestActivity.class));
+        }
+    }
+
+    /** The device's test was opened from here: it starts by itself and only stops if there is something to decide. */
+    public static boolean isMeasuring() {
+        return measuring;
+    }
+
+    /** Whether the stream that ends now was opened from here. */
+    public static boolean isGameOpened() {
+        return gameOpened;
+    }
+
+    private static void openGames(Activity activity) {
+        String[] pc = NetCheckDialog.lastPc();
+        if (pc != null) {
+            gameOpened = true;
+            activity.startActivity(new Intent(activity, AppView.class).putExtra(AppView.UUID_EXTRA, pc[0])
+                    .putExtra(AppView.NAME_EXTRA, pc[1]));
+        }
+    }
+
+    public interface Compared {
+        int seconds();
+    }
+
+    /** During the game: says when there is enough and they can leave. */
+    public static void watchGame(Activity game, Handler handler, Compared comparedSec) {
+        if (!PreferenceManager.getDefaultSharedPreferences(game).getBoolean(WAITING_PREF, false)) {
+            return;
+        }
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (game.isFinishing() || game.isDestroyed()) {
+                    return;
+                }
+                if (comparedSec.seconds() >= ENOUGH_SEC) {
+                    Toast.makeText(game, R.string.prepare_game_enough, Toast.LENGTH_LONG).show();
+                } else {
+                    handler.postDelayed(this, WATCH_MS);
+                }
+            }
+        }, WATCH_MS);
     }
 
     private static void open(AlertDialog dialog) {
@@ -120,7 +182,7 @@ public final class PrepareDialog {
      * back if it was already applied. The names of the settings are only in the details.
      */
     private static void showResult(Activity activity, SharedPreferences prefs, SessionStats.Session s,
-                                   CharSequence steps, Runnable onApplied) {
+                                   CharSequence steps, Runnable onApplied, Runnable onMeasure) {
         Map<SyncTrials.Mode, Integer> options = SyncAdvice.options(activity, s);
         SyncTrials.Mode best = options.keySet().iterator().next();
         List<SyncTrials.Mode> modes = new ArrayList<>(options.keySet());
@@ -155,7 +217,8 @@ public final class PrepareDialog {
 
         open(new AlertDialog.Builder(activity)
                 .setTitle(R.string.prepare_title)
-                .setMessage(SyncAdvice.inUse(activity, best, s) ? R.string.prepare_ready : R.string.prepare_best)
+                .setMessage(activity.getString(SyncAdvice.inUse(activity, best, s) ? R.string.prepare_ready :
+                        R.string.prepare_best) + " " + activity.getString(R.string.prepare_rechecked))
                 .setView(scroll)
                 .setPositiveButton(R.string.prepare_apply, (d, w) -> {
                     int which = group.getCheckedRadioButtonId();
@@ -181,13 +244,21 @@ public final class PrepareDialog {
                         msg.append("\n\n").append(activity.getString(options.get(m))).append('\n')
                                 .append(SyncAdvice.settings(activity, m));
                     }
+                    boolean[] again = {false};
                     TvFocus.style(new AlertDialog.Builder(activity)
                             .setTitle(R.string.prepare_details)
                             .setMessage(msg)
                             .setPositiveButton(R.string.presets_back, null)
+                            .setNeutralButton(R.string.prepare_again, (x, y) -> {
+                                again[0] = true;
+                                NetCheckDialog.forgetResult(activity);
+                                prefs.edit().putLong(SINCE_PREF, System.currentTimeMillis())
+                                        .putBoolean(WAITING_PREF, true).apply();
+                                start(activity, onMeasure);
+                            })
                             .setOnDismissListener(x -> {
-                                if (!activity.isFinishing() && !activity.isDestroyed()) {
-                                    showResult(activity, prefs, s, steps, onApplied);
+                                if (!again[0] && !activity.isFinishing() && !activity.isDestroyed()) {
+                                    showResult(activity, prefs, s, steps, onApplied, onMeasure);
                                 }
                             })
                             .show());
@@ -246,7 +317,8 @@ public final class PrepareDialog {
     private static SessionStats.Session lastWithTheseSettings(Activity activity) {
         SessionStats.Session s = SessionStats.last(activity);
         SharedPreferences p = ProfilesManager.getInstance().getOverlayingSharedPreferences(activity);
-        return s != null && s.resolution.equals(p.getString(PreferenceConfiguration.RESOLUTION_PREF_STRING,
+        long since = PreferenceManager.getDefaultSharedPreferences(activity).getLong(SINCE_PREF, 0);
+        return s != null && s.when >= since && s.resolution.equals(p.getString(PreferenceConfiguration.RESOLUTION_PREF_STRING,
                 PreferenceConfiguration.DEFAULT_RESOLUTION)) && Integer.toString(s.fps).equals(
                 p.getString(PreferenceConfiguration.FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS)) ? s : null;
     }
@@ -261,18 +333,27 @@ public final class PrepareDialog {
         if (CodecTestActivity.lastResult(activity).isEmpty()) {
             return false;
         }
-        show(activity, onApplied, onMeasure);
+        if (NetCheckDialog.lastResult(activity) == null && NetCheckDialog.knowsPc()) {
+            NetCheckDialog.startWithLastPc(activity, () -> show(activity, onApplied, onMeasure));
+        } else {
+            show(activity, onApplied, onMeasure);
+        }
         return true;
     }
 
     /** After a stream, if the preparation was only waiting for it. True if it showed the result. */
     public static boolean maybeFinish(Activity activity, SessionStats.Session ended) {
-        if (ended == null || ended.trials == null || !SyncAdvice.reliable(ended) ||
-                !PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(WAITING_PREF, false) ||
-                lastWithTheseSettings(activity) == null) {
+        if (ended == null) {
             return false;
         }
-        show(activity, null, null);
+        boolean expected = gameOpened;
+        gameOpened = false;
+        if (!expected && (ended.trials == null || !SyncAdvice.reliable(ended)) ||
+                !PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(WAITING_PREF, false) ||
+                !expected && lastWithTheseSettings(activity) == null) {
+            return false;
+        }
+        show(activity, null, null, expected);
         return true;
     }
 }

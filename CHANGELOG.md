@@ -7,7 +7,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Prepare this device
-- **One test that brings everything together:** it tests the device, tests the network and, in a game of yours of about 5 minutes, compares the ways to show the frames. At the end it says what to turn on and off, with a button to do it.
+- **One single test, in one go, with one button:** it tests the device and the network, opens your list of games and, in a game of about 3 minutes, compares the ways to show the frames. It only stops if there is something to decide. It tells you when it has enough, and the result comes when you leave, with *Apply*. It needs a game open: playing is best, or else on a scene, not paused. The desktop doesn't send enough frames, and it tells you so. If you can't right then, it finishes with your next game.
 - **You only choose between *Best latency*, *Latency and smoothness* and *Best smoothness*,** each with an explanation, the ms and the micro-stutter of each on your device. The one with the least delay that looks smooth nearly all the time is already selected. If two are the same, only what makes a difference is listed. The names of the settings are in *See details*.
 - **The rule is the same for everyone and the result is each device's own:** it comes from measuring, not from a list of models. What you change by hand is respected.
 - **It compares without you noticing:** you play with your settings, and Lunimbo works out with those same frames what the others would have given. If another one suits you better it tells you even if you never ran the preparation, and it never changes anything without your permission.

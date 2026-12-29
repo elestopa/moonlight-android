@@ -723,7 +723,7 @@ public final class SessionStats {
         endedSession = null;
         // They asked for it, so it doesn't wait for the day between messages. A clear fault goes first
         if (PrepareDialog.continueAfterTest(activity, null, null) ||
-                ended != null && !SessionDiagnosis.isFault(SessionDiagnosis.of(ended)) &&
+                ended != null && (PrepareDialog.isGameOpened() || !SessionDiagnosis.isFault(SessionDiagnosis.of(ended))) &&
                         PrepareDialog.maybeFinish(activity, ended)) {
             PreferenceManager.getDefaultSharedPreferences(activity).edit().putBoolean(PENDING_PREF, false).apply();
             endedSessionSec = 0;

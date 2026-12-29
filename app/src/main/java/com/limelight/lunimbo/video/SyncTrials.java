@@ -133,6 +133,11 @@ public final class SyncTrials {
         return deadlineNs >= readyNs ? 0 : (readyNs - deadlineNs + periodNs - 1) / periodNs;
     }
 
+    /** Of video that counts, so far. */
+    public synchronized int seconds() {
+        return stretches * STRETCH_SECONDS;
+    }
+
     /** Null if there was too little to tell. */
     public synchronized Result result() {
         if (stretches < MIN_STRETCHES) {

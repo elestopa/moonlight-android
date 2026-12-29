@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="prepare_title">Preparar este aparato</string>
-    <string name="prepare_info">Mide el aparato, la red y una partida tuya, y te dice cómo va mejor aquí. No cambia nada hasta que pulsas Aplicar.</string>
+    <string name="prepare_info">Una sola prueba, de unos minutos: el aparato, la red y una partida tuya. Al final te dice cómo va mejor aquí. No cambia nada sin preguntarte.</string>
     <string name="prepare_step">%1$d. %2$s: pendiente</string>
     <string name="prepare_step_done">%1$d. %2$s: hecho</string>
     <string name="prepare_device">El aparato</string>
     <string name="prepare_network">La red</string>
     <string name="prepare_game">Una partida</string>
-    <string name="prepare_device_pending">Qué resolución, fps y códec aguanta. Un minuto más o menos, sin el PC.</string>
+    <string name="prepare_device_pending">Qué resolución, fps y códec aguanta. Un minuto más o menos. Al acabar sigue sola con la red.</string>
     <string name="prepare_device_done">Ahora usas %1$s.</string>
     <string name="prepare_network_pending">Cuánto tarda en contestar tu PC y si hay cortes. 30 segundos.</string>
     <string name="prepare_network_no_pc">Enciende tu PC y espera a que salga en la lista de ordenadores de Lunimbo. Luego vuelve aquí.</string>
-    <string name="prepare_game_pending">Juega unos 5 minutos a algo con movimiento, con el juego a tantos fps como has puesto en Lunimbo. Mientras, compara las formas de mostrar los fotogramas y al salir te dice cuál te conviene. Solo puede si los fps coinciden con los Hz de la pantalla.</string>
+    <string name="prepare_game_pending">Abre un juego en el PC y déjalo en primer plano. Lo mejor es jugar unos 3 minutos: con movimiento la medida es más fiable. Si no puedes, déjalo abierto en una escena, sin pausa. El escritorio no sirve.\n\nTe avisa cuando tenga bastante y, al salir, verás el resultado. Si ahora no puedes, acaba en tu próxima partida. El juego tiene que ir a tantos fps como Hz tiene la pantalla.</string>
     <string name="prepare_game_old_android">Comparar las formas de mostrar los fotogramas necesita Android 13 o superior. En este aparato siguen saliendo los avisos de siempre al acabar una partida.</string>
     <string name="prepare_game_arrived">En la última llegaron %1$d de %2$d fps, se perdió el %3$.1f %% y decodificar tardó %4$d ms.</string>
     <string name="prepare_ready">Ya usas lo que recomiendo para este aparato. ¿Prefieres otra cosa? Las cifras son de tu partida.</string>
@@ -52,4 +52,10 @@
     <string name="prepare_sooner_info">Lo que pulsas se ve antes en pantalla. Puede haber algún microtirón. Para disparos, carreras y juegos rápidos.</string>
     <string name="prepare_middle_info">Un término medio. Para jugar a un poco de todo.</string>
     <string name="prepare_smoother_info">La imagen va más suave, a cambio de algo más de latencia. Para aventuras y juegos tranquilos.</string>
+    <string name="prepare_start">Empezar</string>
+    <string name="prepare_choose_game">Elegir juego</string>
+    <string name="prepare_again">Repetir la prueba</string>
+    <string name="prepare_game_enough">Ya tengo bastante. Cuando salgas verás el resultado.</string>
+    <string name="prepare_game_few">En esta no han llegado bastantes fotogramas seguidos. Hacen falta más de 2 minutos con un juego en primer plano, y que sus fps coincidan con los Hz de la pantalla.</string>
+    <string name="prepare_rechecked">Lo vuelvo a comprobar en tus próximas partidas y, si cambia, te aviso.</string>
 </resources>

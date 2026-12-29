@@ -3983,6 +3983,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 updatePipAutoEnter();
                 showFirstTryHint();
+                com.limelight.lunimbo.setup.PrepareDialog.watchGame(Game.this, timerHandler,
+                        () -> decoderRenderer == null ? 0 : decoderRenderer.getSyncTrialSeconds());
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
                 // stealing Wi-Fi airtime and causing stutter.

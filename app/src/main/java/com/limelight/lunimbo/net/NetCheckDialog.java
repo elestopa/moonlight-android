@@ -31,6 +31,8 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Half a minute asking the router and the PC at the same time, and what it means ({@link NetCheck}). */
 public final class NetCheckDialog {
@@ -40,6 +42,8 @@ public final class NetCheckDialog {
     /** The PC of the last stream since the app was opened, or the first one seen on. Never stored. */
     private static volatile String lastHost;
     private static volatile int lastPort;
+    /** {uuid, name} of those seen on, by address, to open their games. Never stored. */
+    private static final Map<String, String[]> SEEN = new ConcurrentHashMap<>();
 
     private final Activity activity;
     private final String host;
@@ -66,10 +70,23 @@ public final class NetCheckDialog {
     }
 
     /** One that is on, until there is a stream. */
-    public static void suggestPc(String host, int port) {
+    public static void suggestPc(String host, int port, String uuid, String name) {
+        if (uuid != null && name != null) {
+            SEEN.put(host, new String[]{uuid, name});
+        }
         if (lastHost == null) {
             rememberPc(host, port);
         }
+    }
+
+    /** {uuid, name} of the PC that is measured; null if it wasn't seen in the list. */
+    public static String[] lastPc() {
+        return lastHost == null ? null : SEEN.get(lastHost);
+    }
+
+    /** To measure again. */
+    public static void forgetResult(Context context) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit().remove(LAST_PREF).apply();
     }
 
     public static boolean knowsPc() {
@@ -307,6 +324,11 @@ public final class NetCheckDialog {
                 .setMessage(message(activity, verdict, router, pc, network));
         if (verdict != NetCheck.Verdict.NO_PC) {
             save(activity, verdict, pc, network);
+        }
+        if (onNext != null && verdict == NetCheck.Verdict.GOOD) {
+            // Nothing to read: straight on
+            onNext.run();
+            return;
         }
         if (onNext != null && verdict != NetCheck.Verdict.NO_PC) {
             b.setPositiveButton(R.string.prepare_next, (d, w) -> onNext.run());

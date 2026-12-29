@@ -112,7 +112,7 @@ public class SyncAdviceTest {
         assertTrue(PrepareDialog.maybeFinish(activity, s));
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         String text = ((ShadowAlertDialog) Shadow.extract(dialog)).getMessage().toString();
-        assertEquals(activity.getString(R.string.prepare_best), text);
+        assertTrue(text, text.startsWith(activity.getString(R.string.prepare_best)));
         RadioGroup options = options(dialog);
         assertEquals(3, options.getChildCount());
         String first = ((RadioButton) options.getChildAt(0)).getText().toString();

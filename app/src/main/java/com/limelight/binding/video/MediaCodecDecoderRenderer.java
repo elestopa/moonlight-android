@@ -3075,6 +3075,12 @@ this.initialWidth = invertResolution ? height : width;
     }
 
     /** What each way of syncing would have given; null if unknown. */
+    /** Seconds of video compared so far */
+    public int getSyncTrialSeconds() {
+        SyncTrials trials = syncTrials;
+        return trials == null ? 0 : trials.seconds();
+    }
+
     public SyncTrials.Result getSyncTrials() {
         SyncTrials trials = syncTrials;
         return trials != null ? trials.result() : null;
