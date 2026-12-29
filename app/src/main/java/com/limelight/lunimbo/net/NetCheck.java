@@ -23,6 +23,11 @@ final class NetCheck {
     static final int NO_ANSWER_MS = 1000;
     /** Fewer delays than this in half a minute can be chance. */
     static final int MIN_DELAYS = 3;
+    /**
+     * But a single one this long, in steps (2 s), is a real cut. A lost packet alone doesn't get there:
+     * the PC's step waits {@link #NO_ANSWER_MS} for it.
+     */
+    static final int LONG_CUT_STEPS = 2000 / STEP_MS;
     /** Both sides are asked at almost the same time, not exactly at the same time. */
     private static final int NEARBY_STEPS = 2;
     /** Most of the delays have to be on the same side to name it. */
@@ -52,6 +57,8 @@ final class NetCheck {
         final int answered;
         /** Late or missing answers in a row are one delay. */
         final int delays;
+        /** The longest of them, in steps. */
+        final int longestDelay;
         final float usualMs, worstMs;
 
         Path(float[] ms) {
@@ -69,14 +76,17 @@ final class NetCheck {
             usualMs = n > 0 ? ok[n / 2] : Float.NaN;
             worstMs = n > 0 ? ok[n - 1] : Float.NaN;
             late = new boolean[ms.length];
-            int count = 0;
+            int count = 0, row = 0, longest = 0;
             for (int i = 0; i < ms.length; i++) {
                 late[i] = Float.isNaN(ms[i]) || ms[i] > usualMs + LATE_MS;
                 if (late[i] && (i == 0 || !late[i - 1])) {
                     count++;
                 }
+                row = late[i] ? row + 1 : 0;
+                longest = Math.max(longest, row);
             }
             delays = count;
+            longestDelay = longest;
         }
 
         boolean answers() {
@@ -105,7 +115,7 @@ final class NetCheck {
         if (!pc.answers()) {
             return Verdict.NO_PC;
         }
-        if (pc.delays < MIN_DELAYS) {
+        if (pc.delays < MIN_DELAYS && pc.longestDelay < LONG_CUT_STEPS) {
             // Whatever the router says: many answer pings when they have nothing better to do
             return Verdict.GOOD;
         }

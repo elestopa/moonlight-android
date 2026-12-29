@@ -64,7 +64,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Whose it is:** made for Lunimbo.
 
 ### Test my network, to know if the stutter comes from the Wi-Fi
-- **It asks the router and the PC at the same time for 30 seconds.** If the delays match, they are between this device and the router; if only the PC shows them, after it. If the router doesn't answer well, it says it can't tell.
+- **It asks the router and the PC at the same time for 30 seconds.** If the delays match, they are between this device and the router; if only the PC shows them, after it. If the router doesn't answer well, it says it can't tell. A single cut of 2 seconds or more counts too.
 - **Where it is:** in the PC's menu (long press) and inside "Is it my Wi-Fi?".
 - **It sends very little data:** it can look fine and still fail while you play.
 - **How it decides is checked with automatic tests;** not tried on any device or network.

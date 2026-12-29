@@ -17,6 +17,9 @@ public final class PerfOverlayText {
     /** The sizes in the layout: the stats never get smaller than that. */
     private final float liteBasePx, bigBasePx;
 
+    /** The room the last text was fitted to: with another one, the size starts again. */
+    private float fittedWidth, fittedHeight;
+
     private String lastText;
     private final Runnable updater = new Runnable() {
         @Override
@@ -45,15 +48,27 @@ public final class PerfOverlayText {
 
     /** With large text, a long line or the full list may not fit: then as large as it does. */
     private void shrinkToFit(TextView tv, float basePx, String text) {
-        float px = tv.getTextSize();
-        if (px <= basePx || tv.getVisibility() != View.VISIBLE) {
+        // Hidden as a whole in picture-in-picture, where the window is tiny
+        if (prefConfig.perfOverlaySize <= 100 || tv.getVisibility() != View.VISIBLE ||
+                overlay.getVisibility() != View.VISIBLE) {
             return;
         }
         // Room for the margins and the slack of the box
         float room = 28 * tv.getResources().getDisplayMetrics().density;
+        shrinkToFit(tv, basePx, text, overlay.getWidth() - room, overlay.getRootView().getHeight() - room);
+    }
+
+    void shrinkToFit(TextView tv, float basePx, String text, float maxWidth, float maxHeight) {
+        if (maxWidth != fittedWidth || maxHeight != fittedHeight) {
+            // The window changed (split screen, rotation): what didn't fit before may fit now
+            fittedWidth = maxWidth;
+            fittedHeight = maxHeight;
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, basePx * prefConfig.perfOverlaySize / 100f);
+        }
+        float px = tv.getTextSize();
         String[] lines = text.split("\n");
         float fitting = fittingSize(px, basePx, widest(tv, lines) + tv.getCompoundPaddingLeft() + tv.getCompoundPaddingRight(),
-                overlay.getWidth() - room, lines.length * tv.getLineHeight(), overlay.getRootView().getHeight() - room);
+                maxWidth, lines.length * tv.getLineHeight(), maxHeight);
         if (fitting < px) {
             tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, fitting);
         }

@@ -64,7 +64,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **De quién es:** hecho para Lunimbo.
 
 ### Medir mi red, para saber si los tirones son de la wifi
-- **Pregunta 30 segundos al router y al PC a la vez.** Si los retrasos coinciden, están entre este aparato y el router; si solo aparecen con el PC, después. Si el router no contesta bien, dice que no se sabe.
+- **Pregunta 30 segundos al router y al PC a la vez.** Si los retrasos coinciden, están entre este aparato y el router; si solo aparecen con el PC, después. Si el router no contesta bien, dice que no se sabe. Un solo corte de 2 segundos o más también cuenta.
 - **Dónde está:** en el menú del PC (mantén pulsado) y dentro de «¿Es mi wifi?».
 - **Envía muy pocos datos:** puede salir bien y fallar jugando.
 - **Comprobado con pruebas automáticas cómo decide;** sin probar en ningún aparato ni red.

@@ -95,4 +95,16 @@ public class PerfOverlayTextTest {
         // Before the first layout there is nothing to compare with
         assertEquals(20, PerfOverlayText.fittingSize(20, 10, 500, -28, 20, 500), 0);
     }
+
+    @Test
+    public void largeTextComesBackWhenThereIsRoomAgain() {
+        float normal = big.getTextSize();
+        prefs.perfOverlaySize = 200;
+        PerfOverlayText large = new PerfOverlayText((View) big.getParent(), lite, big, prefs);
+        String text = "60 fps\n12 ms\n0 %";
+        large.shrinkToFit(big, normal, text, 10000, 1);
+        assertEquals(normal, big.getTextSize(), 0.01f);
+        large.shrinkToFit(big, normal, text, 10000, 10000);
+        assertEquals(normal * 2, big.getTextSize(), 0.01f);
+    }
 }

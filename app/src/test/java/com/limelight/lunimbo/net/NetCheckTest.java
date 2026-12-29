@@ -90,4 +90,27 @@ public class NetCheckTest {
         assertFalse(NetCheck.readPing("150 packets transmitted, 150 received, 0% packet loss, time 29801ms", ms));
         assertFalse(NetCheck.readPing("rtt min/avg/max/mdev = 1.2/2.3/9.1/0.8 ms", ms));
     }
+
+    private static int[] steps(int from, int count) {
+        int[] s = new int[count];
+        for (int i = 0; i < count; i++) {
+            s[i] = from + i;
+        }
+        return s;
+    }
+
+    @Test
+    public void oneLongCutIsNotAGoodNetwork() {
+        // 5 seconds without an answer, only once
+        int[] cut = steps(40, 25);
+        assertEquals(Verdict.BEFORE_ROUTER, NetCheck.verdict(path(Float.NaN, cut), path(Float.NaN, cut)));
+        assertEquals(Verdict.AFTER_ROUTER, NetCheck.verdict(path(3), path(Float.NaN, cut)));
+        assertEquals(Verdict.ROUTER_UNKNOWN, NetCheck.verdict(silent(), path(Float.NaN, cut)));
+    }
+
+    @Test
+    public void oneLostPacketCanBeChance() {
+        // The PC's side fills the second it waited for it
+        assertEquals(Verdict.GOOD, NetCheck.verdict(path(3), path(Float.NaN, steps(40, 6))));
+    }
 }
