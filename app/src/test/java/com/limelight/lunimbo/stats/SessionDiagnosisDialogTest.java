@@ -267,7 +267,7 @@ public class SessionDiagnosisDialogTest {
         assertEquals(activity.getString(R.string.diagnosis_hangs_button),
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
         assertEquals("neverh265", prefs.getString(PreferenceConfiguration.VIDEO_FORMAT_PREF_STRING, null));
 
         // Already with H.264 there is nothing to switch to
