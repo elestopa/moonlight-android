@@ -79,6 +79,10 @@
   "2026-12-26": {
    "count": 973,
    "uniques": 169
+  },
+  "2026-12-27": {
+   "count": 725,
+   "uniques": 132
   }
  },
  "paths": {
@@ -146,22 +150,16 @@
   ],
   "2026-12-28": [
    {
-    "count": 122,
+    "count": 102,
     "path": "/elestopa/moonlight-android",
     "title": "Overview",
-    "uniques": 81
+    "uniques": 64
    },
    {
-    "count": 23,
+    "count": 25,
     "path": "/elestopa/moonlight-android/releases",
     "title": "/releases",
-    "uniques": 20
-   },
-   {
-    "count": 21,
-    "path": "/elestopa/moonlight-android/blob/moonlight-noir/README.es.md",
-    "title": "/blob/moonlight-noir/README.es.md",
-    "uniques": 12
+    "uniques": 21
    },
    {
     "count": 19,
@@ -177,6 +175,12 @@
    },
    {
     "count": 14,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-475",
+    "title": "/releases/tag/diana-475",
+    "uniques": 9
+   },
+   {
+    "count": 14,
     "path": "/elestopa/moonlight-android/releases/tag/diana-90",
     "title": "/releases/tag/diana-90",
     "uniques": 9
@@ -188,6 +192,12 @@
     "uniques": 8
    },
    {
+    "count": 14,
+    "path": "/elestopa/moonlight-android/blob/moonlight-noir/README.es.md",
+    "title": "/blob/moonlight-noir/README.es.md",
+    "uniques": 5
+   },
+   {
     "count": 7,
     "path": "/elestopa/moonlight-android/releases/tag/diana-434",
     "title": "/releases/tag/diana-434",
@@ -197,12 +207,6 @@
     "count": 7,
     "path": "/elestopa/moonlight-android/releases/tag/diana-300",
     "title": "/releases/tag/diana-300",
-    "uniques": 4
-   },
-   {
-    "count": 6,
-    "path": "/elestopa/moonlight-android/pulls",
-    "title": "/pulls",
     "uniques": 4
    }
   ]
@@ -237,9 +241,9 @@
   ],
   "2026-12-28": [
    {
-    "count": 67,
+    "count": 65,
     "referrer": "github.com",
-    "uniques": 45
+    "uniques": 44
    },
    {
     "count": 26,
@@ -247,14 +251,14 @@
     "uniques": 14
    },
    {
-    "count": 14,
+    "count": 8,
     "referrer": "reddit.com",
-    "uniques": 11
+    "uniques": 6
    },
    {
-    "count": 8,
+    "count": 4,
     "referrer": "com.reddit.frontpage",
-    "uniques": 6
+    "uniques": 3
    },
    {
     "count": 2,
@@ -268,7 +272,7 @@
    }
   ]
  },
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "views": {
   "2026-12-07": {
    "count": 0,
@@ -349,6 +353,10 @@
   "2026-12-26": {
    "count": 40,
    "uniques": 12
+  },
+  "2026-12-27": {
+   "count": 39,
+   "uniques": 13
   }
  }
 }
