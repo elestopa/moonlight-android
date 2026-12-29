@@ -2219,6 +2219,12 @@ this.initialWidth = invertResolution ? height : width;
         onePerRefresh = shouldUseOneFramePerRefresh() ? new OneFramePerRefresh(prefs.fps) : null;
         syncTrials = Build.VERSION.SDK_INT >= 33 && prefs != null && prefs.framePacingWarpFactor <= 1 ?
                 new SyncTrials(prefs.fps) : null;
+        // Test build: without the trials nor the refresh watcher in plain "Balanced", to compare
+        // how many frames repeat with and without them
+        if (syncTrials != null && !vsyncTargetedPresent && prefs.framePacing == PreferenceConfiguration.FRAME_PACING_BALANCED) {
+            syncTrials = null;
+        }
+        LimeLog.info("Test build: sync trials " + (syncTrials != null ? "on" : "off"));
         sharedRefreshes = onePerRefresh == null && !vsyncTargetedPresent && syncTrials != null &&
                 (prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MIN_LATENCY ||
                         prefs.framePacing == PreferenceConfiguration.FRAME_PACING_BALANCED) ?
