@@ -99,6 +99,13 @@ public final class NetCheckDialog {
         }
     }
 
+    /** {verdict, usual ms, delays} of the last one, for sharing it; null if none got to the PC. */
+    public static String[] lastNumbers(Context context) {
+        String saved = PreferenceManager.getDefaultSharedPreferences(context).getString(LAST_PREF, null);
+        String[] p = saved == null ? new String[0] : saved.split("\\|");
+        return p.length == 4 ? new String[]{p[1].toLowerCase(Locale.ROOT), p[2], p[3]} : null;
+    }
+
     static void save(Context context, NetCheck.Verdict verdict, NetCheck.Path pc, String network) {
         SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(context).edit();
         ed.putString(LAST_PREF, network + "|" + verdict + "|" + pc.usualMs + "|" + pc.delays).apply();

@@ -92,6 +92,17 @@ npx --yes wrangler@4 deploy
 Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/reports -Headers @{Authorization="Bearer <TESTER_TOKEN>"}
 ```
 
+## Actualización pendiente: «Preparar este aparato» (migración 010)
+
+Hay que hacerla antes de publicar una versión de la app que lo envíe: con el servidor de ahora, esos envíos se perderían. Desde `stats-server`:
+
+```
+npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/010-preparar-aparato.sql --yes
+npx --yes wrangler@4 deploy
+```
+
+Para comprobarlo, en `/v1/summary` debe salir `prepared` (vacío hasta que un modelo tenga 3 resultados).
+
 ## Actualización pendiente: «Un fotograma por refresco» y espera de *Equilibrado* (migraciones 008 y 009)
 
 **Antes de publicar** la versión de la app que trae esta sección. En PowerShell:
