@@ -114,7 +114,7 @@ public class SyncAdviceTest {
         String text = ((ShadowAlertDialog) Shadow.extract(dialog)).getMessage().toString();
         assertTrue(text, text.startsWith(activity.getString(R.string.prepare_best)));
         RadioGroup options = options(dialog);
-        assertEquals(3, options.getChildCount());
+        assertEquals(2, options.getChildCount());
         String first = ((RadioButton) options.getChildAt(0)).getText().toString();
         assertTrue(first, first.contains("45 ms"));
         assertEquals(0, options.getCheckedRadioButtonId());
@@ -127,8 +127,8 @@ public class SyncAdviceTest {
         PrepareDialog.show(activity, null, null);
         dialog = ShadowAlertDialog.getLatestAlertDialog();
         options = options(dialog);
-        assertEquals(4, options.getChildCount());
-        options.check(3);
+        assertEquals(3, options.getChildCount());
+        options.check(2);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         ShadowLooper.idleMainLooper();
         assertTrue(SyncAdvice.inUse(activity, Mode.INTERMEDIATE, true));
@@ -141,6 +141,9 @@ public class SyncAdviceTest {
     @Test
     public void onlyTheOptionsThatChangeSomething() {
         SessionStats.Session s = played();
+        assertEquals(java.util.Arrays.asList(Mode.ONE_PER_REFRESH, Mode.PATIENT),
+                new java.util.ArrayList<>(SyncAdvice.options(activity, s).keySet())); // "Always" is no smoother here
+        s.trials = SyncTrials.Result.parse("ONE_PER_REFRESH 45 2.8 9;PATIENT 50 1.5 3;ALWAYS 56 0.2 0");
         assertEquals(java.util.Arrays.asList(Mode.ONE_PER_REFRESH, Mode.PATIENT, Mode.ALWAYS),
                 new java.util.ArrayList<>(SyncAdvice.options(activity, s).keySet()));
         CodecTestActivity.apply(activity, SyncAdvice.values(Mode.LATENCY));
