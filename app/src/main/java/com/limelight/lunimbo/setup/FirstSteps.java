@@ -136,6 +136,8 @@ public final class FirstSteps {
         actions.add(() -> ConnectHelpDialog.startWithoutPc(activity));
         names.add(activity.getString(R.string.first_steps_settings));
         actions.add(() -> DeviceSetup.show(activity));
+        names.add(activity.getString(R.string.prepare_title));
+        actions.add(() -> PrepareDialog.show(activity, null, null));
         names.add(activity.getString(R.string.presets_measure));
         actions.add(() -> activity.startActivity(new Intent(activity, CodecTestActivity.class)));
         names.add(activity.getString(R.string.shortcuts_help_title));

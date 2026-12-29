@@ -12,6 +12,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.lunimbo.ui.TvPictureNotice;
+import com.limelight.lunimbo.video.SyncTrials;
 import com.limelight.preferences.CodecTestActivity;
 import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -79,6 +80,15 @@ final class SessionNotices {
                     activity.getString(R.string.session_too_big, DeviceSetup.resolutionLabel(ended.resolution),
                             DeviceSetup.resolutionLabel(smaller), ended.panelLines),
                     PreferenceConfiguration.RESOLUTION_PREF_STRING, smaller);
+        }
+        SyncTrials.Mode sync = SyncAdvice.offer(activity, prefs, ended);
+        if (sync != null && ask(activity, prefs, history, "sync:" + sync, ended.when,
+                activity.getString(R.string.sync_offer_title),
+                activity.getString(R.string.sync_offer) + "\n\n" + SyncAdvice.table(activity, ended) + "\n" +
+                        activity.getString(R.string.sync_calculated) + "\n\n" +
+                        activity.getString(R.string.sync_offer_change) + "\n" + SyncAdvice.settings(activity, sync),
+                SyncAdvice.values(sync))) {
+            return true;
         }
         // Before the next one: this was measured on the TVs it is offered on
         if (offersBalanced(activity, ended) &&

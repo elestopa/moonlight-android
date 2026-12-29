@@ -6,6 +6,17 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Preparar este aparato
+- **Una sola prueba que lo junta todo:** mide el aparato, mide la red y, en una partida tuya de unos 5 minutos, compara las formas de mostrar los fotogramas. Al final dice qué encender y qué apagar, con un botón para hacerlo.
+- **Manda la latencia:** elige la opción con menos retardo que se vea fluida casi todo el rato. Si prefieres más fluidez, hay otro botón.
+- **Compara sin que notes nada:** juegas con tus ajustes y Lunimbo calcula, con esos mismos fotogramas, qué habrían dado las demás. Si otra te va mejor, te lo dice también aunque no hayas hecho la preparación, y nunca cambia nada sin tu permiso.
+- **Dónde está:** en *Ajustes → Recomendar ajustes* y en *Primeros pasos → Más ayuda*.
+- **Todo se calcula en tu aparato:** no se envía ningún dato nuevo.
+- **Límites:** la comparación necesita Android 13 o superior y tantos fps como Hz tiene la pantalla (60 en una de 60, 120 en una de 120). En los demás casos hace las otras dos pruebas y siguen los avisos de siempre. No detecta decodificadores que se cuelgan.
+- **De dónde sale:** de unos 8 minutos de partidas grabadas en la TCL Realtek de elestopa a 1440p60. Calculado, no medido en pantalla: *Menor latencia* da 40 ms con microtirones el 38 % del rato; *Intermedio*, 42 ms y 25 %; *Menor latencia* con *Un fotograma por refresco*, 45 ms y ninguno; *Automático*, 50, y *Siempre*, 56, también sin ellos.
+- **Sin probar en ningún aparato,** y los límites que usa salen de esa única tele.
+- **De quién es:** la idea es de elestopa; hecho para Lunimbo.
+
 ### Imagen parada en cajas con chip Amlogic
 - **Si el decodificador de una caja Amlogic se cuelga dos veces en un minuto, Lunimbo lo reinicia sin las opciones de baja latencia.** Hasta ahora lo reiniciaba igual y se volvía a colgar. Sigue así hasta que cierres la app; puede tener algo más de retardo.
 - **También nota ahora al decodificador que recibe el vídeo y no devuelve casi nada.** Antes solo lo veía cuando dejaba de aceptar vídeo.

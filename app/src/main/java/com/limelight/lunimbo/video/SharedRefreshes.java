@@ -10,18 +10,22 @@ import android.os.Process;
  * refresh of the screen: Android shows the newer one. It says whether {@link OneFramePerRefresh}
  * would be noticed in this stream, with the PC, the network and the decoder it really had.
  *
+ * With the same refreshes it feeds {@link SyncTrials}, also for "Balanced" where it isn't synced.
+ *
  * It only looks. The frames go out exactly as without it. Asking Android for every refresh isn't
  * free, so it does it for a while now and then (Android 13+).
  */
 public final class SharedRefreshes {
-    static final long FIRST_MS = 20_000, ON_MS = 15_000, OFF_MS = 45_000;
+    static final long FIRST_MS = 20_000, ON_MS = 40_000, OFF_MS = 40_000;
 
     private final Count count;
+    private final SyncTrials trials;
     private final VsyncClock clock;
     private final HandlerThread thread = new HandlerThread("Video - Refreshes", Process.THREAD_PRIORITY_DISPLAY);
     private volatile boolean looking, ended;
 
-    public SharedRefreshes(float streamFps) {
+    public SharedRefreshes(float streamFps, SyncTrials trials) {
+        this.trials = trials;
         count = new Count(streamFps);
         clock = new VsyncClock(new VsyncClock.Listener() {
             @Override
@@ -67,13 +71,24 @@ public final class SharedRefreshes {
     }
 
     /** A frame is handed over to be shown at once. Renderer thread only. */
-    public void onRelease(long nowNs) {
-        VsyncClock.Refresh next = looking ? clock.fresh(nowNs) : null;
+    public void onRelease(long arrivalNs, long nowNs) {
+        VsyncClock.Refresh next = onDecoded(arrivalNs, nowNs);
         if (next == null) {
             count.gap();
         } else {
             count.add(nowNs, next.presentNs, next.deadlineNs, next.periodNs);
         }
+    }
+
+    /** A frame is out of the decoder, to be shown who knows when. Renderer thread only. */
+    public VsyncClock.Refresh onDecoded(long arrivalNs, long nowNs) {
+        VsyncClock.Refresh next = looking ? clock.fresh(nowNs) : null;
+        if (next == null) {
+            trials.gap();
+        } else {
+            trials.add(arrivalNs, nowNs, next.presentNs, next.deadlineNs, next.periodNs);
+        }
+        return next;
     }
 
     /** Of the frames looked at; -1 if there were too few to tell. */
@@ -89,7 +104,7 @@ public final class SharedRefreshes {
     static final class Count {
         /** From the release to the buffer being ready for the system to take, as in OneFramePerRefresh. */
         private static final long MARGIN_NS = 1_000_000L;
-        /** A few seconds: half of the first look at 120 fps. */
+        /** A few seconds at 120 fps. */
         static final int MIN_FRAMES = 900;
 
         private final long streamPeriodNs;

@@ -103,6 +103,8 @@ public final class EndedSession {
         s.onePerRefresh = decoder.usedOneFramePerRefresh();
         s.sharedRefreshPercent = decoder.getSharedRefreshPercent();
         s.onePerRefreshAddedMs = decoder.getOnePerRefreshAddedMs();
+        s.trials = decoder.getSyncTrials();
+        s.syncMode = decoder.getSyncMode();
         s.hangs = decoder.getUnsolvedHangs();
         String decoderName = decoder.getActiveDecoderName();
         s.decoder = decoderName != null ? decoderName : "";

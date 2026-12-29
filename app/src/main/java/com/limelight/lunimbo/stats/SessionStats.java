@@ -18,7 +18,9 @@ import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.SyncTrials;
 import com.limelight.lunimbo.setup.DeviceSetup;
+import com.limelight.lunimbo.setup.PrepareDialog;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
@@ -121,6 +123,10 @@ public final class SessionStats {
         public float sharedRefreshPercent = -1;
         /** Average delay that option added, when on; -1 if unknown. */
         public float onePerRefreshAddedMs = -1;
+        /** What each way of syncing with the screen would have given; null if unknown. */
+        public SyncTrials.Result trials;
+        /** The one that was in use; null if it is none of those. */
+        public SyncTrials.Mode syncMode;
         /** Times the decoder hung, if it kept doing it to the end; 0 if not. */
         public int hangs;
         /** MediaCodec decoder name (e.g. c2.mtk.hevc.decoder); "" if unknown. */
@@ -153,6 +159,7 @@ public final class SessionStats {
                     .put("lost", lostPercent).put("dur", durationSec).put("when", when)
                     .put("ull", ull).put("mtk", mtkGame).put("tight", tight).put("lfr", lfr)
                     .put("async", asyncDecoder).put("vsync", vsyncPresent).put("even", evenMotion).put("onerefresh", onePerRefresh).put("shared", sharedRefreshPercent).put("oneadded", onePerRefreshAddedMs).put("decoder", decoder).put("hangs", hangs)
+                    .put("trials", trials != null ? trials.text() : "").put("sync", syncMode != null ? syncMode.name() : "")
                     .put("flow", flow.toJson());
         }
 
@@ -194,6 +201,12 @@ public final class SessionStats {
             s.onePerRefreshAddedMs = (float) j.optDouble("oneadded", -1);
             s.decoder = j.optString("decoder");
             s.hangs = j.optInt("hangs");
+            s.trials = SyncTrials.Result.parse(j.optString("trials"));
+            for (SyncTrials.Mode m : SyncTrials.Mode.values()) {
+                if (m.name().equals(j.optString("sync"))) {
+                    s.syncMode = m;
+                }
+            }
             s.flow = FrameFlow.Summary.fromJson(j.optJSONObject("flow"));
             return s;
         }
@@ -273,7 +286,7 @@ public final class SessionStats {
     }
 
     /** The last stream, or null. After updating, the last one of the history. */
-    static Session last(Context context) {
+    public static Session last(Context context) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         String json = prefs.getString(LAST_SESSION_PREF, null);
         if (json != null) {
@@ -357,7 +370,7 @@ public final class SessionStats {
                 ed.remove(key);
             }
         }
-        ed.remove(HISTORY_PREF).remove(LAST_SESSION_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).remove(FIRST_TRY_PREF)
+        ed.remove(SyncAdvice.PREFERS_SMOOTH_PREF).remove(HISTORY_PREF).remove(LAST_SESSION_PREF).remove(PENDING_PREF).remove(PC_FPS_NEVER_PREF).remove(FIRST_TRY_PREF)
                 .remove(GoodSettings.PREF)
                 .remove(SessionNotices.LAST_PREF).remove(SessionNotices.OFFERED_120_PREF).apply();
     }
@@ -708,6 +721,14 @@ public final class SessionStats {
         visibleScreen = new WeakReference<>(activity);
         Session ended = endedSession;
         endedSession = null;
+        // They asked for it, so it doesn't wait for the day between messages. A clear fault goes first
+        if (PrepareDialog.continueAfterTest(activity, null, null) ||
+                ended != null && !SessionDiagnosis.isFault(SessionDiagnosis.of(ended)) &&
+                        PrepareDialog.maybeFinish(activity, ended)) {
+            PreferenceManager.getDefaultSharedPreferences(activity).edit().putBoolean(PENDING_PREF, false).apply();
+            endedSessionSec = 0;
+            return;
+        }
         boolean asked = false;
         try {
             asked = ended != null && maybeShowFirstTry(activity, ended);

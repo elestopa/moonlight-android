@@ -3,6 +3,7 @@ package com.limelight.lunimbo.net;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.LinkProperties;
 import android.net.RouteInfo;
@@ -11,6 +12,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+
+import androidx.preference.PreferenceManager;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -31,13 +34,18 @@ import java.util.Locale;
 
 /** Half a minute asking the router and the PC at the same time, and what it means ({@link NetCheck}). */
 public final class NetCheckDialog {
-    /** The PC of the last stream since the app was opened. Never stored. */
+    /** The last result, without the PC: "network|verdict|usual ms|delays". */
+    private static final String LAST_PREF = "lunimbo_net_check";
+
+    /** The PC of the last stream since the app was opened, or the first one seen on. Never stored. */
     private static volatile String lastHost;
     private static volatile int lastPort;
 
     private final Activity activity;
     private final String host;
     private final int port;
+    /** To go on after the result, when it is a step of something longer; or null */
+    private final Runnable onNext;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final List<WifiManager.WifiLock> locks = new ArrayList<>();
     private final float[] routerMs = NetCheck.noAnswers(), pcMs = NetCheck.noAnswers();
@@ -45,7 +53,8 @@ public final class NetCheckDialog {
     private volatile Process ping;
     private AlertDialog progress;
 
-    private NetCheckDialog(Activity activity, String host, int port) {
+    private NetCheckDialog(Activity activity, String host, int port, Runnable onNext) {
+        this.onNext = onNext;
         this.activity = activity;
         this.host = host;
         this.port = port;
@@ -56,19 +65,48 @@ public final class NetCheckDialog {
         lastPort = port;
     }
 
+    /** One that is on, until there is a stream. */
+    public static void suggestPc(String host, int port) {
+        if (lastHost == null) {
+            rememberPc(host, port);
+        }
+    }
+
     public static boolean knowsPc() {
         return lastHost != null;
     }
 
     public static void startWithLastPc(Activity activity) {
+        startWithLastPc(activity, null);
+    }
+
+    /** @param onNext once the result is read, if the PC answered; or null */
+    public static void startWithLastPc(Activity activity, Runnable onNext) {
         if (knowsPc()) {
-            start(activity, lastHost, lastPort);
+            new NetCheckDialog(activity, lastHost, lastPort, onNext).start();
         }
+    }
+
+    /** What the last one said, in two lines; null if none got to the PC. */
+    public static String lastResult(Context context) {
+        String saved = PreferenceManager.getDefaultSharedPreferences(context).getString(LAST_PREF, null);
+        try {
+            String[] p = saved == null ? null : saved.split("\\|");
+            return p == null ? null : context.getString(title(NetCheck.Verdict.valueOf(p[1]), p[0])) + ".\n" +
+                    context.getString(R.string.net_check_pc_line, Float.parseFloat(p[2]), Integer.parseInt(p[3]));
+        } catch (RuntimeException e) {
+            return null; // From another version
+        }
+    }
+
+    static void save(Context context, NetCheck.Verdict verdict, NetCheck.Path pc, String network) {
+        SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(context).edit();
+        ed.putString(LAST_PREF, network + "|" + verdict + "|" + pc.usualMs + "|" + pc.delays).apply();
     }
 
     /** @param port one the PC listens on: Windows' firewall usually drops pings, so it's asked with a connection */
     public static void start(Activity activity, String host, int port) {
-        new NetCheckDialog(activity, host, port).start();
+        new NetCheckDialog(activity, host, port, null).start();
     }
 
     private void start() {
@@ -260,13 +298,19 @@ public final class NetCheckDialog {
         AlertDialog.Builder b = new AlertDialog.Builder(activity)
                 .setTitle(title(verdict, network))
                 .setMessage(message(activity, verdict, router, pc, network));
-        if (verdict == NetCheck.Verdict.NO_PC || verdict == NetCheck.Verdict.GOOD || !"wifi".equals(network)) {
+        if (verdict != NetCheck.Verdict.NO_PC) {
+            save(activity, verdict, pc, network);
+        }
+        if (onNext != null && verdict != NetCheck.Verdict.NO_PC) {
+            b.setPositiveButton(R.string.prepare_next, (d, w) -> onNext.run());
+        } else if (verdict == NetCheck.Verdict.NO_PC || verdict == NetCheck.Verdict.GOOD || !"wifi".equals(network)) {
             b.setPositiveButton(R.string.diagnosis_close, null);
         } else {
             b.setPositiveButton(R.string.net_check_what_to_do, (d, w) -> SessionDiagnosisDialog.showWifiGuide(activity))
                     .setNegativeButton(R.string.diagnosis_close, null);
         }
-        b.setNeutralButton(R.string.net_check_again, (d, w) -> start(activity, host, port));
+        b.setNeutralButton(R.string.net_check_again, (d, w) ->
+                new NetCheckDialog(activity, host, port, onNext).start());
         AlertDialog dialog = b.create();
         dialog.setCanceledOnTouchOutside(false);
         dialog.show();

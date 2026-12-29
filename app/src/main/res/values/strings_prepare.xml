@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prepare_title">Prepare this device</string>
+    <string name="prepare_info">Tests the device and the network, compares how the frames look in one of your games, and tells you what to turn on and off. Nothing changes until you confirm.</string>
+    <string name="prepare_step">%1$d. %2$s: to do</string>
+    <string name="prepare_step_done">%1$d. %2$s: done</string>
+    <string name="prepare_device">The device</string>
+    <string name="prepare_network">The network</string>
+    <string name="prepare_game">A game</string>
+    <string name="prepare_device_pending">Which resolution, frame rate and codec it can take. About a minute, without the PC.</string>
+    <string name="prepare_device_done">You now use %1$s.</string>
+    <string name="prepare_network_pending">How long your PC takes to answer, and whether there are cuts. 30 seconds.</string>
+    <string name="prepare_network_no_pc">Turn your PC on and wait until it shows in Lunimbo\'s list of computers. Then come back here.</string>
+    <string name="prepare_game_pending">Play something with movement for about 5 minutes, with the game at the same fps you chose in Lunimbo. Meanwhile it compares the ways to show the frames, and tells you afterwards which one suits you. It can only do it if the fps match the Hz of the screen.</string>
+    <string name="prepare_game_old_android">Comparing the ways to show the frames needs Android 13 or later. On this device you still get the usual messages after a game.</string>
+    <string name="prepare_game_arrived">In the last one %1$d of %2$d fps arrived, %3$.1f%% were lost and decoding took %4$d ms.</string>
+    <string name="prepare_ready">You already have what works best here, with the least delay that stays smooth:</string>
+    <string name="prepare_best">What suits you, with the least delay that stays smooth:</string>
+    <string name="prepare_smoother">If you would rather have it smoother, though it answers a bit later:</string>
+    <string name="prepare_next">Next</string>
+    <string name="sync_latency">Lowest latency</string>
+    <string name="sync_one_per_refresh">Lowest latency + One frame per refresh</string>
+    <string name="sync_intermediate">Balanced, Intermediate</string>
+    <string name="sync_automatic">Balanced, Automatic</string>
+    <string name="sync_always">Balanced, Always</string>
+    <string name="sync_line">• %1$s: %2$d ms, %3$s</string>
+    <string name="sync_smooth">smooth</string>
+    <string name="sync_rough">micro-stutter %1$d%% of the time</string>
+    <string name="sync_calculated">Worked out on this device with the frames of your game, not measured on the screen. The ms go from the frame arriving to it being seen; they leave out the gamepad and the game.</string>
+    <string name="sync_setting">• %1$s: %2$s</string>
+    <string name="sync_on">on</string>
+    <string name="sync_off">off</string>
+    <string name="sync_offer_title">There is a setting that suits you better</string>
+    <string name="sync_offer">While you played, Lunimbo compared the ways to show the frames:</string>
+    <string name="sync_offer_change">Change it? You can go back in Settings:</string>
+</resources>

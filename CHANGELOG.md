@@ -6,6 +6,17 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Prepare this device
+- **One test that brings everything together:** it tests the device, tests the network and, in a game of yours of about 5 minutes, compares the ways to show the frames. At the end it says what to turn on and off, with a button to do it.
+- **Latency comes first:** it picks the option with the least delay that looks smooth nearly all the time. If you would rather have it smoother, there is another button.
+- **It compares without you noticing:** you play with your settings, and Lunimbo works out with those same frames what the others would have given. If another one suits you better it tells you even if you never ran the preparation, and it never changes anything without your permission.
+- **Where it is:** *Settings → Recommend settings* and *First steps → More help*.
+- **Everything is worked out on your device:** no new data is sent.
+- **Limits:** the comparison needs Android 13 or later and as many fps as the screen has Hz (60 on a 60 Hz one, 120 on a 120 Hz one). Otherwise it runs the other two tests and the usual messages stay. It doesn't detect decoders that hang.
+- **Where it comes from:** about 8 minutes of games recorded on elestopa's Realtek TCL at 1440p60. Calculated, not measured on the screen: *Lowest latency* gives 40 ms with micro-stutter 38% of the time; *Intermediate*, 42 ms and 25%; *Lowest latency* with *One frame per refresh*, 45 ms and none; *Automatic*, 50, and *Always*, 56, also without it.
+- **Not tried on any device,** and the limits it uses come from that single TV.
+- **Whose it is:** elestopa's idea; made for Lunimbo.
+
 ### Frozen picture on boxes with an Amlogic chip
 - **If the decoder of an Amlogic box hangs twice in a minute, Lunimbo restarts it without the low latency options.** Until now it restarted it the same way and it hung again. It stays like that until you close the app; the delay may be somewhat higher.
 - **It now also notices a decoder that takes the video in and gives almost nothing back.** Before, it only noticed when it stopped taking video.

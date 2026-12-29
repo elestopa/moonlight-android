@@ -979,6 +979,12 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     }
 
     private void updateComputer(ComputerDetails details) {
+        // So that its network can be measured before the first stream
+        if (details.state == ComputerDetails.State.ONLINE && details.pairState == PairState.PAIRED &&
+                details.activeAddress != null) {
+            com.limelight.lunimbo.net.NetCheckDialog.suggestPc(details.activeAddress.address, details.activeAddress.port);
+        }
+
         ComputerObject existingEntry = null;
 
         for (int i = 0; i < pcGridAdapter.getCount(); i++) {

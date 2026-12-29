@@ -30,6 +30,7 @@ import com.limelight.lunimbo.video.InputBufferSize;
 import com.limelight.lunimbo.video.OneFramePerRefresh;
 import com.limelight.lunimbo.video.RegularMarks;
 import com.limelight.lunimbo.video.SharedRefreshes;
+import com.limelight.lunimbo.video.SyncTrials;
 import com.limelight.lunimbo.video.OutputStall;
 import com.limelight.lunimbo.video.ScreenHz;
 import com.limelight.lunimbo.video.StreamMeter;
@@ -322,6 +323,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private volatile OneFramePerRefresh onePerRefresh;
     // With that option off: how many frames it would have saved. Null where it could not act
     private volatile SharedRefreshes sharedRefreshes;
+    // What the other ways of syncing would have given with these same frames. Null before Android 13
+    private volatile SyncTrials syncTrials;
 
     // Realtek only: what the decoder gets as the time of each frame. Null: when it arrived. The times
     // are changed back as soon as a frame comes out, so everything else works with the arrival
@@ -369,7 +372,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         if (policy == null) {
             SharedRefreshes shared = sharedRefreshes;
             if (shared != null) {
-                shared.onRelease(nowNs);
+                shared.onRelease(ptsUs * 1000, nowNs);
             }
             return nowNs;
         }
@@ -378,6 +381,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             meter.onVsyncFallback();
             return nowNs;
         }
+        tryOthers(ptsUs, nowNs, next);
         long enqNs = enqueueTimes.get(ptsUs);
         if (enqNs != 0) {
             policy.decoded(nowNs - enqNs, next.periodNs);
@@ -387,6 +391,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         return target == OneFramePerRefresh.NOW ? nowNs : target - next.periodNs / 4;
     }
 
+    private void tryOthers(long ptsUs, long nowNs, VsyncClock.Refresh next) {
+        SyncTrials trials = syncTrials;
+        if (trials != null) {
+            trials.add(ptsUs * 1000, nowNs, next.presentNs, next.deadlineNs, next.periodNs);
+        }
+    }
+
     // Returns the render timestamp to pass to releaseOutputBuffer(), or -1 to use the old path.
     // Renderer thread only.
     private long pickVsyncTargetNs(long ptsUs, long nowNs) {
@@ -394,6 +405,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         if (next == null) {
             return -1;
         }
+        tryOthers(ptsUs, nowNs, next);
         final long target = vsyncPolicy.pick(ptsUs, nowNs, next.presentNs, next.deadlineNs, next.periodNs);
         PresentLog log = presentLog;
         if (log != null) {
@@ -2056,6 +2068,10 @@ this.initialWidth = invertResolution ? height : width;
                                     videoDecoder.releaseOutputBuffer(lastIndex, __target);
                                     activeWindowVideoStats.totalFramesRendered++;
                                 } else {
+                                SharedRefreshes shared = sharedRefreshes;
+                                if (shared != null) {
+                                    shared.onDecoded(presentationTimeUs * 1000, System.nanoTime());
+                                }
                                 // Add this buffer
                                 queuedPtsByIndex[lastIndex % BUFFER_INFO_SLOTS] = presentationTimeUs;
                                 outputBufferQueue.add(lastIndex);
@@ -2201,7 +2217,12 @@ this.initialWidth = invertResolution ? height : width;
         evenSteps = newEvenSteps();
         arrivalLog = evenSteps != null && AnonymousStats.isTester(activity) ? new ArrivalLog() : null;
         onePerRefresh = shouldUseOneFramePerRefresh() ? new OneFramePerRefresh(prefs.fps) : null;
-        sharedRefreshes = onePerRefresh == null && oneFramePerRefreshCouldAct() ? new SharedRefreshes(prefs.fps) : null;
+        syncTrials = Build.VERSION.SDK_INT >= 33 && prefs != null && prefs.framePacingWarpFactor <= 1 ?
+                new SyncTrials(prefs.fps) : null;
+        sharedRefreshes = onePerRefresh == null && !vsyncTargetedPresent && syncTrials != null &&
+                (prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MIN_LATENCY ||
+                        prefs.framePacing == PreferenceConfiguration.FRAME_PACING_BALANCED) ?
+                new SharedRefreshes(prefs.fps, syncTrials) : null;
         logDisplayDiagnostics();
         startRendererThread();
         startChoreographerThread();
@@ -3051,6 +3072,28 @@ this.initialWidth = invertResolution ? height : width;
     public float getOnePerRefreshAddedMs() {
         OneFramePerRefresh policy = onePerRefresh;
         return policy != null ? policy.total().knownAddedMs() : -1;
+    }
+
+    /** What each way of syncing would have given; null if unknown. */
+    public SyncTrials.Result getSyncTrials() {
+        SyncTrials trials = syncTrials;
+        return trials != null ? trials.result() : null;
+    }
+
+    /** The mode of those that was in use; null if it is none of them. */
+    public SyncTrials.Mode getSyncMode() {
+        if (syncTrials == null) {
+            return null;
+        }
+        if (vsyncTargetedPresent) {
+            VsyncPresentPolicy policy = vsyncPolicy;
+            return policy.isPatient() ? SyncTrials.Mode.PATIENT :
+                    policy.isFast() ? SyncTrials.Mode.INTERMEDIATE : SyncTrials.Mode.ALWAYS;
+        }
+        if (prefs.framePacing != PreferenceConfiguration.FRAME_PACING_MIN_LATENCY) {
+            return null;
+        }
+        return onePerRefresh != null ? SyncTrials.Mode.ONE_PER_REFRESH : SyncTrials.Mode.LATENCY;
     }
 
     /** The experimental "one frame per refresh" was working in this stream. */

@@ -2,6 +2,7 @@ package com.limelight.lunimbo.stats;
 
 import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.SyncTrials;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,7 +57,9 @@ final class SessionVerdict {
      */
     static boolean oneFramePerRefreshWouldHelp(SessionStats.Session s) {
         return "latency".equals(s.pacing) && !s.onePerRefresh && moved(s) && !networkUneven(s) &&
-                s.sharedRefreshPercent >= SHARED_REFRESH_PERCENT;
+                s.sharedRefreshPercent >= SHARED_REFRESH_PERCENT &&
+                // Worked out with the same frames, stretch by stretch: that says more
+                (s.trials == null || !s.trials.isSmooth(SyncTrials.Mode.LATENCY));
     }
 
     /** Not offered below this: the picture would suffer more than the stutter bothers. */

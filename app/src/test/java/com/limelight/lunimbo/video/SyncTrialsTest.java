@@ -1,0 +1,100 @@
+package com.limelight.lunimbo.video;
+
+import static org.junit.Assert.*;
+
+import com.limelight.lunimbo.video.SyncTrials.Mode;
+
+import org.junit.Test;
+
+import java.util.Random;
+
+public class SyncTrialsTest {
+    private static final long P = 16_666_667, TO_SCREEN = 15_666_667, MS = 1_000_000;
+
+    /** Frames at 60 fps, ready so long after arriving, on a 60 Hz screen a bit off the PC's clock. */
+    private static SyncTrials play(int seconds, double decodeMs, double spreadMs, double drift) {
+        Random random = new Random(1);
+        SyncTrials t = new SyncTrials(60);
+        for (int i = 0; i < seconds * 60; i++) {
+            long arrival = (long) (1e9 + i * P * drift);
+            long now = arrival + (long) ((decodeMs + Math.max(-3, Math.min(3, random.nextGaussian())) * spreadMs) * MS);
+            long deadline = (now / P + 1) * P;
+            t.add(arrival, now, deadline + TO_SCREEN, deadline, P);
+        }
+        return t;
+    }
+
+    @Test
+    public void needsTwoMinutes() {
+        assertNull(play(100, 12, 1, 1).result());
+        assertNotNull(play(130, 12, 1, 1).result());
+    }
+
+    @Test
+    public void steadyFramesNeedNoWait() {
+        SyncTrials.Result r = play(200, 8, 0, 1).result();
+        assertEquals(0, r.roughPercent(Mode.LATENCY), 0);
+        assertEquals(Mode.LATENCY, r.best(true));
+    }
+
+    @Test
+    public void whenThePhaseDriftsLowestLatencyIsRoughAtTimes() {
+        SyncTrials.Result r = play(400, 12, 2, 1.0003).result();
+        assertFalse(r.text(), r.isSmooth(Mode.LATENCY));
+        assertTrue(r.text(), r.isSmooth(Mode.ONE_PER_REFRESH));
+        assertTrue(r.text(), r.delayMs(Mode.LATENCY) < r.delayMs(Mode.ALWAYS));
+        assertNotEquals(Mode.LATENCY, r.best(true));
+    }
+
+    @Test
+    public void onlyWithAsManyFpsAsHz() {
+        SyncTrials t = new SyncTrials(60);
+        long p = P / 2;
+        for (int i = 0; i < 60 * 200; i++) {
+            long now = 1_000_000_000L + i * P;
+            t.add(now - 8 * MS, now, now + 20 * MS, now + 4 * MS, p);
+        }
+        assertNull(t.result());
+    }
+
+    @Test
+    public void aSlowGameDoesNotCount() {
+        SyncTrials t = new SyncTrials(60);
+        for (int i = 0; i < 60 * 200; i++) {
+            long now = 1_000_000_000L + i * P * 2;
+            t.add(now - 8 * MS, now, now + 20 * MS, now + 4 * MS, P);
+        }
+        assertNull(t.result());
+    }
+
+    private static SyncTrials.Result tcl() {
+        return SyncTrials.Result.parse("LATENCY 40.3 5.0 38;ONE_PER_REFRESH 45.0 0.9 0;INTERMEDIATE 42.1 2.1 25;" +
+                "PATIENT 49.8 0.5 0;ALWAYS 55.7 0.2 0");
+    }
+
+    @Test
+    public void takesTheLeastDelayThatLooksSmooth() {
+        assertEquals(Mode.ONE_PER_REFRESH, tcl().best(true));
+        assertEquals(Mode.ALWAYS, tcl().smoothest(false));
+        assertEquals(tcl().text(), SyncTrials.Result.parse(tcl().text()).text());
+    }
+
+    @Test
+    public void automaticOnlyCountsOnRealtek() {
+        SyncTrials.Result r = SyncTrials.Result.parse("LATENCY 40 5 38;PATIENT 45 0.5 0;ALWAYS 55 0.4 0");
+        assertEquals(Mode.PATIENT, r.best(true));
+        assertEquals(Mode.ALWAYS, r.best(false));
+    }
+
+    @Test
+    public void ifNoneIsSmoothTheSmoothest() {
+        assertEquals(Mode.ALWAYS, SyncTrials.Result.parse("LATENCY 40 15 90;ALWAYS 55 6 60").best(true));
+    }
+
+    @Test
+    public void anythingElseIsNothing() {
+        assertNull(SyncTrials.Result.parse(""));
+        assertNull(SyncTrials.Result.parse(null));
+        assertNull(SyncTrials.Result.parse("OTHER 1 2 3"));
+    }
+}
