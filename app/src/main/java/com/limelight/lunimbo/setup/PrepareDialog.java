@@ -83,7 +83,9 @@ public final class PrepareDialog {
         boolean compared = measured && SyncAdvice.reliable(s);
 
         boolean result = compared && !device.isEmpty() && (network != null || !NetCheckDialog.knowsPc());
-        prefs.edit().putBoolean(WAITING_PREF, !compared && canCompare).remove(TRIES_PREF).apply();
+        // Most phones: 60 fps on a 120 Hz screen. No game would ever finish it
+        boolean otherRate = canCompare && !compared && s != null && otherRate(s.fps, s.displayHz);
+        prefs.edit().putBoolean(WAITING_PREF, !compared && canCompare && !otherRate).remove(TRIES_PREF).apply();
         if (compared) {
             prefs.edit().remove(PARTIAL_PREF).apply();
         }
@@ -97,6 +99,7 @@ public final class PrepareDialog {
                         R.string.prepare_network_pending : R.string.prepare_network_no_pc))
                 .append("\n\n").append(!canCompare ?
                         activity.getString(R.string.prepare_step_not_here, 3, activity.getString(R.string.prepare_game)) :
+                        otherRate ? activity.getString(R.string.prepare_step_not_needed, 3, activity.getString(R.string.prepare_game)) :
                         step(activity, 3, R.string.prepare_game, compared)).append('\n');
         if (s != null) {
             msg.append(activity.getString(R.string.prepare_game_arrived, s.flow.receivedFps, s.fps, s.lostPercent,
@@ -108,6 +111,8 @@ public final class PrepareDialog {
         }
         if (compared) {
             msg.append(activity.getString(R.string.prepare_game_compared));
+        } else if (otherRate) {
+            msg.append(activity.getString(R.string.prepare_game_other_rate, s.fps, Math.round(s.displayHz)));
         } else {
             if (measured || played) {
                 msg.append(activity.getString(s != null && !SyncAdvice.reliable(s) ? R.string.prepare_game_bad :
@@ -122,14 +127,19 @@ public final class PrepareDialog {
         } else if (network == null && NetCheckDialog.knowsPc()) {
             b.setPositiveButton(R.string.net_check_button, (d, w) ->
                     NetCheckDialog.startWithLastPc(activity, () -> show(activity, onApplied, onMeasure)));
-        } else if (!compared && canCompare && NetCheckDialog.lastPc() != null) {
+        } else if (!compared && canCompare && !otherRate && NetCheckDialog.lastPc() != null) {
             b.setPositiveButton(R.string.prepare_choose_game, (d, w) -> openGames(activity));
         }
-        if (!device.isEmpty() && !canCompare) {
+        if (!device.isEmpty() && (!canCompare || otherRate)) {
             // Elsewhere it is next to the result, which never comes without the game
             b.setNeutralButton(R.string.prepare_again, (d, w) -> startAgain(activity, prefs, onMeasure));
         }
         open(b.setMessage(msg).setNegativeButton(R.string.presets_close, null).create());
+    }
+
+    /** Clearly another rate, and not one that the screen lowers for a while: 110 Hz with 120 fps isn't. */
+    static boolean otherRate(int fps, float hz) {
+        return fps > 0 && hz > 0 && Math.abs(hz - fps) > fps * 0.15f;
     }
 
     private static void startAgain(Activity activity, SharedPreferences prefs, Runnable onMeasure) {
@@ -219,6 +229,11 @@ public final class PrepareDialog {
                     say(game, R.string.prepare_game_measuring);
                 }
                 waitedMs += WATCH_MS;
+                if (decoder.isSyncTrialAtOtherRate()) {
+                    // Nothing they can do in the game changes it, so not what is said below
+                    say(game, R.string.prepare_game_other_rate_now);
+                    return;
+                }
                 if (waitedMs == NOTHING_MS && seconds == before) {
                     say(game, R.string.prepare_game_nothing);
                 }

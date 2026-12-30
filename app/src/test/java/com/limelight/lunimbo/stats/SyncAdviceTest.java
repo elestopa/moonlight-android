@@ -118,6 +118,28 @@ public class SyncAdviceTest {
         assertNull(SessionStats.Session.fromJson(new JSONObject()).trials);
     }
 
+    /** 60 fps on a 120 Hz phone: it can't be compared, so it isn't left waiting for more games. */
+    @Test
+    public void notAskedToPlayWhenItCannotBeCompared() throws Exception {
+        activity.getSharedPreferences("codec_test", 0).edit().putString("last", "- done").commit();
+        SessionStats.Session s = played();
+        s.trials = null;
+        s.syncMode = null;
+        s.displayHz = 120;
+        prefs.edit().putString("lunimbo_last_session", s.toJson().toString()).commit();
+        PrepareDialog.show(activity, null, null);
+        String text = ((ShadowAlertDialog) Shadow.extract(ShadowAlertDialog.getLatestAlertDialog())).getMessage().toString();
+        assertTrue(text, text.endsWith(activity.getString(R.string.prepare_game_other_rate, 60, 120)));
+        assertFalse(prefs.getBoolean("lunimbo_prepare_waiting", true));
+        // The same with the screen at 60: another game is needed
+        s.displayHz = 59.94f;
+        prefs.edit().putString("lunimbo_last_session", s.toJson().toString()).commit();
+        PrepareDialog.show(activity, null, null);
+        text = ((ShadowAlertDialog) Shadow.extract(ShadowAlertDialog.getLatestAlertDialog())).getMessage().toString();
+        assertTrue(text, text.endsWith(activity.getString(R.string.prepare_game_pending)));
+        assertTrue(prefs.getBoolean("lunimbo_prepare_waiting", false));
+    }
+
     @Test
     public void thePreparationEndsWithTheGame() throws Exception {
         activity.getSharedPreferences("codec_test", 0).edit().putString("last", "- done").commit();

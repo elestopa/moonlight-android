@@ -130,6 +130,7 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         } else if (stop && !isFinishing()) {
             // The surface went away in the middle of a test, e.g. when the output changed: nothing to show
             LimeLog.warning("CodecTest: surface lost while measuring");
+            Toast.makeText(getApplicationContext(), R.string.codec_test_screen_changed, Toast.LENGTH_LONG).show();
             finish();
         }
     }

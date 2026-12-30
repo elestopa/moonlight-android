@@ -54,6 +54,8 @@ public final class SyncTrials {
     private static final double FULL_RATE = 1.1;
     /** Seconds not counted after each start, until the rules settle. */
     private static final int SETTLE_SECONDS = 2;
+    /** Long enough not to be the screen changing its rate when the stream starts. */
+    private static final int OTHER_RATE_SECONDS = 15;
     /** Closer than this in delay, the smoother one is worth more. */
     private static final float SAME_DELAY_MS = 1;
     /** As smooth as another one, in uneven frames of 100. */
@@ -74,6 +76,8 @@ public final class SyncTrials {
     /** Nothing seen since the last gap: it is called for every frame while nobody is looking. */
     private boolean clean;
     private long stretchNs;
+    /** Frames in a row with the screen at a rate that isn't the stream's. */
+    private int otherRate;
 
     public SyncTrials(float streamFps) {
         fps = Math.max(1, Math.round(streamFps));
@@ -107,8 +111,10 @@ public final class SyncTrials {
      */
     public synchronized void add(long arrivalNs, long nowNs, long presentNs, long deadlineNs, long periodNs) {
         if (Math.abs(periodNs - streamPeriodNs) > streamPeriodNs / 20) {
+            otherRate++;
             return;
         }
+        otherRate = 0;
         long sinceLast = arrivalNs - lastArrivalNs;
         if (lastArrivalNs != 0 && (sinceLast <= 0 || sinceLast > STOP_NS)) {
             gap();
@@ -149,6 +155,11 @@ public final class SyncTrials {
     /** Of video that counts, so far. */
     public synchronized int seconds() {
         return stretches * STRETCH_SECONDS;
+    }
+
+    /** The screen has had other Hz than the stream has fps for so long that there is nothing to wait for. */
+    public synchronized boolean atOtherRate() {
+        return otherRate >= OTHER_RATE_SECONDS * fps;
     }
 
     /** Whether there is an answer: nothing more to look at. */

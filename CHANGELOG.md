@@ -26,6 +26,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Tried in one real game only:** it still has to be seen on more devices. If you use it, tell us how it went.
 - **Whose it is:** the test, making it shorter, adding several up and warning first are elestopa's ideas; made for Lunimbo.
 
+### Code review
+- **"Prepare this device" no longer asks you to play forever.** With fps other than the Hz of the screen (for example, 60 fps on a 120 Hz phone) there is nothing to compare, but the app asked for another game every time and blamed the game. Now it says so, takes the test as finished and stops measuring after 15 seconds.
+- **When you move your settings to another device,** a half-done test and what the first one was already offered no longer travel with them.
+- **"Turn on and enter":** if the PC turns on but no longer knows your device, it tells you to pair it again instead of "didn't respond".
+- **"Measure this device":** if the test is interrupted, it says so instead of just closing.
+- **How they were found:** a code review asked for by elestopa; made for Lunimbo. Only partly covered by automated tests, and not seen on any device.
+
 ## Lunimbo 576 (Testing, 30 December 2026)
 
 Everything that has come out in Testing since 537. Not in Stable yet.

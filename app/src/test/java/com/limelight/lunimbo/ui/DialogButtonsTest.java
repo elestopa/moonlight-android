@@ -50,6 +50,43 @@ public class DialogButtonsTest {
         return dialog;
     }
 
+    /** Like the preview of the report: its own view instead of a message. */
+    private static AlertDialog showReport() {
+        ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class);
+        Activity activity = controller.get();
+        activity.setTheme(R.style.AppTheme);
+        controller.setup();
+        android.widget.TextView text = new android.widget.TextView(activity);
+        text.setText(new String(new char[80]).replace("\0", "- Una línea del informe\n"));
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        scroll.setFocusable(true);
+        scroll.addView(text);
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.title_device_report)
+                .setView(scroll)
+                .setPositiveButton(R.string.report_upload, null)
+                .setNeutralButton(R.string.report_qr_offline, null)
+                .setNegativeButton(R.string.report_more, null)
+                .create();
+        dialog.show();
+        TvFocus.style(dialog);
+        Shadow.<ShadowLooper>extract(Looper.getMainLooper()).idle();
+        return dialog;
+    }
+
+    /** Seen on a Fire TV: the last button, "QR without internet", was cut. */
+    @Test
+    @Config(qualifiers = "es-w960dp-h540dp-land-television-xhdpi")
+    public void norInTheReportOnATv() {
+        AlertDialog dialog = showReport();
+        assertEquals("", cut(dialog));
+        for (int which : new int[] {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
+            Button b = dialog.getButton(which);
+            assertTrue(b.getText() + ": " + b.getLayout().getHeight() + " in " + b.getHeight() + ", " + b.getLineCount() + " lines",
+                    b.getLayout().getHeight() + b.getPaddingTop() + b.getPaddingBottom() <= b.getHeight());
+        }
+    }
+
     private static String cut(AlertDialog dialog) {
         StringBuilder cut = new StringBuilder();
         for (int which : new int[] {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {

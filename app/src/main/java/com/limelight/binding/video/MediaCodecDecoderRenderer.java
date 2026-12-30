@@ -3090,6 +3090,12 @@ this.initialWidth = invertResolution ? height : width;
         return trials == null ? -1 : trials.seconds();
     }
 
+    /** This stream can't be compared: its fps aren't the Hz of the screen. */
+    public boolean isSyncTrialAtOtherRate() {
+        SyncTrials trials = syncTrials;
+        return trials != null && trials.atOtherRate();
+    }
+
     /** To go on comparing in another stream; empty if there is nothing. */
     public String getSyncTrialState() {
         SyncTrials trials = syncTrials;

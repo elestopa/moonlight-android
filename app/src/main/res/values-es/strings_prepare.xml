@@ -64,4 +64,7 @@
     <string name="prepare_info_no_game">Una sola prueba, de un par de minutos: el aparato y la red. Al final te dice cómo van. Comparar también una partida necesita Android 13 o superior. No cambia nada sin preguntarte.</string>
     <string name="prepare_all_set">Ya tienes lo mejor para este aparato. No hay que cambiar nada.\n\n%1$s, desde que llega la imagen hasta que se ve.</string>
     <string name="prepare_step_not_here">%1$d. %2$s: este Android no puede</string>
+    <string name="prepare_step_not_needed">%1$d. %2$s: aquí no hace falta</string>
+    <string name="prepare_game_other_rate">Juegas a %1$d fps en una pantalla de %2$d Hz. Esta comparación solo sirve cuando las dos cifras coinciden, así que no tienes que jugar más para esto. Si cambias los fps, vuelve a abrir esta prueba.</string>
+    <string name="prepare_game_other_rate_now">Con estos fps no hay nada que comparar: no coinciden con los Hz de la pantalla. Juega normal, no hace falta esperar.</string>
 </resources>

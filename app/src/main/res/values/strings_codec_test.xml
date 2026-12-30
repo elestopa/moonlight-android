@@ -49,4 +49,5 @@
     <string name="codec_test_120_more_decoding">120 fps on this device? No: in %1$s at %2$s each picture takes %3$s ms to decode, against %4$s at 60 fps. You would have more delay, not less. Better 60.</string>
     <string name="codec_test_120_too_much">120 fps on this device? No: not even at %1$s can it decode them all in time.</string>
     <string name="codec_test_120_unknown">120 fps on this device? It can\'t be told for sure here, because the system doesn\'t give all the data. Play for a while at 120 and Lunimbo tells you when you leave if it does worse.</string>
+    <string name="codec_test_screen_changed">The test was interrupted, so what was measured is no use. Start it again whenever you like. Your settings stay the same.</string>
 </resources>

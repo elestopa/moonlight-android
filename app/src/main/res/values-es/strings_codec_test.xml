@@ -49,4 +49,5 @@
     <string name="codec_test_120_more_decoding">¿120 fps en este aparato? No: con %1$s a %2$s cada imagen tarda %3$s ms en decodificarse, frente a %4$s a 60 fps. Tendrías más retardo, no menos. Mejor 60.</string>
     <string name="codec_test_120_too_much">¿120 fps en este aparato? No: ni a %1$s le da tiempo a decodificarlos todos.</string>
     <string name="codec_test_120_unknown">¿120 fps en este aparato? No se puede asegurar aquí, porque el sistema no da todos los datos. Si juegas un rato a 120, Lunimbo te avisa al salir si va peor.</string>
+    <string name="codec_test_screen_changed">La prueba se ha interrumpido y lo medido no vale. Vuelve a empezarla cuando quieras. Tus ajustes siguen igual.</string>
 </resources>

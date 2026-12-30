@@ -80,7 +80,7 @@ public final class SharedRefreshes {
 
     private void stopWhenEnough(Handler handler, long leftMs) {
         handler.postDelayed(() -> {
-            if (trials.enough() || leftMs <= CHECK_MS) {
+            if (trials.enough() || trials.atOtherRate() || leftMs <= CHECK_MS) {
                 looking = false;
                 clock.stop();
             } else {

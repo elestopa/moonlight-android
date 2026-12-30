@@ -94,6 +94,10 @@ public class SyncTrialsTest {
             t.add(now - 8 * MS, now, now + 20 * MS, now + 4 * MS, p);
         }
         assertNull(t.result());
+        assertTrue(t.atOtherRate());
+        // The screen gets to the stream's rate after all
+        t.add(500 * 1_000_000_000L, 500 * 1_000_000_000L + 8 * MS, 500 * 1_000_000_000L + 28 * MS, 500 * 1_000_000_000L + 12 * MS, P);
+        assertFalse(t.atOtherRate());
     }
 
     /** With the refreshes looked at for 40 s of every 80, and that many gaps for each frame of the rest. */

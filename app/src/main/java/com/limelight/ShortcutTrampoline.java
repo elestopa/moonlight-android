@@ -73,6 +73,8 @@ public class ShortcutTrampoline extends AppCompatActivity {
     private static final String EXTRA_TURN_ON = "LunimboTurnOn";
     private static final long WAIT_FOR_STARTING_PC_MS = 150000;
     private boolean turningOn;
+    /** It is on, and says that this device isn't paired. */
+    private volatile boolean notPairedYet;
 
     /** Wakes the PC, waits for it and opens its game list, or the game that is still running. */
     public static Intent createTurnOnIntent(Activity parent, ComputerDetails computer) {
@@ -126,8 +128,8 @@ public class ShortcutTrampoline extends AppCompatActivity {
                 managerBinder = null;
             }
 
-            showErrorOrOpenList(getResources().getString(turningOn ?
-                    R.string.turn_on_failed : R.string.scut_pc_not_responding));
+            showErrorOrOpenList(getResources().getString(!turningOn ? R.string.scut_pc_not_responding :
+                    notPairedYet ? R.string.turn_on_not_paired : R.string.turn_on_failed));
         }
     };
 
@@ -245,11 +247,13 @@ public class ShortcutTrampoline extends AppCompatActivity {
                             // The PC may still be busy closing a session on another device:
                             // keep polling (every ~1.5 s) instead of failing right away.
                             if (details.state == ComputerDetails.State.OFFLINE && isWaitingForPc()) {
+                                notPairedYet = false;
                                 runOnUiThread(showWaitingRunnable);
                                 return;
                             }
 
                             if (turningOn && stillStarting(details) && isWaitingForPc()) {
+                                notPairedYet = true;
                                 return;
                             }
 

@@ -26,6 +26,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Probada en una sola partida real:** falta verla en más aparatos. Si la usas, cuéntanos cómo te fue.
 - **De quién es:** la prueba, hacerla más corta, sumar varias y avisar antes son ideas de elestopa; hecho para Lunimbo.
 
+### Repaso del código
+- **«Preparar este aparato» ya no te pide jugar sin fin.** Con unos fps distintos de los Hz de la pantalla (por ejemplo, 60 fps en un móvil de 120 Hz) no hay nada que comparar, pero la app pedía otra partida cada vez y culpaba al juego. Ahora lo dice, da la prueba por terminada y deja de medir a los 15 segundos.
+- **Al pasar tus ajustes a otro aparato** ya no viaja una prueba a medias ni lo que ya se le había ofrecido al primero.
+- **«Encender y entrar»:** si el PC enciende pero ya no reconoce tu aparato, te dice que lo emparejes otra vez, en vez de «no ha respondido».
+- **«Medir este aparato»:** si la prueba se interrumpe, lo dice, en vez de cerrarse sin más.
+- **Cómo se encontraron:** repaso del código que pidió elestopa; hecho para Lunimbo. Comprobado con pruebas automáticas solo en parte y sin verlo en ningún aparato.
+
 ## Lunimbo 576 (Pruebas, 30 de diciembre de 2026)
 
 Reúne lo que ha ido saliendo en Pruebas desde la 537. Todavía no está en la Estable.
