@@ -26,9 +26,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
-import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowPackageManager;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -56,7 +57,9 @@ public class SimpleSettingsTest {
     }
 
     private void touchscreen(boolean present) {
-        Shadows.shadowOf(context.getPackageManager()).setSystemFeature(PackageManager.FEATURE_TOUCHSCREEN, present);
+        // Shadows.shadowOf() doesn't compile with this SDK: it needs FingerprintManager
+        ShadowPackageManager packages = Shadow.extract(context.getPackageManager());
+        packages.setSystemFeature(PackageManager.FEATURE_TOUCHSCREEN, present);
     }
 
     private static StreamSettings open() {
