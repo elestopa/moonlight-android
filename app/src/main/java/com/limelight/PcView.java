@@ -384,7 +384,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         updateButton.setText(getString(R.string.updater_button, name));
         // Without a text at first it shrinks to its icon, and a new text alone doesn't bring it back
         updateButton.extend();
-        com.limelight.lunimbo.ui.TvFocus.styleFab(updateButton);
+        com.limelight.lunimbo.ui.TvFocus.styleOwnLook(updateButton);
         updateButton.setOnClickListener(v -> com.limelight.lunimbo.update.UpdateChecker.checkNow(PcView.this, true));
         updateButton.setVisibility(View.VISIBLE);
     }

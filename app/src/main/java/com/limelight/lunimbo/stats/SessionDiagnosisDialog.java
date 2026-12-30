@@ -439,7 +439,7 @@ public final class SessionDiagnosisDialog {
                 }
             }).setNegativeButton(R.string.diagnosis_close, null);
         } else if (askReport) {
-            b.setPositiveButton(R.string.title_device_report, (d, w) -> {
+            b.setPositiveButton(R.string.report_button, (d, w) -> {
                 left[0] = true;
                 DeviceReport.showStutter(activity);
             }).setNegativeButton(R.string.diagnosis_close, null);
@@ -467,7 +467,7 @@ public final class SessionDiagnosisDialog {
             b.setPositiveButton(R.string.diagnosis_close, null);
         }
         if (asked) {
-            b.setNeutralButton(R.string.title_device_report, (d, w) -> DeviceReport.show(activity));
+            b.setNeutralButton(R.string.report_button, (d, w) -> DeviceReport.show(activity));
         } else {
             b.setNeutralButton(R.string.report_more, (d, w) -> {
                 left[0] = true;
