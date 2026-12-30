@@ -274,6 +274,19 @@ public final class PrepareDialog {
         List<SyncTrials.Mode> modes = new ArrayList<>(options.keySet());
         Map<String, Object> before = undoable(activity, prefs);
 
+        if (modes.size() == 1 && before == null && SyncAdvice.inUse(activity, best, s)) {
+            // Nothing to choose: only that it is fine
+            open(new AlertDialog.Builder(activity)
+                    .setTitle(R.string.prepare_title)
+                    .setMessage(activity.getString(R.string.prepare_all_set, SyncAdvice.numbers(activity, s, best)))
+                    .setPositiveButton(R.string.presets_close, (d, w) ->
+                            PrepareShare.afterResult(activity, s, best, PrepareShare.NOTHING))
+                    .setNeutralButton(R.string.prepare_details, (d, w) ->
+                            showDetails(activity, prefs, s, modes, options, steps, onApplied, onMeasure))
+                    .create());
+            return;
+        }
+
         RadioGroup group = new RadioGroup(activity);
         group.setTag(OPTIONS_TAG);
         int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
@@ -322,30 +335,35 @@ public final class PrepareDialog {
                 })
                 .setNegativeButton(R.string.presets_close, (d, w) ->
                         PrepareShare.afterResult(activity, s, best, PrepareShare.NOTHING))
-                .setNeutralButton(R.string.prepare_details, (d, w) -> {
-                    StringBuilder msg = new StringBuilder(steps).append('\n').append(SyncAdvice.table(activity, s))
-                            .append('\n').append(activity.getString(R.string.sync_calculated));
-                    for (SyncTrials.Mode m : modes) {
-                        msg.append("\n\n").append(activity.getString(options.get(m))).append('\n')
-                                .append(SyncAdvice.settings(activity, m));
-                    }
-                    boolean[] again = {false};
-                    TvFocus.style(new AlertDialog.Builder(activity)
-                            .setTitle(R.string.prepare_details)
-                            .setMessage(msg)
-                            .setPositiveButton(R.string.presets_back, null)
-                            .setNeutralButton(R.string.prepare_again, (x, y) -> {
-                                again[0] = true;
-                                startAgain(activity, prefs, onMeasure);
-                            })
-                            .setOnDismissListener(x -> {
-                                if (!again[0] && !activity.isFinishing() && !activity.isDestroyed()) {
-                                    showResult(activity, prefs, s, steps, onApplied, onMeasure);
-                                }
-                            })
-                            .show());
-                })
+                .setNeutralButton(R.string.prepare_details, (d, w) ->
+                        showDetails(activity, prefs, s, modes, options, steps, onApplied, onMeasure))
                 .create());
+    }
+
+    private static void showDetails(Activity activity, SharedPreferences prefs, SessionStats.Session s,
+                                    List<SyncTrials.Mode> modes, Map<SyncTrials.Mode, Integer> options,
+                                    CharSequence steps, Runnable onApplied, Runnable onMeasure) {
+        StringBuilder msg = new StringBuilder(steps).append('\n').append(SyncAdvice.table(activity, s))
+                .append('\n').append(activity.getString(R.string.sync_calculated));
+        for (SyncTrials.Mode m : modes) {
+            msg.append("\n\n").append(activity.getString(options.get(m))).append('\n')
+                    .append(SyncAdvice.settings(activity, m));
+        }
+        boolean[] again = {false};
+        TvFocus.style(new AlertDialog.Builder(activity)
+                .setTitle(R.string.prepare_details)
+                .setMessage(msg)
+                .setPositiveButton(R.string.presets_back, null)
+                .setNeutralButton(R.string.prepare_again, (x, y) -> {
+                    again[0] = true;
+                    startAgain(activity, prefs, onMeasure);
+                })
+                .setOnDismissListener(x -> {
+                    if (!again[0] && !activity.isFinishing() && !activity.isDestroyed()) {
+                        showResult(activity, prefs, s, steps, onApplied, onMeasure);
+                    }
+                })
+                .show());
     }
 
     private static int info(int name) {

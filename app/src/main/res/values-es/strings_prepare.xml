@@ -24,7 +24,7 @@
     <string name="sync_automatic">Equilibrado, Automático</string>
     <string name="sync_always">Equilibrado, Siempre</string>
     <string name="sync_smooth">sin microtirones</string>
-    <string name="sync_rough">con microtirones el %1$d %% del rato</string>
+    <string name="sync_rough">%1$d de cada 100 fotogramas a destiempo</string>
     <string name="sync_calculated">Calculado en este aparato con los fotogramas de tu partida, no medido en la pantalla. Los ms van desde que llega el fotograma hasta que se ve; no cuentan el mando ni el juego.</string>
     <string name="sync_setting">• %1$s: %2$s</string>
     <string name="sync_on">encendido</string>
@@ -49,7 +49,7 @@
     <string name="prepare_details">Ver detalles</string>
     <string name="prepare_game_compared">Ya está comparada: el resultado sale al acabar los otros pasos.</string>
     <string name="sync_numbers">%1$d ms, %2$s</string>
-    <string name="prepare_sooner_info">Lo que pulsas se ve antes en pantalla. Puede haber algún microtirón. Para disparos, carreras y juegos rápidos.</string>
+    <string name="prepare_sooner_info">Lo que pulsas se ve antes en pantalla. Para disparos, carreras y juegos rápidos.</string>
     <string name="prepare_middle_info">Un término medio. Para jugar a un poco de todo.</string>
     <string name="prepare_smoother_info">La imagen va más suave, a cambio de algo más de latencia. Para aventuras y juegos tranquilos.</string>
     <string name="prepare_start">Empezar</string>
@@ -62,4 +62,5 @@
     <string name="prepare_game_nothing">Aún no puedo medir. ¿Se ve el juego y tiene el foco? Pásalo a esta pantalla y haz clic en él. Sus fps tienen que igualar los Hz.</string>
     <string name="prepare_game_more">Lo de esta partida está guardado, pero aún falta un poco para decidir. Con otra partida corta se suma.</string>
     <string name="prepare_info_no_game">Una sola prueba, de un par de minutos: el aparato y la red. Al final te dice cómo van. No cambia nada sin preguntarte.</string>
+    <string name="prepare_all_set">Ya tienes lo mejor para este aparato. No hay que cambiar nada.\n\n%1$s, desde que llega la imagen hasta que se ve.</string>
 </resources>

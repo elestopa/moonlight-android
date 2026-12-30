@@ -150,6 +150,25 @@ public class SyncAdviceTest {
         assertTrue(SyncAdvice.inUse(activity, Mode.INTERMEDIATE, true));
     }
 
+    /** A Poco X6 Pro at 120 fps, with "one frame per refresh" already on. */
+    @Test
+    public void withNothingToChooseItOnlySaysSo() throws Exception {
+        activity.getSharedPreferences("codec_test", 0).edit().putString("last", "- done").commit();
+        CodecTestActivity.apply(activity, SyncAdvice.values(Mode.ONE_PER_REFRESH));
+        SessionStats.Session s = played();
+        s.decoder = "c2.mtk.av1.decoder";
+        s.syncMode = Mode.ONE_PER_REFRESH;
+        s.trials = SyncTrials.Result.parse("LATENCY 39 14.2 100;ONE_PER_REFRESH 42 0.2 0;INTERMEDIATE 43 0.2 0;ALWAYS 43 0.1 0");
+        PrepareDialog.show(activity, null, null);
+        prefs.edit().putString("lunimbo_last_session", s.toJson().toString()).commit();
+        assertTrue(PrepareDialog.maybeFinish(activity, s));
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        String text = ((ShadowAlertDialog) Shadow.extract(dialog)).getMessage().toString();
+        assertEquals(activity.getString(R.string.prepare_all_set, SyncAdvice.numbers(activity, s, Mode.ONE_PER_REFRESH)), text);
+        assertNull(options(dialog));
+        assertTrue(SyncAdvice.numbers(activity, s, Mode.LATENCY).contains("14"));
+    }
+
     private static RadioGroup options(AlertDialog dialog) {
         return dialog.getWindow().getDecorView().findViewWithTag("prepare_options");
     }

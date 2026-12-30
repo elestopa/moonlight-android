@@ -111,11 +111,11 @@ public final class SyncAdvice {
         return prefs.getBoolean(PREFERS_SMOOTH_PREF, false);
     }
 
-    /** "45 ms, smooth" */
+    /** "45 ms, smooth". Frames and not stretches: at 120 fps a few in each one are hardly seen, and "100 % of the time" was. */
     public static String numbers(Context c, SessionStats.Session s, Mode mode) {
-        int rough = Math.round(s.trials.roughPercent(mode));
         return c.getString(R.string.sync_numbers, Math.round(s.trials.delayMs(mode)),
-                rough == 0 ? c.getString(R.string.sync_smooth) : c.getString(R.string.sync_rough, rough));
+                s.trials.roughPercent(mode) == 0 ? c.getString(R.string.sync_smooth) :
+                        c.getString(R.string.sync_rough, Math.max(1, Math.round(s.trials.unevenPercent(mode)))));
     }
 
     static Mode offer(Context context, SharedPreferences prefs, SessionStats.Session s) {

@@ -16,9 +16,11 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **What it needs:** a game open, not paused, at as many fps as the screen has Hz, and Android 13 or later. With an older Android, like the one on Fire TV, it measures the device and the network but doesn't compare the game.
 - **On a TV:** in *Measure this device* it is easier to see which button is selected. With an Android older than 13 the test can be repeated, and it no longer promises the game. Seen on elestopa's Fire TV 4K Max with 580; the fix, not seen on a device yet.
 - **If the game doesn't get the focus when you connect,** it says so after 30 seconds, a minute before, and explains what to do. That time doesn't count for the result. Seen by elestopa on a Poco X6 Pro with 581.
+- **First real test, on elestopa's Poco X6 Pro with 581:** it ended in under 2 minutes and confirmed what was already in use. Its calculation, 39 ms without *One frame per refresh* and 42 with it, matches what was measured on that screen on 27 December.
+- **The result is easier to understand:** if there is nothing to change, it just says so. Instead of "micro-stutter 100% of the time", how many frames of every 100 are out of step.
 - **Sharing the result is up to you,** and you see first what is sent. The test is just as complete if you say no.
 - **What it is based on:** a game of about 5 minutes recorded on elestopa's Realtek TCL, at 1440p60. With 2 minutes in a row it was right 7 times out of 10. Stopping as soon as it is clear, it was right in the 30 starts tried, in about 2 minutes each (2:40 the longest); adding up games of 40 seconds, also, in a minute and a half. It is a calculation with a single TV: a sign, not a guarantee.
-- **Not tried in a real game yet:** only with automated tests and that recording. If you use it, tell us how it went.
+- **Tried in one real game only:** it still has to be seen on more devices. If you use it, tell us how it went.
 - **Whose it is:** the test, making it shorter, adding several up and warning first are elestopa's ideas; made for Lunimbo.
 
 ## Lunimbo 576 (Testing, 30 December 2026)

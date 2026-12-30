@@ -16,9 +16,11 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Qué necesita:** un juego abierto, sin pausa, a tantos fps como Hz tiene la pantalla, y Android 13 o superior. Con un Android anterior, como el de Fire TV, mide el aparato y la red, pero no compara la partida.
 - **En la tele:** en *Medir este aparato* se ve mejor qué botón está marcado. Con un Android anterior al 13 se puede repetir la prueba y ya no promete la partida. Visto en el Fire TV 4K Max de elestopa con la 580; el arreglo, sin ver aún en un aparato.
 - **Si el juego no coge el foco al conectar,** lo dice a los 30 segundos, antes al minuto, y explica qué hacer. Ese rato no cuenta para el resultado. Visto por elestopa en su Poco X6 Pro con la 581.
+- **Primera prueba real, en el Poco X6 Pro de elestopa con la 581:** acabó en menos de 2 minutos y confirmó lo que ya usaba. Su cálculo, 39 ms sin *Un fotograma por refresco* y 42 con él, coincide con lo medido en esa pantalla el 27 de diciembre.
+- **El resultado se entiende mejor:** si no hay nada que cambiar, lo dice y ya está. En vez de «microtirones el 100 % del rato», cuántos fotogramas de cada 100 van a destiempo.
 - **Compartir el resultado es voluntario,** y ves antes qué se envía. La prueba es igual de completa si dices que no.
 - **En qué nos basamos:** una partida de unos 5 minutos grabada en la TCL Realtek de elestopa, a 1440p60. Con 2 minutos seguidos acertaba 7 de cada 10 veces. Parando en cuanto está claro, acertó en los 30 comienzos probados, en unos 2 minutos cada uno (2:40 el que más); sumando partidas de 40 segundos, también, en minuto y medio. Es un cálculo con una sola tele: un indicio, no una garantía.
-- **Sin probar todavía en una partida real:** solo con pruebas automáticas y con esa grabación. Si la usas, cuéntanos cómo te fue.
+- **Probada en una sola partida real:** falta verla en más aparatos. Si la usas, cuéntanos cómo te fue.
 - **De quién es:** la prueba, hacerla más corta, sumar varias y avisar antes son ideas de elestopa; hecho para Lunimbo.
 
 ## Lunimbo 576 (Pruebas, 30 de diciembre de 2026)

@@ -24,7 +24,7 @@
     <string name="sync_automatic">Balanced, Automatic</string>
     <string name="sync_always">Balanced, Always</string>
     <string name="sync_smooth">no micro-stutter</string>
-    <string name="sync_rough">micro-stutter %1$d%% of the time</string>
+    <string name="sync_rough">%1$d of every 100 frames out of step</string>
     <string name="sync_calculated">Worked out on this device with the frames of your game, not measured on the screen. The ms go from the frame arriving to it being seen; they leave out the gamepad and the game.</string>
     <string name="sync_setting">• %1$s: %2$s</string>
     <string name="sync_on">on</string>
@@ -49,7 +49,7 @@
     <string name="prepare_details">See details</string>
     <string name="prepare_game_compared">Already compared: the result comes once the other steps are done.</string>
     <string name="sync_numbers">%1$d ms, %2$s</string>
-    <string name="prepare_sooner_info">What you press shows on screen sooner. There may be some micro-stutter. For shooters, racing and fast games.</string>
+    <string name="prepare_sooner_info">What you press shows on screen sooner. For shooters, racing and fast games.</string>
     <string name="prepare_middle_info">Something in between. For playing a bit of everything.</string>
     <string name="prepare_smoother_info">The picture moves more smoothly, for a bit more latency. For adventures and slower games.</string>
     <string name="prepare_start">Start</string>
@@ -62,4 +62,5 @@
     <string name="prepare_game_nothing">Can\'t measure yet. Is the game showing, and does it have the focus? Move it to this screen and click on it. Its fps have to match the Hz.</string>
     <string name="prepare_game_more">What this game gave is kept, but it needs a bit more to decide. Another short game adds up.</string>
     <string name="prepare_info_no_game">One single test, a couple of minutes long: the device and the network. At the end it tells you how they do. Nothing changes without asking you.</string>
+    <string name="prepare_all_set">You already have the best for this device. Nothing to change.\n\n%1$s, from the picture arriving to it being seen.</string>
 </resources>
