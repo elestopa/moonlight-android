@@ -6,7 +6,7 @@
   "2026-12-27": 489,
   "2026-12-28": 566,
   "2026-12-29": 600,
-  "2026-12-30": 632
+  "2026-12-30": 638
  },
  "releases": {
   "diana-135": {
@@ -415,9 +415,9 @@
   },
   "diana-537": {
    "assets": {
-    "diana-tv.apk": 22,
-    "diana.apk": 13,
-    "lunimbo.apk": 70
+    "diana-tv.apk": 24,
+    "diana.apk": 14,
+    "lunimbo.apk": 71
    },
    "published_at": "2026-12-28T12:01:19Z",
    "seen": "2026-12-30"
@@ -461,10 +461,19 @@
   "diana-576": {
    "assets": {
     "diana-tv.apk": 0,
+    "diana.apk": 1,
+    "lunimbo.apk": 1
+   },
+   "published_at": "2026-12-30T07:15:28Z",
+   "seen": "2026-12-30"
+  },
+  "diana-581": {
+   "assets": {
+    "diana-tv.apk": 0,
     "diana.apk": 0,
     "lunimbo.apk": 0
    },
-   "published_at": "2026-12-30T07:15:28Z",
+   "published_at": "2026-12-30T13:52:44Z",
    "seen": "2026-12-30"
   },
   "diana-86": {
