@@ -132,7 +132,7 @@ public class SimpleSettingsTest {
         Set<String> seen = seen(fragmentOf(open()).getPreferenceScreen());
         assertTrue(seen.contains("video_format"));
         assertTrue(seen.contains("frame_pacing"));
-        assertTrue(seen.contains("checkbox_ultra_low_latency"));
+        assertTrue(seen.contains("checkbox_full_range"));
         assertTrue(seen.contains(SimpleSettings.PREF_SWITCH));
     }
 
