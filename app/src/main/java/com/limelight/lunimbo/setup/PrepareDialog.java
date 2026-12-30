@@ -95,7 +95,9 @@ public final class PrepareDialog {
                 .append("\n\n").append(step(activity, 2, R.string.prepare_network, network != null)).append('\n')
                 .append(network != null ? network : activity.getString(NetCheckDialog.knowsPc() ?
                         R.string.prepare_network_pending : R.string.prepare_network_no_pc))
-                .append("\n\n").append(step(activity, 3, R.string.prepare_game, s != null && (compared || !canCompare))).append('\n');
+                .append("\n\n").append(!canCompare ?
+                        activity.getString(R.string.prepare_step_not_here, 3, activity.getString(R.string.prepare_game)) :
+                        step(activity, 3, R.string.prepare_game, compared)).append('\n');
         if (s != null) {
             msg.append(activity.getString(R.string.prepare_game_arrived, s.flow.receivedFps, s.fps, s.lostPercent,
                     s.decodeMs)).append('\n');

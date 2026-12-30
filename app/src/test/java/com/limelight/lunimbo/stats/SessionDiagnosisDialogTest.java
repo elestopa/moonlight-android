@@ -248,7 +248,7 @@ public class SessionDiagnosisDialogTest {
         SessionStats.Session s = stopping();
         s.pacing = "balanced";
         assertTrue(SessionDiagnosisDialog.maybeShowFault(activity, s));
-        assertEquals(activity.getString(R.string.title_device_report), positiveButton());
+        assertEquals(activity.getString(R.string.report_button), positiveButton());
     }
 
     @Test

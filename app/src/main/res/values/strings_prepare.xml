@@ -63,4 +63,5 @@
     <string name="prepare_game_more">What this game gave is kept, but it needs a bit more to decide. Another short game adds up.</string>
     <string name="prepare_info_no_game">One single test, a couple of minutes long: the device and the network. At the end it tells you how they do. Comparing a game too needs Android 13 or later. Nothing changes without asking you.</string>
     <string name="prepare_all_set">You already have the best for this device. Nothing to change.\n\n%1$s, from the picture arriving to it being seen.</string>
+    <string name="prepare_step_not_here">%1$d. %2$s: not on this Android</string>
 </resources>

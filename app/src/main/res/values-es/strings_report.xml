@@ -33,4 +33,5 @@
     <string name="report_ask_message">Es opcional, pero tu informe ayuda mucho a mejorar Lunimbo en aparatos como el tuyo, también si te va bien. Son dos pulsaciones y lo ves todo antes de enviarlo.</string>
     <string name="report_ask_yes">Ver el informe</string>
     <string name="report_ask_never">No volver a preguntar</string>
+    <string name="report_button">Informe</string>
 </resources>

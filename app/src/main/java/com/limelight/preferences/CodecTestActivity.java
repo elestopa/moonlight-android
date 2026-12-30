@@ -23,6 +23,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.preference.PreferenceManager;
 
+import com.google.android.material.button.MaterialButton;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.video.MediaCodecHelper;
@@ -87,7 +88,10 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         extra = findViewById(R.id.codec_test_extra);
         close = findViewById(R.id.codec_test_close);
         for (Button b : new Button[]{action, extra, close}) {
-            TvFocus.styleButton(b);
+            // Not the look of the dialogs: on black, the dark text of a filled button would be lost
+            if (b instanceof MaterialButton) {
+                TvFocus.styleOwnLook((MaterialButton) b);
+            }
         }
         SurfaceView video = findViewById(R.id.codec_test_surface);
         video.getHolder().addCallback(this);

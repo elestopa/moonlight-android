@@ -129,7 +129,25 @@ public class FrameFlowTest {
     }
 
     @Test
+    public void theStopsOfConnectingDoNotCount() {
+        flow.onFrame(0, now);
+        now += 2500;
+        flow.onFrame(0, now);
+        now += 8;
+        flow.onFrame(0, now);
+        now += 2400;
+        flow.onFrame(0, now);
+        assertEquals(0, flow.summary().pauses);
+        for (int i = 0; i < 20; i++) second(118, 30000, 0);
+        assertEquals(0, flow.summary().pauses);
+        now += 500;
+        flow.onFrame(0, now);
+        assertEquals(1, flow.summary().pauses);
+    }
+
+    @Test
     public void keepsTheTimeOfTheLongestPauses() throws Exception {
+        for (int i = 0; i < 6; i++) second(118, 30000, 0);
         for (int i = 0; i < 12; i++) {
             now += 8;
             flow.onFrame(0, now);
