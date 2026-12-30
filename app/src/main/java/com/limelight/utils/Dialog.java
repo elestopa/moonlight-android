@@ -13,17 +13,19 @@ import com.limelight.lunimbo.ui.TvFocus;
 
 public class Dialog implements Runnable {
     private final String title;
-    private final String message;
+    private final CharSequence message;
     private final Activity activity;
     private final Runnable runOnDismiss;
     // What Help does, when it isn't the web page. It has to run runOnDismiss itself.
     private Runnable help;
+    // The pairing PIN: it only hides, and there is no Help to press and lose it
+    private boolean pin;
 
     private AlertDialog alert;
 
     private static final ArrayList<Dialog> rundownDialogs = new ArrayList<>();
 
-    private Dialog(Activity activity, String title, String message, Runnable runOnDismiss)
+    private Dialog(Activity activity, String title, CharSequence message, Runnable runOnDismiss)
     {
         this.activity = activity;
         this.title = title;
@@ -62,6 +64,14 @@ public class Dialog implements Runnable {
         activity.runOnUiThread(new Dialog(activity, title, message, runOnDismiss));
     }
 
+    /** The PIN stays valid when it is hidden: onHide says so. */
+    public static void displayPinDialog(Activity activity, String title, CharSequence message, Runnable onHide)
+    {
+        Dialog dialog = new Dialog(activity, title, message, onHide);
+        dialog.pin = true;
+        activity.runOnUiThread(dialog);
+    }
+
     /** A failed connection: Help looks for the cause with that PC, instead of opening the web page. */
     public static void displayConnectionDialog(final Activity activity, String title, String message,
                                                String host, int port, final boolean endAfterDismiss)
@@ -89,7 +99,7 @@ public class Dialog implements Runnable {
         alert.setCancelable(false);
         alert.setCanceledOnTouchOutside(false);
  
-        alert.setButton(AlertDialog.BUTTON_POSITIVE, activity.getResources().getText(android.R.string.ok), new DialogInterface.OnClickListener() {
+        alert.setButton(AlertDialog.BUTTON_POSITIVE, activity.getResources().getText(pin ? R.string.pair_hide : android.R.string.ok), new DialogInterface.OnClickListener() {
               public void onClick(DialogInterface dialog, int which) {
                   synchronized (rundownDialogs) {
                       rundownDialogs.remove(Dialog.this);
@@ -99,7 +109,7 @@ public class Dialog implements Runnable {
                   runOnDismiss.run();
               }
         });
-        alert.setButton(AlertDialog.BUTTON_NEUTRAL, activity.getResources().getText(R.string.help), new DialogInterface.OnClickListener() {
+        if (!pin) alert.setButton(AlertDialog.BUTTON_NEUTRAL, activity.getResources().getText(R.string.help), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
                 synchronized (rundownDialogs) {
                     rundownDialogs.remove(Dialog.this);

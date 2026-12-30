@@ -6,6 +6,15 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Easier for newcomers (not tried on any device)
+- **If your PC isn't in the list,** there are now two buttons right there: *My PC isn't here*, which looks for the reason, and *Prepare the PC, step by step*, a guide inside the app that also works on a TV.
+- **The PIN, big and with the place to type it.** If it fails, the message stays on screen and has *Try again*. It used to last a few seconds.
+- **Second device with Apollo:** Apollo only gives every permission to the first one you pair; the rest can't open games or use the gamepad until you change it. Lunimbo notices and tells you what to turn on. It is in [Apollo's permission guide](https://github.com/ClassicOldSong/Apollo/wiki/Permission-System).
+- **After pairing, it explains the game list:** what *Desktop* and *Steam Big Picture* are and how to add yours. Shown once.
+- **A phone without a gamepad?** Before the first game it offers to put buttons on the screen. It asks once, and never whoever has already played.
+- **Clearer texts** when pairing, turning on the PC, adding it by its address and while connecting.
+- **Whose it is:** thinking of people who don't know the subject is elestopa's idea; made for Lunimbo. The on-screen buttons already came from Moonlight, and pairing and permissions from Moonlight, Artemis and Apollo.
+
 ### Prepare this device, shorter and clearer
 - **The whole test is for Android 13 or later.** With an older one, like the Fire TV 4K Max's, it measures the device and the network but doesn't compare the game. The app tells you before you start.
 - **What it does:** it measures your device, your network and a bit of your game, and tells you what works best there. You choose between *Best latency*, *Latency and smoothness* and *Best smoothness*. It changes nothing without asking, and you can go back to the settings from before.

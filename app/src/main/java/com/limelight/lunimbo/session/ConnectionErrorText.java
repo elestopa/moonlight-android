@@ -66,6 +66,10 @@ public final class ConnectionErrorText {
         }
     }
 
+    public static boolean isKnownStage(String stage) {
+        return stageDescription(stage) != 0;
+    }
+
     /** "the PC didn't answer when setting up the session (RTSP handshake)" or just the raw name. */
     public static String stage(Resources res, String stage) {
         int description = stageDescription(stage);

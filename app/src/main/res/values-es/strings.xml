@@ -4,16 +4,16 @@
     <string name="pcview_menu_app_list">Ver lista de juegos</string>
     <string name="pcview_menu_pair_pc">Emparejar con PC</string>
     <string name="pcview_menu_unpair_pc">Desemparejar</string>
-    <string name="pcview_menu_send_wol">Enviar petición Wake-On-LAN</string>
+    <string name="pcview_menu_send_wol">Solo encender el PC (Wake-on-LAN)</string>
     <string name="pcview_menu_delete_pc">Eliminar PC</string>
     <!-- Pair messages -->
     <string name="pairing">Emparejando…</string>
     <string name="pair_pc_offline">El ordenador está apagado</string>
     <string name="pair_pc_ingame">El ordenador está actualmente en un juego. Debes cerrar el juego antes de emparejar.</string>
     <string name="pair_pairing_title">Emparejando</string>
-    <string name="pair_pairing_msg">Por favor, introduce el siguiente PIN en el PC destino:</string>
-    <string name="pair_incorrect_pin">PIN incorrecto</string>
-    <string name="pair_fail">Fallo al emparejar</string>
+    <string name="pair_pairing_msg">Escribe este PIN en el PC:</string>
+    <string name="pair_incorrect_pin">El PIN no coincide. Prueba otra vez: saldrá uno nuevo.</string>
+    <string name="pair_fail">No se ha podido emparejar</string>
     <!-- WOL messages -->
     <string name="wol_pc_online">Ordenador encendido</string>
     <string name="wol_no_mac">No se puede activar el PC porque no hay ninguna dirección MAC almacenada</string>
@@ -33,9 +33,7 @@
     <string name="error_pc_offline">El ordenador está apagado</string>
     <string name="error_manager_not_running">El servicio "ComputerManager" no está en ejecución. Por favor, espera unos segundos o reinicia la aplicación.</string>
     <string name="error_unknown_host">Fallo al resolver el host</string>
-    <string name="error_404">GFE ha devuelto un error HTTP 404. Asegúrate que el PC tiene una GPU soportada.
-	    Usar software de Escritorio Remoto puede causar este error. Intenta reiniciar el equipo o reinstalar GFE.
-    </string>
+    <string name="error_404">El PC ha contestado con un error (HTTP 404). Reinicia Apollo o Sunshine, o el PC, y vuelve a probar.</string>
     <!-- Start application messages -->
     <string name="conn_establishing_title">Estableciendo conexión</string>
     <string name="conn_establishing_msg">Iniciando conexión</string>
@@ -121,25 +119,18 @@
     <string name="help_loading_title">Visor de ayuda</string>
     <string name="pcview_menu_header_online">En línea</string>
     <string name="pcview_menu_header_unknown">Actualizando</string>
-    <string name="pcview_menu_test_network">Probar Conexión de Red</string>
+    <string name="pcview_menu_test_network">Ver si esta red bloquea puertos</string>
     <string name="pcview_menu_details">Ver Detalles</string>
     <string name="nettest_title_waiting">Probando Conexión de Red</string>
-    <string name="nettest_text_waiting">Moonlight está probando tu conexión a la red para determinar si algún puerto necesario está bloqueado.
-\n
-\nEsto puede tardar unos segundos…</string>
-    <string name="nettest_text_inconclusive">La prueba de red no pudo ejecutarse debido a que no se pudo alcanzar ningún servidor de prueba de conexión de Moonlight. Revisa tu conexión a internet o prueba nuevamente mas tarde.</string>
-    <string name="nettest_text_failure">La actual conexión de red de tu dispositivo parece estar bloqueando Moonlight. La Transmisión mediante Internet puede no funcionar mientras estes conectado a esta red.
-\n
-\nSe han bloqueado los siguientes puertos de red:
-\n</string>
+    <string name="nettest_text_waiting">Comprobando si la red de este aparato bloquea algún puerto que hace falta para jugar.\n\nPuede tardar unos segundos…</string>
+    <string name="nettest_text_inconclusive">No se ha podido hacer la prueba: no contesta ningún servidor de prueba. Comprueba que este aparato tiene Internet o prueba más tarde.</string>
+    <string name="nettest_text_failure">La red de este aparato parece bloquear a Lunimbo. Puede que no puedas jugar por Internet mientras sigas en ella.\n\nPuertos bloqueados:\n</string>
     <string name="title_decoding_error">Falló el Decodificador de Video</string>
     <string name="scut_deleted_pc">PC eliminado</string>
     <string name="scut_pc_not_found">PC no encontrado</string>
     <string name="help_loading_msg">Cargando página de ayuda…</string>
     <string name="pcview_menu_header_offline">Fuera de línea</string>
-    <string name="nettest_text_success">Tu red parece no estar bloqueando Moonlight. Si aun tienes problemas de conexión, comprueba la configuración del firewall de tu PC.
-\n
-\nSi estas intentado transmitir mediante Internet, instala en tu pc la Moonlight Internet Hosting Tool y ejecuta el Internet Streaming Tester incluido para comprobar la conexión de tu PC a internet.</string>
+    <string name="nettest_text_success">Esta red no parece bloquear a Lunimbo. Si aun así no conecta, mantén pulsado el PC en la lista y elige «No me conecta», o mira el firewall del PC.\n\nSi juegas por Internet, revisa también los puertos del router de casa.</string>
     <string name="nettest_text_blocked">La red a la que está conectado este aparato bloquea a Lunimbo. Jugar por Internet puede no funcionar mientras sigas en esta red. Puertos bloqueados:</string>
     <string name="pair_already_in_progress">Emparejamiento ya en progreso</string>
     <string name="resolution_prefix_native_fullscreen">Pantalla Completa Nativa</string>
@@ -180,7 +171,7 @@
     <string name="audioconf_stereo">Estéreo</string>
     <string name="check_ports_msg">Revisa el firewall del PC y, si juegas fuera de casa, la redirección de puertos del router para:</string>
     <string name="error_usb_prohibited">El acceso a USB está restringido en tu dispositivo por el administrador. Revisar tus ajustes en MDM o Knox.</string>
-    <string name="message_decoding_error">Moonlight se ha bloqueado debido a una incompatibilidad con el descodificador de vídeo de este dispositivo. Intenta ajustar la configuración de streaming si los bloqueos continúan.</string>
+    <string name="message_decoding_error">Lunimbo se cerró por un problema con el decodificador de vídeo de este aparato. Si vuelve a pasar, prueba con otra resolución u otro códec en Ajustes.</string>
     <string name="message_decoding_reset">La decodificación de video de tu equipo sigue fallando con las opciones elegidas. Las opciones de la transmisión han sido revertidas a las predeterminadas.</string>
     <string name="video_decoder_init_failed">El descodificador de video no pudo ser iniciado. Tu dispositivo puede no soportar la resolución elegida o la tasa de cuadros por segundo.</string>
     <string name="no_frame_received_error">La conexión de red no está teniendo un buen desempeño. Reduce la tasa de bits de video o prueba con una conexión de mayor velocidad.</string>
@@ -218,7 +209,7 @@
     <string name="delete_pc_msg">¿Estás seguro de eliminar este PC\?</string>
     <string name="slow_connection_msg">Conexión lenta al PC
 \nReduce la tasa de bits</string>
-    <string name="addpc_wrong_sitelocal">La dirección no luce correcta. Debes usar la dirección IP Pública de tu Rúter para la transmisión por Internet.</string>
+    <string name="addpc_wrong_sitelocal">Esa dirección es de otra red de casa. Si estás en casa, conecta este aparato a la misma red que el PC, no a la de invitados ni a datos móviles. Si estás fuera, usa la dirección de tu VPN o la dirección pública de tu router.</string>
     <string name="title_native_res_dialog">Advertencia Resolución Nativa</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="category_input_settings">Opciones de entrada</string>
@@ -266,7 +257,7 @@
     <string name="title_checkbox_reduce_refresh_rate">Permitir reducción de la tasa de refresco</string>
     <string name="title_full_range">Forzar vídeo de rango completo (experimental)</string>
     <string name="summary_full_range">Si tu pantalla no muestra bien el rango completo, perderás detalle en zonas muy claras y muy oscuras.</string>
-    <string name="pair_pairing_help">Escríbelo en la página web de Apollo o Sunshine, en el apartado del PIN.</string>
+    <string name="pair_pairing_help">Dónde: si Windows muestra un aviso de Apollo, púlsalo. Si no, pulsa el icono de Apollo, junto al reloj, elige «Open Apollo» y entra en PIN, pestaña «PIN Pairing» (Emparejamiento de PIN). Con Sunshine es igual, sin pestañas.\n\nEsta ventana se cierra sola al terminar.</string>
     <string name="pcview_menu_eol">Fin de servicio de NVIDIA GameStream</string>
     <string name="fps_suffix_fps">FPS</string>
     <string name="title_native_fps_dialog">Advertencia sobre FPS nativos</string>
@@ -326,7 +317,7 @@
     <string name="align_left">Alinear a la izquierda</string>
     <string name="align_center">Centrar</string>
     <string name="align_right">Alinear a la derecha</string>
-    <string name="pcview_menu_pair_pc_otp">Emparejar con OTP</string>
+    <string name="pcview_menu_pair_pc_otp">Emparejar con código de Apollo (OTP)</string>
     <string name="pcview_menu_open_management_page">Abrir configuración del servidor</string>
     <string name="pcview_error_no_management_url">No se puede abrir la configuración del servidor: no se encuentra su dirección.</string>
     <string name="pair_pc_confirm_title">Emparejar PC</string>

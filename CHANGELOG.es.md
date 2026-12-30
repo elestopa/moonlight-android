@@ -6,6 +6,15 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Más fácil para quien empieza (sin probar en ningún aparato)
+- **Si tu PC no sale en la lista,** ahora hay dos botones ahí mismo: *Mi PC no sale*, que mira qué puede ser, y *Preparar el PC, paso a paso*, una guía dentro de la app que también vale en la tele.
+- **El PIN, grande y con el sitio donde se escribe.** Si falla, el aviso se queda en pantalla y tiene *Reintentar*. Antes duraba unos segundos.
+- **Segundo aparato con Apollo:** Apollo solo da todos los permisos al primero que emparejas; los demás no pueden abrir juegos ni usar el mando hasta que lo cambies. Lunimbo lo detecta y te dice qué activar. Lo cuenta la [guía de permisos de Apollo](https://github.com/ClassicOldSong/Apollo/wiki/Permission-System).
+- **Tras emparejar, explica la lista de juegos:** qué son *Desktop* y *Steam Big Picture* y cómo añadir los tuyos. Sale una vez.
+- **¿Móvil sin mando?** Antes de la primera partida te ofrece poner botones en la pantalla. Lo pregunta una vez, y nunca a quien ya ha jugado.
+- **Textos más claros** al emparejar, al encender el PC, al añadirlo por su dirección y mientras conecta.
+- **De quién es:** hacerla pensando en quien no sabe del tema es idea de elestopa; hecho para Lunimbo. Los botones en pantalla ya venían de Moonlight, y el emparejamiento y los permisos, de Moonlight, Artemis y Apollo.
+
 ### Preparar este aparato, más corta y más clara
 - **La prueba completa es para Android 13 o superior.** Con uno anterior, como el del Fire TV 4K Max, mide el aparato y la red, pero no compara la partida. La app te lo dice antes de empezar.
 - **Qué hace:** mide tu aparato, tu red y un rato de tu juego, y te dice cómo va mejor ahí. Tú eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*. No cambia nada sin preguntarte y puedes volver a los ajustes de antes.

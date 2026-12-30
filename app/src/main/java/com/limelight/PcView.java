@@ -198,6 +198,12 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             .commitAllowingStateLoss();
 
         noPcFoundLayout = findViewById(R.id.no_pc_found_layout);
+        findViewById(R.id.noPcHelpButton).setOnClickListener(v ->
+                com.limelight.lunimbo.net.ConnectHelpDialog.startWithoutPc(PcView.this));
+        findViewById(R.id.noPcGuideButton).setOnClickListener(v ->
+                com.limelight.lunimbo.setup.NewPcHelp.showPcGuide(PcView.this));
+        com.limelight.lunimbo.ui.TvFocus.styleButton(findViewById(R.id.noPcHelpButton));
+        com.limelight.lunimbo.ui.TvFocus.styleButton(findViewById(R.id.noPcGuideButton));
         if (pcGridAdapter.getCount() == 0) {
             noPcFoundLayout.setVisibility(View.VISIBLE);
         }
@@ -530,8 +536,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             menu.add(Menu.NONE, CONNECT_HELP_ID, 1, getResources().getString(R.string.connect_help_menu));
         }
         else if (computer.details.pairState != PairState.PAIRED) {
-            menu.add(Menu.NONE, PAIR_ID_OTP, 1, getResources().getString(R.string.pcview_menu_pair_pc_otp));
-            menu.add(Menu.NONE, PAIR_ID, 2, getResources().getString(R.string.pcview_menu_pair_pc));
+            // First what a tap on the PC does
+            menu.add(Menu.NONE, PAIR_ID, 1, getResources().getString(R.string.pcview_menu_pair_pc));
+            menu.add(Menu.NONE, PAIR_ID_OTP, 2, getResources().getString(R.string.pcview_menu_pair_pc_otp));
             if (computer.details.nvidiaServer) {
                 menu.add(Menu.NONE, GAMESTREAM_EOL_ID, 3, getResources().getString(R.string.pcview_menu_eol));
             } else {
@@ -606,9 +613,11 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
                         // Spin the dialog off in a thread because it blocks
                         if (passphrase == null) {
-                            Dialog.displayDialog(PcView.this, getResources().getString(R.string.pair_pairing_title),
-                                    getResources().getString(R.string.pair_pairing_msg)+" "+pinStr+"\n\n"+
-                                            getResources().getString(R.string.pair_pairing_help), false);
+                            final String shownPin = pinStr;
+                            Dialog.displayPinDialog(PcView.this, getResources().getString(R.string.pair_pairing_title),
+                                    com.limelight.lunimbo.setup.NewPcHelp.pinMessage(PcView.this, pinStr),
+                                    () -> Toast.makeText(PcView.this, getString(R.string.pair_hidden, shownPin),
+                                            Toast.LENGTH_LONG).show());
                         } else {
                             Dialog.displayDialog(PcView.this, getResources().getString(R.string.pair_pairing_title),
                                     getResources().getString(R.string.pair_otp_pairing_msg)+"\n\n"+
@@ -655,7 +664,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                     message = getResources().getString(R.string.error_404);
                 } catch (XmlPullParserException | IOException e) {
                     e.printStackTrace();
-                    message = e.getMessage();
+                    message = getResources().getString(R.string.pair_no_answer) +
+                            (e.getMessage() != null ? "\n\n(" + e.getMessage() + ")" : "");
                 }
 
                 Dialog.closeDialogs();
@@ -666,7 +676,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                     @Override
                     public void run() {
                         if (toastMessage != null) {
-                            Toast.makeText(PcView.this, toastMessage, Toast.LENGTH_LONG).show();
+                            showPairFailed(computer, toastMessage, passphrase != null);
                         }
 
                         if (toastSuccess) {
@@ -681,6 +691,25 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 });
             }
         }).start();
+    }
+
+    /** Stays until it is read, unlike a toast, and trying again is one press away. */
+    private void showPairFailed(ComputerDetails computer, String message, boolean otp) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        com.limelight.lunimbo.ui.TvFocus.style(new AlertDialog.Builder(this)
+                .setTitle(R.string.pair_fail)
+                .setMessage(message)
+                .setPositiveButton(R.string.pair_retry, (d, w) -> {
+                    if (otp) {
+                        doOTPPair(computer);
+                    } else {
+                        doPair(computer, null, null);
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show());
     }
 
     private void doOTPPair(final ComputerDetails computer) {
