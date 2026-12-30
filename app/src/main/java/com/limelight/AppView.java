@@ -253,6 +253,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                         if (inForeground) {
                             NewPcHelp.maybeShowOnGameList(AppView.this, details,
                                     getIntent().getBooleanExtra(NEW_PAIR_EXTRA, false));
+                        } else {
+                            // Another screen got in front: look again on coming back
+                            newPcHelpChecked = false;
                         }
                     });
                 }

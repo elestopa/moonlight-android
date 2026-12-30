@@ -35,6 +35,12 @@ public final class NewPcHelp {
     private static final String PERMISSION_TOLD_PREF_PREFIX = "lunimbo_permission_told_";
     static final String CONTROLS_ASKED_PREF = "lunimbo_controls_asked";
 
+    /** What was already said here. It holds the PC's id, and another device has yet to say it. */
+    static boolean belongsToDevice(String key) {
+        return key.equals(INTRO_SHOWN_PREF) || key.equals(CONTROLS_ASKED_PREF) ||
+                key.startsWith(PERMISSION_TOLD_PREF_PREFIX);
+    }
+
     // Apollo's permission bits, listed in ComputerDetails
     private static final int CONTROLLER = 0x00000100, TOUCH = 0x00000200, MOUSE = 0x00000800, KEYBOARD = 0x00001000;
     private static final int PLAY = CONTROLLER | MOUSE | KEYBOARD;

@@ -12,6 +12,9 @@ public class SettingsBackupTest {
         assertTrue(SettingsBackup.belongsToDevice("diana_anonymous_stats_queue"));
         assertTrue(SettingsBackup.belongsToDevice("diana_session_advice_snooze:pcfps:120"));
         assertTrue(SettingsBackup.belongsToDevice("lunimbo_notice_last"));
+        assertTrue(SettingsBackup.belongsToDevice("lunimbo_game_list_intro_shown"));
+        assertTrue(SettingsBackup.belongsToDevice("lunimbo_controls_asked"));
+        assertTrue(SettingsBackup.belongsToDevice("lunimbo_permission_told_1234-abcd"));
         assertTrue(SettingsBackup.belongsToDevice("lunimbo_stats_one_refresh_use"));
     }
 

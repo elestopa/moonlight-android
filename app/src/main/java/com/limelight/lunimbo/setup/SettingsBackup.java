@@ -53,7 +53,7 @@ public class SettingsBackup {
     public static final String FILE_NAME = "diana-ajustes.json";
 
     static boolean belongsToDevice(String key) {
-        return DEVICE_KEYS.contains(key) || key.startsWith(SNOOZE_PREFIX);
+        return DEVICE_KEYS.contains(key) || key.startsWith(SNOOZE_PREFIX) || NewPcHelp.belongsToDevice(key);
     }
 
     public static void export(Context context, OutputStream out) throws Exception {
