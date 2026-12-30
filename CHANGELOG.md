@@ -6,21 +6,35 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ## Next version
 
+### Prepare this device, shorter and clearer
+- **What it does:** it measures your device, your network and a bit of your game, and tells you what works best there. You choose between *Best latency*, *Latency and smoothness* and *Best smoothness*. It changes nothing without asking, and you can go back to the settings from before.
+- **How to use it:** *Settings → Recommend settings → Prepare this device*. Press *Start*, choose a game and play. When you leave you see the result.
+- **Shorter:** about 2 minutes of play instead of 3. It ends as soon as it is clear; 3 is the most.
+- **Have to leave early? Nothing is lost:** what it measured is kept and added to your next game.
+- **It tells you before measuring:** when the game starts it says that it is measuring and that meanwhile it may run a bit worse. That is only during the test: afterwards you play as usual.
+- **If something goes wrong, it says so soon:** it warns you if it sees micro-stutter with your settings, and offers something better when you leave. It also says when it can't measure, and what it needs.
+- **What it needs:** a game open, not paused, at as many fps as the screen has Hz, and Android 13 or later. With an older Android, like the one on Fire TV, it measures the device and the network but doesn't compare the game.
+- **Sharing the result is up to you,** and you see first what is sent. The test is just as complete if you say no.
+- **What it is based on:** a game of about 5 minutes recorded on elestopa's Realtek TCL, at 1440p60. With 2 minutes in a row it was right 7 times out of 10. Stopping as soon as it is clear, it was right in the 30 starts tried, in about 2 minutes each (2:40 the longest); adding up games of 40 seconds, also, in a minute and a half. It is a calculation with a single TV: a sign, not a guarantee.
+- **Not tried in a real game yet:** only with automated tests and that recording. If you use it, tell us how it went.
+- **Whose it is:** the test, making it shorter, adding several up and warning first are elestopa's ideas; made for Lunimbo.
+
+## Lunimbo 576 (Testing, 30 December 2026)
+
+Everything that has come out in Testing since 537. Not in Stable yet.
+
 ### Prepare this device
-- **One single test, in one go, with one button:** it tests the device and the network, opens your list of games and, while you play for a bit, compares the ways to show the frames. It only stops if there is something to decide. It tells you when it has enough, and the result comes when you leave, with *Apply*. It needs a game open: playing is best, or else on a scene, not paused. The desktop doesn't send enough frames, and it tells you so.
-- **Shorter than in 576: about 2 minutes of play instead of 3.** Micro-stutter shows soon, and then it ends early. Saying that all is well takes the 3. **If you leave early, nothing is lost:** several short games add up, elestopa's idea.
-- **It tells you before measuring:** when the game starts it says that it is measuring and that meanwhile it may run a bit worse. Then it says whether it has enough, whether it saw micro-stutter with your settings, or that it can't measure.
+- **One single test, in one go, with one button:** it tests the device and the network, opens your list of games and, in a game of about 3 minutes, compares the ways to show the frames. It only stops if there is something to decide. It tells you when it has enough, and the result comes when you leave, with *Apply*. It needs a game open: playing is best, or else on a scene, not paused. The desktop doesn't send enough frames, and it tells you so. If you can't right then, it finishes with your next game.
 - **You only choose between *Best latency*, *Latency and smoothness* and *Best smoothness*,** each with an explanation, the ms and the micro-stutter of each on your device. The one with the least delay that looks smooth nearly all the time is already selected. If two are the same, only what makes a difference is listed. The names of the settings are in *See details*.
 - **The rule is the same for everyone and the result is each device's own:** it comes from measuring, not from a list of models. What you change by hand is respected.
 - **One game is enough to compare:** you play with your settings, and Lunimbo works out with those same frames what the others would have given. It never changes anything without your permission.
-- **Measuring has a cost, so it stops when it has enough:** on the Honor Pad X9a at 120 fps in *Balanced*, an earlier build that measured in every game dropped 6.1% of the frames, against 5.1% without measuring (3 runs of 4 minutes each). Now it only measures during the preparation: up to 3 minutes in all, looking for them for 4 minutes per game and in 6 games at most.
+- **Measuring has a cost, so it stops when it has enough:** on the Honor Pad X9a at 120 fps in *Balanced*, an earlier build that measured in every game dropped 6.1% of the frames, against 5.1% without measuring (3 runs of 4 minutes each). Now it measures for about 3 minutes during the preparation, and in 3 games at most if it doesn't manage.
 - **In your other games it only compares if your settings already follow the refreshes of the screen** (*One frame per refresh*, or *Balanced* when it syncs): there it asks Android for nothing more. If another option suits you better, it tells you.
 - **Where it is:** *Settings → Recommend settings* and *First steps → More help*.
 - **You can go back to the settings from before,** it doesn't propose a change for small differences, and it doesn't decide with a game that had cuts, losses or a hung decoder: it asks for another.
 - **At the end it asks whether you want to share the result,** and you can see first what is sent: model, versions, what was measured on the device, the network and the game, what it proposed and whether you applied it. No IP, PC name or games. The test is just as complete if you say no. If you already send stats, it tells you once that they now include this, and you can refuse.
 - **Limits:** the comparison needs Android 13 or later and as many fps as the screen has Hz (60 on a 60 Hz one, 120 on a 120 Hz one). Otherwise it runs the other two tests and the usual messages stay. It doesn't detect decoders that hang.
 - **Where it comes from:** about 8 minutes of games recorded on elestopa's Realtek TCL at 1440p60. Calculated, not measured on the screen: *Lowest latency* gives 40 ms with micro-stutter 38% of the time; *Intermediate*, 42 ms and 25%; *Lowest latency* with *One frame per refresh*, 45 ms and none; *Automatic*, 50, and *Always*, 56, also without it.
-- **How much shorter it can be, with what was recorded on that TV:** 2 minutes in a row gave the answer of the whole game 7 times out of 10, and 3 minutes, always. Stopping as soon as it is clear, also always, in about 2 minutes on average (2:40 the longest). Adding up games of 40 seconds, always too and with less: a minute and a half. They are 30 overlapping starts within a single game of about 5 minutes: a sign, not a guarantee.
 - **Not tried on any device,** and the limits it uses come from that single TV.
 - **Whose it is:** elestopa's idea; made for Lunimbo.
 

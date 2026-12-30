@@ -6,21 +6,35 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
+### Preparar este aparato, más corta y más clara
+- **Qué hace:** mide tu aparato, tu red y un rato de tu juego, y te dice cómo va mejor ahí. Tú eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*. No cambia nada sin preguntarte y puedes volver a los ajustes de antes.
+- **Cómo se usa:** *Ajustes → Recomendar ajustes → Preparar este aparato*. Pulsa *Empezar*, elige un juego y juega. Al salir ves el resultado.
+- **Más corta:** unos 2 minutos de juego en vez de 3. Acaba en cuanto está claro; 3 es el máximo.
+- **¿Tienes que salir antes? No se pierde:** lo medido se guarda y se suma a tu próxima partida.
+- **Te avisa antes de medir:** al empezar la partida te dice que está midiendo y que mientras puede ir algo peor. Es solo durante la prueba: después juegas como siempre.
+- **Si algo va mal, te lo dice pronto:** avisa si ve microtirones con tus ajustes, y al salir te ofrece algo mejor. También te dice si no puede medir y qué hace falta.
+- **Qué necesita:** un juego abierto, sin pausa, a tantos fps como Hz tiene la pantalla, y Android 13 o superior. Con un Android anterior, como el de Fire TV, mide el aparato y la red, pero no compara la partida.
+- **Compartir el resultado es voluntario,** y ves antes qué se envía. La prueba es igual de completa si dices que no.
+- **En qué nos basamos:** una partida de unos 5 minutos grabada en la TCL Realtek de elestopa, a 1440p60. Con 2 minutos seguidos acertaba 7 de cada 10 veces. Parando en cuanto está claro, acertó en los 30 comienzos probados, en unos 2 minutos cada uno (2:40 el que más); sumando partidas de 40 segundos, también, en minuto y medio. Es un cálculo con una sola tele: un indicio, no una garantía.
+- **Sin probar todavía en una partida real:** solo con pruebas automáticas y con esa grabación. Si la usas, cuéntanos cómo te fue.
+- **De quién es:** la prueba, hacerla más corta, sumar varias y avisar antes son ideas de elestopa; hecho para Lunimbo.
+
+## Lunimbo 576 (Pruebas, 30 de diciembre de 2026)
+
+Reúne lo que ha ido saliendo en Pruebas desde la 537. Todavía no está en la Estable.
+
 ### Preparar este aparato
-- **Una sola prueba, seguida, con un botón:** mide el aparato y la red, abre tu lista de juegos y, en un rato de partida, compara las formas de mostrar los fotogramas. Solo se para si hay algo que decidir. Te avisa cuando tiene bastante y al salir sale el resultado, con *Aplicar*. Hace falta un juego abierto: mejor jugando, y si no, en una escena sin pausa. Con el escritorio no llegan bastantes fotogramas, y te lo dice.
-- **Más corta desde la 576: unos 2 minutos de juego en vez de 3.** Si algo da microtirones se ve pronto, y entonces acaba antes. Decir que todo va bien necesita los 3. **Si sales antes, no se pierde:** varias partidas cortas se suman, idea de elestopa.
-- **Avisa antes de medir:** al empezar la partida dice que está midiendo y que mientras puede ir algo peor. Después te dice si ya tiene bastante, si ha visto microtirones con tus ajustes o si no puede medir.
+- **Una sola prueba, seguida, con un botón:** mide el aparato y la red, abre tu lista de juegos y, en una partida de unos 3 minutos, compara las formas de mostrar los fotogramas. Solo se para si hay algo que decidir. Te avisa cuando tiene bastante y al salir sale el resultado, con *Aplicar*. Hace falta un juego abierto: mejor jugando, y si no, en una escena sin pausa. Con el escritorio no llegan bastantes fotogramas, y te lo dice. Si no puedes en ese momento, acaba en tu próxima partida.
 - **Tú solo eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*,** cada una con su explicación, los ms y los microtirones de cada una en tu aparato. Viene marcada la de menos retardo que se vea fluida casi todo el rato. Si dos coinciden, sale solo la que cambia algo. Los nombres de los ajustes están en *Ver detalles*.
 - **La regla es la misma para todos y el resultado, de cada aparato:** sale de medir, no de una lista de modelos. Lo que cambies a mano se respeta.
 - **Compara con una sola partida:** juegas con tus ajustes y Lunimbo calcula, con esos mismos fotogramas, qué habrían dado las demás. Nunca cambia nada sin tu permiso.
-- **Medir tiene un coste, y por eso para cuando tiene bastante:** en la Honor Pad X9a a 120 fps en *Equilibrado*, una versión previa que medía en todas las partidas tiraba un 6,1 % de los fotogramas, frente al 5,1 % sin medir (3 tandas de 4 minutos cada una). Ahora solo mide durante la preparación: hasta 3 minutos en total, buscándolos como mucho 4 minutos por partida y en 6 partidas.
+- **Medir tiene un coste, y por eso para cuando tiene bastante:** en la Honor Pad X9a a 120 fps en *Equilibrado*, una versión previa que medía en todas las partidas tiraba un 6,1 % de los fotogramas, frente al 5,1 % sin medir (3 tandas de 4 minutos cada una). Ahora mide unos 3 minutos durante la preparación, y como mucho en 3 partidas si no lo consigue.
 - **En las demás partidas solo compara si tus ajustes ya siguen los refrescos de la pantalla** (*Un fotograma por refresco*, o *Equilibrado* cuando sincroniza): ahí no pide nada más a Android. Si otra opción te va mejor, te lo dice.
 - **Dónde está:** en *Ajustes → Recomendar ajustes* y en *Primeros pasos → Más ayuda*.
 - **Se puede volver a los ajustes de antes,** no propone cambiar por diferencias pequeñas y no decide con una partida con cortes, pérdidas o el decodificador colgado: pide otra.
 - **Al final pregunta si quieres compartir el resultado,** y puedes ver antes qué se envía: modelo, versiones, lo medido en el aparato, la red y la partida, lo propuesto y si lo aplicaste. Sin IP, nombre del PC ni juegos. La prueba es igual de completa si dices que no. Si ya envías estadísticas, te avisa una vez de que ahora incluyen esto y puedes negarte.
 - **Límites:** la comparación necesita Android 13 o superior y tantos fps como Hz tiene la pantalla (60 en una de 60, 120 en una de 120). En los demás casos hace las otras dos pruebas y siguen los avisos de siempre. No detecta decodificadores que se cuelgan.
 - **De dónde sale:** de unos 8 minutos de partidas grabadas en la TCL Realtek de elestopa a 1440p60. Calculado, no medido en pantalla: *Menor latencia* da 40 ms con microtirones el 38 % del rato; *Intermedio*, 42 ms y 25 %; *Menor latencia* con *Un fotograma por refresco*, 45 ms y ninguno; *Automático*, 50, y *Siempre*, 56, también sin ellos.
-- **Cuánto se puede acortar, con lo grabado en esa tele:** 2 minutos seguidos daban la respuesta de toda la partida en 7 de cada 10 casos, y 3 minutos, en todos. Parando en cuanto está claro, también en todos, en unos 2 minutos de media (2:40 el que más). Sumando partidas de 40 segundos, también en todos y con menos: minuto y medio. Son 30 comienzos dentro de una sola partida de unos 5 minutos, que se solapan: es un indicio, no una garantía.
 - **Sin probar en ningún aparato,** y los límites que usa salen de esa única tele.
 - **De quién es:** la idea es de elestopa; hecho para Lunimbo.
 
