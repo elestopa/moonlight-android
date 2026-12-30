@@ -61,4 +61,5 @@
     <string name="prepare_game_rough">Hay microtirones con tus ajustes. Cuando salgas te enseño qué puede ir mejor.</string>
     <string name="prepare_game_nothing">Aún no puedo medir: hace falta un juego en primer plano y que sus fps coincidan con los Hz de la pantalla.</string>
     <string name="prepare_game_more">Lo de esta partida está guardado, pero aún falta un poco para decidir. Con otra partida corta se suma.</string>
+    <string name="prepare_info_no_game">Una sola prueba, de un par de minutos: el aparato y la red. Al final te dice cómo van. No cambia nada sin preguntarte.</string>
 </resources>

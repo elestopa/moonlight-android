@@ -123,7 +123,18 @@ public final class PrepareDialog {
         } else if (!compared && canCompare && NetCheckDialog.lastPc() != null) {
             b.setPositiveButton(R.string.prepare_choose_game, (d, w) -> openGames(activity));
         }
+        if (!device.isEmpty() && !canCompare) {
+            // Elsewhere it is next to the result, which never comes without the game
+            b.setNeutralButton(R.string.prepare_again, (d, w) -> startAgain(activity, prefs, onMeasure));
+        }
         open(b.setMessage(msg).setNegativeButton(R.string.presets_close, null).create());
+    }
+
+    private static void startAgain(Activity activity, SharedPreferences prefs, Runnable onMeasure) {
+        NetCheckDialog.forgetResult(activity);
+        prefs.edit().putLong(SINCE_PREF, System.currentTimeMillis())
+                .putBoolean(WAITING_PREF, true).remove(TRIES_PREF).remove(PARTIAL_PREF).apply();
+        start(activity, onMeasure);
     }
 
     private static void start(Activity activity, Runnable onMeasure) {
@@ -325,10 +336,7 @@ public final class PrepareDialog {
                             .setPositiveButton(R.string.presets_back, null)
                             .setNeutralButton(R.string.prepare_again, (x, y) -> {
                                 again[0] = true;
-                                NetCheckDialog.forgetResult(activity);
-                                prefs.edit().putLong(SINCE_PREF, System.currentTimeMillis())
-                                        .putBoolean(WAITING_PREF, true).remove(TRIES_PREF).remove(PARTIAL_PREF).apply();
-                                start(activity, onMeasure);
+                                startAgain(activity, prefs, onMeasure);
                             })
                             .setOnDismissListener(x -> {
                                 if (!again[0] && !activity.isFinishing() && !activity.isDestroyed()) {

@@ -52,7 +52,7 @@ public final class OptimizedPresetsDialog {
                     ((TextView) view.findViewById(android.R.id.text1)).setText(position == 0 ?
                             R.string.prepare_title : R.string.presets_measure);
                     ((TextView) view.findViewById(android.R.id.text2)).setText(position == 0 ?
-                            R.string.prepare_info : R.string.presets_measure_info);
+                            (Build.VERSION.SDK_INT >= 33 ? R.string.prepare_info : R.string.prepare_info_no_game) : R.string.presets_measure_info);
                     return view;
                 }
                 String title = title(activity, getItem(position));

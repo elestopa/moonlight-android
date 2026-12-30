@@ -29,6 +29,7 @@ import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.lunimbo.setup.OptimizedPresets;
 import com.limelight.lunimbo.setup.PrepareDialog;
+import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.lunimbo.video.OutputModes;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
@@ -85,6 +86,9 @@ public class CodecTestActivity extends AppCompatActivity implements SurfaceHolde
         action = findViewById(R.id.codec_test_action);
         extra = findViewById(R.id.codec_test_extra);
         close = findViewById(R.id.codec_test_close);
+        for (Button b : new Button[]{action, extra, close}) {
+            TvFocus.styleButton(b);
+        }
         SurfaceView video = findViewById(R.id.codec_test_surface);
         video.getHolder().addCallback(this);
 
