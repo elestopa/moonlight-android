@@ -309,6 +309,11 @@ public class EditProfileActivity extends AppCompatActivity {
         }
 
         @Override
+        protected boolean canBeSimple() {
+            return false;
+        }
+
+        @Override
         protected void reloadSettings() {
             ((EditProfileActivity)requireActivity()).reloadSettings();
         }

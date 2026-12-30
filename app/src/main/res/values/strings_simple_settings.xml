@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_view_all">See all settings</string>
+    <string name="settings_view_all_summary">Only the essentials are here. The rest covers codec, HDR, frame pacing, sound, gamepad, mouse and keyboard, virtual display, on-screen statistics, update channel, export and advanced options.</string>
+    <string name="settings_view_simple">See only the essentials</string>
+    <string name="settings_view_simple_summary">Leaves the most used settings in view. It changes nothing: what you have set stays as it is.</string>
+</resources>

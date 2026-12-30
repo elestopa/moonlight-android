@@ -12,6 +12,7 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 - **Segundo aparato con Apollo:** Apollo solo da todos los permisos al primero que emparejas; los demás no pueden abrir juegos ni usar el mando hasta que lo cambies. Lunimbo lo detecta y te dice qué activar. Lo cuenta la [guía de permisos de Apollo](https://github.com/ClassicOldSong/Apollo/wiki/Permission-System).
 - **Tras emparejar, explica la lista de juegos:** qué son *Desktop* y *Steam Big Picture* y cómo añadir los tuyos. Sale una vez.
 - **¿Móvil sin mando?** Antes de la primera partida te ofrece poner botones en la pantalla. Lo pregunta una vez, y nunca a quien ya ha jugado.
+- **Ajustes, solo con lo esencial:** en una instalación nueva se ven unas 15 opciones en vez de más de 140. Arriba, *Ver todos los ajustes* enseña el resto, y puedes volver cuando quieras. No cambia ningún ajuste. Si ya usabas Lunimbo, sigues viéndolo todo, con *Ver solo lo esencial* por si lo prefieres.
 - **Textos más claros** al emparejar, al encender el PC, al añadirlo por su dirección y mientras conecta.
 - **De quién es:** hacerla pensando en quien no sabe del tema es idea de elestopa; hecho para Lunimbo. Los botones en pantalla ya venían de Moonlight, y el emparejamiento y los permisos, de Moonlight, Artemis y Apollo.
 

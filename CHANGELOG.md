@@ -12,6 +12,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 - **Second device with Apollo:** Apollo only gives every permission to the first one you pair; the rest can't open games or use the gamepad until you change it. Lunimbo notices and tells you what to turn on. It is in [Apollo's permission guide](https://github.com/ClassicOldSong/Apollo/wiki/Permission-System).
 - **After pairing, it explains the game list:** what *Desktop* and *Steam Big Picture* are and how to add yours. Shown once.
 - **A phone without a gamepad?** Before the first game it offers to put buttons on the screen. It asks once, and never whoever has already played.
+- **Settings with just the essentials:** a new install shows about 15 options instead of more than 140. At the top, *See all settings* shows the rest, and you can go back whenever you like. It changes no setting. If you already used Lunimbo you still see everything, with *See only the essentials* in case you prefer it.
 - **Clearer texts** when pairing, turning on the PC, adding it by its address and while connecting.
 - **Whose it is:** thinking of people who don't know the subject is elestopa's idea; made for Lunimbo. The on-screen buttons already came from Moonlight, and pairing and permissions from Moonlight, Artemis and Apollo.
 
