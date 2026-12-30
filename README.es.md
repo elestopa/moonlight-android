@@ -35,11 +35,13 @@ Funciona en Android, Android TV, Google TV y Fire TV, con Apollo o Sunshine en e
 
 **Que lo mida Lunimbo.** *Preparar este aparato* prueba tu aparato, tu red y unos 2 minutos de tu juego, y te dice cómo va mejor ahí. Tú eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*, sin saber de ajustes.
 
+**⚠️ La comparación de tu partida solo sale con Android 13 o superior.** Con uno anterior, como el de Fire TV, mide el aparato y la red.
+
 1. Entra en *Ajustes → Recomendar ajustes → Preparar este aparato*.
 2. Pulsa *Empezar*, elige un juego y juega un rato. Mientras mide puede ir algo peor; te avisa al empezar y al acabar.
 3. Sal y elige. Nada cambia sin tu permiso y puedes volver atrás.
 
-Si sales antes, no se pierde: varias partidas cortas se suman. Comparar la partida necesita Android 13 o superior; con uno anterior, como el de Fire TV, mide solo el aparato y la red.
+Si sales antes, no se pierde: varias partidas cortas se suman.
 
 > **Por ahora está en Pruebas (581), no en la Estable:** [así la recibes](#participa). Sale de una partida grabada en mi TCL y le falta probarse en más aparatos. Si la usas, [cuéntame cómo te fue](https://github.com/elestopa/moonlight-android/discussions).
 
