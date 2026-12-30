@@ -237,7 +237,7 @@ public final class PrepareDialog {
     /** At the end of a stream. One with cuts or losses adds nothing, and what there was stays. */
     public static void keepPartial(Context context, SessionStats.Session s, String state) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        if (!state.isEmpty() && prefs.getBoolean(WAITING_PREF, false) && SyncAdvice.reliable(s)) {
+        if (state != null && !state.isEmpty() && prefs.getBoolean(WAITING_PREF, false) && SyncAdvice.reliable(s)) {
             prefs.edit().putString(PARTIAL_PREF, partialKey(s.resolution, s.fps, s.decoder) + state).apply();
         }
     }

@@ -212,7 +212,7 @@ public class SyncAdviceTest {
     public void looksOnlyWhilePreparingAndNotForEver() {
         assertFalse(PrepareDialog.takesPart(activity));
         PrepareDialog.show(activity, null, null);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 6; i++) {
             assertTrue(PrepareDialog.takesPart(activity));
         }
         assertFalse(PrepareDialog.takesPart(activity));
