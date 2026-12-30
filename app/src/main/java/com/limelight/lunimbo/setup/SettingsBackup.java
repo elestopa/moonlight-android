@@ -36,7 +36,7 @@ public class SettingsBackup {
     private static final List<String> EXCLUDED = Arrays.asList(
             "DecoderTombstone", "GlPreferences", "diana_update_checker",
             "diana_update_checker_120", "diana_stream_mode", "diana_self_updater",
-            "diana_package_migration", "decoder_low_latency", "crash_log", "device_report", "codec_test");
+            "diana_package_migration", "decoder_low_latency", "crash_log", "device_report", "codec_test", "settings_view");
 
     // The same inside the main settings: what was measured on this device, what it still has to
     // send and what it already said. An import leaves the ones here as they are.
@@ -53,7 +53,7 @@ public class SettingsBackup {
     public static final String FILE_NAME = "diana-ajustes.json";
 
     static boolean belongsToDevice(String key) {
-        return DEVICE_KEYS.contains(key) || key.startsWith(SNOOZE_PREFIX);
+        return DEVICE_KEYS.contains(key) || key.startsWith(SNOOZE_PREFIX) || NewPcHelp.belongsToDevice(key);
     }
 
     public static void export(Context context, OutputStream out) throws Exception {

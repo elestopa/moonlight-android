@@ -80,6 +80,7 @@ public final class DeviceSetup {
             }
             prefs.edit().putBoolean(SUMMARY_SHOWN_PREF_STRING, true).apply();
             if (FirstSteps.isNewInstall(activity)) {
+                SimpleSettings.startSimple(activity);
                 FirstSteps.show(activity, true);
             } else {
                 show(activity);

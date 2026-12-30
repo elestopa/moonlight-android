@@ -1253,6 +1253,11 @@ public class PreferenceConfiguration {
         }
     }
 
+    /** Shows the on-screen gamepad; with a real one connected it stays hidden, unless changed in Settings. */
+    public static SharedPreferences.Editor showOnscreenController(SharedPreferences.Editor ed) {
+        return ed.putBoolean(ONSCREEN_CONTROLLER_PREF_STRING, true);
+    }
+
     public static PreferenceConfiguration readPreferences(Context context) {
         return readPreferences(context, null);
     }

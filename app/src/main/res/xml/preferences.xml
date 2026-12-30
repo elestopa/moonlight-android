@@ -10,6 +10,13 @@
         android:title="@string/shortcuts_help_title"
         app:iconSpaceReserved="false" />
 
+    <!-- "See all settings" or "See only the essentials": SimpleSettings -->
+    <Preference
+        android:key="pref_settings_view"
+        android:summary="@string/settings_view_simple_summary"
+        android:title="@string/settings_view_simple"
+        app:iconSpaceReserved="false" />
+
     <PreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"

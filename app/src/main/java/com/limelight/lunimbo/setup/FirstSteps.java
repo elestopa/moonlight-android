@@ -127,6 +127,8 @@ public final class FirstSteps {
     private static void more(final Activity activity, final boolean firstRun) {
         List<String> names = new ArrayList<>();
         final List<Runnable> actions = new ArrayList<>();
+        names.add(activity.getString(R.string.pc_guide_title));
+        actions.add(() -> NewPcHelp.showPcGuide(activity));
         // That web page can't be fully used with a Fire TV remote, so it was already hidden there
         if (!DeviceClass.isFireTv(activity)) {
             names.add(activity.getString(R.string.first_steps_pc_guide));

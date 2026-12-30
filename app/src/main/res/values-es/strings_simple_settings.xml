@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_view_all">Ver todos los ajustes</string>
+    <string name="settings_view_all_summary">Aquí solo está lo esencial. En el resto: códec, HDR, ritmo de fotogramas, sonido, mando, ratón y teclado, pantalla virtual, estadísticas en pantalla, canal de actualizaciones, exportar y opciones avanzadas.</string>
+    <string name="settings_view_simple">Ver solo lo esencial</string>
+    <string name="settings_view_simple_summary">Deja a la vista los ajustes más usados. No cambia nada: lo que tienes puesto sigue igual.</string>
+</resources>

@@ -18,6 +18,7 @@
 
         <RelativeLayout
             android:id="@+id/no_pc_found_layout"
+            android:translationZ="1dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
@@ -28,6 +29,7 @@
                 android:layout_height="75dp"
                 android:indeterminate="true"/>
             <TextView
+                android:id="@+id/searchingText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_toRightOf="@+id/pcs_loading"
@@ -38,6 +40,25 @@
                 android:textAppearance="?android:attr/textAppearanceLarge"
                 android:gravity="center"
                 android:text="@string/searching_pc"/>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/searchingText"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical">
+                <Button
+                    android:id="@+id/noPcHelpButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/no_pc_help"/>
+                <Button
+                    android:id="@+id/noPcGuideButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/no_pc_guide"/>
+            </LinearLayout>
         </RelativeLayout>
 
     </RelativeLayout>

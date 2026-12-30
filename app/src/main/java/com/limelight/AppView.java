@@ -13,6 +13,7 @@ import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
+import com.limelight.lunimbo.setup.NewPcHelp;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.lunimbo.session.GameProfiles;
 import com.limelight.profiles.ProfilesManager;
@@ -70,6 +71,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private boolean suspendGridUpdates;
     private boolean inForeground;
     private boolean showHiddenApps;
+    private boolean newPcHelpChecked;
     private HashSet<Integer> hiddenAppIds = new HashSet<>();
 
     private PreferenceConfiguration prefConfig;
@@ -243,6 +245,19 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                     });
 
                     return;
+                }
+
+                if (details.state == ComputerDetails.State.ONLINE && !newPcHelpChecked && details.rawAppList != null) {
+                    newPcHelpChecked = true;
+                    AppView.this.runOnUiThread(() -> {
+                        if (inForeground) {
+                            NewPcHelp.maybeShowOnGameList(AppView.this, details,
+                                    getIntent().getBooleanExtra(NEW_PAIR_EXTRA, false));
+                        } else {
+                            // Another screen got in front: look again on coming back
+                            newPcHelpChecked = false;
+                        }
+                    });
                 }
 
                 // App list is the same or empty
@@ -790,11 +805,13 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                         UiHelper.displayVdisplayConfirmationDialog(
                                 AppView.this,
                                 computer,
-                                () -> ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true),
+                                () -> NewPcHelp.askControlsThen(AppView.this, () ->
+                                        ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, true)),
                                 null
                         );
                     } else {
-                        ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
+                        NewPcHelp.askControlsThen(AppView.this, () ->
+                                ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay));
                     }
                 }
             }

@@ -359,6 +359,17 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onCreatePreferences(Bundle bundle, String s) {
             initializePreferences();
+            if (canBeSimple()) {
+                com.limelight.lunimbo.setup.SimpleSettings.apply(requireContext(), getPreferenceScreen(), () ->
+                        ((StreamSettings) requireActivity()).reloadSettings());
+            } else {
+                hidePreference(com.limelight.lunimbo.setup.SimpleSettings.PREF_SWITCH);
+            }
+        }
+
+        /** False where everything has to be in view, such as a profile. */
+        protected boolean canBeSimple() {
+            return true;
         }
 
         private void hidePreference(String key) {

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Buscando el PC -->
+    <string name="no_pc_help">Mi PC no sale</string>
+    <string name="no_pc_guide">Preparar el PC, paso a paso</string>
+    <!-- Guía del PC dentro de la app -->
+    <string name="pc_guide_title">Preparar el PC, paso a paso</string>
+    <string name="pc_guide">Se hace una vez y son unos minutos. Todo esto, en el PC:\n\n1. Busca «Apollo ClassicOldSong» en Internet, entra en su página de GitHub, abre Releases y descarga el instalador para Windows (el que acaba en .exe). Instálalo.\n\n2. Pulsa el icono de Apollo, junto al reloj de Windows, y elige «Open Apollo». Se abre una página en el navegador. Si avisa de que no es segura, continúa: es tu propio PC.\n\n3. La primera vez te pide inventar un usuario y una contraseña. Apúntalos.\n\n4. Abre Lunimbo aquí, en la misma red, y elige tu PC. Verás un PIN de 4 cifras.\n\n5. En la página de Apollo, entra en PIN, pestaña «PIN Pairing» (Emparejamiento de PIN), escríbelo y envíalo.\n\n6. ¿Es el segundo aparato que conectas? Apollo solo deja mirar a los que vienen después del primero. En esa misma página, más abajo, pulsa el lápiz del aparato, activa «Launch Apps», «Controller Input», «Mouse Input», «Keyboard Input» y «Touch Input», y guarda.\n\n7. Para ver aquí un juego con su nombre, añádelo en «Applications» (Aplicaciones). Si no, abre «Desktop» y arráncalo desde el escritorio.\n\nCon Sunshine es casi igual: su página solo tiene un apartado de PIN y no hay permisos.</string>
+    <!-- Emparejar -->
+    <string name="pair_hide">Ocultar</string>
+    <string name="pair_hidden">El PIN %1$s sigue valiendo: escríbelo en la página de Apollo o Sunshine.</string>
+    <string name="pair_retry">Reintentar</string>
+    <string name="pair_no_answer">El PC dejó de contestar mientras se emparejaba. Comprueba que Apollo o Sunshine sigue abierto y vuelve a probar.</string>
+    <!-- Permisos de Apollo -->
+    <string name="apollo_permission_title">Falta un permiso en Apollo</string>
+    <string name="apollo_permission_launch">Apollo solo da todos los permisos al primer aparato que se empareja. A este no le deja abrir juegos.</string>
+    <string name="apollo_permission_play">Apollo no deja a este aparato usar el mando, el ratón o el teclado: el juego se vería, pero puede que no te haga caso.</string>
+    <string name="apollo_permission_steps">Para arreglarlo, en el PC:\n1. Pulsa el icono de Apollo, junto al reloj de Windows, y elige «Open Apollo».\n2. Entra en PIN y baja hasta la lista de aparatos.\n3. Pulsa el lápiz de este aparato.\n4. Activa «Launch Apps», «Controller Input», «Mouse Input», «Keyboard Input» y «Touch Input», y guarda.\n\nSi lo has limitado a propósito, no toques nada.</string>
+    <!-- Lista de juegos -->
+    <string name="game_list_intro_title">Listo, ya estáis conectados</string>
+    <string name="game_list_intro">Esto es lo que el PC ofrece para jugar. Si no ves tus juegos, es normal:\n\n• «Desktop» enseña el escritorio del PC: abre desde ahí cualquier juego.\n• «Steam Big Picture» abre Steam para manejarlo con el mando.\n\nPara que un juego salga aquí con su nombre, añádelo en la página de Apollo o Sunshine, en «Applications» (Aplicaciones).</string>
+    <!-- Con qué jugar -->
+    <string name="controls_ask_title">¿Con qué vas a jugar?</string>
+    <string name="controls_ask">No veo ningún mando conectado. Lo más cómodo es uno por Bluetooth o USB; si no tienes, puedo poner botones en la pantalla.\n\nSe quitan solos si conectas un mando. Puedes cambiarlo en Ajustes, en «Mostrar controles en pantalla».</string>
+    <string name="controls_ask_show">Botones en pantalla</string>
+    <string name="controls_ask_touch">Sin botones</string>
+    <!-- Conectando -->
+    <string name="conn_preparing">Preparando la imagen, el sonido y el mando…</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Looking for the PC -->
+    <string name="no_pc_help">My PC isn\'t here</string>
+    <string name="no_pc_guide">Prepare the PC, step by step</string>
+    <!-- PC guide inside the app -->
+    <string name="pc_guide_title">Prepare the PC, step by step</string>
+    <string name="pc_guide">You do it once and it takes a few minutes. All of this, on the PC:\n\n1. Search the Internet for \"Apollo ClassicOldSong\", go to its GitHub page, open Releases and download the Windows installer (the one ending in .exe). Install it.\n\n2. Click the Apollo icon, next to the Windows clock, and choose \"Open Apollo\". A page opens in the browser. If it warns that it isn\'t safe, go on: it is your own PC.\n\n3. The first time, it asks you to make up a user name and a password. Write them down.\n\n4. Open Lunimbo here, on the same network, and choose your PC. You will see a 4-digit PIN.\n\n5. On the Apollo page, go to PIN, \"PIN Pairing\" tab, type it and send it.\n\n6. Is this the second device you connect? Apollo only lets the ones after the first look. On that same page, further down, press the device\'s pencil, turn on \"Launch Apps\", \"Controller Input\", \"Mouse Input\", \"Keyboard Input\" and \"Touch Input\", and save.\n\n7. To see a game here by its name, add it in \"Applications\". Otherwise, open \"Desktop\" and start it from there.\n\nSunshine is almost the same: its page has a single PIN section and there are no permissions.</string>
+    <!-- Pairing -->
+    <string name="pair_hide">Hide</string>
+    <string name="pair_hidden">PIN %1$s is still valid: type it on the Apollo or Sunshine page.</string>
+    <string name="pair_retry">Try again</string>
+    <string name="pair_no_answer">The PC stopped answering while pairing. Check that Apollo or Sunshine is still open and try again.</string>
+    <!-- Apollo permissions -->
+    <string name="apollo_permission_title">A permission is missing in Apollo</string>
+    <string name="apollo_permission_launch">Apollo only gives every permission to the first device that is paired. It doesn\'t let this one open games.</string>
+    <string name="apollo_permission_play">Apollo doesn\'t let this device use the gamepad, the mouse or the keyboard: you would see the game, but it may not respond.</string>
+    <string name="apollo_permission_steps">To fix it, on the PC:\n1. Click the Apollo icon, next to the Windows clock, and choose \"Open Apollo\".\n2. Go to PIN and scroll down to the list of devices.\n3. Press this device\'s pencil.\n4. Turn on \"Launch Apps\", \"Controller Input\", \"Mouse Input\", \"Keyboard Input\" and \"Touch Input\", and save.\n\nIf you limited it on purpose, leave it as it is.</string>
+    <!-- Game list -->
+    <string name="game_list_intro_title">Done, you are connected</string>
+    <string name="game_list_intro">This is what the PC offers to play. If you don\'t see your games, that\'s normal:\n\n• \"Desktop\" shows the PC\'s desktop: open any game from there.\n• \"Steam Big Picture\" opens Steam to use it with the gamepad.\n\nFor a game to show up here by its name, add it on the Apollo or Sunshine page, in \"Applications\".</string>
+    <!-- What to play with -->
+    <string name="controls_ask_title">What will you play with?</string>
+    <string name="controls_ask">I don\'t see any gamepad connected. A Bluetooth or USB one is the most comfortable; if you don\'t have one, I can put buttons on the screen.\n\nThey go away by themselves if you connect a gamepad. You can change it in Settings, in \"Show on-screen controls\".</string>
+    <string name="controls_ask_show">On-screen buttons</string>
+    <string name="controls_ask_touch">No buttons</string>
+    <!-- Connecting -->
+    <string name="conn_preparing">Getting the picture, the sound and the gamepad ready…</string>
+</resources>

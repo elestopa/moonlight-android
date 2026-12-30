@@ -3627,7 +3627,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             @Override
             public void run() {
                 if (spinner != null) {
-                    spinner.setMessage(getResources().getString(R.string.conn_starting) + " " + stage);
+                    // The app's name first; then the library's own stages ("RTSP handshake"), which say
+                    // nothing to most people. If one fails, the error names it.
+                    spinner.setMessage(ConnectionErrorText.isKnownStage(stage) ?
+                            getResources().getString(R.string.conn_preparing) :
+                            getResources().getString(R.string.conn_starting) + " " + stage);
                 }
             }
         });
@@ -3737,7 +3741,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                     switch (errorCode) {
                         case 403: {
-                            dialogText += "\n\n" + getResources().getString(R.string.error_msg_permission_denied) + " (" + getResources().getString(R.string.permission_launch_app) + ")";
+                            dialogText += "\n\n" + getResources().getString(R.string.error_msg_permission_denied) + " (" + getResources().getString(R.string.permission_launch_app) + ")\n\n" +
+                                    getResources().getString(R.string.apollo_permission_steps);
                             break;
                         }
                         case -408: {
