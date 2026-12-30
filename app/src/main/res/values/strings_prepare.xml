@@ -11,7 +11,7 @@
     <string name="prepare_device_done">You now use %1$s.</string>
     <string name="prepare_network_pending">How long your PC takes to answer, and whether there are cuts. 30 seconds.</string>
     <string name="prepare_network_no_pc">Turn your PC on and wait until it shows in Lunimbo\'s list of computers. Then come back here.</string>
-    <string name="prepare_game_pending">Open a game on the PC and play for about 2 minutes (3 at most), not paused. The desktop won\'t do.\n\nWhile it measures, it may run a bit worse. It tells you when it starts and when it ends.\n\nIf you leave early, nothing is lost: it adds to your next game.\n\nThe game has to run at as many fps as the screen has Hz.</string>
+    <string name="prepare_game_pending">Open a game on the PC and play for about 2 minutes (3 at most), not paused. The desktop won\'t do: if the game doesn\'t show or respond when you connect, move it to that screen and click on it.\n\nWhile it measures, it may run a bit worse. It tells you when it starts and when it ends.\n\nIf you leave early, nothing is lost: it adds to your next game.\n\nThe game has to run at as many fps as the screen has Hz.</string>
     <string name="prepare_game_old_android">Comparing the ways to show the frames needs Android 13 or later. On this device you still get the usual messages after a game.</string>
     <string name="prepare_game_arrived">In the last one %1$d of %2$d fps arrived, %3$.1f%% were lost and decoding took %4$d ms.</string>
     <string name="prepare_ready">You already use what I recommend for this device. Would you rather have something else? The figures are from your game.</string>
@@ -59,7 +59,7 @@
     <string name="prepare_game_few">It couldn\'t compare anything in this one. It needs a game in front, not paused, with its fps matching the Hz of the screen.</string>
     <string name="prepare_game_measuring">Measuring to improve how it runs here: about 2 minutes. Meanwhile it may be a bit worse. I\'ll tell you when it\'s done.</string>
     <string name="prepare_game_rough">There is micro-stutter with your settings. When you leave I\'ll show you what may work better.</string>
-    <string name="prepare_game_nothing">Can\'t measure yet: it needs a game in front, with its fps matching the Hz of the screen.</string>
+    <string name="prepare_game_nothing">Can\'t measure yet. Is the game showing, and does it have the focus? Move it to this screen and click on it. Its fps have to match the Hz.</string>
     <string name="prepare_game_more">What this game gave is kept, but it needs a bit more to decide. Another short game adds up.</string>
     <string name="prepare_info_no_game">One single test, a couple of minutes long: the device and the network. At the end it tells you how they do. Nothing changes without asking you.</string>
 </resources>

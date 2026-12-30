@@ -55,7 +55,7 @@ public final class PrepareDialog {
     private static final String SINCE_PREF = "lunimbo_prepare_since";
     private static final long WATCH_MS = 5000;
     /** Without a single stretch to compare after this, something doesn't fit. */
-    private static final long NOTHING_MS = 60_000;
+    private static final long NOTHING_MS = 30_000;
     /** Back from the test, to go on with the next step. */
     private static boolean measuring;
     /** The game was opened from here: they expect an answer when they leave, also if it wasn't enough. */
