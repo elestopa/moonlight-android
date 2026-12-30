@@ -28,8 +28,20 @@ Funciona en Android, Android TV, Google TV y Fire TV, con Apollo o Sunshine en e
 </p>
 
 <p align="center">
-<a href="#instalar"><b>Instalar</b></a> · <a href="#novedades">Novedades</a> · <a href="#si-algo-no-va-fino">Si algo no va fino</a> · <a href="#para-sacarle-más-partido">Sacarle más partido</a> · <a href="#lo-medido">Lo medido</a> · <a href="#tus-datos-claros">Tus datos</a> · <a href="#participa">Participa</a> · <a href="#créditos">Créditos</a>
+<a href="#instalar"><b>Instalar</b></a> · <a href="#no-sabes-qué-ajustes-poner"><b>Qué ajustes poner</b></a> · <a href="#novedades">Novedades</a> · <a href="#si-algo-no-va-fino">Si algo no va fino</a> · <a href="#para-sacarle-más-partido">Sacarle más partido</a> · <a href="#lo-medido">Lo medido</a> · <a href="#tus-datos-claros">Tus datos</a> · <a href="#participa">Participa</a> · <a href="#créditos">Créditos</a>
 </p>
+
+## ¿No sabes qué ajustes poner?
+
+**Que lo mida Lunimbo.** *Preparar este aparato* prueba tu aparato, tu red y unos 2 minutos de tu juego, y te dice cómo va mejor ahí. Tú eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*, sin saber de ajustes.
+
+1. Entra en *Ajustes → Recomendar ajustes → Preparar este aparato*.
+2. Pulsa *Empezar*, elige un juego y juega un rato. Mientras mide puede ir algo peor; te avisa al empezar y al acabar.
+3. Sal y elige. Nada cambia sin tu permiso y puedes volver atrás.
+
+Si sales antes, no se pierde: varias partidas cortas se suman. Comparar la partida necesita Android 13 o superior; con uno anterior, como el de Fire TV, mide solo el aparato y la red.
+
+> **Por ahora está en Pruebas (581), no en la Estable:** [así la recibes](#participa). Sale de una partida grabada en mi TCL y le falta probarse en más aparatos. Si la usas, [cuéntame cómo te fue](https://github.com/elestopa/moonlight-android/discussions).
 
 ## Novedades
 
@@ -38,8 +50,7 @@ Funciona en Android, Android TV, Google TV y Fire TV, con Apollo o Sunshine en e
 - **Teles Realtek en *Equilibrado*:** *Automático* suelta antes la espera de más, así que responde antes a cambio de algún microtirón.
 - ***Un fotograma por refresco*** (experimental) ya está a la vista, apagado de serie.
 
-**En Pruebas (576), todavía no en la Estable.** Casi todo está comprobado solo con pruebas automáticas, sin verlo en aparatos:
-- **Preparar este aparato:** un botón que mide aparato, red y una partida, y te deja elegir entre menos retardo o más fluidez. Aún sin probar en ningún aparato.
+**En Pruebas (581), todavía no en la Estable.** Lo último es [*Preparar este aparato*](#no-sabes-qué-ajustes-poner), más corta y más clara. Casi todo está comprobado solo con pruebas automáticas, sin verlo en aparatos:
 - **Cuando algo falla:** *Medir mi red*, *No me conecta* paso a paso, *¿Es mi wifi?* y *Volver a como iba bien*.
 - **PC:** *Encender y entrar* y suspender el PC al acabar ([cómo prepararlo](docs/SUSPENDER-PC.md)).
 - **Comodidad:** estadísticas en pantalla más grandes e intensidad de la vibración del mando.
