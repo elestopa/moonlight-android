@@ -28,8 +28,25 @@ Funciona en Android, Android TV, Google TV y Fire TV, con Apollo o Sunshine en e
 </p>
 
 <p align="center">
-<a href="#instalar"><b>Instalar</b></a> · <a href="#si-algo-no-va-fino">Si algo no va fino</a> · <a href="#para-sacarle-más-partido">Sacarle más partido</a> · <a href="#lo-medido">Lo medido</a> · <a href="#participa">Participa</a> · <a href="#créditos">Créditos</a>
+<a href="#instalar"><b>Instalar</b></a> · <a href="#novedades">Novedades</a> · <a href="#si-algo-no-va-fino">Si algo no va fino</a> · <a href="#para-sacarle-más-partido">Sacarle más partido</a> · <a href="#lo-medido">Lo medido</a> · <a href="#tus-datos-claros">Tus datos</a> · <a href="#participa">Participa</a> · <a href="#créditos">Créditos</a>
 </p>
+
+## Novedades
+
+**En la Estable, Lunimbo 537:**
+- **Tele con sus altavoces:** el sonido *Automático* es estéreo. En mi TCL el audio en cola bajó de 99 a 59 ms.
+- **Teles Realtek en *Equilibrado*:** *Automático* suelta antes la espera de más, así que responde antes a cambio de algún microtirón.
+- ***Un fotograma por refresco*** (experimental) ya está a la vista, apagado de serie.
+
+**En Pruebas (576), todavía no en la Estable.** Casi todo está comprobado solo con pruebas automáticas, sin verlo en aparatos:
+- **Preparar este aparato:** un botón que mide aparato, red y una partida, y te deja elegir entre menos retardo o más fluidez. Aún sin probar en ningún aparato.
+- **Cuando algo falla:** *Medir mi red*, *No me conecta* paso a paso, *¿Es mi wifi?* y *Volver a como iba bien*.
+- **PC:** *Encender y entrar* y suspender el PC al acabar ([cómo prepararlo](docs/SUSPENDER-PC.md)).
+- **Comodidad:** estadísticas en pantalla más grandes e intensidad de la vibración del mando.
+- **Imagen:** ofrece medir 4K a 60 o 120 fps donde pueda ayudar, y *Equilibrado* ya no pierde fotogramas en pantallas de 90, 120, 144 o 165 Hz.
+- **Arreglos:** cajas Amlogic con la imagen parada (sin confirmar que lo resuelva), la imagen congelada al salir el volumen en algunas TCL MediaTek (arreglo de Alexander Puzynia, [Moonlight 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638), medido por Pavel Bragin) y cierres con algunos teclados (propuesto en [Moonlight 1635](https://github.com/moonlight-stream/moonlight-android/issues/1635)).
+
+[Cómo probarlas](#participa) · [Lista de cambios](CHANGELOG.es.md) · [Qué estoy preparando](https://github.com/elestopa/moonlight-android/discussions/143)
 
 ## Unos números, para quien disfruta con ellos
 
@@ -59,11 +76,17 @@ Es la misma APK para todo, de 32 y 64 bits. Se instala aparte (paquete `com.lime
 <details>
 <summary>Requisitos mínimos y recomendados</summary>
 
-| | Mínimo | Recomendado |
-|---|---|---|
-| Móvil, tablet o tele | Android 5.0 y decodificador de H.264 por hardware | Decodificador de HEVC o AV1 por hardware. Android 13 o superior para *Un fotograma por refresco* |
-| PC | Windows 10, Ryzen 3 o Core i3, 4 GB de RAM y gráfica con codificador de vídeo (NVIDIA con NVENC, AMD con VCE 1.0 o Intel compatible) | Apollo, por su pantalla virtual, y la gráfica con margen al jugar (por debajo del 95 %) |
-| Red | Wi‑Fi de 5 GHz (802.11ac) en el PC y en el aparato | El PC por cable; el aparato por cable o Wi‑Fi de 5 GHz |
+**Móvil, tablet o tele**
+- Mínimo: Android 5.0 y decodificador de H.264 por hardware.
+- Recomendado: decodificador de HEVC o AV1 por hardware. Android 13 o superior para *Un fotograma por refresco*.
+
+**PC**
+- Mínimo: Windows 10, Ryzen 3 o Core i3, 4 GB de RAM y gráfica con codificador de vídeo (NVIDIA con NVENC, AMD con VCE 1.0 o Intel compatible).
+- Recomendado: Apollo, por su pantalla virtual, y la gráfica con margen al jugar (por debajo del 95 %).
+
+**Red**
+- Mínimo: Wi‑Fi de 5 GHz (802.11ac) en el PC y en el aparato.
+- Recomendado: el PC por cable; el aparato por cable o Wi‑Fi de 5 GHz.
 
 Los mínimos del PC y de la red son los que publica [Apollo](https://github.com/ClassicOldSong/Apollo#system-requirements); [Sunshine](https://github.com/LizardByte/Sunshine#%EF%B8%8F-system-requirements) también funciona en Linux y macOS, y en Windows pide ahora la versión 11. Lo recomendado sale de mis pruebas, con un solo PC y pocos aparatos.
 
@@ -77,7 +100,7 @@ Los mínimos del PC y de la red son los que publica [Apollo](https://github.com/
 
 ## Si algo no va fino
 
-Juega al menos medio minuto con algo en movimiento y sal: Lunimbo intenta decirte si falló la red, el PC, el aparato o la pantalla (lo tienes también en *Ajustes → Tus partidas → Cómo fue tu última partida*). Y un consejo de casa: **cambia una sola cosa cada vez**.
+Juega al menos medio minuto con algo en movimiento y sal: Lunimbo intenta decirte si falló la red, el PC, el aparato o la pantalla (lo tienes también en *Ajustes → Tus partidas → Cómo fue tu última partida*). Y un consejo de casa: **cambia una sola cosa cada vez**. En Pruebas tienes además *Medir mi red*, *No me conecta* y *Preparar este aparato*.
 
 **Se para o da tirones a ratos.** Casi siempre es el Wi‑Fi. Usa la banda de 5 GHz, acércate al router y, si puedes, conecta el PC por cable.
 
@@ -129,26 +152,36 @@ Además: canal de 5 GHz fijo, WMM activado y *Smart Connect* (band steering) des
 
 ### 120 fps en pantallas de 60 Hz
 
-No se ve más fluido, pero cada imagen llega más reciente y el retardo puede bajar mucho. Hace falta un PC potente y un aparato que decodifique 120 fps. **No sirve en todos:** pruébalo con *Medir este aparato*.
+La pantalla sigue enseñando 60 imágenes por segundo, pero cada una llega más reciente y el retardo puede bajar mucho. Hace falta un PC potente y un aparato que decodifique 120 fps. **No sirve en todos:** pruébalo con *Medir este aparato*.
 
 <details>
 <summary>Cómo ponerlo y qué he medido</summary>
 
-En *Mostrar todas las opciones de fps* elige 120, con *Menor latencia*. En el juego, limita a 120, activa Reflex y deja la GPU por debajo del 95 %. Cambia los fps con el juego y la sesión cerrados. Con generación de fotogramas 2x se llega antes a 120, pero la mitad no son reales y añade retardo dentro del juego. Si no llegas a 120 estables, quédate en 60.
+En *Mostrar todas las opciones de fps* elige 120, con *Menor latencia*. En el juego, limita a 120, activa Reflex y deja la GPU por debajo del 95 %. Cambia los fps con el juego y la sesión cerrados. Si el juego no llega a 120, mira [la generación de fotogramas](#generación-de-fotogramas). Si no llegas a 120 estables, quédate en 60.
 
-En mi Fire TV 4K Max (HEVC 1080p, *Avatar: Frontiers of Pandora* en Ultra; PC con RTX 5070, Ryzen 7 5700X y 32 GB a 3600), de la llegada de la imagen a la pantalla:
-
-| Lunimbo | Juego | Retardo | GPU |
-|:---:|:---:|:---:|:---:|
-| 60 | 60 | ~60 ms | 82 % |
-| 60 | 120 | ~62 ms | 99 % |
-| 120 | 120 con FG 2x | ~34 ms (sin lo que añade FG) | 97 % |
-
-Subir solo el juego no sirve. Con AV1 ese Fire TV subió a 71 ms: usa HEVC. Es un solo equipo y un solo juego.
+Lo que medí en mi Fire TV está en [Generación de fotogramas](#generación-de-fotogramas).
 
 En una TCL G10, a 1080p120 el retardo sube a ~246 ms y se pierden fotogramas, y a 1440p120 pasa lo mismo; a 1440p60 en *Equilibrado* se queda en 51-58 ms.
 
 </details>
+
+### Generación de fotogramas
+
+**¿Generación de fotogramas para tener menos input lag?** Suena raro, pero en una pantalla de 60 Hz puede pasar. En mi Fire TV 4K Max, a 120 con FG 2x noto mejor respuesta que a 60 sin él: la imagen tarda unos 34 ms en llegar a la pantalla, frente a unos 60. FG añade algo de retardo en el juego, así que depende de cada aparato y de cada juego: prueba las dos y quédate con la que notes mejor.
+
+También lo noto más fluido, pero eso es a ojo y la tele es de 60 Hz. La mitad de los fotogramas no son reales. Para probarlo, pide 120 fps en Lunimbo ([cómo ponerlo](#120-fps-en-pantallas-de-60-hz)).
+
+En mi Fire TV 4K Max (HEVC 1080p, *Avatar: Frontiers of Pandora* en Ultra; PC con RTX 5070, Ryzen 7 5700X y 32 GB a 3600), de la llegada de la imagen a la pantalla:
+
+| Lunimbo / juego | Retardo | GPU |
+|:---:|:---:|:---:|
+| 60 / 60 | ~60 ms | 82 % |
+| 60 / 120 | ~62 ms | 99 % |
+| 120 / 120 con FG 2x | ~34 ms* | 97 % |
+
+*Sin contar lo que añade FG.
+
+Subir solo el juego no sirve. Con AV1 ese Fire TV subió a 71 ms: usa HEVC. Es un solo equipo y un solo juego.
 
 ### Jugar fuera de casa
 
@@ -169,12 +202,12 @@ Funciona, también con datos móviles. El retardo de Internet se suma al de casa
 
 Mi banco de pruebas es lo que hay en casa, una unidad de cada:
 
-| Aparato | Ajuste que mejor va | Resultado |
-|---|---|---|
-| Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 a 120, menor latencia, latencia ultrabaja | ~117 fps, 6-7 ms de decodificación |
-| Fire TV 4K Max (tele 1080p) | HEVC 1080p a 120, menor latencia, 28 Mbps | ~34 ms hasta la pantalla (con FG 2x) |
-| Tele TCL G10 (Realtek) | HEVC 1440p a 60, Equilibrado, 51 Mbps | 51-58 ms hasta la pantalla, según la prueba |
-| Honor Pad X9a (Snapdragon 685) | HEVC 1080p a 60, Equilibrado, 50 Mbps | 42-48 ms, sin la espera a la pantalla |
+| Aparato y ajuste que mejor va | Resultado |
+|---|---|
+| **Poco X6 Pro** (Dimensity 8300)<br>AV1 2592x1220 a 120, menor latencia, latencia ultrabaja | ~117 fps, 6-7 ms de decodificación |
+| **Fire TV 4K Max** (tele 1080p)<br>HEVC 1080p a 120, menor latencia, 28 Mbps | ~34 ms hasta la pantalla (con FG 2x) |
+| **Tele TCL G10** (Realtek)<br>HEVC 1440p a 60, Equilibrado, 51 Mbps | 51-58 ms hasta la pantalla, según la prueba |
+| **Honor Pad X9a** (Snapdragon 685)<br>HEVC 1080p a 60, Equilibrado, 50 Mbps | 42-48 ms, sin la espera a la pantalla |
 
 <details>
 <summary>Cómo leer estas cifras, comparación y datos de otras personas</summary>
@@ -185,10 +218,11 @@ En el X6 Pro, con el mismo juego y ajustes equivalentes, [Artemide](https://gith
 
 En la Honor, *Menor latencia* baja a ~12 ms, pero con la pantalla a 60 Hz se salta fotogramas por rachas.
 
-De otras personas, sacado de las [estadísticas anónimas](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) a 27 de diciembre de 2026. Son pocas partidas, así que tómalo como orientación. Retardo sin la espera a la pantalla:
+De otras personas, sacado de las [estadísticas anónimas](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) a 30 de diciembre de 2026. Son pocas partidas, así que tómalo como orientación. Retardo sin la espera a la pantalla:
 
-- Poco X7 (Dimensity 7300), HEVC 2712x1220 a 60 y 120: ~11 ms (19 partidas).
-- Lenovo Tab P11 Pro 2.ª gen. (Kompanio 1300T), HEVC 1080p a 120: ~6 ms (3 partidas).
+- Poco X7 (Dimensity 7300), HEVC 2712x1220 a 60 y 120: ~11 ms (21 partidas).
+- Lenovo Tab P11 Pro 2.ª gen. (Kompanio 1300T), HEVC 1080p a 120: ~6-7 ms (16 partidas).
+- Samsung SM-X730 (MediaTek MT6991), AV1 HDR 2560x1600 a 120: ~7-8 ms (16 partidas).
 
 </details>
 
@@ -287,12 +321,22 @@ Para volver, elige *Estable* en el mismo sitio. La app no baja sola de versión:
 
 ## Fallos, informes y estadísticas
 
+### Tus datos, claros
+
+- **No veo tu IP.** El servidor no la lee ni la guarda. Como en cualquier web, la conexión pasa por el proveedor, Cloudflare. Tampoco se envían el nombre de tu PC ni tus juegos.
+- **Estadísticas, solo si las activas:** modelo, ajustes y medidas de cada partida, y como mucho un aviso de uso al día. No llevan nada que te identifique. Lo público es un resumen por modelo, solo con grupos de 3 partidas o más.
+- **Informes, solo si pulsas Enviar:** ves el texto entero antes. La app quita IP, nombres de PC, correos y claves. No se publican: los leo yo, con ayuda de Claude, y se borran a los 90 días.
+- ***Preparar este aparato*** (por ahora en Pruebas): al acabar puedes compartir el resultado, si quieres: modelo, lo medido, los ajustes propuestos y si los aplicaste. Sin IP, nombre del PC ni juegos. Si ya envías estadísticas, te avisa una vez y puedes decir que no.
+- **Tú decides:** la app funciona igual si no envías nada, y el código del servidor está publicado.
+
+### Cómo enviarlo
+
 - **Informe:** *Ajustes → Tus partidas → Enviar un informe*, o el bocadillo de la pantalla principal. Sin cuenta, lees el texto entero antes de enviarlo y recibes un código.
 - **Preguntas o contar qué tal va:** [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 - **Estadísticas anónimas:** *Ajustes → Tus partidas → Enviar estadísticas anónimas para mejorar Lunimbo*. Vienen desmarcadas. Ayudan mucho con partidas de 10 minutos o más.
 
 <details>
-<summary>Qué se envía exactamente</summary>
+<summary>La lista completa de lo que se envía</summary>
 
 Estadísticas (desmarcadas por defecto): modelo, chip, versiones, canal de actualizaciones, ajustes y medidas de cada partida (latencia, fps, fotogramas perdidos, parones: cuántos, el más largo y de dónde vienen; retardo de la red, duración, si va por wifi, cable o datos y si juegas fuera de casa; de «Un fotograma por refresco», cuántos fotogramas chocan sin ella, cuánto retardo añade y, si la pruebas, si la dejas o la quitas; de *Equilibrado*, cuántos esperan un refresco más y cuántos se saltan), y como mucho un aviso al día de que Lunimbo se ha usado (versión y tipo de aparato) para contar instalaciones activas. Nunca el PC, los juegos ni nada que una dos envíos; la IP no se lee ni se guarda. Se desactivan en *Ajustes → Tus partidas*. El [resumen es público](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) y el receptor está en [`stats-server/`](stats-server/README.md).
 

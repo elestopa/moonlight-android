@@ -28,8 +28,25 @@ It runs on Android, Android TV, Google TV and Fire TV, with Apollo or Sunshine o
 </p>
 
 <p align="center">
-<a href="#install"><b>Install</b></a> · <a href="#if-something-feels-off">If something feels off</a> · <a href="#to-get-more-out-of-it">Get more out of it</a> · <a href="#what-has-been-measured">Measurements</a> · <a href="#take-part">Take part</a> · <a href="#credits">Credits</a>
+<a href="#install"><b>Install</b></a> · <a href="#whats-new">What's new</a> · <a href="#if-something-feels-off">If something feels off</a> · <a href="#to-get-more-out-of-it">Get more out of it</a> · <a href="#what-has-been-measured">Measurements</a> · <a href="#your-data-plainly">Your data</a> · <a href="#take-part">Take part</a> · <a href="#credits">Credits</a>
 </p>
+
+## What's new
+
+**In Stable, Lunimbo 537:**
+- **TV on its own speakers:** *Automatic* sound is stereo. On my TCL queued audio went from 99 to 59 ms.
+- **Realtek TVs on *Balanced*:** *Automatic* drops the extra wait sooner, so it responds faster at the cost of the odd micro-stutter.
+- ***One frame per refresh*** (experimental) is now visible, off by default.
+
+**In Testing (576), not in Stable yet.** Almost all of it is only checked with automated tests, not seen on devices:
+- **Prepare this device:** one button that measures the device, the network and a session, and lets you choose between less latency or a smoother picture. Not tried on any device yet.
+- **When something goes wrong:** *Test my network*, step-by-step help when it won't connect, *Is it my Wi-Fi?* and going back to the settings that worked.
+- **PC:** wake and enter in one go, and put the PC to sleep when you're done ([how to set it up, in Spanish](docs/SUSPENDER-PC.md)).
+- **Comfort:** bigger on-screen stats and adjustable gamepad rumble strength.
+- **Picture:** it offers to measure 4K at 60 or 120 fps where that may help, and *Balanced* no longer loses frames on 90, 120, 144 or 165 Hz screens.
+- **Fixes:** Amlogic boxes with a frozen picture (not confirmed to solve it), the picture freezing when the volume bar shows on some MediaTek TCLs (fix by Alexander Puzynia, [Moonlight 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638), measured by Pavel Bragin) and crashes with some keyboards (proposed in [Moonlight 1635](https://github.com/moonlight-stream/moonlight-android/issues/1635)).
+
+[How to try them](#take-part) · [Changelog](CHANGELOG.md) · [What I'm working on](https://github.com/elestopa/moonlight-android/discussions/143)
 
 ## Some numbers, for those who enjoy them
 
@@ -59,11 +76,17 @@ It's one APK for everything, 32 and 64 bits. It installs separately (package `co
 <details>
 <summary>Minimum and recommended requirements</summary>
 
-| | Minimum | Recommended |
-|---|---|---|
-| Phone, tablet or TV | Android 5.0 and a hardware H.264 decoder | A hardware HEVC or AV1 decoder. Android 13 or later for *One frame per refresh* |
-| PC | Windows 10, Ryzen 3 or Core i3, 4 GB of RAM and a graphics card with a video encoder (NVIDIA with NVENC, AMD with VCE 1.0 or a compatible Intel) | Apollo, for its virtual display, and headroom on the graphics card while playing (below 95%) |
-| Network | 5 GHz Wi-Fi (802.11ac) on both the PC and the device | PC on a cable; device on a cable or 5 GHz Wi-Fi |
+**Phone, tablet or TV**
+- Minimum: Android 5.0 and a hardware H.264 decoder.
+- Recommended: a hardware HEVC or AV1 decoder. Android 13 or later for *One frame per refresh*.
+
+**PC**
+- Minimum: Windows 10, Ryzen 3 or Core i3, 4 GB of RAM and a graphics card with a video encoder (NVIDIA with NVENC, AMD with VCE 1.0 or a compatible Intel).
+- Recommended: Apollo, for its virtual display, and headroom on the graphics card while playing (below 95%).
+
+**Network**
+- Minimum: 5 GHz Wi-Fi (802.11ac) on both the PC and the device.
+- Recommended: PC on a cable; device on a cable or 5 GHz Wi-Fi.
 
 The PC and network minimums are the ones [Apollo](https://github.com/ClassicOldSong/Apollo#system-requirements) publishes; [Sunshine](https://github.com/LizardByte/Sunshine#%EF%B8%8F-system-requirements) also runs on Linux and macOS, and on Windows now asks for version 11. The recommendations come from my own tests, with a single PC and a few devices.
 
@@ -77,7 +100,7 @@ The PC and network minimums are the ones [Apollo](https://github.com/ClassicOldS
 
 ## If something feels off
 
-Play for at least half a minute with something moving, then leave: Lunimbo tries to tell you whether it was the network, the PC, the device or the screen (you can also find it in *Settings → Your sessions → How your last session went*). And a bit of home advice: **change one thing at a time**.
+Play for at least half a minute with something moving, then leave: Lunimbo tries to tell you whether it was the network, the PC, the device or the screen (you can also find it in *Settings → Your sessions → How your last session went*). And a bit of home advice: **change one thing at a time**. Testing also has a network test, help when it won't connect and *Prepare this device*.
 
 **It freezes or stutters now and then.** It's almost always the Wi‑Fi. Use the 5 GHz band, move closer to the router and, if you can, wire the PC.
 
@@ -129,26 +152,36 @@ Also: a fixed 5 GHz channel, WMM on and *Smart Connect* (band steering) off (so 
 
 ### 120 fps on 60 Hz screens
 
-It doesn't look smoother, but each picture arrives fresher and latency can drop a lot. You need a powerful PC and a device that can decode 120 fps. **It doesn't work on every device:** try it with *Measure this device*.
+The screen still shows 60 pictures per second, but each one arrives fresher and latency can drop a lot. You need a powerful PC and a device that can decode 120 fps. **It doesn't work on every device:** try it with *Measure this device*.
 
 <details>
 <summary>How to set it up and what I measured</summary>
 
-Under *Unlock all possible frame rates* pick 120, with *Prefer lowest latency*. In the game, cap at 120, turn Reflex on and keep the GPU below 95%. Change the fps with the game and the session closed. With 2x frame generation you reach 120 sooner, but half the frames aren't real and it adds latency inside the game. If you can't hold a steady 120, stay at 60.
+Under *Unlock all possible frame rates* pick 120, with *Prefer lowest latency*. In the game, cap at 120, turn Reflex on and keep the GPU below 95%. Change the fps with the game and the session closed. If the game can't reach 120, see [frame generation](#frame-generation). If you can't hold a steady 120, stay at 60.
 
-On my Fire TV 4K Max (HEVC 1080p, *Avatar: Frontiers of Pandora* on Ultra; PC with RTX 5070, Ryzen 7 5700X and 32 GB at 3600), from the picture arriving to the screen:
-
-| Lunimbo | Game | Latency | GPU |
-|:---:|:---:|:---:|:---:|
-| 60 | 60 | ~60 ms | 82% |
-| 60 | 120 | ~62 ms | 99% |
-| 120 | 120 with 2x FG | ~34 ms (without what FG adds) | 97% |
-
-Raising only the game doesn't help. With AV1 that Fire TV went up to 71 ms: use HEVC. This is one PC and one game.
+What I measured on my Fire TV is under [Frame generation](#frame-generation).
 
 On a TCL G10, at 1080p120 latency goes up to ~246 ms and frames are lost, and the same happens at 1440p120; at 1440p60 in *Balanced* it stays at 51-58 ms.
 
 </details>
+
+### Frame generation
+
+**Frame generation for less input lag?** It sounds odd, but on a 60 Hz screen it can happen. On my Fire TV 4K Max, at 120 with 2x FG I feel a better response than at 60 without it: the picture takes about 34 ms to reach the screen, against about 60. FG adds some delay inside the game, so it depends on each device and each game: try both and keep the one that feels better.
+
+It also looks smoother to me, but that is by eye and the TV is 60 Hz. Half the frames aren't real. To try it, ask for 120 fps in Lunimbo ([how to set it up](#120-fps-on-60-hz-screens)).
+
+On my Fire TV 4K Max (HEVC 1080p, *Avatar: Frontiers of Pandora* on Ultra; PC with RTX 5070, Ryzen 7 5700X and 32 GB at 3600), from the picture arriving to the screen:
+
+| Lunimbo / game | Latency | GPU |
+|:---:|:---:|:---:|
+| 60 / 60 | ~60 ms | 82% |
+| 60 / 120 | ~62 ms | 99% |
+| 120 / 120 with 2x FG | ~34 ms* | 97% |
+
+*Not counting what FG adds.
+
+Raising only the game doesn't help. With AV1 that Fire TV went up to 71 ms: use HEVC. This is one PC and one game.
 
 ### Playing away from home
 
@@ -169,12 +202,12 @@ It works, on mobile data too. Internet latency adds on top of the home latency.
 
 My test bench is what there is at home, one unit of each:
 
-| Device | Setting that works best | Result |
-|---|---|---|
-| Poco X6 Pro (Dimensity 8300) | AV1 2592x1220 at 120, lowest latency, ultra low latency | ~117 fps, 6-7 ms decoding |
-| Fire TV 4K Max (1080p TV) | HEVC 1080p at 120, lowest latency, 28 Mbps | ~34 ms to the screen (with 2x FG) |
-| TCL G10 TV (Realtek) | HEVC 1440p at 60, Balanced, 51 Mbps | 51-58 ms to the screen, depending on the test |
-| Honor Pad X9a (Snapdragon 685) | HEVC 1080p at 60, Balanced, 50 Mbps | 42-48 ms, without the wait for the screen |
+| Device and the setting that works best | Result |
+|---|---|
+| **Poco X6 Pro** (Dimensity 8300)<br>AV1 2592x1220 at 120, lowest latency, ultra low latency | ~117 fps, 6-7 ms decoding |
+| **Fire TV 4K Max** (1080p TV)<br>HEVC 1080p at 120, lowest latency, 28 Mbps | ~34 ms to the screen (with 2x FG) |
+| **TCL G10 TV** (Realtek)<br>HEVC 1440p at 60, Balanced, 51 Mbps | 51-58 ms to the screen, depending on the test |
+| **Honor Pad X9a** (Snapdragon 685)<br>HEVC 1080p at 60, Balanced, 50 Mbps | 42-48 ms, without the wait for the screen |
 
 <details>
 <summary>How to read these figures, comparison and data from other people</summary>
@@ -185,10 +218,11 @@ On the X6 Pro, with the same game and equivalent settings, [Artemide](https://gi
 
 On the Honor, *lowest latency* goes down to ~12 ms, but with the screen at 60 Hz it skips frames in bursts.
 
-From other people, taken from the [anonymous statistics](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) as of 27 December 2026. Few sessions, so treat it as a guide. Delay without the wait for the screen:
+From other people, taken from the [anonymous statistics](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) as of 30 December 2026. Few sessions, so treat it as a guide. Delay without the wait for the screen:
 
-- Poco X7 (Dimensity 7300), HEVC 2712x1220 at 60 and 120: ~11 ms (19 sessions).
-- Lenovo Tab P11 Pro 2nd gen (Kompanio 1300T), HEVC 1080p at 120: ~6 ms (3 sessions).
+- Poco X7 (Dimensity 7300), HEVC 2712x1220 at 60 and 120: ~11 ms (21 sessions).
+- Lenovo Tab P11 Pro 2nd gen (Kompanio 1300T), HEVC 1080p at 120: ~6-7 ms (16 sessions).
+- Samsung SM-X730 (MediaTek MT6991), AV1 HDR 2560x1600 at 120: ~7-8 ms (16 sessions).
 
 </details>
 
@@ -287,12 +321,22 @@ To go back, choose *Stable* in the same place. The app doesn't downgrade by itse
 
 ## Bugs, reports and stats
 
+### Your data, plainly
+
+- **I don't see your IP.** The server neither reads nor stores it. As with any website, the connection goes through the provider, Cloudflare. Your PC's name and your games aren't sent either.
+- **Stats, only if you turn them on:** model, settings and measurements of each session, and at most one usage note a day. Nothing in them identifies you. What is public is a summary per model, only for groups of 3 sessions or more.
+- **Reports, only if you press Send:** you see the whole text first. The app takes out IPs, PC names, e-mails and keys. They aren't published: I read them, with help from Claude, and they are deleted after 90 days.
+- ***Prepare this device*** (Testing only for now): when it finishes you can share the result, if you want: model, what was measured, the proposed settings and whether you applied them. No IP, PC name or games. If you already send stats, it tells you once and you can say no.
+- **You decide:** the app works the same if you send nothing, and the server's code is published.
+
+### How to send it
+
 - **Report:** *Settings → Your sessions → Send a report*, or the speech bubble on the main screen. No account, you read the whole text before sending and you get a code.
 - **Questions, or telling me how it runs:** [Discussions](https://github.com/elestopa/moonlight-android/discussions/categories/works-on-my-device).
 - **Anonymous stats:** *Settings → Your sessions → Send anonymous stats to improve Lunimbo*. They come unticked. Sessions of 10 minutes or more help the most.
 
 <details>
-<summary>Exactly what is sent</summary>
+<summary>The full list of what is sent</summary>
 
 Stats (unticked by default): model, chip, versions, update channel, settings and measurements of each session (latency, fps, frames lost, pauses: how many, the longest and where they come from; network delay, length, whether it ran over Wi-Fi, cable or mobile data, and whether you were away from home; about "One frame per refresh", how many frames collide without it, how much delay it adds and, if you try it, whether you keep it or turn it off; about *Balanced*, how many wait one more refresh and how many are skipped), plus at most one note a day that Lunimbo was used (version and device type) to count active installs. Never your PC, games or anything linking two reports; your IP is neither read nor stored. Turn them off in *Settings → Your sessions*. The [summary is public](https://github.com/elestopa/moonlight-android/blob/estadisticas/stats/resumen.md) and the receiver is in [`stats-server/`](stats-server/README.md).
 
