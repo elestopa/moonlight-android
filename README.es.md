@@ -43,7 +43,7 @@ Funciona en Android, Android TV, Google TV y Fire TV, con Apollo o Sunshine en e
 
 Si sales antes, no se pierde: varias partidas cortas se suman.
 
-> **Por ahora está en Pruebas (581), no en la Estable:** [así la recibes](#participa). Sale de una partida grabada en mi TCL y le falta probarse en más aparatos. Si la usas, [cuéntame cómo te fue](https://github.com/elestopa/moonlight-android/discussions).
+> **Por ahora está en Pruebas (588), no en la Estable:** [así la recibes](#participa). El cálculo sale de una partida grabada en mi TCL; hay además una partida real en mi Poco X6 Pro (*Avatar*, con la 581), que coincidió con lo medido allí el 27 de diciembre. Le falta probarse en más aparatos. Si la usas, [cuéntame cómo te fue](https://github.com/elestopa/moonlight-android/discussions).
 
 ## Novedades
 
@@ -52,7 +52,7 @@ Si sales antes, no se pierde: varias partidas cortas se suman.
 - **Teles Realtek en *Equilibrado*:** *Automático* suelta antes la espera de más, así que responde antes a cambio de algún microtirón.
 - ***Un fotograma por refresco*** (experimental) ya está a la vista, apagado de serie.
 
-**En Pruebas (581), todavía no en la Estable.** Lo último es [*Preparar este aparato*](#no-sabes-qué-ajustes-poner), más corta y más clara. Casi todo está comprobado solo con pruebas automáticas, sin verlo en aparatos:
+**En Pruebas (588), todavía no en la Estable.** Lo último es [*Preparar este aparato*](#no-sabes-qué-ajustes-poner), más corta y más clara. Casi todo está comprobado solo con pruebas automáticas, sin verlo en aparatos:
 - **Cuando algo falla:** *Medir mi red*, *No me conecta* paso a paso, *¿Es mi wifi?* y *Volver a como iba bien*.
 - **PC:** *Encender y entrar* y suspender el PC al acabar ([cómo prepararlo](docs/SUSPENDER-PC.md)).
 - **Comodidad:** estadísticas en pantalla más grandes e intensidad de la vibración del mando.
