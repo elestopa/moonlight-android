@@ -46,7 +46,7 @@ public class SettingsBackup {
             "diana_anonymous_stats_queue", "diana_stats_last_status", "diana_stats_ping_day",
             "diana_stats_ping_week", "diana_stats_ping_month", "lunimbo_stats_one_refresh_use", "diana_home_recents", "performance_log",
             "lunimbo_notice_last", "lunimbo_120_offered", "lunimbo_last_session",
-            "lunimbo_net_check", "lunimbo_prepare_waiting", "lunimbo_prefers_smooth",
+            "lunimbo_net_check", "lunimbo_prepare_waiting", "lunimbo_prepare_tries", "lunimbo_prefers_smooth",
             "lunimbo_prepare_undo", "lunimbo_prepare_applied", "lunimbo_prepare_since", "lunimbo_prepare_shared", "lunimbo_prepare_share_with_stats");
     private static final String SNOOZE_PREFIX = "diana_session_advice_snooze:";
 

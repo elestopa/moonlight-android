@@ -10,13 +10,19 @@ import android.os.Process;
  * refresh of the screen: Android shows the newer one. It says whether {@link OneFramePerRefresh}
  * would be noticed in this stream, with the PC, the network and the decoder it really had.
  *
- * With the same refreshes it feeds {@link SyncTrials}, also for "Balanced" where it isn't synced.
+ * While preparing the device it feeds {@link SyncTrials} with the same refreshes, also for "Balanced"
+ * where it isn't synced: without breaks until there is enough, and then nothing more in that stream.
+ * Not in every stream: on a Honor Pad X9a at 120 fps in Balanced, looking half of the time dropped
+ * about 1 frame of 100 more (6.1 against 5.1 %, 3 runs of 4 minutes each).
  *
  * It only looks. The frames go out exactly as without it. Asking Android for every refresh isn't
  * free, so it does it for a while now and then (Android 13+).
  */
 public final class SharedRefreshes {
-    static final long FIRST_MS = 20_000, ON_MS = 40_000, OFF_MS = 40_000;
+    static final long FIRST_MS = 20_000, ON_MS = 15_000, OFF_MS = 45_000;
+    /** Compared video that is enough, over the 2 minutes it needs, and when to give up without it. */
+    public static final int ENOUGH_SEC = 180;
+    private static final long CHECK_MS = 5_000, GIVE_UP_MS = 8 * 60_000;
 
     private final Count count;
     private final SyncTrials trials;
@@ -24,6 +30,7 @@ public final class SharedRefreshes {
     private final HandlerThread thread = new HandlerThread("Video - Refreshes", Process.THREAD_PRIORITY_DISPLAY);
     private volatile boolean looking, ended;
 
+    /** @param trials null if the device isn't being prepared */
     public SharedRefreshes(float streamFps, SyncTrials trials) {
         this.trials = trials;
         count = new Count(streamFps);
@@ -50,6 +57,14 @@ public final class SharedRefreshes {
         }
         thread.start();
         final Handler handler = new Handler(thread.getLooper());
+        if (trials != null) {
+            handler.postDelayed(() -> {
+                looking = true;
+                clock.start(handler, false, 0);
+                stopWhenEnough(handler, GIVE_UP_MS);
+            }, FIRST_MS);
+            return;
+        }
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -62,6 +77,17 @@ public final class SharedRefreshes {
                 handler.postDelayed(this, looking ? ON_MS : OFF_MS);
             }
         }, FIRST_MS);
+    }
+
+    private void stopWhenEnough(Handler handler, long leftMs) {
+        handler.postDelayed(() -> {
+            if (trials.seconds() >= ENOUGH_SEC || leftMs <= CHECK_MS) {
+                looking = false;
+                clock.stop();
+            } else {
+                stopWhenEnough(handler, leftMs - CHECK_MS);
+            }
+        }, CHECK_MS);
     }
 
     public void stop() {
@@ -83,6 +109,9 @@ public final class SharedRefreshes {
     /** A frame is out of the decoder, to be shown who knows when. Renderer thread only. */
     public VsyncClock.Refresh onDecoded(long arrivalNs, long nowNs) {
         VsyncClock.Refresh next = looking ? clock.fresh(nowNs) : null;
+        if (trials == null) {
+            return next;
+        }
         if (next == null) {
             trials.gap();
         } else {
@@ -104,7 +133,7 @@ public final class SharedRefreshes {
     static final class Count {
         /** From the release to the buffer being ready for the system to take, as in OneFramePerRefresh. */
         private static final long MARGIN_NS = 1_000_000L;
-        /** A few seconds at 120 fps. */
+        /** A few seconds: half of the first look at 120 fps. */
         static final int MIN_FRAMES = 900;
 
         private final long streamPeriodNs;

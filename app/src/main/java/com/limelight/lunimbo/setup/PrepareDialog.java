@@ -2,6 +2,7 @@ package com.limelight.lunimbo.setup;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
@@ -21,6 +22,7 @@ import com.limelight.lunimbo.stats.PrepareShare;
 import com.limelight.lunimbo.stats.SessionStats;
 import com.limelight.lunimbo.stats.SyncAdvice;
 import com.limelight.lunimbo.ui.TvFocus;
+import com.limelight.lunimbo.video.SharedRefreshes;
 import com.limelight.lunimbo.video.SyncTrials;
 import com.limelight.preferences.CodecTestActivity;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -40,14 +42,15 @@ public final class PrepareDialog {
 
     /** Waiting for a game to finish the preparation. */
     private static final String WAITING_PREF = "lunimbo_prepare_waiting";
+    /** Streams that already looked for the answer: looking costs frames, so not for ever. */
+    private static final String TRIES_PREF = "lunimbo_prepare_tries";
+    static final int MAX_TRIES = 3;
     /** The settings there were before applying the result, to undo it with one press. */
     private static final String UNDO_PREF = "lunimbo_prepare_undo";
     /** The ones it left, to know whether they are still there. */
     private static final String APPLIED_PREF = "lunimbo_prepare_applied";
     /** When it was started again: the streams from before don't count. */
     private static final String SINCE_PREF = "lunimbo_prepare_since";
-    /** Compared video after which they are told that they can leave: over the 2 minutes it needs, to be surer. */
-    private static final int ENOUGH_SEC = 180;
     private static final long WATCH_MS = 5000;
     /** Back from the test, to go on with the next step. */
     private static boolean measuring;
@@ -76,7 +79,7 @@ public final class PrepareDialog {
         boolean compared = measured && SyncAdvice.reliable(s);
 
         boolean result = compared && !device.isEmpty() && (network != null || !NetCheckDialog.knowsPc());
-        prefs.edit().putBoolean(WAITING_PREF, !compared && canCompare).apply();
+        prefs.edit().putBoolean(WAITING_PREF, !compared && canCompare).remove(TRIES_PREF).apply();
 
         StringBuilder msg = new StringBuilder();
         msg.append(step(activity, 1, R.string.prepare_device, !device.isEmpty())).append('\n')
@@ -143,6 +146,22 @@ public final class PrepareDialog {
         }
     }
 
+    /** When a stream starts: whether it has to compare the ways to show the frames. */
+    public static boolean takesPart(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!prefs.getBoolean(WAITING_PREF, false)) {
+            return false;
+        }
+        int tries = prefs.getInt(TRIES_PREF, 0);
+        if (tries >= MAX_TRIES) {
+            LimeLog.info("Prepare: no answer after " + tries + " streams, not looking any more");
+            prefs.edit().putBoolean(WAITING_PREF, false).remove(TRIES_PREF).apply();
+            return false;
+        }
+        prefs.edit().putInt(TRIES_PREF, tries + 1).apply();
+        return true;
+    }
+
     public interface Compared {
         int seconds();
     }
@@ -158,7 +177,7 @@ public final class PrepareDialog {
                 if (game.isFinishing() || game.isDestroyed()) {
                     return;
                 }
-                if (comparedSec.seconds() >= ENOUGH_SEC) {
+                if (comparedSec.seconds() >= SharedRefreshes.ENOUGH_SEC) {
                     Toast.makeText(game, R.string.prepare_game_enough, Toast.LENGTH_LONG).show();
                 } else {
                     handler.postDelayed(this, WATCH_MS);
@@ -217,8 +236,7 @@ public final class PrepareDialog {
 
         open(new AlertDialog.Builder(activity)
                 .setTitle(R.string.prepare_title)
-                .setMessage(activity.getString(SyncAdvice.inUse(activity, best, s) ? R.string.prepare_ready :
-                        R.string.prepare_best) + " " + activity.getString(R.string.prepare_rechecked))
+                .setMessage(SyncAdvice.inUse(activity, best, s) ? R.string.prepare_ready : R.string.prepare_best)
                 .setView(scroll)
                 .setPositiveButton(R.string.prepare_apply, (d, w) -> {
                     int which = group.getCheckedRadioButtonId();
@@ -253,7 +271,7 @@ public final class PrepareDialog {
                                 again[0] = true;
                                 NetCheckDialog.forgetResult(activity);
                                 prefs.edit().putLong(SINCE_PREF, System.currentTimeMillis())
-                                        .putBoolean(WAITING_PREF, true).apply();
+                                        .putBoolean(WAITING_PREF, true).remove(TRIES_PREF).apply();
                                 start(activity, onMeasure);
                             })
                             .setOnDismissListener(x -> {

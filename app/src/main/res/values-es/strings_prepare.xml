@@ -11,7 +11,7 @@
     <string name="prepare_device_done">Ahora usas %1$s.</string>
     <string name="prepare_network_pending">Cuánto tarda en contestar tu PC y si hay cortes. 30 segundos.</string>
     <string name="prepare_network_no_pc">Enciende tu PC y espera a que salga en la lista de ordenadores de Lunimbo. Luego vuelve aquí.</string>
-    <string name="prepare_game_pending">Abre un juego en el PC y déjalo en primer plano. Lo mejor es jugar unos 3 minutos: con movimiento la medida es más fiable. Si no puedes, déjalo abierto en una escena, sin pausa. El escritorio no sirve.\n\nTe avisa cuando tenga bastante y, al salir, verás el resultado. Si ahora no puedes, acaba en tu próxima partida. El juego tiene que ir a tantos fps como Hz tiene la pantalla.</string>
+    <string name="prepare_game_pending">Abre un juego en el PC y déjalo en primer plano. Lo mejor es jugar unos 3 minutos: con movimiento la medida es más fiable. Si no puedes, déjalo abierto en una escena, sin pausa. El escritorio no sirve.\n\nTe avisa cuando tenga bastante y, al salir, verás el resultado. Mientras mide, la imagen puede ir algo menos fluida. Si ahora no puedes, acaba en tu próxima partida. El juego tiene que ir a tantos fps como Hz tiene la pantalla.</string>
     <string name="prepare_game_old_android">Comparar las formas de mostrar los fotogramas necesita Android 13 o superior. En este aparato siguen saliendo los avisos de siempre al acabar una partida.</string>
     <string name="prepare_game_arrived">En la última llegaron %1$d de %2$d fps, se perdió el %3$.1f %% y decodificar tardó %4$d ms.</string>
     <string name="prepare_ready">Ya usas lo que recomiendo para este aparato. ¿Prefieres otra cosa? Las cifras son de tu partida.</string>
@@ -57,5 +57,4 @@
     <string name="prepare_again">Repetir la prueba</string>
     <string name="prepare_game_enough">Ya tengo bastante. Cuando salgas verás el resultado.</string>
     <string name="prepare_game_few">En esta no han llegado bastantes fotogramas seguidos. Hacen falta más de 2 minutos con un juego en primer plano, y que sus fps coincidan con los Hz de la pantalla.</string>
-    <string name="prepare_rechecked">Lo vuelvo a comprobar en tus próximas partidas y, si cambia, te aviso.</string>
 </resources>

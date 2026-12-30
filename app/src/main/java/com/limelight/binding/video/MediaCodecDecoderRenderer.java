@@ -26,6 +26,7 @@ import com.limelight.lunimbo.video.DecodeHints;
 import com.limelight.lunimbo.video.EnqueueTimes;
 import com.limelight.lunimbo.video.EvenSteps;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.setup.PrepareDialog;
 import com.limelight.lunimbo.video.InputBufferSize;
 import com.limelight.lunimbo.video.OneFramePerRefresh;
 import com.limelight.lunimbo.video.RegularMarks;
@@ -2217,11 +2218,16 @@ this.initialWidth = invertResolution ? height : width;
         evenSteps = newEvenSteps();
         arrivalLog = evenSteps != null && AnonymousStats.isTester(activity) ? new ArrivalLog() : null;
         onePerRefresh = shouldUseOneFramePerRefresh() ? new OneFramePerRefresh(prefs.fps) : null;
-        syncTrials = Build.VERSION.SDK_INT >= 33 && prefs != null && prefs.framePacingWarpFactor <= 1 ?
-                new SyncTrials(prefs.fps) : null;
-        sharedRefreshes = onePerRefresh == null && !vsyncTargetedPresent && syncTrials != null &&
+        // Where the stream already follows the refreshes, comparing is only a sum per frame. Elsewhere
+        // it has to ask Android for them, which costs frames: only while preparing the device
+        boolean comparable = Build.VERSION.SDK_INT >= 33 && prefs != null && prefs.framePacingWarpFactor <= 1;
+        boolean follows = onePerRefresh != null || vsyncTargetedPresent;
+        boolean preparing = comparable && !follows &&
                 (prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MIN_LATENCY ||
-                        prefs.framePacing == PreferenceConfiguration.FRAME_PACING_BALANCED) ?
+                        prefs.framePacing == PreferenceConfiguration.FRAME_PACING_BALANCED) &&
+                PrepareDialog.takesPart(activity);
+        syncTrials = comparable && (follows || preparing) ? new SyncTrials(prefs.fps) : null;
+        sharedRefreshes = !follows && (preparing || oneFramePerRefreshCouldAct()) ?
                 new SharedRefreshes(prefs.fps, syncTrials) : null;
         logDisplayDiagnostics();
         startRendererThread();
