@@ -35,11 +35,13 @@ It runs on Android, Android TV, Google TV and Fire TV, with Apollo or Sunshine o
 
 **Let Lunimbo measure it.** *Prepare this device* tests your device, your network and about 2 minutes of your game, and tells you what works best there. You choose between *Best latency*, *Latency and smoothness* and *Best smoothness*, with no need to know the settings.
 
+**⚠️ Comparing your game needs Android 13 or later.** With an older one, like the one on Fire TV, it measures the device and the network.
+
 1. Go to *Settings → Recommend settings → Prepare this device*.
 2. Press *Start*, choose a game and play for a while. While it measures it may run a bit worse; it tells you when it starts and when it ends.
 3. Leave and choose. Nothing changes without your permission, and you can go back.
 
-If you leave early, nothing is lost: several short games add up. Comparing the game needs Android 13 or later; with an older one, like the one on Fire TV, it only measures the device and the network.
+If you leave early, nothing is lost: several short games add up.
 
 > **For now it is in Testing (581), not in Stable:** [how to get it](#take-part). It is based on a game recorded on my TCL and still has to be tried on more devices. If you use it, [tell me how it went](https://github.com/elestopa/moonlight-android/discussions).
 
