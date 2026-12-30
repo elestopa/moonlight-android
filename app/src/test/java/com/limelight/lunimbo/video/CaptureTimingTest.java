@@ -70,12 +70,12 @@ public class CaptureTimingTest {
         FrameFlow flow = new FrameFlow(20_000, 60);
         int pc = 7_000;
         long here = 500_000;
-        for (int sec = 0; sec < 20; sec++) {
+        for (int sec = 0; sec < 26; sec++) {
             for (int i = 0; i < 60; i++) {
                 int extraPc = 0, extraWay = 0, lost = 0;
-                if (i == 10 && sec < 3) extraPc = 200;          // nothing new on the PC: 3
-                if (i == 10 && sec == 5) extraWay = 200;        // held on the way: 1
-                if (i == 10 && sec == 7) { extraPc = 200; lost = 4; } // lost frames: not the PC's
+                if (i == 10 && sec >= 6 && sec < 9) extraPc = 200;          // nothing new on the PC: 3
+                if (i == 10 && sec == 11) extraWay = 200;        // held on the way: 1
+                if (i == 10 && sec == 13) { extraPc = 200; lost = 4; } // lost frames: not the PC's
                 pc += 16 + extraPc;
                 here += 16 + extraPc + extraWay + i % 2 * 2 - (i + 1) % 2 * 2;
                 flow.onFrame(lost, here, pc, 4);
@@ -95,10 +95,10 @@ public class CaptureTimingTest {
         FrameFlow flow = new FrameFlow(20_000, 60);
         int pc = 7_000;
         long here = 500_000;
-        for (int sec = 0; sec < 20; sec++) {
+        for (int sec = 0; sec < 26; sec++) {
             for (int i = 0; i < 60; i++) {
                 // Captured on time and sent 300 ms late; the ones behind it wait less and less
-                boolean slow = sec == 5 && i == 10;
+                boolean slow = sec == 11 && i == 10;
                 pc += 16;
                 here += slow ? 316 : 16 + i % 2 * 2 - (i + 1) % 2 * 2;
                 flow.onFrame(0, here, pc, slow ? 304 : 4);
@@ -116,9 +116,9 @@ public class CaptureTimingTest {
     public void pausesOfHostsWithoutTimesAreUnknown() {
         FrameFlow flow = new FrameFlow(20_000, 60);
         long here = 500_000;
-        for (int sec = 0; sec < 20; sec++) {
+        for (int sec = 0; sec < 26; sec++) {
             for (int i = 0; i < 60; i++) {
-                here += i == 10 ? 216 : 16;
+                here += i == 10 && sec >= 6 ? 216 : 16;
                 flow.onFrame(0, here, (int) here, 0);
                 flow.onData(40_000);
             }
