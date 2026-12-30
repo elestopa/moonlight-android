@@ -7,13 +7,14 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ## Next version
 
 ### Prepare this device, shorter and clearer
+- **The whole test is for Android 13 or later.** With an older one, like the Fire TV 4K Max's, it measures the device and the network but doesn't compare the game. The app tells you before you start.
 - **What it does:** it measures your device, your network and a bit of your game, and tells you what works best there. You choose between *Best latency*, *Latency and smoothness* and *Best smoothness*. It changes nothing without asking, and you can go back to the settings from before.
 - **How to use it:** *Settings → Recommend settings → Prepare this device*. Press *Start*, choose a game and play. When you leave you see the result.
 - **Shorter:** about 2 minutes of play instead of 3. It ends as soon as it is clear; 3 is the most.
 - **Have to leave early? Nothing is lost:** what it measured is kept and added to your next game.
 - **It tells you before measuring:** when the game starts it says that it is measuring and that meanwhile it may run a bit worse. That is only during the test: afterwards you play as usual.
 - **If something goes wrong, it says so soon:** it warns you if it sees micro-stutter with your settings, and offers something better when you leave. It also says when it can't measure, and what it needs.
-- **What it needs:** a game open, not paused, at as many fps as the screen has Hz, and Android 13 or later. With an older Android, like the one on Fire TV, it measures the device and the network but doesn't compare the game.
+- **What the game needs:** to be open, not paused, at as many fps as the screen has Hz.
 - **On a TV:** in *Measure this device* it is easier to see which button is selected. With an Android older than 13 the test can be repeated, and it no longer promises the game. Seen on elestopa's Fire TV 4K Max with 580; the fix, not seen on a device yet.
 - **If the game doesn't get the focus when you connect,** it says so after 30 seconds, a minute before, and explains what to do. That time doesn't count for the result. Seen by elestopa on a Poco X6 Pro with 581.
 - **First real test, on elestopa's Poco X6 Pro with 581:** it ended in under 2 minutes and confirmed what was already in use. Its calculation, 39 ms without *One frame per refresh* and 42 with it, matches what was measured on that screen on 27 December.

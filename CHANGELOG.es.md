@@ -7,13 +7,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ## Próxima versión
 
 ### Preparar este aparato, más corta y más clara
+- **La prueba completa es para Android 13 o superior.** Con uno anterior, como el del Fire TV 4K Max, mide el aparato y la red, pero no compara la partida. La app te lo dice antes de empezar.
 - **Qué hace:** mide tu aparato, tu red y un rato de tu juego, y te dice cómo va mejor ahí. Tú eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*. No cambia nada sin preguntarte y puedes volver a los ajustes de antes.
 - **Cómo se usa:** *Ajustes → Recomendar ajustes → Preparar este aparato*. Pulsa *Empezar*, elige un juego y juega. Al salir ves el resultado.
 - **Más corta:** unos 2 minutos de juego en vez de 3. Acaba en cuanto está claro; 3 es el máximo.
 - **¿Tienes que salir antes? No se pierde:** lo medido se guarda y se suma a tu próxima partida.
 - **Te avisa antes de medir:** al empezar la partida te dice que está midiendo y que mientras puede ir algo peor. Es solo durante la prueba: después juegas como siempre.
 - **Si algo va mal, te lo dice pronto:** avisa si ve microtirones con tus ajustes, y al salir te ofrece algo mejor. También te dice si no puede medir y qué hace falta.
-- **Qué necesita:** un juego abierto, sin pausa, a tantos fps como Hz tiene la pantalla, y Android 13 o superior. Con un Android anterior, como el de Fire TV, mide el aparato y la red, pero no compara la partida.
+- **Qué necesita la partida:** un juego abierto, sin pausa, a tantos fps como Hz tiene la pantalla.
 - **En la tele:** en *Medir este aparato* se ve mejor qué botón está marcado. Con un Android anterior al 13 se puede repetir la prueba y ya no promete la partida. Visto en el Fire TV 4K Max de elestopa con la 580; el arreglo, sin ver aún en un aparato.
 - **Si el juego no coge el foco al conectar,** lo dice a los 30 segundos, antes al minuto, y explica qué hacer. Ese rato no cuenta para el resultado. Visto por elestopa en su Poco X6 Pro con la 581.
 - **Primera prueba real, en el Poco X6 Pro de elestopa con la 581:** acabó en menos de 2 minutos y confirmó lo que ya usaba. Su cálculo, 39 ms sin *Un fotograma por refresco* y 42 con él, coincide con lo medido en esa pantalla el 27 de diciembre.
