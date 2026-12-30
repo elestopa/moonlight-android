@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="prepare_title">Prepare this device</string>
-    <string name="prepare_info">One single test, a few minutes long: the device, the network and a game of yours. At the end it tells you what works best here. Nothing changes without asking you.</string>
+    <string name="prepare_info">One single test, about 4 minutes long: the device, the network and a bit of your game. At the end it tells you what works best here. Nothing changes without asking you.</string>
     <string name="prepare_step">%1$d. %2$s: to do</string>
     <string name="prepare_step_done">%1$d. %2$s: done</string>
     <string name="prepare_device">The device</string>
@@ -11,7 +11,7 @@
     <string name="prepare_device_done">You now use %1$s.</string>
     <string name="prepare_network_pending">How long your PC takes to answer, and whether there are cuts. 30 seconds.</string>
     <string name="prepare_network_no_pc">Turn your PC on and wait until it shows in Lunimbo\'s list of computers. Then come back here.</string>
-    <string name="prepare_game_pending">Open a game on the PC and leave it in front. Playing for about 3 minutes is best: with movement the result is more reliable. If you can\'t, leave it open on a scene, not paused. The desktop won\'t do.\n\nIt tells you when it has enough and you will see the result when you leave. While it measures, the picture may be a bit less smooth. If you can\'t now, it finishes with your next game. The game has to run at as many fps as the screen has Hz.</string>
+    <string name="prepare_game_pending">Open a game on the PC and play for about 2 minutes (3 at most), not paused. The desktop won\'t do.\n\nWhile it measures, it may run a bit worse. It tells you when it starts and when it ends.\n\nIf you leave early, nothing is lost: it adds to your next game.\n\nThe game has to run at as many fps as the screen has Hz.</string>
     <string name="prepare_game_old_android">Comparing the ways to show the frames needs Android 13 or later. On this device you still get the usual messages after a game.</string>
     <string name="prepare_game_arrived">In the last one %1$d of %2$d fps arrived, %3$.1f%% were lost and decoding took %4$d ms.</string>
     <string name="prepare_ready">You already use what I recommend for this device. Would you rather have something else? The figures are from your game.</string>
@@ -56,5 +56,9 @@
     <string name="prepare_choose_game">Choose a game</string>
     <string name="prepare_again">Run the test again</string>
     <string name="prepare_game_enough">That is enough. You will see the result when you leave.</string>
-    <string name="prepare_game_few">Not enough frames in a row arrived in this one. It needs over 2 minutes with a game in front, with its fps matching the Hz of the screen.</string>
+    <string name="prepare_game_few">It couldn\'t compare anything in this one. It needs a game in front, not paused, with its fps matching the Hz of the screen.</string>
+    <string name="prepare_game_measuring">Measuring to improve how it runs here: about 2 minutes. Meanwhile it may be a bit worse. I\'ll tell you when it\'s done.</string>
+    <string name="prepare_game_rough">There is micro-stutter with your settings. When you leave I\'ll show you what may work better.</string>
+    <string name="prepare_game_nothing">Can\'t measure yet: it needs a game in front, with its fps matching the Hz of the screen.</string>
+    <string name="prepare_game_more">What this game gave is kept, but it needs a bit more to decide. Another short game adds up.</string>
 </resources>

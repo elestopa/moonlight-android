@@ -2227,6 +2227,10 @@ this.initialWidth = invertResolution ? height : width;
                         prefs.framePacing == PreferenceConfiguration.FRAME_PACING_BALANCED) &&
                 PrepareDialog.takesPart(activity);
         syncTrials = comparable && (follows || preparing) ? new SyncTrials(prefs.fps) : null;
+        if (syncTrials != null) {
+            syncTrials.restore(PrepareDialog.partial(activity, prefs.width + "x" + prefs.height,
+                    Math.round(prefs.fps), getActiveDecoderName()));
+        }
         sharedRefreshes = !follows && (preparing || oneFramePerRefreshCouldAct()) ?
                 new SharedRefreshes(prefs.fps, syncTrials) : null;
         logDisplayDiagnostics();
@@ -3080,10 +3084,16 @@ this.initialWidth = invertResolution ? height : width;
         return policy != null ? policy.total().knownAddedMs() : -1;
     }
 
-    /** Seconds of video compared so far */
+    /** Seconds of video compared so far; -1 if this stream doesn't compare. */
     public int getSyncTrialSeconds() {
         SyncTrials trials = syncTrials;
-        return trials == null ? 0 : trials.seconds();
+        return trials == null ? -1 : trials.seconds();
+    }
+
+    /** To go on comparing in another stream; empty if there is nothing. */
+    public String getSyncTrialState() {
+        SyncTrials trials = syncTrials;
+        return trials == null ? "" : trials.state();
     }
 
     /** What each way of syncing would have given; null if unknown. */

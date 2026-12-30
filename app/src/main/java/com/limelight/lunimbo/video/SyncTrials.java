@@ -43,8 +43,13 @@ public final class SyncTrials {
      */
     public static final float SMOOTH_PERCENT = 10;
     static final int STRETCH_SECONDS = 5;
-    /** Two minutes of video. With one, what was recorded on that TCL gave different answers in the same game. */
-    static final int MIN_STRETCHES = 24;
+    /**
+     * Three minutes of video, if it isn't clear before. On the frames recorded on that TCL, two minutes in a
+     * row gave the answer of the whole game 7 times out of 10, and three, always.
+     */
+    static final int MIN_STRETCHES = 36;
+    /** Rough stretches that rule a mode out, and seconds without one that are enough for {@link #settled}. */
+    static final int RULED_OUT = 3, CLEAR_STRETCHES = 9;
     /** A stretch that took longer than this had fewer fps than asked for: it says little. */
     private static final double FULL_RATE = 1.1;
     /** Seconds not counted after each start, until the rules settle. */
@@ -146,11 +151,81 @@ public final class SyncTrials {
         return stretches * STRETCH_SECONDS;
     }
 
+    /** Whether there is an answer: nothing more to look at. */
+    public synchronized boolean enough() {
+        return stretches >= MIN_STRETCHES || stretches >= CLEAR_STRETCHES && settled(true) && settled(false);
+    }
+
+    /**
+     * That a mode stutters shows soon; that it doesn't, takes longer, because how the PC and the screen line up
+     * drifts. So it stops early only when everything with less delay has already stuttered, and what is
+     * left holds the frames to the refreshes and hasn't once.
+     */
+    private boolean settled(boolean realtek) {
+        Result r = current();
+        Mode best = r.best(realtek);
+        if (best == Mode.LATENCY || best == Mode.INTERMEDIATE || trials[best.ordinal()].rough > 0) {
+            return false;
+        }
+        for (Trial t : trials) {
+            if ((t.mode != Mode.PATIENT || realtek) && r.delayMs(t.mode) < r.delayMs(best) &&
+                    (t.rough < RULED_OUT || r.isSmooth(t.mode))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Null if there was too little to tell. */
     public synchronized Result result() {
-        if (stretches < MIN_STRETCHES) {
-            return null;
+        return enough() ? current() : null;
+    }
+
+    /** What there is so far, to go on in another stream: several short games add up. Empty if nothing. */
+    public synchronized String state() {
+        if (stretches == 0) {
+            return "";
         }
+        StringBuilder sb = new StringBuilder().append(stretches);
+        for (Trial t : trials) {
+            sb.append(';').append(t.mode.name()).append(' ').append(Math.round(t.delayNs / 1000)).append(' ')
+                    .append(t.uneven).append(' ').append(t.rough);
+        }
+        return sb.toString();
+    }
+
+    /** Goes on from {@link #state()}. Before the first frame; anything else in it is ignored. */
+    public synchronized void restore(String state) {
+        if (state == null || state.isEmpty()) {
+            return;
+        }
+        try {
+            String[] parts = state.split(";");
+            int before = Integer.parseInt(parts[0]);
+            long[][] sums = new long[trials.length][];
+            for (int i = 1; i < parts.length; i++) {
+                String[] p = parts[i].split(" ");
+                sums[Mode.valueOf(p[0]).ordinal()] =
+                        new long[]{Long.parseLong(p[1]), Long.parseLong(p[2]), Long.parseLong(p[3])};
+            }
+            for (long[] sum : sums) {
+                if (sum == null) {
+                    return;
+                }
+            }
+            stretches = before;
+            for (Trial t : trials) {
+                long[] sum = sums[t.mode.ordinal()];
+                t.delayNs = sum[0] * 1000.0;
+                t.uneven = (int) sum[1];
+                t.rough = (int) sum[2];
+            }
+        } catch (RuntimeException ignored) {
+            // From another version: start from nothing
+        }
+    }
+
+    private Result current() {
         Result r = new Result();
         float frames = (float) stretches * STRETCH_SECONDS * fps;
         for (Trial t : trials) {

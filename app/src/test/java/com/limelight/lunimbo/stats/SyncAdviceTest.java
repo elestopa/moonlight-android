@@ -74,6 +74,22 @@ public class SyncAdviceTest {
     }
 
     @Test
+    public void whatAShortGameComparedIsKeptForTheNextOne() {
+        SessionStats.Session s = played();
+        prefs.edit().putBoolean("lunimbo_prepare_waiting", true).commit();
+        PrepareDialog.keepPartial(activity, s, "4;A");
+        assertEquals("4;A", PrepareDialog.partial(activity, "2560x1440", 60, s.decoder));
+        assertNull(PrepareDialog.partial(activity, "1920x1080", 60, s.decoder));
+        assertNull(PrepareDialog.partial(activity, "2560x1440", 60, "other"));
+        // One with losses adds nothing and takes nothing away
+        s.lostPercent = 20;
+        PrepareDialog.keepPartial(activity, s, "9;B");
+        assertEquals("4;A", PrepareDialog.partial(activity, "2560x1440", 60, s.decoder));
+        prefs.edit().putBoolean("lunimbo_prepare_waiting", false).commit();
+        assertNull(PrepareDialog.partial(activity, "2560x1440", 60, s.decoder));
+    }
+
+    @Test
     public void valuesGiveTheModeBack() {
         for (Mode m : Mode.values()) {
             CodecTestActivity.apply(activity, SyncAdvice.values(m));

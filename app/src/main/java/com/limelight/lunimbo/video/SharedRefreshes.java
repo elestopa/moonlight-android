@@ -20,9 +20,8 @@ import android.os.Process;
  */
 public final class SharedRefreshes {
     static final long FIRST_MS = 20_000, ON_MS = 15_000, OFF_MS = 45_000;
-    /** Compared video that is enough, over the 2 minutes it needs, and when to give up without it. */
-    public static final int ENOUGH_SEC = 180;
-    private static final long CHECK_MS = 5_000, GIVE_UP_MS = 8 * 60_000;
+    /** While preparing: when it starts, after saying so, and when it gives up on this stream. */
+    private static final long PREPARE_FIRST_MS = 10_000, CHECK_MS = 5_000, GIVE_UP_MS = 4 * 60_000;
 
     private final Count count;
     private final SyncTrials trials;
@@ -62,7 +61,7 @@ public final class SharedRefreshes {
                 looking = true;
                 clock.start(handler, false, 0);
                 stopWhenEnough(handler, GIVE_UP_MS);
-            }, FIRST_MS);
+            }, PREPARE_FIRST_MS);
             return;
         }
         handler.postDelayed(new Runnable() {
@@ -81,7 +80,7 @@ public final class SharedRefreshes {
 
     private void stopWhenEnough(Handler handler, long leftMs) {
         handler.postDelayed(() -> {
-            if (trials.seconds() >= ENOUGH_SEC || leftMs <= CHECK_MS) {
+            if (trials.enough() || leftMs <= CHECK_MS) {
                 looking = false;
                 clock.stop();
             } else {

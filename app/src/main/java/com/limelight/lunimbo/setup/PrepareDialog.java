@@ -17,12 +17,12 @@ import androidx.preference.PreferenceManager;
 import com.limelight.AppView;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.binding.video.MediaCodecDecoderRenderer;
 import com.limelight.lunimbo.net.NetCheckDialog;
 import com.limelight.lunimbo.stats.PrepareShare;
 import com.limelight.lunimbo.stats.SessionStats;
 import com.limelight.lunimbo.stats.SyncAdvice;
 import com.limelight.lunimbo.ui.TvFocus;
-import com.limelight.lunimbo.video.SharedRefreshes;
 import com.limelight.lunimbo.video.SyncTrials;
 import com.limelight.preferences.CodecTestActivity;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -44,7 +44,9 @@ public final class PrepareDialog {
     private static final String WAITING_PREF = "lunimbo_prepare_waiting";
     /** Streams that already looked for the answer: looking costs frames, so not for ever. */
     private static final String TRIES_PREF = "lunimbo_prepare_tries";
-    static final int MAX_TRIES = 3;
+    static final int MAX_TRIES = 6;
+    /** What short games have compared so far, with the video it is of. */
+    static final String PARTIAL_PREF = "lunimbo_prepare_partial";
     /** The settings there were before applying the result, to undo it with one press. */
     private static final String UNDO_PREF = "lunimbo_prepare_undo";
     /** The ones it left, to know whether they are still there. */
@@ -52,6 +54,8 @@ public final class PrepareDialog {
     /** When it was started again: the streams from before don't count. */
     private static final String SINCE_PREF = "lunimbo_prepare_since";
     private static final long WATCH_MS = 5000;
+    /** Without a single stretch to compare after this, something doesn't fit. */
+    private static final long NOTHING_MS = 60_000;
     /** Back from the test, to go on with the next step. */
     private static boolean measuring;
     /** The game was opened from here: they expect an answer when they leave, also if it wasn't enough. */
@@ -80,6 +84,9 @@ public final class PrepareDialog {
 
         boolean result = compared && !device.isEmpty() && (network != null || !NetCheckDialog.knowsPc());
         prefs.edit().putBoolean(WAITING_PREF, !compared && canCompare).remove(TRIES_PREF).apply();
+        if (compared) {
+            prefs.edit().remove(PARTIAL_PREF).apply();
+        }
 
         StringBuilder msg = new StringBuilder();
         msg.append(step(activity, 1, R.string.prepare_device, !device.isEmpty())).append('\n')
@@ -101,7 +108,8 @@ public final class PrepareDialog {
             msg.append(activity.getString(R.string.prepare_game_compared));
         } else {
             if (measured || played) {
-                msg.append(activity.getString(measured ? R.string.prepare_game_bad : R.string.prepare_game_few)).append('\n');
+                msg.append(activity.getString(s != null && !SyncAdvice.reliable(s) ? R.string.prepare_game_bad :
+                        prefs.contains(PARTIAL_PREF) ? R.string.prepare_game_more : R.string.prepare_game_few)).append('\n');
             }
             msg.append(activity.getString(canCompare ? R.string.prepare_game_pending : R.string.prepare_game_old_android));
         }
@@ -162,28 +170,76 @@ public final class PrepareDialog {
         return true;
     }
 
-    public interface Compared {
-        int seconds();
+    public interface Decoder {
+        MediaCodecDecoderRenderer get();
     }
 
-    /** During the game: says when there is enough and they can leave. */
-    public static void watchGame(Activity game, Handler handler, Compared comparedSec) {
+    /**
+     * During the game: says that it measures and that the picture may suffer meanwhile, and then, as soon as it
+     * knows, how it went. If nothing can be measured it says so too, instead of leaving them waiting.
+     */
+    public static void watchGame(Activity game, Handler handler, Decoder source) {
         if (!PreferenceManager.getDefaultSharedPreferences(game).getBoolean(WAITING_PREF, false)) {
             return;
         }
         handler.postDelayed(new Runnable() {
+            private int before = -1;
+            private long waitedMs;
+
             @Override
             public void run() {
-                if (game.isFinishing() || game.isDestroyed()) {
+                MediaCodecDecoderRenderer decoder = source.get();
+                if (game.isFinishing() || game.isDestroyed() || decoder == null) {
                     return;
                 }
-                if (comparedSec.seconds() >= SharedRefreshes.ENOUGH_SEC) {
-                    Toast.makeText(game, R.string.prepare_game_enough, Toast.LENGTH_LONG).show();
-                } else {
-                    handler.postDelayed(this, WATCH_MS);
+                int seconds = decoder.getSyncTrialSeconds();
+                if (seconds < 0) {
+                    return; // These settings can't be compared
                 }
+                SyncTrials.Result result = decoder.getSyncTrials();
+                if (result != null) {
+                    say(game, enough(result, decoder.getSyncMode()));
+                    return;
+                }
+                if (before < 0) {
+                    before = seconds;
+                    say(game, R.string.prepare_game_measuring);
+                }
+                waitedMs += WATCH_MS;
+                if (waitedMs == NOTHING_MS && seconds == before) {
+                    say(game, R.string.prepare_game_nothing);
+                }
+                handler.postDelayed(this, WATCH_MS);
             }
         }, WATCH_MS);
+    }
+
+    static int enough(SyncTrials.Result result, SyncTrials.Mode used) {
+        return result.has(used) && !result.isSmooth(used) ? R.string.prepare_game_rough : R.string.prepare_game_enough;
+    }
+
+    private static void say(Activity game, int text) {
+        Toast.makeText(game, text, Toast.LENGTH_LONG).show();
+    }
+
+    private static String partialKey(String resolution, int fps, String decoder) {
+        return resolution + "@" + fps + " " + (decoder == null ? "" : decoder) + "\n";
+    }
+
+    /** What earlier short games already compared with the same video; null if nothing. */
+    public static String partial(Context context, String resolution, int fps, String decoder) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        String kept = prefs.getString(PARTIAL_PREF, "");
+        String key = partialKey(resolution, fps, decoder);
+        return prefs.getBoolean(WAITING_PREF, false) && kept.startsWith(key) ? kept.substring(key.length()) : null;
+    }
+
+    /** At the end of a stream. One with cuts or losses adds nothing, and what there was stays. */
+    public static void keepPartial(Context context, SessionStats.Session s, String state) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!state.isEmpty() && prefs.getBoolean(WAITING_PREF, false) && SyncAdvice.reliable(s)) {
+            prefs.edit().putString(PARTIAL_PREF, partialKey(s.resolution, s.fps, s.decoder) + state).apply();
+        }
     }
 
     private static void open(AlertDialog dialog) {
@@ -271,7 +327,7 @@ public final class PrepareDialog {
                                 again[0] = true;
                                 NetCheckDialog.forgetResult(activity);
                                 prefs.edit().putLong(SINCE_PREF, System.currentTimeMillis())
-                                        .putBoolean(WAITING_PREF, true).remove(TRIES_PREF).apply();
+                                        .putBoolean(WAITING_PREF, true).remove(TRIES_PREF).remove(PARTIAL_PREF).apply();
                                 start(activity, onMeasure);
                             })
                             .setOnDismissListener(x -> {

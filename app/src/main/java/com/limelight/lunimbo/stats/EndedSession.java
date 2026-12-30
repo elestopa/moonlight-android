@@ -6,6 +6,7 @@ import android.view.Display;
 
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
 import com.limelight.lunimbo.setup.DeviceClass;
+import com.limelight.lunimbo.setup.PrepareDialog;
 import com.limelight.lunimbo.video.StreamMeter;
 import com.limelight.preferences.PreferenceConfiguration;
 
@@ -109,6 +110,7 @@ public final class EndedSession {
         String decoderName = decoder.getActiveDecoderName();
         s.decoder = decoderName != null ? decoderName : "";
         s.when = System.currentTimeMillis();
+        PrepareDialog.keepPartial(activity, s, decoder.getSyncTrialState());
         return s;
     }
 }

@@ -25,9 +25,48 @@ public class SyncTrialsTest {
     }
 
     @Test
-    public void needsTwoMinutes() {
-        assertNull(play(100, 12, 1, 1).result());
-        assertNotNull(play(130, 12, 1, 1).result());
+    public void sayingThatAllIsWellTakesThreeMinutes() {
+        assertNull(play(150, 8, 0, 1).result());
+        assertNotNull(play(190, 8, 0, 1).result());
+    }
+
+    @Test
+    public void whatStuttersIsKnownBefore() {
+        int seconds = 0;
+        SyncTrials t = null;
+        while (seconds < 180 && (t == null || !t.enough())) {
+            seconds += 5;
+            t = play(seconds, 12, 2, 1.0003);
+        }
+        assertTrue("" + seconds, seconds >= 45 && seconds <= 120);
+        SyncTrials.Result r = t.result();
+        assertFalse(r.text(), r.isSmooth(Mode.LATENCY));
+        assertEquals(play(400, 12, 2, 1.0003).result().best(true), r.best(true));
+    }
+
+    @Test
+    public void shortGamesAddUp() {
+        SyncTrials first = play(100, 8, 0, 1);
+        assertNull(first.result());
+        SyncTrials second = new SyncTrials(60);
+        second.restore(first.state());
+        assertEquals(first.state(), second.state());
+        for (int i = 0; i < 60 * 95; i++) {
+            long arrival = (long) 9e12 + i * P;
+            long now = arrival + 8 * MS, deadline = (now / P + 1) * P;
+            second.add(arrival, now, deadline + TO_SCREEN, deadline, P);
+        }
+        assertNotNull(second.result());
+        assertTrue(second.seconds() > first.seconds());
+    }
+
+    @Test
+    public void whatIsNotAStateIsIgnored() {
+        for (String bad : new String[]{null, "", "x", "40", "40;LATENCY 1 2 3", "40;OTHER 1 2 3"}) {
+            SyncTrials t = new SyncTrials(60);
+            t.restore(bad);
+            assertEquals("" + bad, "", t.state());
+        }
     }
 
     @Test
