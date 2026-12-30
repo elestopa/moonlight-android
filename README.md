@@ -43,7 +43,7 @@ It runs on Android, Android TV, Google TV and Fire TV, with Apollo or Sunshine o
 
 If you leave early, nothing is lost: several short games add up.
 
-> **For now it is in Testing (588), not in Stable:** [how to get it](#take-part). The calculation comes from a game recorded on my TCL; there is also one real game on my Poco X6 Pro (*Avatar*, with 581), which matched what I measured there on 27 December. It still has to be tried on more devices. If you use it, [tell me how it went](https://github.com/elestopa/moonlight-android/discussions).
+> **For now it is in Testing (593), not in Stable:** [how to get it](#take-part). The calculation comes from a game recorded on my TCL; there is also one real game on my Poco X6 Pro (*Avatar*, with 581), which matched what I measured there on 27 December. It still has to be tried on more devices. If you use it, [tell me how it went](https://github.com/elestopa/moonlight-android/discussions).
 
 ## What's new
 
@@ -52,7 +52,7 @@ If you leave early, nothing is lost: several short games add up.
 - **Realtek TVs on *Balanced*:** *Automatic* drops the extra wait sooner, so it responds faster at the cost of the odd micro-stutter.
 - ***One frame per refresh*** (experimental) is now visible, off by default.
 
-**In Testing (588), not in Stable yet.** The latest is [*Prepare this device*](#not-sure-which-settings-to-use), shorter and clearer. Almost all of it is only checked with automated tests, not seen on devices:
+**In Testing (593), not in Stable yet.** The latest is [*Prepare this device*](#not-sure-which-settings-to-use), shorter and clearer. Almost all of it is only checked with automated tests, not seen on devices:
 - **When something goes wrong:** *Test my network*, step-by-step help when it won't connect, *Is it my Wi-Fi?* and going back to the settings that worked.
 - **PC:** wake and enter in one go, and put the PC to sleep when you're done ([how to set it up, in Spanish](docs/SUSPENDER-PC.md)).
 - **Comfort:** bigger on-screen stats and adjustable gamepad rumble strength.
