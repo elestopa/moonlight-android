@@ -28,8 +28,20 @@ It runs on Android, Android TV, Google TV and Fire TV, with Apollo or Sunshine o
 </p>
 
 <p align="center">
-<a href="#install"><b>Install</b></a> · <a href="#whats-new">What's new</a> · <a href="#if-something-feels-off">If something feels off</a> · <a href="#to-get-more-out-of-it">Get more out of it</a> · <a href="#what-has-been-measured">Measurements</a> · <a href="#your-data-plainly">Your data</a> · <a href="#take-part">Take part</a> · <a href="#credits">Credits</a>
+<a href="#install"><b>Install</b></a> · <a href="#not-sure-which-settings-to-use"><b>Which settings</b></a> · <a href="#whats-new">What's new</a> · <a href="#if-something-feels-off">If something feels off</a> · <a href="#to-get-more-out-of-it">Get more out of it</a> · <a href="#what-has-been-measured">Measurements</a> · <a href="#your-data-plainly">Your data</a> · <a href="#take-part">Take part</a> · <a href="#credits">Credits</a>
 </p>
+
+## Not sure which settings to use?
+
+**Let Lunimbo measure it.** *Prepare this device* tests your device, your network and about 2 minutes of your game, and tells you what works best there. You choose between *Best latency*, *Latency and smoothness* and *Best smoothness*, with no need to know the settings.
+
+1. Go to *Settings → Recommend settings → Prepare this device*.
+2. Press *Start*, choose a game and play for a while. While it measures it may run a bit worse; it tells you when it starts and when it ends.
+3. Leave and choose. Nothing changes without your permission, and you can go back.
+
+If you leave early, nothing is lost: several short games add up. Comparing the game needs Android 13 or later; with an older one, like the one on Fire TV, it only measures the device and the network.
+
+> **For now it is in Testing (581), not in Stable:** [how to get it](#take-part). It is based on a game recorded on my TCL and still has to be tried on more devices. If you use it, [tell me how it went](https://github.com/elestopa/moonlight-android/discussions).
 
 ## What's new
 
@@ -38,8 +50,7 @@ It runs on Android, Android TV, Google TV and Fire TV, with Apollo or Sunshine o
 - **Realtek TVs on *Balanced*:** *Automatic* drops the extra wait sooner, so it responds faster at the cost of the odd micro-stutter.
 - ***One frame per refresh*** (experimental) is now visible, off by default.
 
-**In Testing (576), not in Stable yet.** Almost all of it is only checked with automated tests, not seen on devices:
-- **Prepare this device:** one button that measures the device, the network and a session, and lets you choose between less latency or a smoother picture. Not tried on any device yet.
+**In Testing (581), not in Stable yet.** The latest is [*Prepare this device*](#not-sure-which-settings-to-use), shorter and clearer. Almost all of it is only checked with automated tests, not seen on devices:
 - **When something goes wrong:** *Test my network*, step-by-step help when it won't connect, *Is it my Wi-Fi?* and going back to the settings that worked.
 - **PC:** wake and enter in one go, and put the PC to sleep when you're done ([how to set it up, in Spanish](docs/SUSPENDER-PC.md)).
 - **Comfort:** bigger on-screen stats and adjustable gamepad rumble strength.
