@@ -1,8 +1,8 @@
 # Estadísticas anónimas de Lunimbo
 
-Resumen de los últimos 90 días, generado el 2026-12-30: 353 partidas de 20 modelos. Solo se publican grupos con 3 partidas o más. Así se recogen: [stats-server/README.md](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/stats-server/README.md).
+Resumen de los últimos 90 días, generado el 2026-12-31: 393 partidas de 21 modelos. Solo se publican grupos con 3 partidas o más. Así se recogen: [stats-server/README.md](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/stats-server/README.md).
 
-No se cuentan 250 partidas de aparatos de pruebas.
+No se cuentan 253 partidas de aparatos de pruebas.
 
 ## Instalaciones activas
 
@@ -10,13 +10,13 @@ Solo instalaciones con la casilla de estadísticas marcada, sin aparatos de prue
 
 | Semana (lunes) | Instalaciones activas | Días de uso |
 |---|---|---|
-| 2026-12-28 | 16 | 24 |
+| 2026-12-28 | 21 | 34 |
 | 2026-12-21 | 21 | 40 |
 | 2026-12-14 | 4 | 6 |
 
 | Mes | Instalaciones activas |
 |---|---|
-| 2026-12 | 31 |
+| 2026-12 | 36 |
 
 Última semana completa, por versión:
 
@@ -52,7 +52,7 @@ Solo instalaciones con la casilla de estadísticas marcada, sin aparatos de prue
 | 24095PCADG | Mediatek MT6878 | móvil | 2712x1220@60 | HEVC | wifi | Menor latencia posible | 10 ms | 27.0 | 0.32 % |
 | 24095PCADG | Mediatek MT6878 | móvil | 2712x1220@120 | HEVC | datos | Menor latencia posible | 11 ms | 44.6 | 0.99 % |
 | 24095PCADG | Mediatek MT6878 | móvil | 2712x1220@120 | HEVC | wifi | Menor latencia posible | 11 ms | 48.2 | 0.52 % |
-| SM-X730 | Mediatek MT6991 | tablet | 2560x1600@120 | AV1 HDR | wifi | Menor latencia posible | 8 ms | 112.2 | 0.25 % |
+| SM-X730 | Mediatek MT6991 | tablet | 2560x1600@120 | AV1 HDR | wifi | Menor latencia posible | 8 ms | 111.4 | 0.19 % |
 | TB132FU | Mediatek MT8797Z/CNZA | tablet | 1920x1080@120 | HEVC | wifi | Menor latencia posible | 6 ms | 118.3 | 0.00 % |
 
 ## Todos los grupos
@@ -63,7 +63,7 @@ Solo instalaciones con la casilla de estadísticas marcada, sin aparatos de prue
 | 24095PCADG | 2712x1220@60 | HEVC | wifi | Menor latencia posible | 9 | 10 ms | - | 27.0 | 0.32 % |
 | 24095PCADG | 2712x1220@120 | HEVC | datos | Menor latencia posible | 3 | 11 ms | - | 44.6 | 0.99 % |
 | 24095PCADG | 2712x1220@120 | HEVC | wifi | Menor latencia posible | 5 | 11 ms | - | 48.2 | 0.52 % |
-| SM-X730 | 2560x1600@120 | AV1 HDR | wifi | Menor latencia posible | 12 | 8 ms | 112.2 | 112.2 | 0.25 % |
+| SM-X730 | 2560x1600@120 | AV1 HDR | wifi | Menor latencia posible | 16 | 8 ms | 111.4 | 111.4 | 0.19 % |
 | TB132FU | 1920x1080@120 | HEVC | wifi | Menor latencia posible | 3 | 6 ms | 118.4 | 118.3 | 0.00 % |
 | TB132FU | 1920x1080@120 | HEVC | wifi | Warp | 3 | 7 ms | 101.5 | 101.5 | 0.00 % |
 
@@ -73,7 +73,7 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 
 | Modelo | Vídeo | Códec | Ritmo | Partidas | Decod. | FPS del PC (pico) | Mostrados (pico) | Hz mín. | Mostrados/recibidos | Bajo umbral |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SM-X730 | 2560x1600@120 | AV1 HDR | Menor latencia posible | 12 | 5.9 ms | 112.2 (120) | 112.2 (121) | 120 | 1.00 | 0 |
+| SM-X730 | 2560x1600@120 | AV1 HDR | Menor latencia posible | 16 | 5.9 ms | 111.4 (120) | 111.4 (120) | 120 | 1.00 | 0 |
 | TB132FU | 1920x1080@120 | HEVC | Menor latencia posible | 3 | 5.0 ms | 118.4 (120) | 118.3 (120) | 120 | 1.00 | 0 |
 | TB132FU | 1920x1080@120 | HEVC | Warp | 3 | 5.3 ms | 101.5 (130) | 101.5 (130) | 120 | 1.00 | 0 |
 
@@ -92,12 +92,14 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | 2311DRK48G | 3840x2160@120 | AV1 HDR | datos | Equilibrado | 5 | 22 ms | 95.3 | 94.9 | 1.15 % |
 | 2311DRK48G | 3840x2160@120 | AV1 HDR | wifi | Menor latencia posible | 12 | 14 ms | 69.3 | 60.5 | 0.19 % |
 | 2311DRK48G | 3840x2160@120 | AV1 HDR | wifi | Equilibrado | 35 | 26 ms | 92.8 | 87.5 | 2.99 % |
+| AFTKRT | 1920x1080@60 | AV1 HDR | wifi | Equilibrado | 3 | 99 ms | 40.6 | 40.5 | 0.00 % |
 | AFTKRT | 1920x1080@60 | HEVC | cable | Menor latencia posible | 3 | 61 ms | 58.6 | 58.4 | 0.60 % |
-| AFTKRT | 3840x2160@60 | HEVC | cable | Menor latencia posible | 14 | 71 ms | 54.6 | 54.5 | 0.64 % |
+| AFTKRT | 3840x2160@60 | AV1 | wifi | Equilibrado | 3 | 109 ms | 58.3 | 55.8 | 0.09 % |
+| AFTKRT | 3840x2160@60 | HEVC | cable | Menor latencia posible | 15 | 71 ms | 54.9 | 54.9 | 0.61 % |
 | AYN Thor | 1920x1080@60 | HEVC | wifi | Menor latencia posible | 3 | 5 ms | 44.5 | 44.5 | 0.63 % |
 | MiTV-MOEU1 | 3840x2160@60 | HEVC HDR | wifi | Menor latencia posible | 3 | 4 ms | 40.2 | 40.3 | 0.01 % |
-| SM-X610 | 2560x1600@30 | HEVC | wifi | Menor latencia posible | 9 | 23 ms | 20.3 | 20.2 | 5.44 % |
-| SM-X610 | 2560x1600@90 | HEVC | wifi | Menor latencia posible | 10 | 16 ms | 48.4 | 48.3 | 0.19 % |
+| SM-X610 | 2560x1600@30 | HEVC | wifi | Menor latencia posible | 12 | 24 ms | 18.7 | 18.7 | 4.09 % |
+| SM-X610 | 2560x1600@90 | HEVC | wifi | Menor latencia posible | 15 | 18 ms | 44.4 | 44.3 | 0.15 % |
 | SM-X730 | 2560x1600@120 | AV1 HDR | wifi | Menor latencia posible | 4 | 7 ms | 77.1 | 77.2 | 0.02 % |
 | Smart TV | 1920x1080@60 | H&#46;264 | wifi | Equilibrado | 7 | 22 ms | 38.2 | 12.9 | 0.00 % |
 | Smart TV | 2560x1440@60 | HEVC | wifi | Equilibrado | 15 | 23 ms | 44.5 | 1.5 | 0.01 % |
@@ -106,11 +108,11 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | TB132FU | 1920x1080@120 | HEVC | wifi | Warp | 7 | 7 ms | 134.9 | 131.5 | 0.84 % |
 | TB132FU | 1920x1080@120 | HEVC HDR | wifi | Menor latencia posible | 3 | 7 ms | 103.9 | 103.8 | 0.00 % |
 | TB331FC | 1728x1080@90 | HEVC | wifi | Menor latencia posible | 9 | 13 ms | 60.3 | 60.1 | 0.01 % |
-| TB336FU | 1920x1200@90 | HEVC | wifi | Menor latencia posible | 12 | 12 ms | 55.4 | 55.2 | 0.00 % |
+| TB336FU | 1920x1200@90 | HEVC | wifi | Menor latencia posible | 17 | 12 ms | 55.2 | 55.0 | 0.00 % |
 | TB373FU | 1920x1080@60 | HEVC | wifi | Menor latencia posible | 6 | 11 ms | 47.1 | 47.0 | 0.71 % |
-| moto e15 | 1528x720@90 | HEVC | otra | Menor latencia posible | 10 | 12 ms | 86.9 | 86.3 | 0.95 % |
+| moto e15 | 1528x720@90 | HEVC | otra | Menor latencia posible | 16 | 12 ms | 87.9 | 87.5 | 0.72 % |
 | moto e15 | 1528x720@90 | HEVC | wifi | Warp | 3 | 10 ms | 103.2 | 97.5 | 2.42 % |
-| moto e15 | 1528x720@90 | HEVC | wifi | Menor latencia posible | 47 | 12 ms | 83.3 | 82.5 | 1.89 % |
+| moto e15 | 1528x720@90 | HEVC | wifi | Menor latencia posible | 49 | 12 ms | 83.6 | 82.7 | 1.81 % |
 | p291 | 1920x1080@60 | H&#46;264 | wifi | Menor latencia posible | 3 | 97 ms | 58.3 | 47.6 | 0.15 % |
 
 ## Por versión
@@ -129,15 +131,19 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | 2311DRK48G | 3840x2160@120 | AV1 HDR | Menor latencia posible | sí | 241 | 10 | 14 ms | 67.7 | 59.0 | 0.21 % | - | - % | - % | - ms |
 | 24095PCADG | 2712x1220@60 | HEVC | Menor latencia posible | no | 90 | 13 | 10 ms | - | 34.1 | 0.67 % | - | - % | - % | - ms |
 | 24095PCADG | 2712x1220@120 | HEVC | Menor latencia posible | no | 90 | 8 | 11 ms | - | 46.9 | 0.70 % | - | - % | - % | - ms |
+| AFTKRT | 1920x1080@60 | AV1 HDR | Equilibrado | sí | 537 | 3 | 99 ms | 40.6 | 40.5 | 0.00 % | 8.0 | 0 % | 67 % | 6 ms |
 | AFTKRT | 1920x1080@60 | HEVC | Menor latencia posible | sí | 217 | 3 | 61 ms | 58.6 | 58.4 | 0.60 % | - | - % | - % | - ms |
+| AFTKRT | 3840x2160@60 | AV1 | Equilibrado | sí | 537 | 3 | 109 ms | 58.3 | 55.8 | 0.09 % | 2.0 | 100 % | 0 % | 6 ms |
 | AFTKRT | 3840x2160@60 | HEVC | Menor latencia posible | sí | 241 | 6 | 70 ms | 58.4 | 58.3 | 0.78 % | - | - % | - % | - ms |
 | AFTKRT | 3840x2160@60 | HEVC | Menor latencia posible | sí | 263 | 4 | 72 ms | 56.8 | 56.8 | 0.20 % | - | - % | - % | - ms |
-| AFTKRT | 3840x2160@60 | HEVC | Menor latencia posible | sí | 537 | 4 | 74 ms | 46.7 | 46.8 | 0.85 % | 8.5 | 2 % | 70 % | 2 ms |
+| AFTKRT | 3840x2160@60 | HEVC | Menor latencia posible | sí | 537 | 5 | 72 ms | 49.3 | 49.3 | 0.73 % | 4.6 | 3 % | 66 % | 2 ms |
 | AYN Thor | 1920x1080@60 | HEVC | Menor latencia posible | sí | 475 | 3 | 5 ms | 44.5 | 44.5 | 0.63 % | 74.7 | 23 % | 37 % | 6 ms |
 | MiTV-MOEU1 | 3840x2160@60 | HEVC HDR | Menor latencia posible | sí | 475 | 3 | 4 ms | 40.2 | 40.3 | 0.01 % | 1.9 | 25 % | 67 % | 3 ms |
 | SM-X610 | 2560x1600@30 | HEVC | Menor latencia posible | sí | 475 | 8 | 24 ms | 19.1 | 19.0 | 7.41 % | 1638.2 | 3 % | 57 % | 98 ms |
+| SM-X610 | 2560x1600@30 | HEVC | Menor latencia posible | sí | 537 | 5 | 25 ms | 15.9 | 15.9 | 6.11 % | 1593.8 | 0 % | 67 % | 33 ms |
 | SM-X610 | 2560x1600@90 | HEVC | Menor latencia posible | sí | 475 | 9 | 16 ms | 47.3 | 47.1 | 0.21 % | 20.5 | 67 % | 7 % | 4 ms |
-| SM-X730 | 2560x1600@120 | AV1 HDR | Menor latencia posible | no | 537 | 12 | 8 ms | 112.2 | 112.2 | 0.25 % | 2.0 | 23 % | 20 % | 13 ms |
+| SM-X610 | 2560x1600@90 | HEVC | Menor latencia posible | sí | 537 | 6 | 20 ms | 40.1 | 40.0 | 0.05 % | 8.1 | 19 % | 22 % | 3 ms |
+| SM-X730 | 2560x1600@120 | AV1 HDR | Menor latencia posible | no | 537 | 16 | 8 ms | 111.4 | 111.4 | 0.19 % | 1.4 | 26 % | 22 % | 12 ms |
 | SM-X730 | 2560x1600@120 | AV1 HDR | Menor latencia posible | sí | 537 | 4 | 7 ms | 77.1 | 77.2 | 0.02 % | 7.1 | 20 % | 50 % | 8 ms |
 | Smart TV | 1920x1080@60 | H&#46;264 | Equilibrado | sí | 175 | 6 | 18 ms | 42.4 | - | 0.00 % | - | - % | - % | - ms |
 | Smart TV | 2560x1440@60 | HEVC | Equilibrado | sí | 163 | 6 | 31 ms | 30.9 | 1.5 | 0.03 % | - | - % | - % | - ms |
@@ -149,13 +155,14 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | TB132FU | 1920x1080@120 | HEVC HDR | Menor latencia posible | sí | 163 | 3 | 7 ms | 103.9 | 103.8 | 0.00 % | - | - % | - % | - ms |
 | TB331FC | 1728x1080@90 | HEVC | Menor latencia posible | sí | 263 | 3 | 13 ms | 56.1 | 55.9 | 0.02 % | - | - % | - % | - ms |
 | TB331FC | 1728x1080@90 | HEVC | Menor latencia posible | sí | 475 | 3 | 14 ms | 58.3 | 58.2 | 0.00 % | 5.9 | 0 % | 25 % | 3 ms |
-| TB336FU | 1920x1200@90 | HEVC | Menor latencia posible | sí | 263 | 12 | 12 ms | 55.4 | 55.2 | 0.00 % | - | - % | - % | - ms |
+| TB336FU | 1920x1200@90 | HEVC | Menor latencia posible | sí | 263 | 17 | 12 ms | 55.2 | 55.0 | 0.00 % | - | - % | - % | - ms |
 | TB373FU | 1920x1080@60 | HEVC | Menor latencia posible | sí | 475 | 6 | 11 ms | 47.1 | 47.0 | 0.71 % | 13.4 | 4 % | 0 % | 7 ms |
 | moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | 263 | 14 | 10 ms | 79.9 | 78.5 | 0.63 % | - | - % | - % | - ms |
 | moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | 353 | 7 | 10 ms | 84.7 | 84.5 | 3.77 % | 68.0 | - % | - % | - ms |
 | moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | 434 | 7 | 13 ms | 86.3 | 85.8 | 1.67 % | 153.8 | - % | - % | - ms |
 | moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | 454 | 9 | 14 ms | 80.2 | 79.1 | 0.10 % | 326.2 | 0 % | 58 % | 5 ms |
 | moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | 475 | 19 | 13 ms | 87.2 | 86.7 | 2.66 % | 109.8 | 5 % | 5 % | 41 ms |
+| moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | 537 | 9 | 13 ms | 89.7 | 89.5 | 0.23 % | 3.6 | 27 % | 8 % | 5 ms |
 | moto e15 | 1528x720@90 | HEVC | Warp | sí | 263 | 3 | 10 ms | 103.2 | 97.5 | 2.42 % | - | - % | - % | - ms |
 | p291 | 1920x1080@60 | H&#46;264 | Menor latencia posible | sí | 263 | 3 | 97 ms | 58.3 | 47.6 | 0.15 % | - | - % | - % | - ms |
 
@@ -175,13 +182,15 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | 2311DRK48G | 3840x2160@120 | AV1 HDR | Menor latencia posible | sí | en casa | 12 | 14 ms | 69.3 | 60.5 | 0.19 % | - | - % | - % | - ms |
 | 24095PCADG | 2712x1220@60 | HEVC | Menor latencia posible | no | en casa | 13 | 10 ms | - | 34.1 | 0.67 % | - | - % | - % | - ms |
 | 24095PCADG | 2712x1220@120 | HEVC | Menor latencia posible | no | en casa | 8 | 11 ms | - | 46.9 | 0.70 % | - | - % | - % | - ms |
+| AFTKRT | 1920x1080@60 | AV1 HDR | Equilibrado | sí | en casa | 3 | 99 ms | 40.6 | 40.5 | 0.00 % | 8.0 | 0 % | 67 % | 6 ms |
 | AFTKRT | 1920x1080@60 | HEVC | Menor latencia posible | sí | en casa | 3 | 61 ms | 58.6 | 58.4 | 0.60 % | - | - % | - % | - ms |
-| AFTKRT | 3840x2160@60 | HEVC | Menor latencia posible | sí | en casa | 14 | 71 ms | 54.6 | 54.5 | 0.64 % | 8.5 | 2 % | 70 % | 2 ms |
+| AFTKRT | 3840x2160@60 | AV1 | Equilibrado | sí | en casa | 3 | 109 ms | 58.3 | 55.8 | 0.09 % | 2.0 | 100 % | 0 % | 6 ms |
+| AFTKRT | 3840x2160@60 | HEVC | Menor latencia posible | sí | en casa | 15 | 71 ms | 54.9 | 54.9 | 0.61 % | 4.6 | 3 % | 66 % | 2 ms |
 | AYN Thor | 1920x1080@60 | HEVC | Menor latencia posible | sí | en casa | 3 | 5 ms | 44.5 | 44.5 | 0.63 % | 74.7 | 23 % | 37 % | 6 ms |
 | MiTV-MOEU1 | 3840x2160@60 | HEVC HDR | Menor latencia posible | sí | en casa | 3 | 4 ms | 40.2 | 40.3 | 0.01 % | 1.9 | 25 % | 67 % | 3 ms |
-| SM-X610 | 2560x1600@30 | HEVC | Menor latencia posible | sí | fuera | 9 | 23 ms | 18.1 | 18.1 | 9.96 % | 1643.5 | 4 % | 57 % | 90 ms |
-| SM-X610 | 2560x1600@90 | HEVC | Menor latencia posible | sí | en casa | 10 | 16 ms | 48.4 | 48.3 | 0.19 % | 17.7 | 67 % | 7 % | 4 ms |
-| SM-X730 | 2560x1600@120 | AV1 HDR | Menor latencia posible | no | en casa | 12 | 8 ms | 112.2 | 112.2 | 0.25 % | 2.0 | 23 % | 20 % | 13 ms |
+| SM-X610 | 2560x1600@30 | HEVC | Menor latencia posible | sí | fuera | 12 | 24 ms | 17.1 | 17.0 | 7.48 % | 1634.1 | 1 % | 65 % | 78 ms |
+| SM-X610 | 2560x1600@90 | HEVC | Menor latencia posible | sí | en casa | 15 | 18 ms | 44.4 | 44.3 | 0.15 % | 13.7 | 52 % | 12 % | 4 ms |
+| SM-X730 | 2560x1600@120 | AV1 HDR | Menor latencia posible | no | en casa | 16 | 8 ms | 111.4 | 111.4 | 0.19 % | 1.4 | 26 % | 22 % | 12 ms |
 | SM-X730 | 2560x1600@120 | AV1 HDR | Menor latencia posible | sí | en casa | 4 | 7 ms | 77.1 | 77.2 | 0.02 % | 7.1 | 20 % | 50 % | 8 ms |
 | Smart TV | 1920x1080@60 | H&#46;264 | Equilibrado | sí | en casa | 7 | 22 ms | 38.2 | 12.9 | 0.00 % | - | - % | - % | - ms |
 | Smart TV | 2560x1440@60 | HEVC | Equilibrado | sí | en casa | 15 | 23 ms | 44.5 | 1.5 | 0.01 % | - | - % | - % | - ms |
@@ -192,9 +201,9 @@ Pico = percentil 90 de los fps por segundo mientras llega vídeo. «Bajo umbral�
 | TB132FU | 1920x1080@120 | HEVC | Warp | sí | en casa | 7 | 7 ms | 134.9 | 131.5 | 0.84 % | - | - % | - % | - ms |
 | TB132FU | 1920x1080@120 | HEVC HDR | Menor latencia posible | sí | en casa | 3 | 7 ms | 103.9 | 103.8 | 0.00 % | - | - % | - % | - ms |
 | TB331FC | 1728x1080@90 | HEVC | Menor latencia posible | sí | en casa | 9 | 13 ms | 60.3 | 60.1 | 0.01 % | 6.3 | 0 % | 29 % | 3 ms |
-| TB336FU | 1920x1200@90 | HEVC | Menor latencia posible | sí | en casa | 12 | 12 ms | 55.4 | 55.2 | 0.00 % | - | - % | - % | - ms |
+| TB336FU | 1920x1200@90 | HEVC | Menor latencia posible | sí | en casa | 17 | 12 ms | 55.2 | 55.0 | 0.00 % | - | - % | - % | - ms |
 | TB373FU | 1920x1080@60 | HEVC | Menor latencia posible | sí | en casa | 6 | 11 ms | 47.1 | 47.0 | 0.71 % | 13.4 | 4 % | 0 % | 7 ms |
-| moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | en casa | 57 | 12 ms | 83.9 | 83.1 | 1.72 % | 123.7 | 3 % | 27 % | 28 ms |
+| moto e15 | 1528x720@90 | HEVC | Menor latencia posible | sí | en casa | 65 | 12 ms | 84.6 | 83.9 | 1.54 % | 114.1 | 3 % | 27 % | 23 ms |
 | moto e15 | 1528x720@90 | HEVC | Warp | sí | en casa | 3 | 10 ms | 103.2 | 97.5 | 2.42 % | - | - % | - % | - ms |
 | p291 | 1920x1080@60 | H&#46;264 | Menor latencia posible | sí | en casa | 3 | 97 ms | 58.3 | 47.6 | 0.15 % | - | - % | - % | - ms |
 
@@ -204,4 +213,8 @@ Solo *Menor latencia* en Android 13 o superior. «Chocan» es una cuenta de la a
 
 | Modelo | FPS | Partidas sin ella | Chocan | Partidas con 3 % o más | Decod. sin ella | Partidas con ella | Añade | Decod. con ella |
 |---|---|---|---|---|---|---|---|---|
-| SM-X730 | 120 | 10 | 16.7 % | 10 | 5.9 ms | - | - | - |
+| SM-X610 | 30 | 4 | 0.4 % | 0 | 25.8 ms | - | - | - |
+| SM-X610 | 90 | 6 | 6.4 % | 5 | 18.2 ms | - | - | - |
+| SM-X730 | 120 | 13 | 15.9 % | 13 | 5.9 ms | - | - | - |
+| TB331FC | 90 | - | - | - | - | 3 | 0.3 ms | 12.3 ms |
+| moto e15 | 90 | 3 | 11.9 % | 3 | 11.0 ms | - | - | - |
