@@ -33,6 +33,7 @@ import android.view.MotionEvent;
 import android.view.Surface;
 import android.widget.Toast;
 
+import com.limelight.lunimbo.session.RumbleStrength;
 import com.limelight.GameMenu;
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -2229,8 +2230,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             if (deviceContext.controllerNumber == controllerNumber) {
                 foundMatchingDevice = true;
 
-                deviceContext.lowFreqMotor = lowFreqMotor;
-                deviceContext.highFreqMotor = highFreqMotor;
+                deviceContext.lowFreqMotor = RumbleStrength.scale(lowFreqMotor, prefConfig.rumbleStrength);
+                deviceContext.highFreqMotor = RumbleStrength.scale(highFreqMotor, prefConfig.rumbleStrength);
 
                 // Prefer the documented Android 12 rumble API which can handle dual vibrators on PS/Xbox controllers
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && deviceContext.vibratorManager != null) {
@@ -2263,7 +2264,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
             if (deviceContext.controllerNumber == controllerNumber) {
                 foundMatchingDevice = vibrated = true;
-                deviceContext.device.rumble(lowFreqMotor, highFreqMotor);
+                deviceContext.device.rumble(RumbleStrength.scale(lowFreqMotor, prefConfig.rumbleStrength),
+                        RumbleStrength.scale(highFreqMotor, prefConfig.rumbleStrength));
             }
         }
 
@@ -2303,8 +2305,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 InputDeviceContext deviceContext = inputContexts.valueAt(i);
 
                 if (deviceContext.controllerNumber == controllerNumber) {
-                    deviceContext.leftTriggerMotor = leftTrigger;
-                    deviceContext.rightTriggerMotor = rightTrigger;
+                    deviceContext.leftTriggerMotor = RumbleStrength.scale(leftTrigger, prefConfig.rumbleStrength);
+                    deviceContext.rightTriggerMotor = RumbleStrength.scale(rightTrigger, prefConfig.rumbleStrength);
 
                     if (deviceContext.quadVibrators) {
                         rumbleQuadVibrators(deviceContext.vibratorManager,
@@ -2320,7 +2322,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             UsbDeviceContext deviceContext = usbContexts.valueAt(i);
 
             if (deviceContext.controllerNumber == controllerNumber) {
-                deviceContext.device.rumbleTriggers(leftTrigger, rightTrigger);
+                deviceContext.device.rumbleTriggers(RumbleStrength.scale(leftTrigger, prefConfig.rumbleStrength),
+                        RumbleStrength.scale(rightTrigger, prefConfig.rumbleStrength));
             }
         }
     }

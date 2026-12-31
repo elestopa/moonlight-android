@@ -308,4 +308,37 @@ public class SessionDiagnosisTest {
     public void neverAgainAtThatFrameRate() {
         assertFalse(SessionStats.snoozeOver(java.util.Collections.nCopies(20, good(60)), SessionStats.SNOOZE_FOREVER));
     }
+
+    @Test
+    public void saysIfThePictureKeptStoppingOnTheWay() {
+        SessionStats.Session s = good(600);
+        assertFalse(SessionDiagnosis.stopsOnTheWay(s));
+        // The averages of a moto e15: many pauses, hardly any with lost frames or from the PC
+        s.pacing = "latency";
+        s.rttVarMs = 7;
+        s.flow.pauses = 114;
+        s.flow.pausesWithLoss = 4;
+        s.flow.pausesFromPc = 6;
+        assertEquals(Cause.UNEVEN_NETWORK, SessionDiagnosis.of(s));
+        assertTrue(SessionDiagnosis.stopsOnTheWay(s));
+        s.flow.pausesFromPc = 100;
+        assertFalse(SessionDiagnosis.stopsOnTheWay(s));
+    }
+
+    /** Report RMQ6Y7: the restarts lost frames and stopped the picture, and the network got the blame. */
+    @Test
+    public void aDecoderThatKeepsHangingIsNotTheNetwork() throws Exception {
+        SessionStats.Session s = good(46);
+        s.fps = 60;
+        s.flow.sentFps = s.flow.receivedFps = 60;
+        s.flow.shownFps = 0;
+        s.flow.pauses = s.flow.pausesWithLoss = 4;
+        s.lostPercent = 1.35f;
+        assertEquals(Cause.NETWORK, SessionDiagnosis.of(s));
+        s.hangs = 4;
+        assertEquals(Cause.HANGS, SessionDiagnosis.of(s));
+        assertTrue(SessionDiagnosis.isClearFault(Cause.HANGS));
+        assertTrue(SessionDiagnosis.isFault(Cause.HANGS));
+        assertEquals(4, SessionStats.Session.fromJson(s.toJson()).hangs);
+    }
 }

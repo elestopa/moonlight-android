@@ -222,6 +222,77 @@ public class DeviceAdviceTest {
     }
 
     @Test
+    public void otherTvsGetTheButtonOnlyWithLessDelayMeasured() {
+        DeviceAdvice.Device tv = device(1920, 1080, 60, Codec.HEVC, 60);
+        tv.tv = true;
+        toScreen60 = 45;
+        toScreen120 = 30;
+        DeviceAdvice.Advice a = measure(tv, 60, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Answer120.LESS_DELAY, a.answer120);
+        assertTrue(a.extra120);
+        toScreen120 = 43;
+        assertFalse(measure(tv, 60, (c, s) -> 130).extra120);
+        toScreen60 = toScreen120 = -1;
+        assertFalse(measure(tv, 60, (c, s) -> 130).extra120);
+        // Realtek smears HEVC at 1080p, whatever the delay
+        toScreen60 = 45;
+        toScreen120 = 30;
+        tv = realtekTv(1920, 1080, 60);
+        tv.tv = true;
+        assertFalse(measure(tv, 60, (c, s) -> 130).extra120);
+    }
+
+    @Test
+    public void aBoxAt4kIsOffered1080p120WhenOnlyThatReaches120Hz() {
+        DeviceAdvice.Device box = device(3840, 2160, 60, Codec.HEVC, 60);
+        box.tv = true;
+        DeviceAdvice.Advice a = measure(box, fps -> fps, (c, s) -> 130);
+        assertEquals(DeviceAdvice.Verdict.KEEP, a.verdict);
+        assertEquals(DeviceAdvice.Answer120.YES, a.answer120);
+        assertTrue(a.extra120);
+        // At 1080p it is the recommendation itself, not an extra
+        box = device(1920, 1080, 60, Codec.HEVC, 120);
+        box.tv = true;
+        a = measure(box, fps -> fps, (c, s) -> 130);
+        assertEquals(120, a.fps);
+        assertFalse(a.extra120);
+    }
+
+    private static Result at60(Codec codec, Size size, float decodeMs, float screenMs) {
+        Result r = new Result(codec, size, 60);
+        r.supported = true;
+        r.sent = r.decoded = 600;
+        r.decodedFps = 60;
+        r.avgMs = decodeMs;
+        r.screenMs = screenMs;
+        return r;
+    }
+
+    @Test
+    public void takes4kOnlyInTimeAndWithoutMuchMoreDelay() {
+        DeviceAdvice.Device tv = device(1920, 1080, 60, Codec.H264, 60);
+        List<Result> done = new ArrayList<>();
+        assertEquals(Size.P1080, DeviceAdvice.nextFor4k(tv, done).size);
+        done.add(at60(Codec.H264, Size.P1080, 8, 40));
+        assertEquals(Size.P2160, DeviceAdvice.nextFor4k(tv, done).size);
+        assertFalse(DeviceAdvice.takes4k(tv, done));
+        done.add(at60(Codec.HEVC, Size.P2160, 12, 45));
+        assertNull(DeviceAdvice.nextFor4k(tv, done));
+        assertTrue(DeviceAdvice.takes4k(tv, done));
+        // Too slow to decode
+        done.set(1, at60(Codec.HEVC, Size.P2160, 20, 45));
+        assertFalse(DeviceAdvice.takes4k(tv, done));
+        // In time, but later on screen
+        done.set(1, at60(Codec.HEVC, Size.P2160, 12, 60));
+        assertFalse(DeviceAdvice.takes4k(tv, done));
+        // The system doesn't tell
+        done.set(1, at60(Codec.HEVC, Size.P2160, 12, -1));
+        assertTrue(DeviceAdvice.takes4k(tv, done));
+        done.get(1).decoded = 500;
+        assertFalse(DeviceAdvice.takes4k(tv, done));
+    }
+
+    @Test
     public void tvPlayingAt120WithMoreDelayGoesBackTo60() {
         DeviceAdvice.Device tv = realtekTv(1920, 1080, 120);
         tv.tv = true;

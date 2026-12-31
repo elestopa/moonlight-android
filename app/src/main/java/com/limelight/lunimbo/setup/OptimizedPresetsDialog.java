@@ -21,7 +21,7 @@ import com.limelight.preferences.PreferenceConfiguration;
 import java.util.List;
 import java.util.Locale;
 
-/** Settings > Recommend settings: measure the device, or pick a ready-made one, see what it changes and confirm. */
+/** Settings > Recommend settings: prepare or measure the device, or pick a ready-made one, see what it changes and confirm. */
 public final class OptimizedPresetsDialog {
     private OptimizedPresetsDialog() {}
 
@@ -31,10 +31,11 @@ public final class OptimizedPresetsDialog {
         }
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
         final List<OptimizedPresets.Preset> presets = OptimizedPresets.forDevice(describe(activity));
-        presets.add(0, null); // "Measure this device"
+        presets.add(0, null); // "Prepare this device"
+        presets.add(1, null); // "Measure this device"
 
         int inUse = -1;
-        for (int i = 1; i < presets.size() && inUse < 0; i++) {
+        for (int i = 2; i < presets.size() && inUse < 0; i++) {
             if (isInUse(activity, prefs, presets.get(i))) {
                 inUse = i;
             }
@@ -47,9 +48,11 @@ public final class OptimizedPresetsDialog {
             public View getView(int position, View convertView, ViewGroup parent) {
                 View view = convertView != null ? convertView : LayoutInflater.from(activity)
                         .inflate(android.R.layout.simple_list_item_2, parent, false);
-                if (position == 0) {
-                    ((TextView) view.findViewById(android.R.id.text1)).setText(R.string.presets_measure);
-                    ((TextView) view.findViewById(android.R.id.text2)).setText(R.string.presets_measure_info);
+                if (position < 2) {
+                    ((TextView) view.findViewById(android.R.id.text1)).setText(position == 0 ?
+                            R.string.prepare_title : R.string.presets_measure);
+                    ((TextView) view.findViewById(android.R.id.text2)).setText(position == 0 ?
+                            (Build.VERSION.SDK_INT >= 33 ? R.string.prepare_info : R.string.prepare_info_no_game) : R.string.presets_measure_info);
                     return view;
                 }
                 String title = title(activity, getItem(position));
@@ -64,6 +67,8 @@ public final class OptimizedPresetsDialog {
                 .setTitle(R.string.title_optimized_presets)
                 .setAdapter(adapter, (d, which) -> {
                     if (which == 0) {
+                        PrepareDialog.show(activity, onApplied, onMeasure);
+                    } else if (which == 1) {
                         onMeasure.run();
                     } else {
                         confirm(activity, prefs, presets.get(which), onApplied, onMeasure);
@@ -169,12 +174,8 @@ public final class OptimizedPresetsDialog {
         d.plays4k = tv && decoderMayPlay4k(context) && PreferenceConfiguration.hasDisplayMode(context, 2160) &&
                 DeviceClass.hasHardwareDecoder("video/hevc") &&
                 DeviceClass.hardwareDecoderHandles("video/hevc", 3840, 2160, 60);
-        // 120 fps only on Fire TV for now (the TCL is measured and happy at 60 with Balanced). The
-        // option only shows up if the TV really offers 1080p at ~120 Hz over HDMI.
-        d.plays1080p120 = DeviceClass.isFireTv(context) &&
-                PreferenceConfiguration.hasDisplayMode(context, 1080, 119) &&
-                DeviceClass.hasHardwareDecoder("video/hevc") &&
-                DeviceClass.hardwareDecoderHandles("video/hevc", 1920, 1080, 120);
+        // Any TV, box or stick, if the TV or monitor really offers 1080p at ~120 Hz
+        d.plays1080p120 = PreferenceConfiguration.outputTakes1080p120(context);
         d.highFpsBitrateKbps = PreferenceConfiguration.capDefaultBitrateForDevice(context,
                 PreferenceConfiguration.getDefaultBitrate(OptimizedPresets.RES_1080P, "120"));
         return d;

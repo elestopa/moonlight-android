@@ -6,6 +6,7 @@ import android.view.Display;
 
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
 import com.limelight.lunimbo.setup.DeviceClass;
+import com.limelight.lunimbo.setup.PrepareDialog;
 import com.limelight.lunimbo.video.StreamMeter;
 import com.limelight.preferences.PreferenceConfiguration;
 
@@ -20,6 +21,10 @@ public final class EndedSession {
     public long durationSec;
     /** Averages in ms; 0 if there was no video. */
     public int decoderMs, endToEndMs;
+    /** AndroidAudioRenderer.describe() */
+    public String sound = "";
+    /** Battery saver and heat */
+    public String deviceState = "";
 
     public void save(Activity activity, MediaCodecDecoderRenderer decoder, PreferenceConfiguration prefs) {
         StreamMeter meter = decoder.getMeter();
@@ -35,7 +40,7 @@ public final class EndedSession {
                     meter.sessionRttMs(), meter.sessionMaxRttMs(),
                     meter.sessionRttVarMs(), measuredHz, decoder.getSessionLowestScreenHz(),
                     meter.sessionReceivedFps(), meter.sessionDisplayedFps(),
-                    decoder.getSessionFrameFlow(), decoder.getSessionDelivery());
+                    decoder.getSessionFrameFlow(), decoder.getSessionDelivery(), sound, deviceState);
         }
 
         // Kept on the device to suggest a better "Frame pacing" later (SessionStats), and sent
@@ -99,9 +104,13 @@ public final class EndedSession {
         s.onePerRefresh = decoder.usedOneFramePerRefresh();
         s.sharedRefreshPercent = decoder.getSharedRefreshPercent();
         s.onePerRefreshAddedMs = decoder.getOnePerRefreshAddedMs();
+        s.trials = decoder.getSyncTrials();
+        s.syncMode = decoder.getSyncMode();
+        s.hangs = decoder.getUnsolvedHangs();
         String decoderName = decoder.getActiveDecoderName();
         s.decoder = decoderName != null ? decoderName : "";
         s.when = System.currentTimeMillis();
+        PrepareDialog.keepPartial(activity, s, decoder.getSyncTrialState());
         return s;
     }
 }

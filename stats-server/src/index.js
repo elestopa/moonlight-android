@@ -1,6 +1,7 @@
 // Receptor de las estadísticas anónimas de Diana.
 //
 // POST /v1/session  -> guarda una partida (lo que manda AnonymousStats.java)
+// POST /v1/prepare  -> resultado de «Preparar este aparato», que la persona ha aceptado compartir
 // POST /v1/ping     -> "esta instalación se usó hoy": como mucho uno al día por aparato, sin ID
 // GET  /v1/summary  -> medias por modelo y ajuste, solo grupos con 3 o más partidas, y los
 //                      totales de instalaciones activas (público: nunca devuelve filas sueltas;
@@ -98,6 +99,25 @@ const PING_FIELDS = {
   tester:      { type: "bool", optional: true, missing: 0 },
 };
 const PING_COLUMNS = Object.keys(PING_FIELDS);
+
+// «Preparar este aparato» (migración 010, PrepareShare.java)
+const SYNC_MODES = ["latency", "one_per_refresh", "intermediate", "patient", "always"];
+const PREPARE_FIELDS = {
+  ...Object.fromEntries(["schema", "app_build", "manufacturer", "model", "soc", "device_type", "android_sdk", "resolution",
+    "fps", "codec", "decoder", "network", "rx_fps", "lost_pct", "decode_ms", "display_hz", "tester"].map((c) => [c, FIELDS[c]])),
+  net_verdict: { type: "enum", values: ["none", "good", "before_router", "after_router", "router_unknown", "both"] },
+  net_ms:      { type: "int", min: -1, max: 1000 }, // -1 = sin medir
+  net_delays:  { type: "int", min: -1, max: 150 },
+  // Calculado para cada forma de mostrar los fotogramas: retardo y % de tramos con microtirones
+  ...Object.fromEntries(SYNC_MODES.flatMap((m) => [
+    [`${m}_ms`, { type: "num", min: 0, max: 1000, optional: true, missing: null }],
+    [`${m}_rough`, { type: "int", min: 0, max: 100, optional: true, missing: null }],
+  ])),
+  used:     { type: "enum", values: [...SYNC_MODES, "other"] },
+  proposed: { type: "enum", values: SYNC_MODES },
+  applied:  { type: "enum", values: ["none", "best", "middle", "smoothest"] },
+};
+const PREPARE_COLUMNS = Object.keys(PREPARE_FIELDS);
 
 const REPORT_FIELDS = {
   schema:      { type: "int", min: 1, max: 1 },
@@ -245,6 +265,38 @@ async function savePing(request, env) {
     `INSERT INTO pings (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`
   ).bind(day, ...PING_COLUMNS.map((c) => row[c])).run();
   return json({ ok: true });
+}
+
+async function savePrepare(request, env) {
+  const body = await readBody(request);
+  if (body instanceof Response) return body;
+  const row = body ? clean(body, PREPARE_FIELDS) : null;
+  if (!row) return json({ error: "bad fields" }, 400);
+  if (row.bad) return json({ error: "bad field", field: row.bad }, 400);
+
+  const day = new Date().toISOString().slice(0, 10);
+  if (await tooMany(env, env.SESSION_LIMIT, "prepared", day)) return json({ error: "too many" }, 503);
+  const cols = ["day", ...PREPARE_COLUMNS];
+  await env.DB.prepare(
+    `INSERT INTO prepared (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`
+  ).bind(day, ...PREPARE_COLUMNS.map((c) => row[c])).run();
+  return json({ ok: true });
+}
+
+// Qué ajuste sale mejor en cada modelo. Como el resto del resumen: solo grupos de 3 o más
+async function preparedByModel(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT model, soc, device_type, resolution, fps, codec, COUNT(*) AS results,
+            ${SYNC_MODES.map((m) => `ROUND(AVG(${m}_ms), 1) AS ${m}_ms, ROUND(AVG(${m}_rough), 0) AS ${m}_rough,
+            SUM(proposed = '${m}') AS proposed_${m}`).join(",\n            ")},
+            SUM(applied <> 'none') AS applied
+       FROM prepared
+      WHERE day >= date('now', '-90 days') AND tester = 0
+      GROUP BY model, soc, device_type, resolution, fps, codec
+     HAVING COUNT(*) >= 3
+      ORDER BY model, resolution, fps, codec`
+  ).all();
+  return results;
 }
 
 function newCode() {
@@ -451,6 +503,26 @@ async function summary(env) {
   } catch {
     // Base de datos sin la migración 009
   }
+  // Lo mismo por chip: para saber si un ajuste sirve a todas las teles con ese chip o solo a un modelo.
+  // "models" dice de cuántos sale; con uno solo no prueba nada de los demás
+  let bySyncChip = [];
+  try {
+    ({ results: bySyncChip } = await env.DB.prepare(
+      `SELECT soc, device_type, fps, vsync_present, COUNT(*) AS sessions, COUNT(DISTINCT model) AS models,
+              ROUND(AVG(waited_pct), 1) AS waited_pct,
+              -- Lo que esa espera suma de media: un refresco por cada fotograma que espera
+              ROUND(AVG(CASE WHEN display_hz > 0 THEN waited_pct * 10.0 / display_hz END), 1) AS wait_ms,
+              ROUND(AVG(CASE WHEN skipped_min >= 0 THEN skipped_min END), 1) AS skipped_min,
+              SUM(duration_min) AS minutes
+         FROM sessions
+        WHERE day >= date('now', '-90 days') AND tester = 0 AND waited_pct >= 0
+        GROUP BY soc, device_type, fps, vsync_present
+       HAVING COUNT(*) >= 3
+        ORDER BY soc, fps, vsync_present`
+    ).all());
+  } catch {
+    // Base de datos sin la migración 009
+  }
   // Las mismas partidas separadas por versión y por si se jugó fuera de casa: con una red de por
   // medio o con otra versión, las medias de "groups" mezclan cosas distintas. Van aparte para que
   // "groups" no pierda los grupos que así se quedarían con menos de 3.
@@ -493,6 +565,12 @@ async function summary(env) {
   } catch {
     // Base de datos sin la migración 008
   }
+  let prepared = [];
+  try {
+    prepared = await preparedByModel(env);
+  } catch {
+    // Base de datos sin la migración 010
+  }
   let active = null;
   try {
     active = await activeInstalls(env);
@@ -509,10 +587,12 @@ async function summary(env) {
     groups_overlay: withOverlay,
     by_settings: bySettings,
     by_sync: bySync,
+    by_sync_chip: bySyncChip,
     by_version: byVersion,
     by_remote: byRemote,
     by_channel: byChannel,
     one_frame_per_refresh: oneRefresh,
+    prepared,
     active,
   });
 }
@@ -522,6 +602,7 @@ export default {
     const { pathname } = new URL(request.url);
     try {
       if (pathname === "/v1/session" && request.method === "POST") return await saveSession(request, env);
+      if (pathname === "/v1/prepare" && request.method === "POST") return await savePrepare(request, env);
       if (pathname === "/v1/ping" && request.method === "POST") return await savePing(request, env);
       if (pathname === "/v1/summary" && request.method === "GET") return await summary(env);
       if (pathname === "/v1/tester" && request.method === "GET") return await listTesterSessions(request, env);

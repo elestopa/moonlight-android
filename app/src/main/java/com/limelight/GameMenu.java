@@ -14,6 +14,7 @@ import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
+import com.limelight.lunimbo.session.PcSuspend;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
@@ -320,6 +321,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
         options.add(new MenuOption(getString(R.string.game_menu_disconnect), game::disconnect));
 
         options.add(new MenuOption(getString(R.string.game_menu_quit_session), game::quit));
+
+        options.add(new MenuOption(getString(R.string.pc_suspend_menu), () -> PcSuspend.show(game,
+                new ContextThemeWrapper(dialogScreenContext, game.getApplicationInfo().theme))));
 
         options.add(new MenuOption(getString(R.string.game_menu_upload_clipboard), true,
                 () -> game.sendClipboard(true)));

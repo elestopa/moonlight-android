@@ -8,6 +8,7 @@ import android.content.DialogInterface;
 import android.widget.Button;
 
 import com.limelight.R;
+import com.limelight.lunimbo.net.ConnectHelpDialog;
 import com.limelight.lunimbo.ui.TvFocus;
 
 public class Dialog implements Runnable {
@@ -15,6 +16,8 @@ public class Dialog implements Runnable {
     private final String message;
     private final Activity activity;
     private final Runnable runOnDismiss;
+    // What Help does, when it isn't the web page. It has to run runOnDismiss itself.
+    private Runnable help;
 
     private AlertDialog alert;
 
@@ -39,6 +42,7 @@ public class Dialog implements Runnable {
 
             rundownDialogs.clear();
         }
+        ConnectHelpDialog.closeAll();
     }
 
     public static void displayDialog(final Activity activity, String title, String message, final boolean endAfterDismiss)
@@ -56,6 +60,20 @@ public class Dialog implements Runnable {
     public static void displayDialog(Activity activity, String title, String message, Runnable runOnDismiss)
     {
         activity.runOnUiThread(new Dialog(activity, title, message, runOnDismiss));
+    }
+
+    /** A failed connection: Help looks for the cause with that PC, instead of opening the web page. */
+    public static void displayConnectionDialog(final Activity activity, String title, String message,
+                                               String host, int port, final boolean endAfterDismiss)
+    {
+        Runnable end = () -> {
+            if (endAfterDismiss) {
+                activity.finish();
+            }
+        };
+        Dialog dialog = new Dialog(activity, title, message, end);
+        dialog.help = () -> ConnectHelpDialog.start(activity, host, port, end);
+        activity.runOnUiThread(dialog);
     }
 
     @Override
@@ -86,6 +104,11 @@ public class Dialog implements Runnable {
                 synchronized (rundownDialogs) {
                     rundownDialogs.remove(Dialog.this);
                     alert.dismiss();
+                }
+
+                if (help != null) {
+                    help.run();
+                    return;
                 }
 
                 runOnDismiss.run();

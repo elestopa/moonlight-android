@@ -57,7 +57,10 @@ import com.limelight.lunimbo.stats.EndedSession;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 import com.limelight.lunimbo.session.IdleDisconnect;
+import com.limelight.lunimbo.session.DeviceState;
 import com.limelight.lunimbo.session.StreamWindow;
+import com.limelight.lunimbo.session.TclGameMode;
+import com.limelight.lunimbo.session.TclOverlayFreeze;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.lunimbo.session.AutoReconnect;
 import com.limelight.utils.SpinnerDialog;
@@ -209,6 +212,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private String pcName;
     private String appName;
     private NvApp app;
+    private DeviceState deviceState;
+    private AndroidAudioRenderer audioRenderer;
+    private String endedSound = "";
     private float desiredRefreshRate;
 
     private InputCaptureProvider inputCaptureProvider;
@@ -630,16 +636,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             highPerfWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Moonlight High Perf Lock");
             highPerfWifiLock.setReferenceCounted(false);
             highPerfWifiLock.acquire();
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                lowLatencyWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Moonlight Low Latency Lock");
-                lowLatencyWifiLock.setReferenceCounted(false);
-                lowLatencyWifiLock.acquire();
-            }
         } catch (SecurityException e) {
             // Some Samsung Galaxy S10+/S10e devices throw a SecurityException from
             // WifiLock.acquire() even though we have android.permission.WAKE_LOCK in our manifest.
             e.printStackTrace();
+        }
+        // On its own: if the first one fails, this one may still work
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                lowLatencyWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Moonlight Low Latency Lock");
+                lowLatencyWifiLock.setReferenceCounted(false);
+                lowLatencyWifiLock.acquire();
+            } catch (SecurityException e) {
+                e.printStackTrace();
+            }
         }
 
         appName = Game.this.getIntent().getStringExtra(EXTRA_APP_NAME);
@@ -647,6 +657,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         host = Game.this.getIntent().getStringExtra(EXTRA_HOST);
         port = Game.this.getIntent().getIntExtra(EXTRA_PORT, NvHTTP.DEFAULT_HTTP_PORT);
+        com.limelight.lunimbo.net.NetCheckDialog.rememberPc(host, port);
         httpsPort = Game.this.getIntent().getIntExtra(EXTRA_HTTPS_PORT, 0); // 0 is treated as unknown
         appUUID = Game.this.getIntent().getStringExtra(EXTRA_APP_UUID);
         appId = Game.this.getIntent().getIntExtra(EXTRA_APP_ID, StreamConfiguration.INVALID_APP_ID);
@@ -727,6 +738,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
                 performanceOverlayView.setLayoutParams(params);
             }
+        }
+
+        // Some TCL TVs freeze when the volume bar or a menu appears over a video that was alone on screen
+        if (TclOverlayFreeze.affects(TclGameMode.firmware(), Build.VERSION.SDK_INT)) {
+            findViewById(R.id.uiLayerKeepAlive).setVisibility(View.VISIBLE);
         }
 
         decoderRenderer = new MediaCodecDecoderRenderer(
@@ -1656,7 +1672,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 // below, which is what Amazon documents for HDMI mode switches. On Android 12+
                 // TVs a refresh-only change goes through setFrameRate(), which avoids the
                 // Chromecast 4K60 -> 4K24 bug; "enforce display mode" forces the explicit path.
-                if (prefConfig.enforceDisplayMode ||
+                // Going above 60 Hz on a TV or a monitor also takes it: there Android 12+ ignores a
+                // setFrameRate() that isn't seamless unless "Match content frame rate" is on Always.
+                boolean faster = prefConfig.fps > 60 && com.limelight.lunimbo.setup.DeviceClass.isTv(this) &&
+                        bestMode.getRefreshRate() > currentDisplay.getMode().getRefreshRate() + 2;
+                if (prefConfig.enforceDisplayMode || faster ||
                         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
                         currentDisplay.getMode().getPhysicalWidth() != bestMode.getPhysicalWidth() ||
                         currentDisplay.getMode().getPhysicalHeight() != bestMode.getPhysicalHeight()) {
@@ -1834,6 +1854,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             inputManager.unregisterInputDeviceListener(keyboardTranslator);
         }
 
+        if (deviceState != null) {
+            deviceState.stop();
+        }
+
         if (lowLatencyWifiLock != null) {
             lowLatencyWifiLock.release();
         }
@@ -1966,6 +1990,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             ended.durationSec = streamDurationSec;
             ended.decoderMs = averageDecoderLat;
             ended.endToEndMs = averageEndToEndLat;
+            ended.sound = endedSound;
+            ended.deviceState = deviceState != null ? deviceState.text() : "";
             ended.save(this, decoderRenderer, prefConfig);
 
             if(prefConfig.enablePerfLogging && decoderRenderer.performanceWasTracked()) {
@@ -3619,6 +3645,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             if (idleDisconnect != null) {
                 idleDisconnect.stop();
             }
+            if (audioRenderer != null) {
+                // Before the stream stops: afterwards there's nothing playing to ask about
+                endedSound = audioRenderer.describe();
+            }
 
             controllerHandler.stop();
 
@@ -3695,8 +3725,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     if (autoReconnect.gaveUp(errorCode)) {
                         // The automatic reconnection ran out of time: the ports and firewall
                         // worked minutes ago, so don't send the user looking there
-                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title),
-                                getResources().getString(R.string.conn_reconnect_gave_up) + " (error " + errorCode + ")", true);
+                        Dialog.displayConnectionDialog(Game.this, getResources().getString(R.string.conn_error_title),
+                                getResources().getString(R.string.conn_reconnect_gave_up) + " (error " + errorCode + ")",
+                                host, port, true);
                         finishSecondScreen();
                         return;
                     }
@@ -3728,7 +3759,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                                 ConnectionErrorText.ports(getResources(), portFlags, "\n");
                     }
 
-                    Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText, true);
+                    Dialog.displayConnectionDialog(Game.this, getResources().getString(R.string.conn_error_title), dialogText,
+                            host, port, true);
                     finishSecondScreen();
                 }
             }
@@ -3835,8 +3867,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                                     ConnectionErrorText.ports(getResources(), portFlags, "\n");
                         }
 
-                        Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
-                                message, true);
+                        switch (errorCode) {
+                            case MoonBridge.ML_ERROR_UNEXPECTED_EARLY_TERMINATION:
+                            case MoonBridge.ML_ERROR_PROTECTED_CONTENT:
+                            case MoonBridge.ML_ERROR_FRAME_CONVERSION:
+                                // Something in the PC itself: reaching it isn't the problem
+                                Dialog.displayDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
+                                        message, true);
+                                break;
+                            default:
+                                Dialog.displayConnectionDialog(Game.this, getResources().getString(R.string.conn_terminated_title),
+                                        message, host, port, true);
+                        }
                     }
                     else {
                         finish();
@@ -3941,6 +3983,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 updatePipAutoEnter();
                 showFirstTryHint();
+                com.limelight.lunimbo.setup.PrepareDialog.watchGame(Game.this, timerHandler,
+                        () -> decoderRenderer);
 
                 // TVs: warn (once, non-blocking) if a built-in Miracast receiver may be
                 // stealing Wi-Fi airtime and causing stutter.
@@ -4073,7 +4117,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             decoderRenderer.setRenderTarget(holder.getSurface());
             // From here on, leaving must cancel the attempt (see stopConnection())
             connecting = true;
-            conn.start(new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx),
+            audioRenderer = new AndroidAudioRenderer(Game.this, prefConfig.enableAudioFx);
+            deviceState = new DeviceState(this);
+            deviceState.start();
+            conn.start(audioRenderer,
                     decoderRenderer, Game.this);
         }
 
@@ -4542,6 +4589,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         AlertDialog dialog = builder.create();
         dialog.show();
         TvFocus.style(dialog);
+    }
+
+    /** For PcSuspend, once the user said yes. */
+    public void quitAndRunServerCmd(int cmdId) {
+        if (isFinishing() || !connected) {
+            return;
+        }
+        // Before leaving: it travels with the stream
+        sendExecServerCmd(cmdId);
+        quitOnStop = true;
+        // A moment for it to go out: afterwards the connection is closed
+        new Handler(Looper.getMainLooper()).postDelayed(this::finish, 300);
     }
 
     @Override

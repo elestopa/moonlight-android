@@ -1,0 +1,40 @@
+-- Resultado de «Preparar este aparato», solo si la persona acepta compartirlo. Sin ningún identificador.
+-- Se aplica una sola vez, ANTES de publicar el Worker nuevo y ANTES de publicar una versión de la app que lo envíe:
+--   npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/010-preparar-aparato.sql --yes
+CREATE TABLE IF NOT EXISTS prepared (
+  day TEXT NOT NULL,
+  schema INTEGER NOT NULL,
+  app_build INTEGER NOT NULL,
+  manufacturer TEXT NOT NULL,
+  model TEXT NOT NULL,
+  soc TEXT NOT NULL,
+  device_type TEXT NOT NULL,
+  android_sdk INTEGER NOT NULL,
+  resolution TEXT NOT NULL,
+  fps INTEGER NOT NULL,
+  codec TEXT NOT NULL,
+  decoder TEXT,
+  network TEXT NOT NULL,
+  rx_fps REAL,
+  lost_pct REAL NOT NULL,
+  decode_ms INTEGER NOT NULL,
+  display_hz REAL,
+  tester INTEGER NOT NULL,
+  net_verdict TEXT NOT NULL,
+  net_ms INTEGER NOT NULL,
+  net_delays INTEGER NOT NULL,
+  latency_ms REAL,
+  latency_rough INTEGER,
+  one_per_refresh_ms REAL,
+  one_per_refresh_rough INTEGER,
+  intermediate_ms REAL,
+  intermediate_rough INTEGER,
+  patient_ms REAL,
+  patient_rough INTEGER,
+  always_ms REAL,
+  always_rough INTEGER,
+  used TEXT NOT NULL,
+  proposed TEXT NOT NULL,
+  applied TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS prepared_day ON prepared (day);

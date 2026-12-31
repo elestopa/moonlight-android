@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="turn_on_menu">Encender y entrar</string>
+    <string name="turn_on_waiting">Encendiendo el PC… Entrará solo cuando esté listo. Puede tardar un par de minutos.</string>
+    <string name="turn_on_failed">El PC no ha respondido. Puede que siga arrancando: espera un poco y vuelve a probar.\n\nSi nunca se enciende así, activa Wake-on-LAN en la BIOS y en Windows, y conéctalo al router por cable.</string>
+    <string name="turn_on_not_paired">El PC está encendido, pero no reconoce este aparato. Vuelve a emparejarlo desde la lista de ordenadores.</string>
+</resources>

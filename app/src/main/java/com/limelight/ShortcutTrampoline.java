@@ -69,6 +69,31 @@ public class ShortcutTrampoline extends AppCompatActivity {
     private static final long WAIT_FOR_WOKEN_PC_MS = 45000;
     private boolean waitExtendedForWake;
 
+    /** Chosen with the PC off ("Turn on and enter"): wait for a whole start of Windows, not only for it to wake. */
+    private static final String EXTRA_TURN_ON = "LunimboTurnOn";
+    private static final long WAIT_FOR_STARTING_PC_MS = 150000;
+    private boolean turningOn;
+    /** It is on, and says that this device isn't paired. */
+    private volatile boolean notPairedYet;
+
+    /** Wakes the PC, waits for it and opens its game list, or the game that is still running. */
+    public static Intent createTurnOnIntent(Activity parent, ComputerDetails computer) {
+        return ServerHelper.createPcShortcutIntent(parent, computer).putExtra(EXTRA_TURN_ON, true);
+    }
+
+    /**
+     * There is a network address to wake, and this device was paired: otherwise there is nothing to
+     * enter once it's on.
+     */
+    static boolean canTurnOn(ComputerDetails computer) {
+        return computer.state != ComputerDetails.State.ONLINE && computer.macAddress != null && computer.serverCert != null;
+    }
+
+    /** Just started, the PC can answer before it is able to say that this device is paired. */
+    static boolean stillStarting(ComputerDetails details) {
+        return details.state == ComputerDetails.State.ONLINE && details.pairState != PairingManager.PairState.PAIRED;
+    }
+
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private volatile long waitDeadline;
     // Set once we've launched something or shown a final message, so nothing else is shown
@@ -78,7 +103,8 @@ public class ShortcutTrampoline extends AppCompatActivity {
         @Override
         public void run() {
             if (!resolved && blockingLoadSpinner != null) {
-                blockingLoadSpinner.setMessage(getResources().getString(R.string.scut_waiting_pc));
+                blockingLoadSpinner.setMessage(getResources().getString(turningOn ?
+                        R.string.turn_on_waiting : R.string.scut_waiting_pc));
             }
         }
     };
@@ -102,7 +128,8 @@ public class ShortcutTrampoline extends AppCompatActivity {
                 managerBinder = null;
             }
 
-            showErrorOrOpenList(getResources().getString(R.string.scut_pc_not_responding));
+            showErrorOrOpenList(getResources().getString(!turningOn ? R.string.scut_pc_not_responding :
+                    notPairedYet ? R.string.turn_on_not_paired : R.string.turn_on_failed));
         }
     };
 
@@ -111,7 +138,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
             return;
         }
         waitExtendedForWake = true;
-        waitDeadline += WAIT_FOR_WOKEN_PC_MS - WAIT_FOR_PC_MS;
+        waitDeadline += (turningOn ? WAIT_FOR_STARTING_PC_MS : WAIT_FOR_WOKEN_PC_MS) - WAIT_FOR_PC_MS;
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -220,7 +247,13 @@ public class ShortcutTrampoline extends AppCompatActivity {
                             // The PC may still be busy closing a session on another device:
                             // keep polling (every ~1.5 s) instead of failing right away.
                             if (details.state == ComputerDetails.State.OFFLINE && isWaitingForPc()) {
+                                notPairedYet = false;
                                 runOnUiThread(showWaitingRunnable);
+                                return;
+                            }
+
+                            if (turningOn && stillStarting(details) && isWaitingForPc()) {
+                                notPairedYet = true;
                                 return;
                             }
 
@@ -314,7 +347,8 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                         }
                                         else if (details.state == ComputerDetails.State.OFFLINE) {
                                             // Computer still offline after waiting - display an error dialog
-                                            showErrorOrOpenList(getResources().getString(R.string.scut_pc_not_responding));
+                                            showErrorOrOpenList(getResources().getString(turningOn ?
+                                                    R.string.turn_on_failed : R.string.scut_pc_not_responding));
                                         } else if (details.pairState != PairingManager.PairState.PAIRED) {
                                             // Computer not paired - display an error dialog
                                             showErrorOrOpenList(getResources().getString(R.string.scut_not_paired));
@@ -611,6 +645,12 @@ public class ShortcutTrampoline extends AppCompatActivity {
 
         blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
                 getResources().getString(R.string.applist_connect_msg), true);
+
+        turningOn = getIntent().getBooleanExtra(EXTRA_TURN_ON, false);
+        if (turningOn) {
+            // If the screen went off meanwhile, this screen would close without entering
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
 
         waitDeadline = SystemClock.elapsedRealtime() + WAIT_FOR_PC_MS;
         uiHandler.postDelayed(showWaitingRunnable, SHOW_WAITING_AFTER_MS);

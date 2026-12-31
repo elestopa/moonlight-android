@@ -214,7 +214,7 @@ public class SessionVerdictTest {
     }
 
     @Test
-    public void offers120OnlyOnASlowFireTv() {
+    public void offers120OnlyOnASlowTv() {
         assertTrue(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), true));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 2), true));
         SessionStats.Session unseen = s("latency", 60, 60, 61);
@@ -224,6 +224,86 @@ public class SessionVerdictTest {
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 60, 60, 61), 3), false));
         assertFalse(SessionVerdict.worthTrying120(times(s("latency", 120, 60, 61), 3), true));
         assertFalse(SessionVerdict.worthTrying120(new ArrayList<>(), true));
+    }
+
+    @Test
+    public void offers120OnA120HzOutputOnlyWhenAllWentWell() {
+        SessionStats.Session s = s("latency", 60, 60, 25);
+        s.decodeMs = 8;
+        assertTrue(SessionVerdict.worthTrying120Output(s));
+        s.decodeMs = 24;
+        assertFalse(SessionVerdict.worthTrying120Output(s));
+        s.decodeMs = 8;
+        s.lostPercent = 5;
+        assertFalse(SessionVerdict.worthTrying120Output(s));
+        s.lostPercent = 0;
+        // The PC doesn't even reach 60
+        s.flow.receivedFps = 45;
+        assertFalse(SessionVerdict.worthTrying120Output(s));
+        s.flow.receivedFps = 60;
+        s.fps = 120;
+        assertFalse(SessionVerdict.worthTrying120Output(s));
+    }
+
+    @Test
+    public void above1080IsToldThatItLosesSharpness() {
+        SessionStats.Session s = s("latency", 60, 60, 60);
+        assertFalse(SessionVerdict.above1080(s));
+        s.resolution = "3840x2160";
+        assertTrue(SessionVerdict.above1080(s));
+    }
+
+    @Test
+    public void offers4kOnlyAtHomeAndBelowIt() {
+        SessionStats.Session s = s("latency", 60, 60, 25);
+        s.decodeMs = 8;
+        assertTrue(SessionVerdict.worthTrying4k(s));
+        s.resolution = "3840x2160";
+        assertFalse(SessionVerdict.worthTrying4k(s));
+        s.resolution = "2560x1440";
+        assertTrue(SessionVerdict.worthTrying4k(s));
+        s.remote = true;
+        assertFalse(SessionVerdict.worthTrying4k(s));
+        s.remote = false;
+        s.lostPercent = 5;
+        assertFalse(SessionVerdict.worthTrying4k(s));
+    }
+
+    private static List<SessionStats.Session> decoding(int fps, int... ms) {
+        List<SessionStats.Session> l = new ArrayList<>();
+        for (int decode : ms) {
+            SessionStats.Session s = s("latency", fps, fps, decode + 20);
+            s.decodeMs = decode;
+            l.add(s);
+        }
+        return l;
+    }
+
+    @Test
+    public void slowDecoderIsWorthMeasuring() {
+        // An Amlogic box at 60 fps
+        assertEquals(24, SessionVerdict.slowDecoderMs(decoding(60, 23, 24, 25)));
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(60, 24, 24)));
+        // One bad stream doesn't count, nor what is normal on a Realtek TCL and a phone at 120
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(60, 13, 60, 13)));
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(60, 13, 13, 24, 24)));
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(120, 7, 7, 7)));
+        // The same time is fine at 30
+        assertEquals(0, SessionVerdict.slowDecoderMs(decoding(30, 24, 24, 24)));
+        assertEquals(0, SessionVerdict.slowDecoderMs(new ArrayList<>()));
+    }
+
+    @Test
+    public void slowDecoderOnlyWithTheSameSettingsAndASteadyNetwork() {
+        List<SessionStats.Session> h = decoding(60, 24, 24, 24);
+        h.get(0).codec = "H264";
+        assertEquals(0, SessionVerdict.slowDecoderMs(h));
+        h = decoding(60, 24, 24, 24);
+        h.get(1).rttVarMs = 15;
+        assertEquals(0, SessionVerdict.slowDecoderMs(h));
+        h = decoding(60, 24, 24, 24);
+        h.get(1).flow.movingSec = 1;
+        assertEquals(0, SessionVerdict.slowDecoderMs(h));
     }
 
     private static String enough(String resolution, int panelLines, int sessions) {
@@ -389,5 +469,39 @@ public class SessionVerdictTest {
         s.fps = s.flow.receivedFps = 120;
         s.flow.shownFps = 60;
         assertFalse(SessionVerdict.balancedWouldShowMore(s));
+    }
+
+    @Test
+    public void frameGenerationOnlyWhereHighFpsWereFaster() {
+        java.util.List<SessionStats.Session> history = new java.util.ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            history.add(at(i < 3 ? 120 : 60, i < 3 ? 34 : 60));
+        }
+        SessionStats.Session s = at(120, 34);
+        s.flow.sentFps = 75;
+        float[] ms = SessionVerdict.highFpsGain(history, s);
+        org.junit.Assert.assertNotNull(ms);
+        org.junit.Assert.assertEquals(34, ms[0], 0);
+        org.junit.Assert.assertEquals(60, ms[1], 0);
+        s.flow.sentFps = 40; // Not even with twice as many
+        org.junit.Assert.assertNull(SessionVerdict.highFpsGain(history, s));
+        s.flow.sentFps = 75;
+        org.junit.Assert.assertNull(SessionVerdict.highFpsGain(history.subList(0, 4), s));
+        for (SessionStats.Session o : history) {
+            o.latencyMs = 40;
+        }
+        org.junit.Assert.assertNull(SessionVerdict.highFpsGain(history, s));
+    }
+
+    private static SessionStats.Session at(int fps, float latencyMs) {
+        SessionStats.Session s = new SessionStats.Session();
+        s.resolution = "1920x1080";
+        s.codec = "HEVC";
+        s.pacing = "latency";
+        s.fps = fps;
+        s.latencyMs = latencyMs;
+        s.toScreen = 1;
+        s.flow.shownFps = 60;
+        return s;
     }
 }

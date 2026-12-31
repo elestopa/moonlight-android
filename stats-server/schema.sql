@@ -78,3 +78,42 @@ CREATE TABLE IF NOT EXISTS reports (
   text         TEXT    NOT NULL      -- el mismo texto que el usuario ha visto antes de enviarlo
 );
 CREATE INDEX IF NOT EXISTS reports_day ON reports (day);
+
+-- Resultado de «Preparar este aparato» que la persona acepta compartir (migración 010)
+CREATE TABLE IF NOT EXISTS prepared (
+  day TEXT NOT NULL,
+  schema INTEGER NOT NULL,
+  app_build INTEGER NOT NULL,
+  manufacturer TEXT NOT NULL,
+  model TEXT NOT NULL,
+  soc TEXT NOT NULL,
+  device_type TEXT NOT NULL,
+  android_sdk INTEGER NOT NULL,
+  resolution TEXT NOT NULL,
+  fps INTEGER NOT NULL,
+  codec TEXT NOT NULL,
+  decoder TEXT,
+  network TEXT NOT NULL,
+  rx_fps REAL,
+  lost_pct REAL NOT NULL,
+  decode_ms INTEGER NOT NULL,
+  display_hz REAL,
+  tester INTEGER NOT NULL,
+  net_verdict TEXT NOT NULL,
+  net_ms INTEGER NOT NULL,
+  net_delays INTEGER NOT NULL,
+  latency_ms REAL,
+  latency_rough INTEGER,
+  one_per_refresh_ms REAL,
+  one_per_refresh_rough INTEGER,
+  intermediate_ms REAL,
+  intermediate_rough INTEGER,
+  patient_ms REAL,
+  patient_rough INTEGER,
+  always_ms REAL,
+  always_rough INTEGER,
+  used TEXT NOT NULL,
+  proposed TEXT NOT NULL,
+  applied TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS prepared_day ON prepared (day);
