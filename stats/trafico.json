@@ -87,6 +87,10 @@
   "2026-12-28": {
    "count": 670,
    "uniques": 148
+  },
+  "2026-12-29": {
+   "count": 487,
+   "uniques": 99
   }
  },
  "paths": {
@@ -154,16 +158,22 @@
   ],
   "2026-12-28": [
    {
-    "count": 116,
+    "count": 121,
     "path": "/elestopa/moonlight-android",
     "title": "Overview",
-    "uniques": 71
+    "uniques": 72
    },
    {
-    "count": 31,
+    "count": 35,
     "path": "/elestopa/moonlight-android/releases",
     "title": "/releases",
-    "uniques": 24
+    "uniques": 25
+   },
+   {
+    "count": 26,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-537",
+    "title": "/releases/tag/diana-537",
+    "uniques": 16
    },
    {
     "count": 19,
@@ -184,7 +194,7 @@
     "uniques": 11
    },
    {
-    "count": 15,
+    "count": 16,
     "path": "/elestopa/moonlight-android/blob/moonlight-noir/README.es.md",
     "title": "/blob/moonlight-noir/README.es.md",
     "uniques": 5
@@ -197,21 +207,15 @@
    },
    {
     "count": 14,
-    "path": "/elestopa/moonlight-android/releases/tag/diana-537",
-    "title": "/releases/tag/diana-537",
-    "uniques": 6
-   },
-   {
-    "count": 13,
-    "path": "/elestopa/moonlight-android/releases/tag/diana-90",
-    "title": "/releases/tag/diana-90",
-    "uniques": 8
-   },
-   {
-    "count": 12,
     "path": "/elestopa/moonlight-android/discussions/143",
     "title": "/discussions/143",
     "uniques": 2
+   },
+   {
+    "count": 11,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-90",
+    "title": "/releases/tag/diana-90",
+    "uniques": 7
    }
   ]
  },
@@ -245,9 +249,9 @@
   ],
   "2026-12-28": [
    {
-    "count": 80,
+    "count": 87,
     "referrer": "github.com",
-    "uniques": 48
+    "uniques": 51
    },
    {
     "count": 29,
@@ -260,23 +264,28 @@
     "uniques": 4
    },
    {
-    "count": 3,
-    "referrer": "com.reddit.frontpage",
-    "uniques": 2
-   },
-   {
     "count": 2,
     "referrer": "Google",
     "uniques": 2
    },
    {
     "count": 1,
+    "referrer": "com.reddit.frontpage",
+    "uniques": 1
+   },
+   {
+    "count": 1,
     "referrer": "l.meta.ai",
+    "uniques": 1
+   },
+   {
+    "count": 1,
+    "referrer": "search.brave.com",
     "uniques": 1
    }
   ]
  },
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "views": {
   "2026-12-07": {
    "count": 0,
@@ -365,6 +374,10 @@
   "2026-12-28": {
    "count": 61,
    "uniques": 16
+  },
+  "2026-12-29": {
+   "count": 42,
+   "uniques": 20
   }
  }
 }
