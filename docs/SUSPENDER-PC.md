@@ -4,8 +4,6 @@
 
 *Cerrar el juego y suspender el PC*, en el menú de la partida, usa un comando que añades tú en Apollo. Lunimbo no puede suspender el PC por su cuenta.
 
-> Por ahora solo está en las versiones de Pruebas, desde la 540. La Estable todavía no lo lleva.
-
 1. En el PC, abre la web de Apollo y entra en su configuración.
 2. En los comandos del servidor (*Server Commands*), añade uno con el nombre `Suspender`. No hace falta que sea con permisos de administrador.
 3. Pon esta orden:
@@ -31,8 +29,6 @@
 # Suspend the PC from Lunimbo
 
 *Close the game and suspend the PC*, in the menu during a stream, uses a command that you add in Apollo. Lunimbo can't suspend the PC on its own.
-
-> For now it is only in the Testing versions, from 540 on. Stable doesn't have it yet.
 
 1. On the PC, open Apollo's web page and go to its configuration.
 2. In *Server Commands*, add one called `Suspend`. It doesn't need administrator rights.

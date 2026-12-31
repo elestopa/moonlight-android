@@ -6,66 +6,71 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ## Próxima versión
 
-### Preparar este aparato, más corta y más clara
-- **La prueba completa es para Android 13 o superior.** Con uno anterior, como el del Fire TV 4K Max, mide el aparato y la red, pero no compara la partida. La app te lo dice antes de empezar.
-- **Qué hace:** mide tu aparato, tu red y un rato de tu juego, y te dice cómo va mejor ahí. Tú eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*. No cambia nada sin preguntarte y puedes volver a los ajustes de antes.
-- **Cómo se usa:** *Ajustes → Recomendar ajustes → Preparar este aparato*. Pulsa *Empezar*, elige un juego y juega. Al salir ves el resultado.
-- **Más corta:** unos 2 minutos de juego en vez de 3. Acaba en cuanto está claro; 3 es el máximo.
-- **¿Tienes que salir antes? No se pierde:** lo medido se guarda y se suma a tu próxima partida.
-- **Te avisa antes de medir:** al empezar la partida te dice que está midiendo y que mientras puede ir algo peor. Es solo durante la prueba: después juegas como siempre.
-- **Si algo va mal, te lo dice pronto:** avisa si ve microtirones con tus ajustes, y al salir te ofrece algo mejor. También te dice si no puede medir y qué hace falta.
-- **Qué necesita la partida:** un juego abierto, sin pausa, a tantos fps como Hz tiene la pantalla.
-- **En la tele:** en *Medir este aparato* se ve qué botón está marcado, con un borde blanco. Corrige la 588, donde la letra quedaba negra sobre negro. Con un Android anterior al 13 se puede repetir la prueba, y la partida sale como «este Android no puede» en vez de «pendiente».
-- **Los parones de conectar ya no cuentan:** si la imagen se para en los 5 primeros segundos, con el escritorio quieto o mientras llega el juego, el aviso al salir ya no lo toma por un problema de tu red. El informe los sigue apuntando. El botón del informe ya no sale cortado.
-- **Probado con la 588 en el Fire TV 4K Max de elestopa:** la medida del aparato y la red, seguidas, y casi 6 minutos de Avatar a 119-120 fps, unos 34 ms y sin cierres. Lo de estos dos puntos de arriba sale de ahí; corregido con pruebas automáticas, sin verlo aún en la tele.
-- **Si el juego no coge el foco al conectar,** lo dice a los 30 segundos, antes al minuto, y explica qué hacer. Ese rato no cuenta para el resultado. Visto por elestopa en su Poco X6 Pro con la 581.
-- **Primera prueba real, en el Poco X6 Pro de elestopa con la 581:** acabó en menos de 2 minutos y confirmó lo que ya usaba. Su cálculo, 39 ms sin *Un fotograma por refresco* y 42 con él, coincide con lo medido en esa pantalla el 27 de diciembre.
-- **El resultado se entiende mejor:** si no hay nada que cambiar, lo dice y ya está. En vez de «microtirones el 100 % del rato», cuántos fotogramas de cada 100 van a destiempo.
-- **Compartir el resultado es voluntario,** y ves antes qué se envía. La prueba es igual de completa si dices que no.
-- **En qué nos basamos:** una partida de unos 5 minutos grabada en la TCL Realtek de elestopa, a 1440p60. Con 2 minutos seguidos acertaba 7 de cada 10 veces. Parando en cuanto está claro, acertó en los 30 comienzos probados, en unos 2 minutos cada uno (2:40 el que más); sumando partidas de 40 segundos, también, en minuto y medio. Es un cálculo con una sola tele: un indicio, no una garantía.
-- **Probada en una sola partida real:** falta verla en más aparatos. Si la usas, cuéntanos cómo te fue.
-- **De quién es:** la prueba, hacerla más corta, sumar varias y avisar antes son ideas de elestopa; hecho para Lunimbo.
-
-### Repaso del código
-- **«Preparar este aparato» ya no te pide jugar sin fin.** Con unos fps distintos de los Hz de la pantalla (por ejemplo, 60 fps en un móvil de 120 Hz) no hay nada que comparar, pero la app pedía otra partida cada vez y culpaba al juego. Ahora lo dice, da la prueba por terminada y deja de medir a los 15 segundos.
-- **Al pasar tus ajustes a otro aparato** ya no viaja una prueba a medias ni lo que ya se le había ofrecido al primero.
-- **«Encender y entrar»:** si el PC enciende pero ya no reconoce tu aparato, te dice que lo emparejes otra vez, en vez de «no ha respondido».
-- **«Medir este aparato»:** si la prueba se interrumpe, lo dice, en vez de cerrarse sin más.
-- **Cómo se encontraron:** repaso del código que pidió elestopa; hecho para Lunimbo. Comprobado con pruebas automáticas solo en parte y sin verlo en ningún aparato.
-
-## Lunimbo 576 (Pruebas, 30 de diciembre de 2026)
-
-Reúne lo que ha ido saliendo en Pruebas desde la 537. Todavía no está en la Estable.
+### ¡Feliz 2027!
+- **Gracias por usar Lunimbo.** Empezó como un hobby para aprender y jugar en casa, y que le hayáis hecho un hueco en vuestro móvil o en vuestra tele es el mejor regalo.
+- **Gracias a quien manda informes, comparte sus estadísticas o cuenta qué le falla.** Varios arreglos de esta versión salen de ahí.
+- **Y gracias a quienes abrieron el camino:** Moonlight, Artemis, DerFlacco y Apollo. Sin ellos no habría Lunimbo.
+- **Que el año os traiga salud, buena compañía y muchas partidas sin tirones.** Un abrazo, elestopa.
 
 ### Preparar este aparato
-- **Una sola prueba, seguida, con un botón:** mide el aparato y la red, abre tu lista de juegos y, en una partida de unos 3 minutos, compara las formas de mostrar los fotogramas. Solo se para si hay algo que decidir. Te avisa cuando tiene bastante y al salir sale el resultado, con *Aplicar*. Hace falta un juego abierto: mejor jugando, y si no, en una escena sin pausa. Con el escritorio no llegan bastantes fotogramas, y te lo dice. Si no puedes en ese momento, acaba en tu próxima partida.
-- **Tú solo eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*,** cada una con su explicación, los ms y los microtirones de cada una en tu aparato. Viene marcada la de menos retardo que se vea fluida casi todo el rato. Si dos coinciden, sale solo la que cambia algo. Los nombres de los ajustes están en *Ver detalles*.
-- **La regla es la misma para todos y el resultado, de cada aparato:** sale de medir, no de una lista de modelos. Lo que cambies a mano se respeta.
-- **Compara con una sola partida:** juegas con tus ajustes y Lunimbo calcula, con esos mismos fotogramas, qué habrían dado las demás. Nunca cambia nada sin tu permiso.
-- **Medir tiene un coste, y por eso para cuando tiene bastante:** en la Honor Pad X9a a 120 fps en *Equilibrado*, una versión previa que medía en todas las partidas tiraba un 6,1 % de los fotogramas, frente al 5,1 % sin medir (3 tandas de 4 minutos cada una). Ahora mide unos 3 minutos durante la preparación, y como mucho en 3 partidas si no lo consigue.
-- **En las demás partidas solo compara si tus ajustes ya siguen los refrescos de la pantalla** (*Un fotograma por refresco*, o *Equilibrado* cuando sincroniza): ahí no pide nada más a Android. Si otra opción te va mejor, te lo dice.
-- **Dónde está:** en *Ajustes → Recomendar ajustes* y en *Primeros pasos → Más ayuda*.
-- **Se puede volver a los ajustes de antes,** no propone cambiar por diferencias pequeñas y no decide con una partida con cortes, pérdidas o el decodificador colgado: pide otra.
-- **Al final pregunta si quieres compartir el resultado,** y puedes ver antes qué se envía: modelo, versiones, lo medido en el aparato, la red y la partida, lo propuesto y si lo aplicaste. Sin IP, nombre del PC ni juegos. La prueba es igual de completa si dices que no. Si ya envías estadísticas, te avisa una vez de que ahora incluyen esto y puedes negarte.
-- **Límites:** la comparación necesita Android 13 o superior y tantos fps como Hz tiene la pantalla (60 en una de 60, 120 en una de 120). En los demás casos hace las otras dos pruebas y siguen los avisos de siempre. No detecta decodificadores que se cuelgan.
-- **De dónde sale:** de unos 8 minutos de partidas grabadas en la TCL Realtek de elestopa a 1440p60. Calculado, no medido en pantalla: *Menor latencia* da 40 ms con microtirones el 38 % del rato; *Intermedio*, 42 ms y 25 %; *Menor latencia* con *Un fotograma por refresco*, 45 ms y ninguno; *Automático*, 50, y *Siempre*, 56, también sin ellos.
-- **Sin probar en ningún aparato,** y los límites que usa salen de esa única tele.
-- **De quién es:** la idea es de elestopa; hecho para Lunimbo.
+- **Mide tu aparato, tu red y unos 2 minutos de tu juego, y te dice cómo va mejor ahí.** Tú eliges entre *Mejor latencia*, *Latencia y fluidez* y *Mejor fluidez*. No cambia nada sin preguntarte y puedes volver a los ajustes de antes.
+- **Está en *Ajustes → Recomendar ajustes*,** y también en *Primeros pasos → Más ayuda*. Pulsa *Empezar*, elige un juego y juega. Al salir ves el resultado.
+- **Comparar la partida pide Android 13 o superior** y jugar a tantos fps como Hz tiene la pantalla (60 en una de 60, 120 en una de 120). Si no, mide el aparato y la red, y te lo dice. Es lo que pasa en un Fire TV 4K Max, que lleva Android 9.
+- **Una sola partida basta:** juegas con tus ajustes y Lunimbo calcula, con esos mismos fotogramas, qué habrían dado las otras formas de mostrarlos. La regla es igual para todos; el resultado sale de tu aparato, no de una lista de modelos.
+- **Acaba en cuanto está claro,** con 3 minutos como mucho. Si sales antes, lo medido se guarda y se suma a tu próxima partida.
+- **Te avisa antes de medir,** porque mientras tanto puede ir algo peor. En la Honor Pad X9a a 120 fps, una versión previa que medía en todas las partidas tiraba un 6,1 % de los fotogramas, frente al 5,1 % sin medir (3 tandas de 4 minutos cada una). Por eso solo mide durante la prueba, y en 3 partidas como mucho.
+- **En las demás partidas solo compara si tus ajustes ya siguen los refrescos de la pantalla** (*Un fotograma por refresco*, o *Equilibrado* cuando sincroniza). Ahí no pide nada más a Android. Si otra opción te va mejor, te lo dice.
+- **Si algo no va, lo dice pronto:** si hay microtirones, si el juego no tiene el foco o si no puede medir. No decide con una partida con cortes, pérdidas o el decodificador colgado: pide otra.
+- **Compartir el resultado es voluntario** y ves antes qué se envía: modelo, versiones, lo medido en el aparato, la red y la partida, lo propuesto y si lo aplicaste. Sin IP, nombre del PC ni juegos. La prueba es igual de completa si dices que no. Si ya envías estadísticas, te avisa una vez de que ahora incluyen esto y puedes negarte.
+- **De dónde sale la regla:** de unos 8 minutos de partidas grabadas en la TCL Realtek de elestopa a 1440p60. Calculado, no medido en pantalla: *Menor latencia* da 40 ms con microtirones el 38 % del rato; *Intermedio*, 42 ms y 25 %; *Menor latencia* con *Un fotograma por refresco*, 45 ms y ninguno; *Automático*, 50, y *Siempre*, 56, también sin ellos. Es una sola tele: un indicio, no una garantía.
+- **Probada en una sola partida real,** en el Poco X6 Pro de elestopa: acabó en menos de 2 minutos y su cálculo (39 ms sin *Un fotograma por refresco* y 42 con él) coincide con lo medido en esa pantalla el 27 de diciembre. En su Fire TV 4K Max se han hecho las pruebas del aparato y de la red. Falta verla en más aparatos: si la usas, cuéntanos cómo te fue.
+- **De quién es:** la prueba, hacerla corta, sumar varias partidas y avisar antes son ideas de elestopa; hecho para Lunimbo.
 
-### Consejo sobre la generación de fotogramas
-- **Si el juego no llega a 90 o 120 fps y en tu aparato esos fps tienen menos retardo que 60,** el aviso al salir te dice que la generación de fotogramas en 2x puede ayudar, con las dos cifras y su pega: la mitad de los fotogramas no son reales y añade retardo dentro del juego, que Lunimbo no mide.
-- **Solo sale con al menos 3 partidas tuyas a cada velocidad,** con la misma resolución. Lunimbo no sabe si el juego ya la usa.
-- **De dónde sale:** del Fire TV 4K Max de elestopa, con unos 34 ms a 120 fps y 60 a 60. Comprobado con pruebas automáticas; sin ver en ningún aparato.
-- **De quién es:** la idea es de elestopa; hecho para Lunimbo.
+### Lo que está probado y lo que no
+- **Casi todo lo nuevo está comprobado solo con pruebas automáticas.** elestopa tiene unos pocos aparatos, y cada apartado dice en cuál se ha visto. Si algo va mal, manda un informe desde la app: es lo que más ayuda.
+- **Medido en un Fire TV 4K Max, pero sin mirarlo nadie a ojo:** Avatar a 1080p y 120 fps con la cámara girando, 2 pasadas de 4 minutos con la 593 de Pruebas. Llegaron y se mostraron 120 fps, con 34 ms hasta la pantalla y un 0,00 % perdido.
+- **Sin probar:** esta versión en teles Realtek, y el mando y el sonido de oído en Fire TV.
 
-### Imagen parada en cajas con chip Amlogic
-- **Si el decodificador de una caja Amlogic se cuelga dos veces en un minuto, Lunimbo lo reinicia sin las opciones de baja latencia.** Hasta ahora lo reiniciaba igual y se volvía a colgar. Sigue así hasta que cierres la app; puede tener algo más de retardo.
-- **También nota ahora al decodificador que recibe el vídeo y no devuelve casi nada.** Antes solo lo veía cuando dejaba de aceptar vídeo.
-- **Si aun así se cuelga, al salir te ofrece probar con H.264.** No cambia nada sin tu permiso. Este aviso puede salir en cualquier aparato cuyo decodificador se cuelgue varias veces; antes, esos cortes se achacaban a la red.
-- **A quién no le cambia nada:** a los aparatos que van bien. Lo de reiniciar sin baja latencia es solo para Amlogic, y nunca en Fire TV, donde esas opciones evitan cuelgues.
-- **De dónde sale:** del informe de una persona con una caja Technicolor con Android TV 9. Le llegaban 55 fps y se veían 4, con 4 cuelgues en 48 segundos.
-- **La causa no está demostrada, y no sabemos si esto lo arregla:** no tenemos ninguna caja así. Comprobadas con pruebas automáticas las reglas que deciden, no el decodificador. Si tienes una, envía un informe: ahora dice cuántas veces se colgó y si siguió sin baja latencia.
-- **De quién es:** hecho para Lunimbo. Que esas opciones cuelgan algunos Amlogic ya lo sabía Moonlight, por una tele Xiaomi.
+### «No me conecta»: ayuda paso a paso
+- **Pregunta al PC y te dice qué ha encontrado:** si este aparato no tiene red, si está en otra red, si el PC no contesta o si parece encendido pero sin Apollo. Debajo, qué probar y en qué orden.
+- **Dónde está:** en el botón *Ayuda* de los errores de conexión, en el menú de un PC apagado y en *Primeros pasos → Más ayuda*. La página web de Moonlight sigue a un botón de distancia.
+- **Límite:** solo mira si el PC contesta. No comprueba los puertos del vídeo y del sonido.
+- **Comprobado con pruebas automáticas cómo decide;** sin probar en ningún aparato.
+- **De quién es:** hecho para Lunimbo.
+
+### Medir mi red, para saber si los tirones son de la wifi
+- **Pregunta 30 segundos al router y al PC a la vez.** Si los retrasos coinciden, están entre este aparato y el router; si solo aparecen con el PC, después. Si el router no contesta bien, dice que no se sabe. Un solo corte de 2 segundos o más también cuenta.
+- **Dónde está:** en el menú del PC (mantén pulsado) y dentro de «¿Es mi wifi?».
+- **Envía muy pocos datos:** puede salir bien y fallar jugando.
+- **Usada en el Fire TV 4K Max de elestopa,** en casa. Cómo decide con una wifi mala está comprobado solo con pruebas automáticas.
+- **De quién es:** hecho para Lunimbo.
+
+### Encender y entrar
+- **Al elegir un PC apagado, *Encender y entrar* lo enciende, espera hasta dos minutos y medio y entra solo.** Si había un juego abierto, vuelve a él. Necesita que el PC ya esté emparejado.
+- **Depende de tu PC (Wake-on-LAN) y, desde fuera de casa, también de tu router.**
+- **Sin probar en ningún aparato.**
+- **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
+
+### Cerrar el juego y suspender el PC
+- **Nuevo en el menú de la partida, y pregunta antes.** Lunimbo no puede suspenderlo por su cuenta: usa un comando que añades tú en Apollo y que se llame *Suspender*, *Sleep* o parecido. Si no lo tienes, explica cómo añadirlo ([guía](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). Con Sunshine no funciona.
+- **Sin probar en ningún PC.**
+- **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
+
+### Volver a como iba bien
+- **Si una partida va mal después de cambiar ajustes de vídeo, enseña qué cambió y ofrece recuperar los de la última que fue bien.** Siempre pregunta. No sale si el problema es del PC o si juegas con otro tipo de red.
+- **Se guardan solo en tu aparato,** y no van en las estadísticas.
+- **También si la partida no falló pero fue peor:** con al menos 20 puntos más de microtirones, o un 5 % más de fotogramas que no se llegan a ver, te lo dice con los dos números. Solo si llegó todo bien, para no culpar a los ajustes de algo de la red o del PC. Que tenga más retardo no cuenta como ir peor.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. Esos dos límites son una estimación, sin comprobar con partidas reales.
+- **De quién es:** hecho para Lunimbo; avisar de que antes iba mejor es idea de elestopa.
+
+### El aviso al salir ayuda más con la wifi
+- **Si la imagen se paró a ratos, lo dice aunque hubiera otro problema.** Antes, si la red llegaba a golpes, solo ofrecía *Equilibrado*, que no quita los parones. Y si el PC enviaba pocos fps, no los mencionaba.
+- **Botón nuevo, «¿Es mi wifi?»:** cómo comprobarlo (por cable o junto al router) y qué cambiar, de lo más fácil a los ajustes del router. Sale si juegas en casa y sin cable. En otros avisos está en *Más…*.
+- **El consejo sobre los parones ya no espera una semana.** Iba unido a la petición del informe. Ahora puede salir como mucho una vez al día, y no se repite hasta pasadas 10 partidas. El informe se pide como mucho una vez por semana.
+- **De dónde sale:** de las partidas de otras personas con un moto e15 y una Samsung SM-X610, con muchos parones. Que sea su wifi es probable, no está demostrado.
+- **Los parones de conectar ya no cuentan:** si la imagen se para en los 5 primeros segundos, mientras llega el juego, el aviso ya no lo toma por un problema de tu red. El informe los sigue apuntando.
+- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. Lo del router solo está probado en un TP-Link AX3000.
+- **De quién es:** la idea es de elestopa; hecho para Lunimbo.
 
 ### Estadísticas en pantalla más grandes
 - **Nuevo ajuste *Tamaño de las estadísticas*: Normal, Grande o Muy grande,** para leerlas desde el sofá. Está con los demás ajustes de estadísticas y vale para la línea y para la lista completa.
@@ -78,26 +83,6 @@ Reúne lo que ha ido saliendo en Pruebas desde la 537. Todavía no está en la E
 - **También vale para los gatillos que vibran.** Muy baja, algunos mandos pueden no vibrar.
 - **Comprobado con pruebas automáticas el cálculo;** sin probar con ningún mando.
 - **De quién es:** hecho para Lunimbo.
-
-### «No me conecta»: ayuda paso a paso
-- **Pregunta al PC y te dice qué ha encontrado:** si este aparato no tiene red, si está en otra red, si el PC no contesta o si parece encendido pero sin Apollo. Debajo, qué probar y en qué orden.
-- **Dónde está:** en el botón *Ayuda* de los errores de conexión, en el menú de un PC apagado y en *Primeros pasos → Más ayuda*. La página web de Moonlight sigue a un botón de distancia.
-- **Límite:** solo mira si el PC contesta. No comprueba los puertos del vídeo y del sonido.
-- **Comprobado con pruebas automáticas cómo decide;** sin probar en ningún aparato.
-- **De quién es:** hecho para Lunimbo.
-
-### Imagen congelada en teles TCL MediaTek al salir el volumen
-- **En algunas TCL con chip MediaTek y Android 14 (C6K, C7K, QM6K…), la imagen se quedaba parada al salir el volumen o un menú.** Una capa invisible de 1 píxel lo evita, sin ajuste nuevo.
-- **Cuesta alrededor de un fotograma de retardo en esas teles,** según midió Pavel Bragin. Solo se usa con el firmware que tiene el fallo: anterior a V655 (T653T01) o V339 (T653T02). Las demás teles siguen igual, también las TCL Realtek.
-- **Sin probar en ningún aparato:** no tenemos ninguna de esas teles.
-- **De quién es:** la causa la encontró werwolfby ([Moonlight #1602](https://github.com/moonlight-stream/moonlight-android/issues/1602)); el arreglo es de Alexander Puzynia ([Moonlight, PR 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638)); las versiones de firmware y la medida, de Pavel Bragin ([Moonlight TCL](https://github.com/pabragin/moonlight-tcl)).
-
-### Cierres con algunos teclados y otros dos fallos
-- **La app podía cerrarse al empezar con algunos teclados, vistos en aparatos HONOR y Lenovo con Android 13 o superior.** Mandan códigos que no están en la tabla; ahora esas teclas se tratan como desconocidas.
-- **Al añadir un PC por su IP, el aviso de que está en otra red podía equivocarse.**
-- **La app ya no se cierra al abrirla en teles sin el servicio `uimode` de Android.**
-- **Los teclados y las redes, comprobados con pruebas automáticas; lo de `uimode`, no.** Nada probado en aparatos.
-- **De quién es:** los teclados, causa y arreglo propuestos en [Moonlight #1635](https://github.com/moonlight-stream/moonlight-android/issues/1635); el aviso de red, arreglo de Cameron Gutman ([fe32803c](https://github.com/moonlight-stream/moonlight-android/commit/fe32803c)); `uimode`, avisado en [Moonlight #1625](https://github.com/moonlight-stream/moonlight-android/issues/1625).
 
 ### 120 fps en teles y monitores de 120 Hz
 - **Si el aparato está conectado a una tele o un monitor de 120 Hz y juegas a 60 fps, Lunimbo te ofrece una vez medir si aguanta 120.** Vale para TV Box, sticks, Shield y teles con Android. Mira los modos que esa salida declara, no el modelo: hay aparatos que dan 120 Hz a 1080p y solo 60 a 4K.
@@ -124,43 +109,39 @@ Reúne lo que ha ido saliendo en Pruebas desde la 537. Todavía no está en la E
 - **Comprobado con pruebas automáticas cómo decide;** sin ver en ningún aparato.
 - **De quién es:** hecho para Lunimbo.
 
-### Medir mi red, para saber si los tirones son de la wifi
-- **Pregunta 30 segundos al router y al PC a la vez.** Si los retrasos coinciden, están entre este aparato y el router; si solo aparecen con el PC, después. Si el router no contesta bien, dice que no se sabe. Un solo corte de 2 segundos o más también cuenta.
-- **Dónde está:** en el menú del PC (mantén pulsado) y dentro de «¿Es mi wifi?».
-- **Envía muy pocos datos:** puede salir bien y fallar jugando.
-- **Comprobado con pruebas automáticas cómo decide;** sin probar en ningún aparato ni red.
-- **De quién es:** hecho para Lunimbo.
-
-### Encender y entrar
-- **Al elegir un PC apagado, *Encender y entrar* lo enciende, espera hasta dos minutos y medio y entra solo.** Si había un juego abierto, vuelve a él. Necesita que el PC ya esté emparejado.
-- **Depende de tu PC (Wake-on-LAN) y, desde fuera de casa, también de tu router.**
-- **Sin probar en ningún aparato.**
-- **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
-
-### Cerrar el juego y suspender el PC
-- **Nuevo en el menú de la partida, y pregunta antes.** Lunimbo no puede suspenderlo por su cuenta: usa un comando que añades tú en Apollo y que se llame *Suspender*, *Sleep* o parecido. Si no lo tienes, explica cómo añadirlo ([guía](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). Con Sunshine no funciona.
-- **Sin probar en ningún PC.**
-- **De quién es:** hecho para Lunimbo, a partir de peticiones de usuarios de Moonlight y Apollo.
-
-### Volver a como iba bien
-- **Si una partida va mal después de cambiar ajustes de vídeo, enseña qué cambió y ofrece recuperar los de la última que fue bien.** Siempre pregunta. No sale si el problema es del PC o si juegas con otro tipo de red.
-- **Se guardan solo en tu aparato,** y no van en las estadísticas.
-- **También si la partida no falló pero fue peor:** con al menos 20 puntos más de microtirones, o un 5 % más de fotogramas que no se llegan a ver, te lo dice con los dos números. Solo si llegó todo bien, para no culpar a los ajustes de algo de la red o del PC. Que tenga más retardo no cuenta como ir peor.
-- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. Esos dos límites son una estimación, sin comprobar con partidas reales.
-- **De quién es:** hecho para Lunimbo; avisar de que antes iba mejor es idea de elestopa.
-
-### El aviso al salir ayuda más con la wifi
-- **Si la imagen se paró a ratos, lo dice aunque hubiera otro problema.** Antes, si la red llegaba a golpes, solo ofrecía *Equilibrado*, que no quita los parones. Y si el PC enviaba pocos fps, no los mencionaba.
-- **Botón nuevo, «¿Es mi wifi?»:** cómo comprobarlo (por cable o junto al router) y qué cambiar, de lo más fácil a los ajustes del router. Sale si juegas en casa y sin cable. En otros avisos está en *Más…*.
-- **El consejo sobre los parones ya no espera una semana.** Iba unido a la petición del informe. Ahora puede salir como mucho una vez al día, y no se repite hasta pasadas 10 partidas. El informe se pide como mucho una vez por semana.
-- **De dónde sale:** de las partidas de otras personas con un moto e15 y una Samsung SM-X610, con muchos parones. Que sea su wifi es probable, no está demostrado.
-- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. Lo del router solo está probado en un TP-Link AX3000.
+### Consejo sobre la generación de fotogramas
+- **Si el juego no llega a 90 o 120 fps y en tu aparato esos fps tienen menos retardo que 60,** el aviso al salir te dice que la generación de fotogramas en 2x puede ayudar, con las dos cifras y su pega: la mitad de los fotogramas no son reales y añade retardo dentro del juego, que Lunimbo no mide.
+- **Solo sale con al menos 3 partidas tuyas a cada velocidad,** con la misma resolución. Lunimbo no sabe si el juego ya la usa.
+- **De dónde sale:** del Fire TV 4K Max de elestopa, con unos 34 ms a 120 fps y 60 a 60. Comprobado con pruebas automáticas; sin ver en ningún aparato.
 - **De quién es:** la idea es de elestopa; hecho para Lunimbo.
 
-### Más pistas en el informe y la wifi rápida por separado
-- **El informe dice si estaba el ahorro de batería y cuánto se calentó el aparato** en la última partida (el calor, en Android 10 o superior). Las dos cosas hacen que un móvil vaya más lento o baje los Hz. No va en las estadísticas anónimas.
-- **La wifi se pide por separado de dos formas,** máximo rendimiento y baja latencia. Antes, si el móvil negaba la primera, como hacen algunos Galaxy S10, la segunda ni se pedía.
-- **Comprobado con pruebas automáticas la línea del informe;** lo de la wifi, sin probar en ningún aparato.
+### Imagen parada en cajas con chip Amlogic
+- **Si el decodificador de una caja Amlogic se cuelga dos veces en un minuto, Lunimbo lo reinicia sin las opciones de baja latencia.** Hasta ahora lo reiniciaba igual y se volvía a colgar. Sigue así hasta que cierres la app; puede tener algo más de retardo.
+- **También nota ahora al decodificador que recibe el vídeo y no devuelve casi nada.** Antes solo lo veía cuando dejaba de aceptar vídeo.
+- **Si aun así se cuelga, al salir te ofrece probar con H.264.** No cambia nada sin tu permiso. Este aviso puede salir en cualquier aparato cuyo decodificador se cuelgue varias veces; antes, esos cortes se achacaban a la red.
+- **A quién no le cambia nada:** a los aparatos que van bien. Lo de reiniciar sin baja latencia es solo para Amlogic, y nunca en Fire TV, donde esas opciones evitan cuelgues.
+- **De dónde sale:** del informe de una persona con una caja Technicolor con Android TV 9. Le llegaban 55 fps y se veían 4, con 4 cuelgues en 48 segundos.
+- **La causa no está demostrada, y no sabemos si esto lo arregla:** no tenemos ninguna caja así. Comprobadas con pruebas automáticas las reglas que deciden, no el decodificador. Si tienes una, envía un informe: ahora dice cuántas veces se colgó y si siguió sin baja latencia.
+- **De quién es:** hecho para Lunimbo. Que esas opciones cuelgan algunos Amlogic ya lo sabía Moonlight, por una tele Xiaomi.
+
+### Imagen congelada en teles TCL MediaTek al salir el volumen
+- **En algunas TCL con chip MediaTek y Android 14 (C6K, C7K, QM6K…), la imagen se quedaba parada al salir el volumen o un menú.** Una capa invisible de 1 píxel lo evita, sin ajuste nuevo.
+- **Cuesta alrededor de un fotograma de retardo en esas teles,** según midió Pavel Bragin. Solo se usa con el firmware que tiene el fallo: anterior a V655 (T653T01) o V339 (T653T02). Las demás teles siguen igual, también las TCL Realtek.
+- **Sin probar en ningún aparato:** no tenemos ninguna de esas teles.
+- **De quién es:** la causa la encontró werwolfby ([Moonlight #1602](https://github.com/moonlight-stream/moonlight-android/issues/1602)); el arreglo es de Alexander Puzynia ([Moonlight, PR 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638)); las versiones de firmware y la medida, de Pavel Bragin ([Moonlight TCL](https://github.com/pabragin/moonlight-tcl)).
+
+### Cierres con algunos teclados y otros dos fallos
+- **La app podía cerrarse al empezar con algunos teclados, vistos en aparatos HONOR y Lenovo con Android 13 o superior.** Mandan códigos que no están en la tabla; ahora esas teclas se tratan como desconocidas.
+- **Al añadir un PC por su IP, el aviso de que está en otra red podía equivocarse.**
+- **La app ya no se cierra al abrirla en teles sin el servicio `uimode` de Android.**
+- **Los teclados y las redes, comprobados con pruebas automáticas; lo de `uimode`, no.** Nada probado en aparatos.
+- **De quién es:** los teclados, causa y arreglo propuestos en [Moonlight #1635](https://github.com/moonlight-stream/moonlight-android/issues/1635); el aviso de red, arreglo de Cameron Gutman ([fe32803c](https://github.com/moonlight-stream/moonlight-android/commit/fe32803c)); `uimode`, avisado en [Moonlight #1625](https://github.com/moonlight-stream/moonlight-android/issues/1625).
+
+### *Equilibrado* ya no pierde fotogramas en pantallas de 90, 120, 144 o 165 Hz
+- **Si los Hz de la pantalla no son múltiplo de los fps, *Equilibrado* enseñaba bastantes menos.** Con 60 fps en una pantalla a 90 Hz salían 45; con 90 fps a 120 Hz, 60. Los demás se tiraban. La regla venía de Moonlight, y ahí redondeaba la espera entre fotogramas a demasiados refrescos.
+- **Ahora caben todos.** Se reparten entre uno y dos refrescos, así que el paso no es tan parejo como con 60 fps a 120 Hz, pero no se pierde ninguno. También baja la espera en la cola: de unos 40 ms a unos 16 con 60 fps a 90 Hz.
+- **A quién no le cambia nada:** 60 o 120 fps a 120 Hz, 90 a 90 y 60 a 60 iban bien y siguen con la misma regla. Tampoco cambia *Menor latencia*.
+- **Calculado con pruebas automáticas, no visto en ningún aparato.** Salió de repasar el código, no de una queja.
 - **De quién es:** hecho para Lunimbo.
 
 ### En móviles, sonido *Automático* estéreo por USB y Bluetooth
@@ -173,14 +154,13 @@ Reúne lo que ha ido saliendo en Pruebas desde la 537. Todavía no está en la E
 ### El informe cuenta cómo sonó la partida
 - **Dice por dónde salió el sonido, cuántos canales, si Android dio la salida rápida, el búfer, cuántas veces se quedó sin sonido y cuántos paquetes se tiraron.** Es la primera vez que se podrá saber en móviles: hasta ahora no había ningún dato.
 - **Solo sale en el informe,** que lees antes y envías tú si quieres. No va en las estadísticas anónimas.
-- **Comprobado con pruebas automáticas;** sin ver en ningún aparato. El sonido en sí no cambia.
+- **Visto en el informe del Fire TV 4K Max de elestopa;** en móviles, sin ver. El sonido en sí no cambia.
 - **De quién es:** hecho para Lunimbo.
 
-### *Equilibrado* ya no pierde fotogramas en pantallas de 90, 120, 144 o 165 Hz
-- **Si los Hz de la pantalla no son múltiplo de los fps, *Equilibrado* enseñaba bastantes menos.** Con 60 fps en una pantalla a 90 Hz salían 45; con 90 fps a 120 Hz, 60. Los demás se tiraban. La regla venía de Moonlight, y ahí redondeaba la espera entre fotogramas a demasiados refrescos.
-- **Ahora caben todos.** Se reparten entre uno y dos refrescos, así que el paso no es tan parejo como con 60 fps a 120 Hz, pero no se pierde ninguno. También baja la espera en la cola: de unos 40 ms a unos 16 con 60 fps a 90 Hz.
-- **A quién no le cambia nada:** 60 o 120 fps a 120 Hz, 90 a 90 y 60 a 60 iban bien y siguen con la misma regla. Tampoco cambia *Menor latencia*.
-- **Calculado con pruebas automáticas, no visto en ningún aparato.** Salió de repasar el código, no de una queja.
+### Más pistas en el informe y la wifi rápida por separado
+- **El informe dice si estaba el ahorro de batería y cuánto se calentó el aparato** en la última partida (el calor, en Android 10 o superior). Las dos cosas hacen que un móvil vaya más lento o baje los Hz. No va en las estadísticas anónimas.
+- **La wifi se pide por separado de dos formas,** máximo rendimiento y baja latencia. Antes, si el móvil negaba la primera, como hacen algunos Galaxy S10, la segunda ni se pedía.
+- **Comprobado con pruebas automáticas la línea del informe;** lo de la wifi, sin probar en ningún aparato.
 - **De quién es:** hecho para Lunimbo.
 
 ## Lunimbo 537 (28 de diciembre de 2026)

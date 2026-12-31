@@ -43,23 +43,23 @@ It runs on Android, Android TV, Google TV and Fire TV, with Apollo or Sunshine o
 
 If you leave early, nothing is lost: several short games add up.
 
-> **For now it is in Testing (593), not in Stable:** [how to get it](#take-part). The calculation comes from a game recorded on my TCL; there is also one real game on my Poco X6 Pro (*Avatar*, with 581), which matched what I measured there on 27 December. It still has to be tried on more devices. If you use it, [tell me how it went](https://github.com/elestopa/moonlight-android/discussions).
+> **It is new and has had little testing.** The calculation comes from a game recorded on my TCL; there is also one real game on my Poco X6 Pro (*Avatar*, with 581), which matched what I measured there on 27 December. It still has to be tried on more devices. If you use it, [tell me how it went](https://github.com/elestopa/moonlight-android/discussions).
 
 ## What's new
 
-**In Stable, Lunimbo 537:**
-- **TV on its own speakers:** *Automatic* sound is stereo. On my TCL queued audio went from 99 to 59 ms.
-- **Realtek TVs on *Balanced*:** *Automatic* drops the extra wait sooner, so it responds faster at the cost of the odd micro-stutter.
-- ***One frame per refresh*** (experimental) is now visible, off by default.
-
-**In Testing (593), not in Stable yet.** The latest is [*Prepare this device*](#not-sure-which-settings-to-use), shorter and clearer. Almost all of it is only checked with automated tests, not seen on devices:
+**In the New Year Stable.** Thank you for using Lunimbo, and happy 2027. The main thing is [*Prepare this device*](#not-sure-which-settings-to-use). Almost everything new is only checked with automated tests; the [changelog](CHANGELOG.md) says what has been seen and on which device:
 - **When something goes wrong:** *Test my network*, step-by-step help when it won't connect, *Is it my Wi-Fi?* and going back to the settings that worked.
 - **PC:** wake and enter in one go, and put the PC to sleep when you're done ([how to set it up, in Spanish](docs/SUSPENDER-PC.md)).
 - **Comfort:** bigger on-screen stats and adjustable gamepad rumble strength.
 - **Picture:** it offers to measure 4K at 60 or 120 fps where that may help, and *Balanced* no longer loses frames on 90, 120, 144 or 165 Hz screens.
 - **Fixes:** Amlogic boxes with a frozen picture (not confirmed to solve it), the picture freezing when the volume bar shows on some MediaTek TCLs (fix by Alexander Puzynia, [Moonlight 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638), measured by Pavel Bragin) and crashes with some keyboards (proposed in [Moonlight 1635](https://github.com/moonlight-stream/moonlight-android/issues/1635)).
 
-[How to try them](#take-part) · [Changelog](CHANGELOG.md) · [What I'm working on](https://github.com/elestopa/moonlight-android/discussions/143)
+**From the one before, 537:**
+- **TV on its own speakers:** *Automatic* sound is stereo. On my TCL queued audio went from 99 to 59 ms.
+- **Realtek TVs on *Balanced*:** *Automatic* drops the extra wait sooner, so it responds faster at the cost of the odd micro-stutter.
+- ***One frame per refresh*** (experimental) is now visible, off by default.
+
+[Changelog](CHANGELOG.md) · [What I'm working on](https://github.com/elestopa/moonlight-android/discussions/143)
 
 ## Some numbers, for those who enjoy them
 
@@ -113,7 +113,7 @@ The PC and network minimums are the ones [Apollo](https://github.com/ClassicOldS
 
 ## If something feels off
 
-Play for at least half a minute with something moving, then leave: Lunimbo tries to tell you whether it was the network, the PC, the device or the screen (you can also find it in *Settings → Your sessions → How your last session went*). And a bit of home advice: **change one thing at a time**. Testing also has a network test, help when it won't connect and *Prepare this device*.
+Play for at least half a minute with something moving, then leave: Lunimbo tries to tell you whether it was the network, the PC, the device or the screen (you can also find it in *Settings → Your sessions → How your last session went*). And a bit of home advice: **change one thing at a time**. You also have a network test, help when it won't connect and *Prepare this device*.
 
 **It freezes or stutters now and then.** It's almost always the Wi‑Fi. Use the 5 GHz band, move closer to the router and, if you can, wire the PC.
 
@@ -339,7 +339,7 @@ To go back, choose *Stable* in the same place. The app doesn't downgrade by itse
 - **I don't see your IP.** The server neither reads nor stores it. As with any website, the connection goes through the provider, Cloudflare. Your PC's name and your games aren't sent either.
 - **Stats, only if you turn them on:** model, settings and measurements of each session, and at most one usage note a day. Nothing in them identifies you. What is public is a summary per model, only for groups of 3 sessions or more.
 - **Reports, only if you press Send:** you see the whole text first. The app takes out IPs, PC names, e-mails and keys. They aren't published: I read them, with help from Claude, and they are deleted after 90 days.
-- ***Prepare this device*** (Testing only for now): when it finishes you can share the result, if you want: model, what was measured, the proposed settings and whether you applied them. No IP, PC name or games. If you already send stats, it tells you once and you can say no.
+- ***Prepare this device***: when it finishes you can share the result, if you want: model, what was measured, the proposed settings and whether you applied them. No IP, PC name or games. If you already send stats, it tells you once and you can say no.
 - **You decide:** the app works the same if you send nothing, and the server's code is published.
 
 ### How to send it

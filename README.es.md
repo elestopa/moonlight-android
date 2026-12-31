@@ -43,23 +43,23 @@ Funciona en Android, Android TV, Google TV y Fire TV, con Apollo o Sunshine en e
 
 Si sales antes, no se pierde: varias partidas cortas se suman.
 
-> **Por ahora está en Pruebas (593), no en la Estable:** [así la recibes](#participa). El cálculo sale de una partida grabada en mi TCL; hay además una partida real en mi Poco X6 Pro (*Avatar*, con la 581), que coincidió con lo medido allí el 27 de diciembre. Le falta probarse en más aparatos. Si la usas, [cuéntame cómo te fue](https://github.com/elestopa/moonlight-android/discussions).
+> **Es nueva y está poco probada.** El cálculo sale de una partida grabada en mi TCL; hay además una partida real en mi Poco X6 Pro (*Avatar*, con la 581), que coincidió con lo medido allí el 27 de diciembre. Le falta probarse en más aparatos. Si la usas, [cuéntame cómo te fue](https://github.com/elestopa/moonlight-android/discussions).
 
 ## Novedades
 
-**En la Estable, Lunimbo 537:**
-- **Tele con sus altavoces:** el sonido *Automático* es estéreo. En mi TCL el audio en cola bajó de 99 a 59 ms.
-- **Teles Realtek en *Equilibrado*:** *Automático* suelta antes la espera de más, así que responde antes a cambio de algún microtirón.
-- ***Un fotograma por refresco*** (experimental) ya está a la vista, apagado de serie.
-
-**En Pruebas (593), todavía no en la Estable.** Lo último es [*Preparar este aparato*](#no-sabes-qué-ajustes-poner), más corta y más clara. Casi todo está comprobado solo con pruebas automáticas, sin verlo en aparatos:
+**En la Estable de Año Nuevo.** Gracias por usar Lunimbo, y feliz 2027. Lo principal es [*Preparar este aparato*](#no-sabes-qué-ajustes-poner). Casi todo lo nuevo está comprobado solo con pruebas automáticas; la [lista de cambios](CHANGELOG.es.md) dice qué se ha visto y en qué aparato:
 - **Cuando algo falla:** *Medir mi red*, *No me conecta* paso a paso, *¿Es mi wifi?* y *Volver a como iba bien*.
 - **PC:** *Encender y entrar* y suspender el PC al acabar ([cómo prepararlo](docs/SUSPENDER-PC.md)).
 - **Comodidad:** estadísticas en pantalla más grandes e intensidad de la vibración del mando.
 - **Imagen:** ofrece medir 4K a 60 o 120 fps donde pueda ayudar, y *Equilibrado* ya no pierde fotogramas en pantallas de 90, 120, 144 o 165 Hz.
 - **Arreglos:** cajas Amlogic con la imagen parada (sin confirmar que lo resuelva), la imagen congelada al salir el volumen en algunas TCL MediaTek (arreglo de Alexander Puzynia, [Moonlight 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638), medido por Pavel Bragin) y cierres con algunos teclados (propuesto en [Moonlight 1635](https://github.com/moonlight-stream/moonlight-android/issues/1635)).
 
-[Cómo probarlas](#participa) · [Lista de cambios](CHANGELOG.es.md) · [Qué estoy preparando](https://github.com/elestopa/moonlight-android/discussions/143)
+**De la anterior, la 537:**
+- **Tele con sus altavoces:** el sonido *Automático* es estéreo. En mi TCL el audio en cola bajó de 99 a 59 ms.
+- **Teles Realtek en *Equilibrado*:** *Automático* suelta antes la espera de más, así que responde antes a cambio de algún microtirón.
+- ***Un fotograma por refresco*** (experimental) ya está a la vista, apagado de serie.
+
+[Lista de cambios](CHANGELOG.es.md) · [Qué estoy preparando](https://github.com/elestopa/moonlight-android/discussions/143)
 
 ## Unos números, para quien disfruta con ellos
 
@@ -113,7 +113,7 @@ Los mínimos del PC y de la red son los que publica [Apollo](https://github.com/
 
 ## Si algo no va fino
 
-Juega al menos medio minuto con algo en movimiento y sal: Lunimbo intenta decirte si falló la red, el PC, el aparato o la pantalla (lo tienes también en *Ajustes → Tus partidas → Cómo fue tu última partida*). Y un consejo de casa: **cambia una sola cosa cada vez**. En Pruebas tienes además *Medir mi red*, *No me conecta* y *Preparar este aparato*.
+Juega al menos medio minuto con algo en movimiento y sal: Lunimbo intenta decirte si falló la red, el PC, el aparato o la pantalla (lo tienes también en *Ajustes → Tus partidas → Cómo fue tu última partida*). Y un consejo de casa: **cambia una sola cosa cada vez**. También tienes *Medir mi red*, *No me conecta* y *Preparar este aparato*.
 
 **Se para o da tirones a ratos.** Casi siempre es el Wi‑Fi. Usa la banda de 5 GHz, acércate al router y, si puedes, conecta el PC por cable.
 
@@ -339,7 +339,7 @@ Para volver, elige *Estable* en el mismo sitio. La app no baja sola de versión:
 - **No veo tu IP.** El servidor no la lee ni la guarda. Como en cualquier web, la conexión pasa por el proveedor, Cloudflare. Tampoco se envían el nombre de tu PC ni tus juegos.
 - **Estadísticas, solo si las activas:** modelo, ajustes y medidas de cada partida, y como mucho un aviso de uso al día. No llevan nada que te identifique. Lo público es un resumen por modelo, solo con grupos de 3 partidas o más.
 - **Informes, solo si pulsas Enviar:** ves el texto entero antes. La app quita IP, nombres de PC, correos y claves. No se publican: los leo yo, con ayuda de Claude, y se borran a los 90 días.
-- ***Preparar este aparato*** (por ahora en Pruebas): al acabar puedes compartir el resultado, si quieres: modelo, lo medido, los ajustes propuestos y si los aplicaste. Sin IP, nombre del PC ni juegos. Si ya envías estadísticas, te avisa una vez y puedes decir que no.
+- ***Preparar este aparato***: al acabar puedes compartir el resultado, si quieres: modelo, lo medido, los ajustes propuestos y si los aplicaste. Sin IP, nombre del PC ni juegos. Si ya envías estadísticas, te avisa una vez y puedes decir que no.
 - **Tú decides:** la app funciona igual si no envías nada, y el código del servidor está publicado.
 
 ### Cómo enviarlo
