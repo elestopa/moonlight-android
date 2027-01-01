@@ -2,11 +2,11 @@
 
 Descargas y visitas según GitHub, guardadas cada día porque GitHub solo guarda 14 días de tráfico y borra los contadores al borrar una release. Incluye los aparatos del desarrollador y las actualizaciones desde la app. Sin datos personales: solo totales.
 
-Actualizado el 2026-12-31.
+Actualizado el 2027-01-01.
 
 ## Descargas
 
-**Total: 663** (88 de móvil, 172 de TV, 403 otras).
+**Total: 687** (88 de móvil, 178 de TV, 421 otras).
 
 | Versión | Publicada | Móvil | TV | Total |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Actualizado el 2026-12-31.
 | diana-558 | 2026-12-28 | 0 | 2 | 5 |
 | diana-551 | 2026-12-28 | 0 | 0 | 3 |
 | diana-540 | 2026-12-28 | 0 | 2 | 9 |
-| diana-537 | 2026-12-28 | 0 | 29 | 125 |
+| diana-537 | 2026-12-28 | 0 | 35 | 149 |
 | diana-530 | 2026-12-28 | 0 | 1 | 5 |
 | diana-517 | 2026-12-27 | 0 | 0 | 5 |
 | diana-499 | 2026-12-27 | 0 | 0 | 5 |
@@ -74,7 +74,7 @@ Los «únicos» son la suma de los únicos de cada día (una persona que vuelve 
 
 | Semana (lunes) | Visitas | Únicos | Clones |
 |---|---|---|---|
-| 2026-12-28 | 103 | 36 | 1157 |
+| 2026-12-28 | 128 | 46 | 1605 |
 | 2026-12-21 | 230 | 82 | 3871 |
 | 2026-12-14 | 109 | 52 | 1829 |
 | 2026-12-07 | 45 | 35 | 557 |
@@ -83,8 +83,8 @@ Los «únicos» son la suma de los únicos de cada día (una persona que vuelve 
 
 | Origen | Visitas | Únicos |
 |---|---|---|
-| github.com | 87 | 51 |
-| xdaforums.com | 29 | 14 |
+| github.com | 88 | 51 |
+| xdaforums.com | 31 | 14 |
 | reddit.com | 5 | 4 |
 | Google | 2 | 2 |
 | com.reddit.frontpage | 1 | 1 |
