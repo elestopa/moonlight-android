@@ -33,8 +33,8 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Tandas de microtirones a 120 fps en pantallas de 60 Hz
 - **De dónde salen:** el PC manda 120,00 fps y el Fire TV 4K Max saca 59,94 Hz. Cada 8 o 9 segundos dejan de encajar y, durante unos segundos, la imagen avanza 1 o 3 fotogramas en vez de 2. Visto en un vídeo a cámara lenta de la tele, a 60 fps, y medido a 60 y a 120.
-- ***Movimiento parejo a 120 fps* espera ahora hasta 16 ms, antes 12.** Es una opción experimental y sigue apagada de serie. Calculado con las llegadas de una partida de Avatar: los pasos desiguales pasan del 30 % sin la opción al 9 % con 12 ms y al 2 % con 16. A cambio suma unos 4 o 5 ms de retardo.
-- **Sin comprobar todavía en la tele** que se vea mejor.
+- ***Movimiento parejo a 120 fps* espera ahora hasta 16 ms, antes 12.** Es una opción experimental y sigue apagada de serie. Medido en el Fire TV 4K Max con Avatar a 1080p y 120 fps, 4 tandas de 2 minutos con el mismo giro de cámara: los pasos desiguales pasan del 30 al 3 %, y de llegar a verse en pantalla pasa de 34,2 a 36,7 ms. Con los 12 ms de antes se quedaba en el 15 %.
+- **elestopa lo ha visto fluido y sin tirones** en esa tele, en una primera prueba corta con el ratón. Sin probar en otros aparatos. A 60 fps el desfase sigue ahí.
 - **De quién es:** el fallo lo encontró elestopa jugando; el arreglo está hecho para Lunimbo.
 
 ### «No me conecta»: ayuda paso a paso
