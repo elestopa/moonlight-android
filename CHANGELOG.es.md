@@ -28,8 +28,14 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 
 ### Lo que está probado y lo que no
 - **Casi todo lo nuevo está comprobado solo con pruebas automáticas.** elestopa tiene unos pocos aparatos, y cada apartado dice en cuál se ha visto. Si algo va mal, manda un informe desde la app: es lo que más ayuda.
-- **Medido en un Fire TV 4K Max, pero sin mirarlo nadie a ojo:** Avatar a 1080p y 120 fps con la cámara girando, 2 pasadas de 4 minutos con la 593 de Pruebas. Llegaron y se mostraron 120 fps, con 34 ms hasta la pantalla y un 0,00 % perdido.
+- **Medido en un Fire TV 4K Max:** Avatar a 1080p y 120 fps con la cámara girando, 2 pasadas de 4 minutos con la 593 de Pruebas. Llegaron y se mostraron 120 fps, con 34 ms hasta la pantalla y un 0,00 % perdido. **Aun así, elestopa vio tandas de microtirones,** y esos números no las enseñan: mira el apartado siguiente.
 - **Sin probar:** esta versión en teles Realtek, y el mando y el sonido de oído en Fire TV.
+
+### Tandas de microtirones a 120 fps en pantallas de 60 Hz
+- **De dónde salen:** el PC manda 120,00 fps y el Fire TV 4K Max saca 59,94 Hz. Cada 8 o 9 segundos dejan de encajar y, durante unos segundos, la imagen avanza 1 o 3 fotogramas en vez de 2. Visto en un vídeo a cámara lenta de la tele, a 60 fps, y medido a 60 y a 120.
+- ***Movimiento parejo a 120 fps* espera ahora hasta 16 ms, antes 12.** Es una opción experimental y sigue apagada de serie. Calculado con las llegadas de una partida de Avatar: los pasos desiguales pasan del 30 % sin la opción al 9 % con 12 ms y al 2 % con 16. A cambio suma unos 4 o 5 ms de retardo.
+- **Sin comprobar todavía en la tele** que se vea mejor.
+- **De quién es:** el fallo lo encontró elestopa jugando; el arreglo está hecho para Lunimbo.
 
 ### «No me conecta»: ayuda paso a paso
 - **Pregunta al PC y te dice qué ha encontrado:** si este aparato no tiene red, si está en otra red, si el PC no contesta o si parece encendido pero sin Apollo. Debajo, qué probar y en qué orden.
