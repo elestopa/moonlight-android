@@ -33,7 +33,7 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 
 ### Bursts of micro-stutter at 120 fps on 60 Hz screens
 - **Where they come from:** the PC sends 120.00 fps and the Fire TV 4K Max refreshes at 59.94 Hz. Every 8 or 9 seconds they stop matching and, for a few seconds, the picture moves 1 or 3 frames instead of 2. Seen in a slow motion video of the TV, at 60 fps, and measured at 60 and at 120.
-- ***Even motion at 120 fps* now waits up to 16 ms, 12 before.** It is an experimental option and stays off by default. Measured on the Fire TV 4K Max with Avatar at 1080p and 120 fps, 4 runs of 2 minutes with the same camera turn: uneven steps go from 30 to 3%, and from arriving to being seen on the screen it goes from 34.2 to 36.7 ms. With the 12 ms from before it stayed at 15%.
+- ***Even motion at 120 fps* now waits up to 16 ms, 12 before.** It is an experimental option: it turns itself on, once, on Fire TVs, and you can turn it off. On other devices it stays off. Measured on the Fire TV 4K Max with Avatar at 1080p and 120 fps, 4 runs of 2 minutes with the same camera turn: uneven steps go from 30 to 3%, and from arriving to being seen on the screen it goes from 34.2 to 36.7 ms. With the 12 ms from before it stayed at 15%.
 - **elestopa saw it smooth and without stutter** on that TV, in a first short test with the mouse. Not tried on other devices. At 60 fps the mismatch is still there.
 - **Whose it is:** elestopa found the problem while playing; the fix is made for Lunimbo.
 

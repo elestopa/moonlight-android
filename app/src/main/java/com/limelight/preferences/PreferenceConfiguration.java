@@ -775,6 +775,7 @@ public class PreferenceConfiguration {
      * keys make configure() fail, the decoder retries without them.
      */
     private static final String ULL_AUTO_MIGRATED_PREF_STRING = "diana_ull_auto_migrated";
+    private static final String EVEN_MOTION_FIRE_TV_PREF_STRING = "lunimbo_even_motion_fire_tv_v1";
 
     public static boolean recommendUltraLowLatency(Context context) {
         return com.limelight.lunimbo.setup.DeviceClass.isDimensity(context) ||
@@ -828,6 +829,15 @@ public class PreferenceConfiguration {
                 if (!prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, false) && recommendUltraLowLatency(context)) {
                     ed.putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
                 }
+                changed = true;
+            }
+
+            // Once: a Fire TV says 60 Hz and refreshes at 59.94, so 120 fps come with bursts of micro-stutter
+            // without this. It only acts at 120 fps with the lowest latency. Anyone can turn it off again.
+            if (!prefs.getBoolean(EVEN_MOTION_FIRE_TV_PREF_STRING, false) &&
+                    com.limelight.lunimbo.setup.DeviceClass.isFireTv(context)) {
+                ed.putBoolean(EVEN_MOTION_FIRE_TV_PREF_STRING, true);
+                ed.putBoolean(EVEN_MOTION_PREF_STRING, true);
                 changed = true;
             }
 
