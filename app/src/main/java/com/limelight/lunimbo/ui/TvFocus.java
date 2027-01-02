@@ -100,17 +100,22 @@ public final class TvFocus {
         }
     }
 
-    /** Floating buttons keep their own look: a light border and the zoom say which one is focused. */
-    public static void styleFab(MaterialButton button) {
+    /** Floating and filled buttons keep their own look: a light border and the zoom say which one is focused. */
+    public static void styleOwnLook(MaterialButton button) {
         if (button == null || Boolean.TRUE.equals(button.getTag(R.id.diana_focus_styled))) {
             return;
         }
         button.setTag(R.id.diana_focus_styled, Boolean.TRUE);
         int border = Math.round(3 * button.getResources().getDisplayMetrics().density);
-        button.setStrokeColor(ColorStateList.valueOf(Color.WHITE));
-        button.setStrokeWidth(button.isFocused() ? border : 0);
+        ColorStateList ownColor = button.getStrokeColor();
+        int ownWidth = button.getStrokeWidth();
+        if (button.isFocused()) {
+            button.setStrokeColor(ColorStateList.valueOf(Color.WHITE));
+            button.setStrokeWidth(border);
+        }
         button.setOnFocusChangeListener((v, hasFocus) -> {
-            button.setStrokeWidth(hasFocus ? border : 0);
+            button.setStrokeColor(hasFocus ? ColorStateList.valueOf(Color.WHITE) : ownColor);
+            button.setStrokeWidth(hasFocus ? border : ownWidth);
             zoom(v, hasFocus, BUTTON_FOCUS_SCALE);
         });
     }

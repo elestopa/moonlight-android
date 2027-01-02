@@ -157,6 +157,24 @@ def sync_table(out, groups):
         )
 
 
+def sync_chip_table(out, groups):
+    """The same by chip: whether a setting suits every device with it, or only one model."""
+    out.append("")
+    out.append("### Por chip")
+    out.append("")
+    out.append("«Retardo» es lo que suma esa espera de media: un refresco por cada fotograma que espera. Con un solo "
+               "modelo no se sabe nada de los demás aparatos con ese chip.")
+    out.append("")
+    out.append("| Chip | FPS | Ajuste | Modelos | Partidas | Minutos | Esperan | Retardo | Saltados |")
+    out.append("|---|---|---|---|---|---|---|---|---|")
+    for g in groups:
+        out.append(
+            f"| {g['soc']} | {g['fps']} | {SYNC.get(g['vsync_present'], g['vsync_present'])} | {g['models']} "
+            f"| {g['sessions']} | {g['minutes']} | {num(g['waited_pct'], '{:.1f} %')} "
+            f"| {num(g['wait_ms'], '{:.1f} ms')} | {num(g['skipped_min'], '{:.1f}')} |"
+        )
+
+
 def main(src, dst):
     with open(src, encoding="utf-8") as f:
         data = safe(json.load(f))
@@ -234,6 +252,8 @@ def main(src, dst):
         one_refresh(out, data["one_frame_per_refresh"])
     if data.get("by_sync"):
         sync_table(out, data["by_sync"])
+    if data.get("by_sync_chip"):
+        sync_chip_table(out, data["by_sync_chip"])
     out.append("")
     with open(dst, "w", encoding="utf-8") as f:
         f.write("\n".join(out))

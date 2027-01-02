@@ -12,6 +12,7 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.lunimbo.ui.TvFocus;
 import com.limelight.lunimbo.ui.TvPictureNotice;
+import com.limelight.lunimbo.video.SyncTrials;
 import com.limelight.preferences.CodecTestActivity;
 import com.limelight.lunimbo.setup.DeviceSetup;
 import com.limelight.preferences.PreferenceConfiguration;
@@ -36,6 +37,12 @@ final class SessionNotices {
     static final String LAST_PREF = "lunimbo_notice_last";
     /** The 1080p120 test was offered once. */
     static final String OFFERED_120_PREF = "lunimbo_120_offered";
+    /** The 4K60 test was offered once. */
+    static final String OFFERED_4K_PREF = "lunimbo_4k_offered";
+    /** The test was offered once because the output has 120 Hz. */
+    static final String OFFERED_120_OUTPUT_PREF = "lunimbo_120_output_offered";
+    /** The test was offered once because decoding is slow. */
+    static final String OFFERED_CODEC_PREF = "lunimbo_codec_offered";
 
     static boolean quietOver(SharedPreferences prefs) {
         return SessionVerdict.quietOver(prefs.getLong(LAST_PREF, 0), System.currentTimeMillis());
@@ -74,6 +81,16 @@ final class SessionNotices {
                             DeviceSetup.resolutionLabel(smaller), ended.panelLines),
                     PreferenceConfiguration.RESOLUTION_PREF_STRING, smaller);
         }
+        SyncTrials.Mode sync = SyncAdvice.offer(activity, prefs, ended);
+        if (sync != null && ask(activity, prefs, history, "sync:" + sync, ended.when,
+                activity.getString(R.string.sync_offer_title),
+                activity.getString(R.string.sync_offer, SyncAdvice.numbers(activity, ended, ended.syncMode),
+                        SyncAdvice.numbers(activity, ended, sync)) + "\n\n" +
+                        activity.getString(R.string.sync_calculated) + "\n\n" +
+                        activity.getString(R.string.sync_offer_change) + "\n" + SyncAdvice.settings(activity, sync),
+                SyncAdvice.values(sync))) {
+            return true;
+        }
         // Before the next one: this was measured on the TVs it is offered on
         if (offersBalanced(activity, ended) &&
                 ask(activity, prefs, history, MISSED_TOPIC, ended.when,
@@ -94,18 +111,60 @@ final class SessionNotices {
         if (TvPictureNotice.maybeShow(activity)) {
             return true;
         }
+        // First, sharpness: with a strong device and PC, 4K60 is what most people can use
+        if (!prefs.getBoolean(OFFERED_4K_PREF, false) && SessionVerdict.worthTrying4k(ended) &&
+                PreferenceConfiguration.outputTakes4k60(activity)) {
+            prefs.edit().putBoolean(OFFERED_4K_PREF, true).apply();
+            offerTest(activity, R.string.session_try_4k_title,
+                    activity.getString(R.string.session_try_4k, DeviceSetup.resolutionLabel(ended.resolution)),
+                    CodecTestActivity.intentFor4k(activity));
+            return true;
+        }
+        // Not to somebody who plays well at 4K60 on an output that only has 120 Hz at 1080p
+        if (!prefs.getBoolean(OFFERED_120_OUTPUT_PREF, false) && SessionVerdict.worthTrying120Output(ended) &&
+                PreferenceConfiguration.outputTakes120At(activity, ended.resolution)) {
+            prefs.edit().putBoolean(OFFERED_120_OUTPUT_PREF, true).putBoolean(OFFERED_120_PREF, true).apply();
+            offerTest(activity, R.string.session_try_120_output_title,
+                    activity.getString(R.string.session_try_120_output, ended.fps));
+            return true;
+        }
+        // Once, and not to somebody who has already measured
+        int decodeMs = prefs.getBoolean(OFFERED_CODEC_PREF, false) || !CodecTestActivity.lastResult(activity).isEmpty() ?
+                0 : SessionVerdict.slowDecoderMs(history);
+        if (decodeMs > 0) {
+            // The same test answers about 120 fps too
+            prefs.edit().putBoolean(OFFERED_CODEC_PREF, true).putBoolean(OFFERED_120_PREF, true).apply();
+            int fps = history.get(history.size() - 1).fps;
+            offerTest(activity, R.string.session_slow_decoder_title,
+                    activity.getString(R.string.session_slow_decoder, decodeMs, Math.round(1000f / fps), fps));
+            return true;
+        }
+        boolean fireTv = DeviceClass.isFireTv(activity);
+        // Not on Realtek: on a TCL 1080p120 took 246 ms, against 51-58 at 60
         if (!prefs.getBoolean(OFFERED_120_PREF, false) &&
-                SessionVerdict.worthTrying120(history, DeviceClass.isFireTv(activity))) {
+                SessionVerdict.worthTrying120(history, fireTv || tv && !PreferenceConfiguration.isRealtekSoc())) {
             prefs.edit().putBoolean(OFFERED_120_PREF, true).apply();
-            show(new AlertDialog.Builder(activity)
-                    .setTitle(R.string.session_try_120_title)
-                    .setMessage(activity.getString(R.string.session_try_120, Math.round(ended.latencyMs)))
-                    .setPositiveButton(R.string.device_setup_measure, (d, w) ->
-                            activity.startActivity(new Intent(activity, CodecTestActivity.class)))
-                    .setNegativeButton(R.string.session_advice_later, null));
+            String message = activity.getString(fireTv ? R.string.session_try_120 : R.string.session_try_120_tv,
+                    Math.round(ended.latencyMs));
+            offerTest(activity, R.string.session_try_120_title, SessionVerdict.above1080(ended) ?
+                    message + "\n\n" + activity.getString(R.string.codec_test_extra_120_lower) : message);
             return true;
         }
         return false;
+    }
+
+    private static void offerTest(Activity activity, int title, String message) {
+        offerTest(activity, title, message, new Intent(activity, CodecTestActivity.class));
+    }
+
+    private static void offerTest(Activity activity, int title, String message, Intent test) {
+        LimeLog.info("SessionNotices: offering the test: " + activity.getString(title));
+        show(new AlertDialog.Builder(activity)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.device_setup_measure, (d, w) ->
+                        activity.startActivity(test))
+                .setNegativeButton(R.string.session_advice_later, null));
     }
 
     /**

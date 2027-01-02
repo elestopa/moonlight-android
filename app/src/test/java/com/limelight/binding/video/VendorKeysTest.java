@@ -81,4 +81,37 @@ public class VendorKeysTest {
         assertEquals(4, format.getInteger("vendor.mtk.vdec.buffer.fetch.timeout.ms.value"));
         assertEquals(1, format.getInteger("vendor.mtk.vdec.preload.frame.count"));
     }
+
+    @Test
+    public void anAmlogicDecoderThatKeepsHangingLosesTheLowLatencyKeys() {
+        String box = "OMX.amlogic.hevc.decoder.awesome";
+        MediaFormat before = configure(box, HEVC, 0);
+        assertTrue(before.containsKey("vdec-lowlatency"));
+        assertTrue(before.containsKey("vendor.low-latency.enable"));
+        assertTrue(MediaCodecHelper.canDropLowLatency(box, HEVC));
+        try {
+            MediaCodecHelper.dropLowLatency(box);
+            MediaFormat after = configure(box, HEVC, 0);
+            assertFalse(after.containsKey("low-latency"));
+            assertFalse(after.containsKey("vdec-lowlatency"));
+            assertFalse(after.containsKey("vendor.low-latency.enable"));
+            // Only once, and only that decoder
+            assertFalse(MediaCodecHelper.canDropLowLatency(box, HEVC));
+            assertTrue(configure("OMX.amlogic.avc.decoder.awesome", "video/avc", 0).containsKey("vdec-lowlatency"));
+        } finally {
+            MediaCodecHelper.forgetDroppedLowLatency();
+        }
+    }
+
+    @Test
+    public void onlyAmlogicOutsideFireTvCanLoseThem() {
+        assertTrue(MediaCodecHelper.canDropLowLatency("OMX.amlogic.hevc.decoder.awesome", HEVC, false));
+        assertFalse(MediaCodecHelper.canDropLowLatency("OMX.amlogic.hevc.decoder.awesome", HEVC, true));
+        for (String other : new String[]{"c2.mtk.hevc.decoder", "OMX.MTK.VIDEO.DECODER.HEVC", "c2.realtek.hevc.decoder",
+                "c2.qti.hevc.decoder", "OMX.Exynos.hevc.dec", "OMX.Nvidia.h265.decode"}) {
+            assertFalse(other, MediaCodecHelper.canDropLowLatency(other, HEVC, false));
+        }
+        // Already goes without them
+        assertFalse(MediaCodecHelper.canDropLowLatency("c2.amlogic.hevc.decoder", HEVC, false));
+    }
 }

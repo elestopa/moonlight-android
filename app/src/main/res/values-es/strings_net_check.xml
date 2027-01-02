@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="net_check_menu">Medir mi red (30 segundos)</string>
+    <string name="net_check_button">Medir mi red</string>
+    <string name="net_check_title">Midiendo tu red</string>
+    <string name="net_check_running">Pregunta al router y al PC a la vez para ver dónde se retrasa.\n\nQuedan %1$d segundos.</string>
+    <string name="net_check_again">Repetir</string>
+    <string name="net_check_what_to_do">Qué puedo hacer</string>
+    <string name="net_check_good_title">La red va bien ahora mismo</string>
+    <string name="net_check_good">Casi todo llegó a tiempo hasta el PC. Si los tirones van y vienen, repite la prueba justo después de notarlos.</string>
+    <string name="net_check_no_pc_title">El PC no contesta</string>
+    <string name="net_check_no_pc">Sin él no se puede comparar. Comprueba que está encendido y con Apollo o Sunshine abierto, y repite la prueba.</string>
+    <string name="net_check_wifi_title">Parece la wifi de este aparato</string>
+    <string name="net_check_wifi">Los retrasos ya aparecen entre este aparato y el router, así que el PC no parece la causa.</string>
+    <string name="net_check_before_title">Falla entre este aparato y el router</string>
+    <string name="net_check_before">Los retrasos ya aparecen en ese tramo, así que el PC no parece la causa. Prueba otro cable u otro puerto del router.</string>
+    <string name="net_check_after_title">Falla entre el router y el PC</string>
+    <string name="net_check_after">Este aparato llega bien al router, y los retrasos aparecen después. En casa, conecta el PC al router por cable, o prueba otro cable. Si juegas desde fuera, puede ser internet.</string>
+    <string name="net_check_unknown_title">La red se retrasa, pero no se sabe dónde</string>
+    <string name="net_check_router_silent">Hubo retrasos hasta el PC, pero el router no contesta bien a esta prueba y no se puede saber en qué tramo. Repítela junto al router: si mejora, es la wifi.</string>
+    <string name="net_check_both">Unos retrasos aparecen antes del router y otros después. Empieza por conectar el PC al router por cable y repite la prueba.</string>
+    <string name="net_check_router_line">Hasta el router: %1$.0f ms, retrasos: %2$d</string>
+    <string name="net_check_router_line_silent">Hasta el router: sin respuesta</string>
+    <string name="net_check_pc_line">Hasta el PC: %1$.0f ms, retrasos: %2$d</string>
+    <string name="net_check_limits">Esta prueba envía muy pocos datos. Jugando, la red trabaja mucho más y puede fallar aunque aquí salga bien.</string>
+</resources>

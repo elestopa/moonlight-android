@@ -33,4 +33,5 @@
     <string name="report_ask_message">It is optional, but your report is a great help to improve Lunimbo on devices like yours, even if it runs well. It takes two presses and you see it all before it is sent.</string>
     <string name="report_ask_yes">See the report</string>
     <string name="report_ask_never">Don\'t ask again</string>
+    <string name="report_button">Report</string>
 </resources>

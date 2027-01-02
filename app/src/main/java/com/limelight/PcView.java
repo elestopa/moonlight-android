@@ -138,6 +138,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int FULL_APP_LIST_ID = 9;
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
+    private final static int TURN_ON_ID = 13;
+    private final static int MEASURE_NETWORK_ID = 12;
+    private final static int CONNECT_HELP_ID = 14;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
     private final static int PAIR_ID_OTP = 21;
 
@@ -375,7 +378,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         updateButton.setText(getString(R.string.updater_button, name));
         // Without a text at first it shrinks to its icon, and a new text alone doesn't bring it back
         updateButton.extend();
-        com.limelight.lunimbo.ui.TvFocus.styleFab(updateButton);
+        com.limelight.lunimbo.ui.TvFocus.styleOwnLook(updateButton);
         updateButton.setOnClickListener(v -> com.limelight.lunimbo.update.UpdateChecker.checkNow(PcView.this, true));
         updateButton.setVisibility(View.VISIBLE);
     }
@@ -520,7 +523,11 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Inflate the context menu
         if (computer.details.state == ComputerDetails.State.OFFLINE ||
             computer.details.state == ComputerDetails.State.UNKNOWN) {
+            if (ShortcutTrampoline.canTurnOn(computer.details)) {
+                menu.add(Menu.NONE, TURN_ON_ID, 1, getResources().getString(R.string.turn_on_menu));
+            }
             menu.add(Menu.NONE, WOL_ID, 1, getResources().getString(R.string.pcview_menu_send_wol));
+            menu.add(Menu.NONE, CONNECT_HELP_ID, 1, getResources().getString(R.string.connect_help_menu));
         }
         else if (computer.details.pairState != PairState.PAIRED) {
             menu.add(Menu.NONE, PAIR_ID_OTP, 1, getResources().getString(R.string.pcview_menu_pair_pc_otp));
@@ -546,6 +553,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
         }
 
+        if (computer.details.state == ComputerDetails.State.ONLINE && computer.details.activeAddress != null) {
+            menu.add(Menu.NONE, MEASURE_NETWORK_ID, 5, getResources().getString(R.string.net_check_menu));
+        }
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
         menu.add(Menu.NONE, DELETE_ID, 6, getResources().getString(R.string.pcview_menu_delete_pc));
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 7,  getResources().getString(R.string.pcview_menu_details));
@@ -845,6 +855,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 doUnpair(computer.details);
                 return true;
 
+            case TURN_ON_ID:
+                startActivity(ShortcutTrampoline.createTurnOnIntent(this, computer.details));
+                return true;
+
             case WOL_ID:
                 doWakeOnLan(computer.details);
                 return true;
@@ -897,6 +911,18 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
             case VIEW_DETAILS_ID:
                 Dialog.displayDialog(PcView.this, getResources().getString(R.string.title_details), computer.details.toString(), false);
+                return true;
+
+            case CONNECT_HELP_ID:
+                com.limelight.lunimbo.net.ConnectHelpDialog.start(this, computer.details);
+                return true;
+
+            case MEASURE_NETWORK_ID:
+                // It may have gone offline with the menu open
+                if (computer.details.activeAddress != null) {
+                    com.limelight.lunimbo.net.NetCheckDialog.start(this,
+                            computer.details.activeAddress.address, computer.details.activeAddress.port);
+                }
                 return true;
 
             case TEST_NETWORK_ID:
@@ -953,6 +979,13 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     }
 
     private void updateComputer(ComputerDetails details) {
+        // So that its network can be measured before the first stream
+        if (details.state == ComputerDetails.State.ONLINE && details.pairState == PairState.PAIRED &&
+                details.activeAddress != null) {
+            com.limelight.lunimbo.net.NetCheckDialog.suggestPc(details.activeAddress.address, details.activeAddress.port,
+                    details.uuid, details.name);
+        }
+
         ComputerObject existingEntry = null;
 
         for (int i = 0; i < pcGridAdapter.getCount(); i++) {

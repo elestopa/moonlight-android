@@ -88,6 +88,12 @@ public class PreferenceConfiguration {
     private static final String LEGACY_DISABLE_FRAME_DROP_PREF_STRING = "checkbox_disable_frame_drop";
     public static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
     private static final String CHECKBOX_ENABLE_ASYNC_DECODER = "checkbox_enable_async_decoder";
+    /** What decides how fast and how smooth the video is, for GoodSettings. */
+    public static final java.util.List<String> VIDEO_KEYS = java.util.Arrays.asList(RESOLUTION_PREF_STRING, FPS_PREF_STRING,
+            BITRATE_PREF_STRING, "video_format", "checkbox_enable_hdr", "frame_pacing",
+            ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, MTK_CODEC2_GAME_MODE_PREF_STRING, VSYNC_PRESENT_PREF_STRING,
+            EVEN_MOTION_PREF_STRING, ONE_FRAME_PER_REFRESH_PREF_STRING, CHECKBOX_ENABLE_ASYNC_DECODER,
+            ENFORCE_DISPLAY_MODE_PREF_STRING, "checkbox_reduce_refresh_rate");
 
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
     private static final String IDLE_DISCONNECT_PREF_STRING = "list_idle_disconnect_minutes";
@@ -414,6 +420,10 @@ public class PreferenceConfiguration {
     public boolean gamepadMotionSensorsFallbackToDevice;
     public boolean forceMotionSensorsFallbackToDevice;
     public boolean enableRumble;
+    /** Percent of what the game asks for, on the gamepad's own motors. */
+    public int rumbleStrength = 100;
+    /** Percent of the usual size of the on-screen stats. */
+    public int perfOverlaySize = 100;
     public boolean preventPacketLoss;
 
     public boolean rememberZoomPan;
@@ -765,6 +775,7 @@ public class PreferenceConfiguration {
      * keys make configure() fail, the decoder retries without them.
      */
     private static final String ULL_AUTO_MIGRATED_PREF_STRING = "diana_ull_auto_migrated";
+    private static final String EVEN_MOTION_FIRE_TV_PREF_STRING = "lunimbo_even_motion_fire_tv_v1";
 
     public static boolean recommendUltraLowLatency(Context context) {
         return com.limelight.lunimbo.setup.DeviceClass.isDimensity(context) ||
@@ -818,6 +829,15 @@ public class PreferenceConfiguration {
                 if (!prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, false) && recommendUltraLowLatency(context)) {
                     ed.putBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, true);
                 }
+                changed = true;
+            }
+
+            // Once: a Fire TV says 60 Hz and refreshes at 59.94, so 120 fps come with bursts of micro-stutter
+            // without this. It only acts at 120 fps with the lowest latency. Anyone can turn it off again.
+            if (!prefs.getBoolean(EVEN_MOTION_FIRE_TV_PREF_STRING, false) &&
+                    com.limelight.lunimbo.setup.DeviceClass.isFireTv(context)) {
+                ed.putBoolean(EVEN_MOTION_FIRE_TV_PREF_STRING, true);
+                ed.putBoolean(EVEN_MOTION_PREF_STRING, true);
                 changed = true;
             }
 
@@ -988,6 +1008,56 @@ public class PreferenceConfiguration {
             }
         }
         return false;
+    }
+
+    /** The modes of the output in use, the current one first; empty before Android 6. */
+    static java.util.List<com.limelight.lunimbo.video.OutputModes.Mode> outputModes(Context context) {
+        java.util.List<com.limelight.lunimbo.video.OutputModes.Mode> modes = new java.util.ArrayList<>();
+        Display display = getDefaultDisplay(context);
+        if (display != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            modes.add(outputMode(display.getMode()));
+            for (Display.Mode mode : display.getSupportedModes()) {
+                modes.add(outputMode(mode));
+            }
+        }
+        return modes;
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.M)
+    private static com.limelight.lunimbo.video.OutputModes.Mode outputMode(Display.Mode mode) {
+        return new com.limelight.lunimbo.video.OutputModes.Mode(mode.getModeId(), mode.getPhysicalWidth(),
+                mode.getPhysicalHeight(), mode.getRefreshRate());
+    }
+
+    /**
+     * A TV, box or stick whose output has 1080p at 120 Hz and whose decoder says it takes it. Not Realtek:
+     * on a TCL the decoder said so too, and 1080p120 took 246 ms.
+     */
+    public static boolean outputTakes1080p120(Context context) {
+        return com.limelight.lunimbo.setup.DeviceClass.isTv(context) && !isRealtekSoc() &&
+                hasDisplayMode(context, 1080, 118) &&
+                com.limelight.lunimbo.setup.DeviceClass.hasHardwareDecoder("video/hevc") &&
+                com.limelight.lunimbo.setup.DeviceClass.hardwareDecoderHandles("video/hevc", 1920, 1080, 120);
+    }
+
+    /** Whether it also has 120 Hz without going below this resolution, such as "3840x2160". */
+    public static boolean outputTakes120At(Context context, String resolution) {
+        return outputTakes1080p120(context) && com.limelight.lunimbo.video.OutputModes.maxHz(outputModes(context),
+                getWidthFromResolutionString(resolution), getHeightFromResolutionString(resolution)) >= 118;
+    }
+
+    /**
+     * A TV or box whose output has 4K at 60 Hz and whose decoder says it takes it. Not Fire TV: one took
+     * 71 ms at 4K60, and another 34 at 1080p120.
+     */
+    public static boolean outputTakes4k60(Context context) {
+        return com.limelight.lunimbo.setup.DeviceClass.isTv(context) &&
+                !com.limelight.lunimbo.setup.DeviceClass.isFireTv(context) &&
+                // Before Android 10 the decoder's answer can't be trusted, so not with little memory
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q || !com.limelight.lunimbo.setup.DeviceClass.isLowEnd(context)) &&
+                hasDisplayMode(context, 2160, 59) &&
+                com.limelight.lunimbo.setup.DeviceClass.hasHardwareDecoder("video/hevc") &&
+                com.limelight.lunimbo.setup.DeviceClass.hardwareDecoderHandles("video/hevc", 3840, 2160, 60);
     }
 
     /** Whether the screen declares a mode at about this refresh rate. */
@@ -1183,6 +1253,14 @@ public class PreferenceConfiguration {
         // https://www.nvidia.com/en-us/geforce/forums/notifications/comment/155192/
         return Build.MANUFACTURER.equalsIgnoreCase("NVIDIA") &&
                 Build.FINGERPRINT.contains("PPR1.180610.011/4079208_2235.1395");
+    }
+
+    private static int perfOverlaySize(String value) {
+        try {
+            return Math.max(100, Integer.parseInt(value));
+        } catch (NumberFormatException e) {
+            return 100;
+        }
     }
 
     public static PreferenceConfiguration readPreferences(Context context) {
@@ -1515,6 +1593,8 @@ public class PreferenceConfiguration {
         config.gamepadMotionSensorsFallbackToDevice = prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, DEFAULT_GAMEPAD_MOTION_FALLBACK);
         config.forceMotionSensorsFallbackToDevice = prefs.getBoolean(FORCE_MOTION_SENSORS_FALLBACK_PREF_STRING, DEFAULT_FORCE_MOTION_SENSORS_FALLBACK);
         config.enableRumble = prefs.getBoolean(ENABLE_RUMBLE_PREF_STRING, DEFAULT_ENABLE_RUMBLE);
+        config.rumbleStrength = prefs.getInt("seekbar_rumble_strength", 100);
+        config.perfOverlaySize = perfOverlaySize(prefs.getString("list_perf_overlay_size", "100"));
         config.preventPacketLoss = prefs.getBoolean(PREVENT_PACKET_LOSS_PREF_STRING, DEFAULT_PREVENT_PACKET_LOSS);
 
         // Read custom values

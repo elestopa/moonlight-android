@@ -4,6 +4,172 @@
 
 Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
+## Next version
+
+### Happy 2027!
+- **Thank you for using Lunimbo.** It started as a hobby, to learn and to play at home, and finding a place on your phone or your TV is the best present.
+- **Thank you to everyone who sends reports, shares their stats or tells us what fails.** Several fixes in this version come from there.
+- **And thank you to those who opened the way:** Moonlight, Artemis, DerFlacco and Apollo. Without them there would be no Lunimbo.
+- **May the year bring you health, good company and many games without stutter.** A hug, elestopa.
+
+### Prepare this device
+- **It measures your device, your network and about 2 minutes of your game, and tells you what works best there.** You choose between *Best latency*, *Latency and smoothness* and *Best smoothness*. It changes nothing without asking, and you can go back to the settings from before.
+- **It is in *Settings → Recommend settings*,** and also in *First steps → More help*. Press *Start*, choose a game and play. When you leave you see the result.
+- **Comparing the game needs Android 13 or later** and as many fps as the screen has Hz (60 on a 60 Hz one, 120 on a 120 Hz one). Otherwise it measures the device and the network, and tells you so. That is the case of a Fire TV 4K Max, which has Android 9.
+- **One game is enough:** you play with your settings, and Lunimbo works out with those same frames what the other ways of showing them would have given. The rule is the same for everyone; the result comes from your device, not from a list of models.
+- **It ends as soon as it is clear,** after 3 minutes at most. If you leave early, what it measured is kept and added to your next game.
+- **It tells you before measuring,** because meanwhile it may run a bit worse. On the Honor Pad X9a at 120 fps, an earlier build that measured in every game dropped 6.1% of the frames, against 5.1% without measuring (3 runs of 4 minutes each). That is why it only measures during the test, and in 3 games at most.
+- **In your other games it only compares if your settings already follow the refreshes of the screen** (*One frame per refresh*, or *Balanced* when it syncs). There it asks Android for nothing more. If another option suits you better, it tells you.
+- **If something goes wrong, it says so soon:** if there is micro-stutter, if the game doesn't have the focus or if it can't measure. It doesn't decide with a game that had cuts, losses or a hung decoder: it asks for another.
+- **Sharing the result is up to you,** and you see first what is sent: model, versions, what was measured on the device, the network and the game, what it proposed and whether you applied it. No IP, PC name or games. The test is just as complete if you say no. If you already send stats, it tells you once that they now include this, and you can refuse.
+- **Where the rule comes from:** about 8 minutes of games recorded on elestopa's Realtek TCL at 1440p60. Calculated, not measured on the screen: *Lowest latency* gives 40 ms with micro-stutter 38% of the time; *Intermediate*, 42 ms and 25%; *Lowest latency* with *One frame per refresh*, 45 ms and none; *Automatic*, 50, and *Always*, 56, also without it. It is a single TV: a sign, not a guarantee.
+- **Tried in one real game only,** on elestopa's Poco X6 Pro: it ended in under 2 minutes, and its calculation (39 ms without *One frame per refresh* and 42 with it) matches what was measured on that screen on 27 December. On a Fire TV 4K Max the device and network tests have been run. It still has to be seen on more devices: if you use it, tell us how it went.
+- **Whose it is:** the test, making it short, adding several games up and warning first are elestopa's ideas; made for Lunimbo.
+
+### What is tested and what isn't
+- **Almost everything new is only checked with automated tests.** elestopa has a few devices, and each section says which one it was seen on. If something goes wrong, send a report from the app: it is what helps most.
+- **Measured on a Fire TV 4K Max:** Avatar at 1080p and 120 fps with the camera turning, 2 runs of 4 minutes with Testing 593. 120 fps arrived and were shown, with 34 ms to the screen and 0.00% lost. **Even so, elestopa saw bursts of micro-stutter,** and those numbers don't show them: see the next section.
+- **Measured on a Realtek TV (TCL G10):** Avatar at 1440p and 60 fps in *Balanced* with *Intermediate*, 2 runs of 4 minutes with Testing 604 and another 2 with Stable 537, with the same camera turn. It showed 59.1 and 59.0 fps (58.6 and 58.3 with 537) and took 44.0 and 42.3 ms to be seen (46.5 and 44.5). So the same or slightly better; with so few runs it isn't a proven improvement.
+- **Not tested:** this version on other Realtek TVs. On that TCL and on the Fire TV, everything was measured with the mouse, not with a gamepad.
+
+### Bursts of micro-stutter at 120 fps on 60 Hz screens
+- **Where they come from:** the PC sends 120.00 fps and the Fire TV 4K Max refreshes at 59.94 Hz. Every 8 or 9 seconds they stop matching and, for a few seconds, the picture moves 1 or 3 frames instead of 2. Seen in a slow motion video of the TV, at 60 fps, and measured at 60 and at 120.
+- ***Even motion at 120 fps* now waits up to 16 ms, 12 before.** It is an experimental option: it turns itself on, once, on Fire TVs, and you can turn it off. On other devices it stays off. Measured on the Fire TV 4K Max with Avatar at 1080p and 120 fps, 4 runs of 2 minutes with the same camera turn: uneven steps go from 30 to 3%, and from arriving to being seen on the screen it goes from 34.2 to 36.7 ms. With the 12 ms from before it stayed at 15%. The next day, with Testing 604 and the game limited to 60 fps before frame generation, another 2 runs gave 7% and 37.3 ms: the video code is the same, and we don't know how much comes from the limit and how much from the scene.
+- **elestopa saw it smooth and without stutter** on that TV, in short tests. Not tried on other devices. At 60 fps the mismatch is still there.
+- **Whose it is:** elestopa found the problem while playing; the fix is made for Lunimbo.
+
+### "It doesn't connect": help step by step
+- **It asks the PC and tells you what it found:** this device has no network, it is on another network, the PC doesn't answer, or it seems on but without Apollo. Below, what to try and in which order.
+- **Where it is:** in the *Help* button of connection errors, in the menu of a PC that is off, and in *First steps → More help*. Moonlight's web page is still one button away.
+- **Limit:** it only checks whether the PC answers. It doesn't check the video and sound ports.
+- **How it decides is checked with automated tests;** not tried on any device.
+- **Whose it is:** made for Lunimbo.
+
+### Test my network, to know if the stutter comes from the Wi-Fi
+- **It asks the router and the PC at the same time for 30 seconds.** If the delays match, they are between this device and the router; if only the PC shows them, after it. If the router doesn't answer well, it says it can't tell. A single cut of 2 seconds or more counts too.
+- **Where it is:** in the PC's menu (long press) and inside "Is it my Wi-Fi?".
+- **It sends very little data:** it can look fine and still fail while you play.
+- **Used on elestopa's Fire TV 4K Max,** at home. How it decides with a bad Wi-Fi is only checked with automated tests.
+- **Whose it is:** made for Lunimbo.
+
+### Turn on and enter
+- **When you choose a PC that is off, *Turn on and enter* wakes it, waits up to two and a half minutes and enters by itself.** If a game was open, it goes back to it. The PC has to be paired already.
+- **It depends on your PC (Wake-on-LAN) and, away from home, on your router too.**
+- **Not tried on any device.**
+- **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
+
+### Close the game and suspend the PC
+- **New in the menu during a stream, and it asks first.** Lunimbo can't suspend it on its own: it uses a command that you add in Apollo, called *Suspend*, *Sleep* or similar. If you don't have one, it explains how to add it ([guide](https://github.com/elestopa/moonlight-android/blob/moonlight-noir/docs/SUSPENDER-PC.md)). It doesn't work with Sunshine.
+- **Not tried on any PC.**
+- **Whose it is:** made for Lunimbo, from requests by Moonlight and Apollo users.
+
+### Go back to what worked
+- **If a stream goes badly after changing video settings, it shows what changed and offers to bring back those of the last one that went well.** It always asks. It doesn't show if the problem is the PC, or on another kind of network.
+- **They are kept only on your device,** and are not in the stats.
+- **Also if the stream didn't fail but was worse:** with at least 20 points more of micro-stutter, or 5% more frames that never get to be seen, it tells you with both figures. Only if everything arrived well, so as not to blame the settings for something of the network or the PC. More delay doesn't count as worse.
+- **Checked with automatic tests;** not seen on any device. Those two limits are an estimate, not checked with real games.
+- **Whose it is:** made for Lunimbo; telling you that it went better before is elestopa's idea.
+
+### The message after a stream helps more with the Wi-Fi
+- **If the picture stopped now and then, it says so even if there was another problem.** Before, if the network came in bunches, it only offered *Balanced*, which doesn't remove pauses. And if the PC sent few fps, it didn't mention them.
+- **New button, "Is it my Wi-Fi?":** how to check (over a cable or next to the router) and what to change, from the easiest to the router's settings. It shows if you play at home and without a cable. In other messages it is under *More…*.
+- **The advice about pauses no longer waits a week.** It was tied to the request for a report. Now it can show once a day at most, and doesn't come back until 10 streams later. The report is asked for once a week at most.
+- **Where it comes from:** other people's streams on a moto e15 and a Samsung SM-X610, with many pauses. Their Wi-Fi is the likely cause, but that isn't proven.
+- **The stops of connecting no longer count:** if the picture stops in the first 5 seconds, while the game gets there, the message no longer takes it for a problem of your network. The report still notes them.
+- **Checked with automatic tests;** not seen on any device. The router part has only been tried on a TP-Link AX3000.
+- **Whose it is:** elestopa's idea; made for Lunimbo.
+
+### Larger on-screen stats
+- **New setting *Size of the stats*: Normal, Large or Very large,** to read them from the couch. It is with the other stats settings and works for the single line and for the full list.
+- **If large text doesn't fit, it stays as large as it can.** By default nothing changes.
+- **Checked with automated tests;** not seen on any device.
+- **Whose it is:** the idea of improving accessibility is elestopa's; made for Lunimbo.
+
+### Gamepad vibration strength
+- **New setting from 10 to 100%,** for people it bothers or whose hands get tired. By default, 100%: what the game asks for. Until now it could only be on or off.
+- **It also works for triggers that vibrate.** Very low, some gamepads may not vibrate.
+- **The maths is checked with automated tests;** not tried with any gamepad.
+- **Whose it is:** made for Lunimbo.
+
+### 120 fps on 120 Hz TVs and monitors
+- **If the device is plugged into a 120 Hz TV or monitor and you play at 60 fps, Lunimbo offers once to measure whether it keeps up with 120.** For TV boxes, sticks, Shield and Android TVs. It looks at the modes that output declares, not at the model: some devices give 120 Hz at 1080p and only 60 at 4K.
+- **If you play at 4K60 and the output has no more than 60 Hz there, it isn't offered:** it won't ask you to trade sharpness for smoothness.
+- **What you gain:** a smoother picture and less delay, if the PC runs the game at 120 fps. Nothing changes without your permission.
+- ***Measure this device* sets the output to 120 Hz while it measures,** even if that means going down to 1080p, and then leaves it as it was. The screen may go black for a few seconds. Before, it stayed at whatever resolution it had and could say that it didn't reach 120.
+- **When you play above 60 fps on a TV or monitor, the 120 Hz mode is asked for directly.** On Android 12 or later, some devices could stay at 60 unless *Match content frame rate* was on *Always*.
+- ***Recommend settings* also shows the 120 fps option on those devices,** not only on Fire TV.
+- **Not offered on Realtek TVs:** on a TCL G10, 1080p at 120 raised the delay to 246 ms.
+- **Not tried on any device with a 120 Hz output:** we have none. If you do, send a report.
+- **Whose it is:** including monitors was elestopa's idea; made for Lunimbo.
+
+### 4K at 60 fps on TVs and boxes that can
+- **If you play at home below 4K, it goes well and your screen is 4K, Lunimbo offers once to measure whether the device keeps up with 4K at 60.** If it does, there is a button to use it. Nothing changes without your permission.
+- **What you gain and lose:** a sharper picture, for more work on the PC and more data over the network. It only measures the device: it doesn't know whether your PC reaches 60 fps at 4K.
+- **Not offered on Fire TV:** on one, 4K at 60 took about 71 ms; on another, 1080p at 120 took 34.
+- **How it decides is checked with automatic tests;** not tried on any device.
+- **Whose it is:** putting 4K at 60 first was elestopa's idea; made for Lunimbo.
+
+### It offers to measure when the numbers say it may help
+- **If decoding is slow in 3 sessions with the same settings, it offers *Measure this device* once,** in case another codec is faster. It shows when it takes at least 1.25 times what a frame lasts (about 21 ms at 60 fps).
+- **The offer to measure 1080p at 120 fps on 60 Hz screens is no longer only for Fire TV.** It shows on other TVs and boxes with 45 ms of delay or more, never on Realtek. The button to use it only appears if less delay is measured.
+- **Where it comes from:** the anonymous stats. An Amlogic TV box took 24 ms to decode and 97 ms to the screen (3 sessions) and got no message. The limit was chosen with little data.
+- **How it decides is checked with automatic tests;** not seen on any device.
+- **Whose it is:** made for Lunimbo.
+
+### Advice about frame generation
+- **If the game doesn't reach 90 or 120 fps and on your device those fps have less delay than 60,** the message when you leave says that 2x frame generation can help, with both figures and its catch: half the frames aren't real and it adds latency inside the game, which Lunimbo doesn't measure.
+- **It only shows with at least 3 of your streams at each rate,** at the same resolution. Lunimbo can't know whether the game already uses it.
+- **Where it comes from:** elestopa's Fire TV 4K Max, about 34 ms at 120 fps and 60 at 60. Checked with automatic tests; not seen on any device.
+- **Whose it is:** elestopa's idea; made for Lunimbo.
+
+### Frozen picture on boxes with an Amlogic chip
+- **If the decoder of an Amlogic box hangs twice in a minute, Lunimbo restarts it without the low latency options.** Until now it restarted it the same way and it hung again. It stays like that until you close the app; the delay may be somewhat higher.
+- **It now also notices a decoder that takes the video in and gives almost nothing back.** Before, it only noticed when it stopped taking video.
+- **If it still hangs, it offers to try H.264 when you leave.** Nothing changes without your permission. This message can show up on any device whose decoder hangs several times; before, those cuts were blamed on the network.
+- **Who sees no change:** devices that work well. Restarting without low latency is only for Amlogic, and never on Fire TV, where those options prevent hangs.
+- **Where it comes from:** a report from someone with a Technicolor box on Android TV 9. 55 fps arrived and 4 were seen, with 4 hangs in 48 seconds.
+- **The cause isn't proven, and we don't know whether this fixes it:** we have no such box. The rules that decide are checked with automated tests, the decoder isn't. If you have one, send a report: it now says how many times it hung and whether it went on without low latency.
+- **Whose it is:** made for Lunimbo. Moonlight already knew that those options hang some Amlogic devices, from a Xiaomi TV.
+
+### Frozen picture on TCL MediaTek TVs when the volume shows up
+- **On some TCL TVs with a MediaTek chip and Android 14 (C6K, C7K, QM6K…), the picture froze when the volume or a menu came up.** An invisible 1-pixel layer avoids it, with no new setting.
+- **It costs about one frame of delay on those TVs,** as measured by Pavel Bragin. It is only used with the firmware that has the bug: older than V655 (T653T01) or V339 (T653T02). Other TVs stay the same, TCL Realtek included.
+- **Not tried on any device:** we have none of those TVs.
+- **Whose it is:** werwolfby found the cause ([Moonlight #1602](https://github.com/moonlight-stream/moonlight-android/issues/1602)); the fix is by Alexander Puzynia ([Moonlight, PR 1638](https://github.com/moonlight-stream/moonlight-android/pull/1638)); the firmware versions and the measurement, by Pavel Bragin ([Moonlight TCL](https://github.com/pabragin/moonlight-tcl)).
+
+### Crashes with some keyboards, and two other bugs
+- **The app could close when starting with some keyboards, seen on HONOR and Lenovo devices with Android 13 or later.** They send codes that aren't in the table; now those keys count as unknown.
+- **When adding a PC by its IP, the message saying it is on another network could be wrong.**
+- **The app no longer closes when opened on TVs without Android's `uimode` service.**
+- **Keyboards and networks are checked with automated tests; `uimode` isn't.** Nothing tried on devices.
+- **Whose it is:** keyboards, cause and fix proposed in [Moonlight #1635](https://github.com/moonlight-stream/moonlight-android/issues/1635); the network message, fixed by Cameron Gutman ([fe32803c](https://github.com/moonlight-stream/moonlight-android/commit/fe32803c)); `uimode`, reported in [Moonlight #1625](https://github.com/moonlight-stream/moonlight-android/issues/1625).
+
+### *Balanced* no longer loses frames on 90, 120, 144 or 165 Hz screens
+- **When the screen's Hz are not a multiple of the fps, *Balanced* showed far fewer frames.** 60 fps on a screen at 90 Hz came out as 45; 90 fps at 120 Hz, as 60. The rest were dropped. The rule came from Moonlight, and there it rounded the wait between frames up to too many refreshes.
+- **Now they all fit.** They take one or two refreshes in turns, so the pace is not as even as 60 fps at 120 Hz, but none is lost. The wait in the queue goes down too: from about 40 ms to about 16 with 60 fps at 90 Hz.
+- **Who sees no change:** 60 or 120 fps at 120 Hz, 90 at 90 and 60 at 60 were fine and keep the same rule. *Lowest latency* doesn't change either.
+- **Calculated with automatic tests, not seen on any device.** It came from reviewing the code, not from a complaint.
+- **Whose it is:** made for Lunimbo.
+
+### On phones, *Automatic* sound is stereo over USB and Bluetooth
+- **On phones and tablets, *Automatic* only uses 5.1 if the sound comes out through HDMI.** Over USB or Bluetooth it is nearly always headphones, and some adapters say they take more channels. With 5.1 Android may refuse its fast output, and then the sound comes later.
+- **Nothing changes on TVs and TV boxes:** soundbars and receivers, over USB or optical too, still get 5.1 if they take it.
+- **If you have a 5.1 system over USB on the phone,** choose 5.1 in *Settings → Surround sound configuration*. Whatever you chose by hand doesn't change.
+- **It is a precaution:** we haven't seen any phone where it happened. Checked with automatic tests, not tried on devices.
+- **Whose it is:** made for Lunimbo.
+
+### The report tells how the sound was played
+- **It says where the sound came out, how many channels, whether Android gave its fast output, the buffer, how many times it ran out of sound and how many packets were thrown away.** For the first time this can be known on phones: until now there was no data at all.
+- **It is only in the report,** which you read first and send yourself if you want to. It is not in the anonymous stats.
+- **Seen in the report of elestopa's Fire TV 4K Max;** on phones, not seen. The sound itself doesn't change.
+- **Whose it is:** made for Lunimbo.
+
+### More clues in the report, and the fast Wi-Fi asked for on its own
+- **The report says whether battery saver was on and how hot the device got** in the last stream (heat, on Android 10 or later). Both make a phone slow down or lower its Hz. It is not in the anonymous stats.
+- **The two Wi-Fi requests,** high performance and low latency, are now made separately. Before, if the phone refused the first one, as some Galaxy S10 do, the second was never made.
+- **The line in the report is checked with automatic tests;** the Wi-Fi part has not been tried on any device.
+- **Whose it is:** made for Lunimbo.
+
 ## Lunimbo 537 (December 28, 2026)
 
 ### Less delay with the TV's own speakers

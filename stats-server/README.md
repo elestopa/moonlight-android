@@ -35,7 +35,8 @@ al azar, y dejarla puesta también puede ser no haberse acordado de ella.
 
 **La espera de *Equilibrado*** (cuando Lunimbo sincroniza los fotogramas con la pantalla): `waited_pct`, qué parte
 esperó un refresco más, y `skipped_min`, cuántos se saltaron por cada 3.600 (un minuto a 60 fps). En el resumen,
-`by_sync`, por modelo, versión y ajuste. Es la cuenta de la app, con los refrescos que anuncia Android.
+`by_sync`, por modelo, versión y ajuste, y `by_sync_chip`, por chip y ajuste, con cuántos modelos lo
+respaldan. Es la cuenta de la app, con los refrescos que anuncia Android.
 
 **Aparatos de pruebas:** *Ajustes → Tus partidas → Este aparato es de pruebas* (solo aparece con la casilla
 de estadísticas marcada). Sus envíos se guardan, pero el resumen no los cuenta: solo dice cuántos
@@ -90,6 +91,17 @@ npx --yes wrangler@4 deploy
 # 3. Comprobar: debe responder 200 y "reports" vacío
 Invoke-RestMethod https://diana-stats.diana-app.workers.dev/v1/reports -Headers @{Authorization="Bearer <TESTER_TOKEN>"}
 ```
+
+## Actualización pendiente: «Preparar este aparato» (migración 010)
+
+Hay que hacerla antes de publicar una versión de la app que lo envíe: con el servidor de ahora, esos envíos se perderían. Desde `stats-server`:
+
+```
+npx --yes wrangler@4 d1 execute diana-stats --remote --file=migrations/010-preparar-aparato.sql --yes
+npx --yes wrangler@4 deploy
+```
+
+Para comprobarlo, en `/v1/summary` debe salir `prepared` (vacío hasta que un modelo tenga 3 resultados).
 
 ## Actualización pendiente: «Un fotograma por refresco» y espera de *Equilibrado* (migraciones 008 y 009)
 

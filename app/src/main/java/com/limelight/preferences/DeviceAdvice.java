@@ -241,6 +241,29 @@ final class DeviceAdvice {
         }
     }
 
+    /** Only to know about 4K60: first what is in use, at 60, and then 4K. Null when both are done. */
+    static Step nextFor4k(Device device, List<CodecBenchmark.Result> done) {
+        CodecBenchmark.Size size = CodecBenchmark.Size.forStream(device.width, device.height);
+        if (device.codec.hasClip(size) && find(done, device.codec, size, BASE_FPS) == null) {
+            return new Step(device.codec, size, BASE_FPS);
+        }
+        return find(done, CodecBenchmark.Codec.HEVC, CodecBenchmark.Size.P2160, BASE_FPS) != null ? null :
+                new Step(CodecBenchmark.Codec.HEVC, CodecBenchmark.Size.P2160, BASE_FPS);
+    }
+
+    /** It decodes each 4K frame before the next one is due, and without much more delay than now. */
+    static boolean takes4k(Device device, List<CodecBenchmark.Result> done) {
+        CodecBenchmark.Result uhd = find(done, CodecBenchmark.Codec.HEVC, CodecBenchmark.Size.P2160, BASE_FPS);
+        if (uhd == null || !uhd.holds() || uhd.avgMs > 1000f / BASE_FPS ||
+                (uhd.shownFps > 0 && uhd.shownFps < BASE_FPS * MIN_ON_SCREEN_RATIO)) {
+            return false;
+        }
+        CodecBenchmark.Result now = find(done, device.codec,
+                CodecBenchmark.Size.forStream(device.width, device.height), BASE_FPS);
+        return now == null || !now.holds() || uhd.screenMs <= 0 || now.screenMs <= 0 ||
+                uhd.screenMs - now.screenMs < MORE_DELAY_MS;
+    }
+
     Advice decide(List<CodecBenchmark.Result> done) {
         Advice advice = new Advice();
         if (!measurable()) {
@@ -303,6 +326,12 @@ final class DeviceAdvice {
         if (offers120()) {
             CodecBenchmark.Result fast = find(done, CodecBenchmark.Codec.HEVC, CodecBenchmark.Size.P1080, CodecBenchmark.MAX_FPS);
             advice.extra120 = fast != null && fast.holds() && advice.answer120 != Answer120.MORE_DELAY;
+        } else if (device.tv && !device.avoidHevc1080 && advice.goodFps == BASE_FPS &&
+                (advice.answer120 == Answer120.LESS_DELAY || advice.answer120 == Answer120.YES)) {
+            // Other TVs and boxes: only if the output got to 120 Hz or less delay was measured, and with
+            // what the button sets. YES gets here from 1440p or 4K, when only 1080p reaches 120
+            advice.extra120 = advice.at120.codec == CodecBenchmark.Codec.HEVC &&
+                    advice.at120.size == CodecBenchmark.Size.P1080;
         }
         return advice;
     }

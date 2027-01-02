@@ -22,8 +22,15 @@ import java.util.Arrays;
  * frames and the listener's reports the shown ones, hence synchronized.
  */
 public final class EvenSteps {
-    /** The due frame can have been ready this long before the refresh; if longer, on to the newest. */
-    static final long MAX_AGE_NS = 12_000_000L;
+    /**
+     * The due frame can have been ready this long before the refresh; if longer, on to the newest.
+     * The PC sends 120.00 fps and a "60 Hz" TV box may refresh at 59.94, so the frames slide along the
+     * refresh and every 8 to 9 s one has to be skipped. What is over one frame (8.3 ms) is the margin
+     * that makes it a single skip: with less than the usual jitter, it goes back and forth for
+     * seconds. Measured with a real game on a Fire TV: 30% of uneven steps without holding, 15% with
+     * 12 ms, 3% with 16 ms and 2.5 ms more delay.
+     */
+    static final long MAX_AGE_NS = 16_000_000L;
     /** Held frames go out this long after the refresh has taken its frame. */
     static final long GUARD_NS = 1_000_000L;
     /** Frames held at most. A decoder has few buffers to spare. */

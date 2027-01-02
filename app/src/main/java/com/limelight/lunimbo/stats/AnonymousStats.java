@@ -129,7 +129,7 @@ public final class AnonymousStats {
         return !lastStatus.isEmpty() && !lastStatus.endsWith("|skipped");
     }
 
-    private static void focusNo(AlertDialog dialog) {
+    static void focusNo(AlertDialog dialog) {
         Button no = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
         if (no != null && !no.hasFocus() && DeviceClass.isTv(dialog.getContext())) {
             no.setFocusable(true);
@@ -205,9 +205,18 @@ public final class AnonymousStats {
 
     /** STATS_URL ends in /v1/session; the ping goes next to it. */
     static String pingUrl() {
+        return siblingUrl("/v1/ping");
+    }
+
+    private static String siblingUrl(String path) {
         String url = BuildConfig.STATS_URL;
         int i = url.lastIndexOf("/v1/session");
-        return (i >= 0 ? url.substring(0, i) : url.replaceAll("/+$", "")) + "/v1/ping";
+        return (i >= 0 ? url.substring(0, i) : url.replaceAll("/+$", "")) + path;
+    }
+
+    /** The result of "Prepare this device", which the person has just agreed to share. Tried once. */
+    static void sendPrepared(JSONObject item) {
+        new Thread(() -> post(item, siblingUrl("/v1/prepare")), "AnonymousStatsPrepare").start();
     }
 
     public static String deviceType(Context context) {

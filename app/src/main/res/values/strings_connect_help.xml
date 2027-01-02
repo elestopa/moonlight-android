@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_help_menu">It doesn\'t connect</string>
+    <string name="connect_help_running">Asking the PC. It takes a few seconds.</string>
+    <string name="connect_help_more">More help (web)</string>
+    <string name="connect_help_no_network_title">This device has no network</string>
+    <string name="connect_help_no_network">1. Connect it to the Wi-Fi or to the router by cable.\n2. If it already is, turn the Wi-Fi off and on.\n3. Press Repeat.</string>
+    <string name="connect_help_no_pc_title">Check this in order</string>
+    <string name="connect_help_no_pc">1. The PC is on, not asleep.\n2. It has Apollo or Sunshine installed and open: the icon is next to the Windows clock.\n3. The PC and this device are on the same network. Guest Wi-Fi and mobile data won\'t do.\n4. If it still isn\'t in the list, add it with the + button and its IP address. In Windows it is in Settings &gt; Network &amp; internet, in the properties of the connection: the IPv4 one.\n5. If that fails too, allow Apollo or Sunshine in the Windows firewall.</string>
+    <string name="connect_help_answers_title">The PC answers</string>
+    <string name="connect_help_answers">It is on, with Apollo or Sunshine running. If the game doesn\'t start or there is no picture:\n\n1. Try again: the PC may have been starting up.\n2. If it asks for a PIN, pair this device again.\n3. Restart Apollo or Sunshine, or the PC.\n4. Allow Apollo or Sunshine in the Windows firewall and in the antivirus. Video and sound use other ports, and this test doesn\'t check them.\n5. If you play away from home, check that the router has all the ports open, not just the first one.</string>
+    <string name="connect_help_refused_title">The PC seems on, but Apollo doesn\'t answer</string>
+    <string name="connect_help_refused">1. Open Apollo or Sunshine on the PC: the icon is next to the Windows clock.\n2. If it was already open, restart it.\n3. If you changed its port, delete the PC from the list and add it with the + button, with the new address and port.\n4. If it is none of that, another device may have that address now: look up the IP of the PC and add it again.</string>
+    <string name="connect_help_silent_title">The PC doesn\'t answer</string>
+    <string name="connect_help_silent">This device seems to be on the right network. Check in order:\n\n1. The PC is on, not asleep. If it is off, try turning it on from the menu of the PC.\n2. The PC has network.\n3. Allow Apollo or Sunshine in the Windows firewall. If Windows has your network as public, change it to private.\n4. The router may have given it another address: look up the IP of the PC and add it again with the + button.\n5. If this device uses the guest Wi-Fi, move it to the normal one.</string>
+    <string name="connect_help_other_network_title">This device is on another network</string>
+    <string name="connect_help_other_network">Your PC has a home address, and this device isn\'t on that network.\n\nIf you are at home:\n1. Use the same network as the PC, not the guest one or mobile data.\n2. If you have two routers or a repeater, connect it to the same one as the PC.\n\nIf you are away:\n1. Turn on your VPN, like Tailscale, on both.\n2. Without a VPN, the ports have to be open on the router at home.</string>
+    <string name="connect_help_no_name_title">I can\'t find that name</string>
+    <string name="connect_help_no_name">The name of the PC leads to no address.\n\n1. Check the spelling.\n2. Better, add the PC with its IP address, like 192.168.1.20.\n3. If it is an Internet name, check that this device has Internet.</string>
+    <string name="connect_help_away_title">The PC doesn\'t answer at that address</string>
+    <string name="connect_help_away">It is an Internet or VPN address, not a home one.\n\n1. The PC is on, with Apollo or Sunshine open.\n2. If you use a VPN, like Tailscale, it is on at both ends.\n3. Without a VPN, the ports are open on the router at home.\n4. The Internet address of your home may have changed.\n5. If you are at home, add the PC with its home address, like 192.168.1.20.</string>
+</resources>

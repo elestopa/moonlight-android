@@ -100,19 +100,19 @@ public class EvenStepsTest {
                 Result on = play(true, a, fps, phase, true);
                 String text = String.format("fps=%.2f phase=%.0f off=%.1f%% on=%.1f%% delay=+%.2f", fps, phase,
                         off.unevenPercent, on.unevenPercent, on.delayMs - off.delayMs);
-                assertTrue(text, on.unevenPercent < 11);
+                assertTrue(text, on.unevenPercent < 6);
                 // With luck the frames come far from the refresh, and there is nothing to even out
                 worst = Math.max(worst, off.unevenPercent);
                 assertTrue(text, on.unevenPercent < Math.max(6, off.unevenPercent * 0.5));
-                // One frame at worst, if the PC and the screen keep in step at the wrong moment
-                assertTrue(text, on.delayMs - off.delayMs < 1000 / fps);
+                // One frame and a bit at worst, if the PC and the screen keep in step at the wrong moment
+                assertTrue(text, on.delayMs - off.delayMs < 1000 / fps + 2);
                 added += on.delayMs - off.delayMs;
                 played++;
                 assertTrue(text, on.maxHeld <= EvenSteps.MAX_HELD);
             }
         }
         assertTrue(worst > 20);
-        assertTrue("added " + added / played, added / played < 3.5);
+        assertTrue("added " + added / played, added / played < 6);
     }
 
     @Test

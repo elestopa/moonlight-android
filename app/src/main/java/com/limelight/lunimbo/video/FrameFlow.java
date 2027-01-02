@@ -72,6 +72,11 @@ public final class FrameFlow {
      * stream at 58 fps without the stats on screen counted 41 and the message blamed the TV.
      */
     static final float SILENT_SHARE = 0.1f;
+    /**
+     * Stops that begin this soon after the first frame are of connecting, with the desktop still or the game
+     * on its way to that screen: on a Fire TV, three of them made a perfect game end in "there were stops".
+     */
+    static final int START_MS = 5_000;
     /** The longest ones are kept with their time, to compare them with what the PC was doing. */
     static final int PAUSES_KEPT = 8;
 
@@ -82,7 +87,7 @@ public final class FrameFlow {
     // Video thread only
     private int winReceived, winSent;
     private long winBytes;
-    private long lastArrivalMs;
+    private long firstArrivalMs, lastArrivalMs;
     private int lastCaptureMs, lastHostMs;
     private final long[] gapsBefore = new long[GAPS_BEFORE];
     private int gapCount;
@@ -158,18 +163,22 @@ public final class FrameFlow {
             long gap = arrivalMs - lastArrivalMs;
             if (isPause(gap)) {
                 synchronized (this) {
-                    pauses++;
-                    // Lost frames are the network's, whatever the PC did
-                    if (lost > 0) {
-                        pausesWithLoss++;
-                    } else if (sentGap >= gap * FROM_PC_SHARE) {
-                        pausesFromPc++;
+                    if (lastArrivalMs - firstArrivalMs >= START_MS) {
+                        pauses++;
+                        // Lost frames are the network's, whatever the PC did
+                        if (lost > 0) {
+                            pausesWithLoss++;
+                        } else if (sentGap >= gap * FROM_PC_SHARE) {
+                            pausesFromPc++;
+                        }
+                        longestPauseMs = Math.max(longestPauseMs, (int) gap);
                     }
-                    longestPauseMs = Math.max(longestPauseMs, (int) gap);
                     keepPause(new Pause(System.currentTimeMillis() - gap, (int) gap, lost > 0, captureGap, sentGap));
                 }
             }
             gapsBefore[gapCount++ % GAPS_BEFORE] = gap;
+        } else {
+            firstArrivalMs = arrivalMs;
         }
         lastArrivalMs = arrivalMs;
     }

@@ -1397,6 +1397,8 @@ public class StreamSettings extends AppCompatActivity {
                 if (resultCode == Activity.RESULT_OK) {
                     reloadSettings();
                 }
+                com.limelight.lunimbo.setup.PrepareDialog.continueAfterTest(requireActivity(), this::reloadSettings, () ->
+                        startActivityForResult(new Intent(requireActivity(), CodecTestActivity.class), CODEC_TEST_CODE));
                 return;
             }
             if (requestCode == FULL_RANGE_TEST_CODE) {

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_help_menu">No me conecta</string>
+    <string name="connect_help_running">Preguntando al PC. Tarda unos segundos.</string>
+    <string name="connect_help_more">Más ayuda (web)</string>
+    <string name="connect_help_no_network_title">Este aparato no tiene red</string>
+    <string name="connect_help_no_network">1. Conéctalo a la wifi o al cable del router.\n2. Si ya lo está, apaga y enciende la wifi.\n3. Pulsa Repetir.</string>
+    <string name="connect_help_no_pc_title">Comprueba esto en orden</string>
+    <string name="connect_help_no_pc">1. El PC está encendido, sin suspender.\n2. Tiene Apollo o Sunshine instalado y abierto: su icono sale junto al reloj de Windows.\n3. El PC y este aparato están en la misma red. La wifi de invitados y los datos móviles no valen.\n4. Si aun así no sale en la lista, añádelo con el botón + y su dirección IP. En Windows está en Configuración &gt; Red e Internet, en las propiedades de la conexión: es la IPv4.\n5. Si tampoco así, permite Apollo o Sunshine en el firewall de Windows.</string>
+    <string name="connect_help_answers_title">El PC contesta</string>
+    <string name="connect_help_answers">Está encendido y con Apollo o Sunshine en marcha. Si el juego no arranca o no llega la imagen:\n\n1. Vuelve a intentarlo: puede que el PC estuviera arrancando.\n2. Si pide un PIN, empareja otra vez este aparato.\n3. Reinicia Apollo o Sunshine, o el PC.\n4. Permite Apollo o Sunshine en el firewall de Windows y en el antivirus. El vídeo y el sonido van por otros puertos, y esta prueba no los mira.\n5. Si juegas desde fuera de casa, revisa que el router tenga abiertos todos los puertos, no solo el primero.</string>
+    <string name="connect_help_refused_title">El PC parece encendido, pero Apollo no contesta</string>
+    <string name="connect_help_refused">1. Abre Apollo o Sunshine en el PC: su icono sale junto al reloj de Windows.\n2. Si ya estaba abierto, reinícialo.\n3. Si le cambiaste el puerto, borra el PC de la lista y añádelo con el botón +, con la dirección y el puerto nuevos.\n4. Si nada de eso es, puede que esa dirección sea ahora de otro aparato: mira la IP del PC y añádelo de nuevo.</string>
+    <string name="connect_help_silent_title">El PC no contesta</string>
+    <string name="connect_help_silent">Este aparato parece estar en la red correcta. Mira en orden:\n\n1. El PC está encendido, sin suspender. Si está apagado, prueba a encenderlo desde el menú del PC.\n2. El PC tiene red.\n3. Permite Apollo o Sunshine en el firewall de Windows. Si Windows marca tu red como pública, cámbiala a privada.\n4. Puede que el router le haya dado otra dirección: mira la IP del PC y añádelo de nuevo con el botón +.\n5. Si este aparato va por la wifi de invitados, pásalo a la normal.</string>
+    <string name="connect_help_other_network_title">Este aparato está en otra red</string>
+    <string name="connect_help_other_network">Tu PC tiene una dirección de casa, y este aparato no está en esa red.\n\nSi estás en casa:\n1. Usa la misma red que el PC, no la de invitados ni los datos móviles.\n2. Si tienes dos routers o un repetidor, conéctalo al mismo que el PC.\n\nSi estás fuera:\n1. Enciende tu VPN, como Tailscale, en los dos.\n2. Sin VPN, hace falta abrir los puertos en el router de casa.</string>
+    <string name="connect_help_no_name_title">No encuentro ese nombre</string>
+    <string name="connect_help_no_name">El nombre del PC no lleva a ninguna dirección.\n\n1. Comprueba que está bien escrito.\n2. Mejor, añade el PC con su dirección IP, como 192.168.1.20.\n3. Si es un nombre de Internet, comprueba que este aparato tiene Internet.</string>
+    <string name="connect_help_away_title">El PC no contesta en esa dirección</string>
+    <string name="connect_help_away">Es una dirección de Internet o de VPN, no de casa.\n\n1. El PC está encendido, con Apollo o Sunshine abierto.\n2. Si usas una VPN, como Tailscale, está encendida en los dos.\n3. Sin VPN, los puertos están abiertos en el router de casa.\n4. La dirección de Internet de tu casa puede haber cambiado.\n5. Si estás en casa, añade el PC con su dirección de casa, como 192.168.1.20.</string>
+</resources>

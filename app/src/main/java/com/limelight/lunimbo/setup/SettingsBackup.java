@@ -41,10 +41,13 @@ public class SettingsBackup {
     // The same inside the main settings: what was measured on this device, what it still has to
     // send and what it already said. An import leaves the ones here as they are.
     private static final List<String> DEVICE_KEYS = Arrays.asList(
+            "lunimbo_good_settings",
             "diana_session_history_v1", "diana_session_advice_pending", "diana_first_try",
             "diana_anonymous_stats_queue", "diana_stats_last_status", "diana_stats_ping_day",
             "diana_stats_ping_week", "diana_stats_ping_month", "lunimbo_stats_one_refresh_use", "diana_home_recents", "performance_log",
-            "lunimbo_notice_last", "lunimbo_120_offered", "lunimbo_last_session");
+            "lunimbo_notice_last", "lunimbo_120_offered", "lunimbo_120_output_offered", "lunimbo_4k_offered", "lunimbo_codec_offered", "lunimbo_last_session",
+            "lunimbo_net_check", "lunimbo_prepare_waiting", "lunimbo_prepare_tries", "lunimbo_prepare_partial", "lunimbo_prefers_smooth",
+            "lunimbo_prepare_undo", "lunimbo_prepare_applied", "lunimbo_prepare_since", "lunimbo_prepare_shared", "lunimbo_prepare_share_with_stats");
     private static final String SNOOZE_PREFIX = "diana_session_advice_snooze:";
 
     public static final String FILE_NAME = "diana-ajustes.json";

@@ -59,7 +59,19 @@ public class AddComputerManually extends AppCompatActivity {
         }
     };
 
-    private boolean isWrongSubnetSiteLocalAddress(String address) {
+    /** True if the first prefixLength bits, counted from the most significant one, are the same. */
+    static boolean sameSubnet(byte[] a, byte[] b, int prefixLength) {
+        int bits = Math.min(prefixLength, Math.min(a.length, b.length) * 8);
+        for (int i = 0; i < bits; i++) {
+            int mask = 0x80 >> (i % 8);
+            if ((a[i / 8] & mask) != (b[i / 8] & mask)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static boolean isWrongSubnetSiteLocalAddress(String address) {
         try {
             InetAddress targetAddress = InetAddress.getByName(address);
             if (!(targetAddress instanceof Inet4Address) || !targetAddress.isSiteLocalAddress()) {
@@ -78,15 +90,7 @@ public class AddComputerManually extends AppCompatActivity {
                     byte[] ifaceAddrBytes = addr.getAddress().getAddress();
 
                     // Compare prefix to ensure it's the same
-                    boolean addressMatches = true;
-                    for (int i = 0; i < addr.getNetworkPrefixLength(); i++) {
-                        if ((ifaceAddrBytes[i / 8] & (1 << (i % 8))) != (targetAddrBytes[i / 8] & (1 << (i % 8)))) {
-                            addressMatches = false;
-                            break;
-                        }
-                    }
-
-                    if (addressMatches) {
+                    if (sameSubnet(ifaceAddrBytes, targetAddrBytes, addr.getNetworkPrefixLength())) {
                         return false;
                     }
                 }
@@ -177,11 +181,14 @@ public class AddComputerManually extends AppCompatActivity {
 
         dialog.dismiss();
 
+        String helpHost = uri != null ? uri.getHost() : null;
+        int helpPort = uri != null && uri.getPort() > 0 ? uri.getPort() : NvHTTP.DEFAULT_HTTP_PORT;
+
         if (invalidInput) {
             Dialog.displayDialog(this, getResources().getString(R.string.conn_error_title), getResources().getString(R.string.addpc_unknown_host), false);
         }
         else if (wrongSiteLocal) {
-            Dialog.displayDialog(this, getResources().getString(R.string.conn_error_title), getResources().getString(R.string.addpc_wrong_sitelocal), false);
+            Dialog.displayConnectionDialog(this, getResources().getString(R.string.conn_error_title), getResources().getString(R.string.addpc_wrong_sitelocal), helpHost, helpPort, false);
         }
         else if (!success) {
             String dialogText;
@@ -192,7 +199,7 @@ public class AddComputerManually extends AppCompatActivity {
             else {
                 dialogText = getResources().getString(R.string.addpc_fail);
             }
-            Dialog.displayDialog(this, getResources().getString(R.string.conn_error_title), dialogText, false);
+            Dialog.displayConnectionDialog(this, getResources().getString(R.string.conn_error_title), dialogText, helpHost, helpPort, false);
         }
         else {
             AddComputerManually.this.runOnUiThread(new Runnable() {

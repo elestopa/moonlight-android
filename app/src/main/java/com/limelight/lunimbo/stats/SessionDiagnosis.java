@@ -13,6 +13,8 @@ final class SessionDiagnosis {
     private SessionDiagnosis() {}
 
     enum Cause {
+        /** The decoder kept hanging. The restarts lose frames and stop the picture, so it looks like the network. */
+        HANGS,
         /** Too little moving picture to say anything. */
         TOO_SHORT,
         /** The network and this device did fine, but it's too soon to say anything about the few fps from the PC. */
@@ -60,6 +62,9 @@ final class SessionDiagnosis {
     /** The first one that fits, from the clearest to the least clear. */
     static Cause of(SessionStats.Session s) {
         FrameFlow.Summary f = s.flow;
+        if (s.hangs > 0) {
+            return Cause.HANGS;
+        }
         if (f.sentFps <= 0 || f.movingSec < SessionStats.PC_FPS_MIN_MOVING_SEC) {
             // With this little, only a network that both loses plenty and stops shows without doubt
             if (f.totalSec >= NETWORK_MIN_SEC && s.lostPercent > SessionStats.PC_FPS_MAX_LOST &&
@@ -104,6 +109,17 @@ final class SessionDiagnosis {
             return Cause.ALMOST;
         }
         return !SessionVerdict.delayFromFewFrames(s) && s.latencyMs >= SLOW_LATENCY_MS ? Cause.SLOW : Cause.GOOD;
+    }
+
+    /** The picture kept stopping and it wasn't mostly the PC, whatever else this stream had. */
+    static boolean stopsOnTheWay(SessionStats.Session s) {
+        Cause pauses = pausesToo(s);
+        return pauses != null && pauses != Cause.PC_PAUSES;
+    }
+
+    /** Who the pauses came from, for a stream whose main problem is another one; null if there were few. */
+    static Cause pausesToo(SessionStats.Session s) {
+        return often(s.flow.pauses, s.flow.totalSec) ? pauseCause(s.flow) : null;
     }
 
     /** Most of the pauses without lost frames have to come from the same side to name it. */
@@ -156,6 +172,7 @@ final class SessionDiagnosis {
      */
     static boolean isClearFault(Cause cause) {
         switch (cause) {
+            case HANGS:
             case OVERLOADED:
             case MIXED:
             case NETWORK:

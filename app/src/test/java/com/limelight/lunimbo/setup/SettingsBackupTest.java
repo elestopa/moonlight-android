@@ -15,6 +15,15 @@ public class SettingsBackupTest {
         assertTrue(SettingsBackup.belongsToDevice("lunimbo_stats_one_refresh_use"));
     }
 
+    /** With another device's half of a comparison, "Prepare this device" would mix both. */
+    @Test
+    public void soDoesWhatWasPreparedAndOffered() {
+        for (String key : new String[]{"lunimbo_prepare_partial", "lunimbo_prepare_waiting", "lunimbo_120_offered",
+                "lunimbo_120_output_offered", "lunimbo_4k_offered", "lunimbo_codec_offered"}) {
+            assertTrue(key, SettingsBackup.belongsToDevice(key));
+        }
+    }
+
     @Test
     public void settingsTravel() {
         assertFalse(SettingsBackup.belongsToDevice("list_resolution"));

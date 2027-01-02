@@ -117,17 +117,12 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
             int maxKeyCode = KeyEvent.getMaxKeyCode();
 
             this.device = device;
-            this.deviceKeyCodeToQwertyKeyCode = new int[maxKeyCode + 1];
 
-            // Any unmatched keycodes are treated as unknown
-            Arrays.fill(deviceKeyCodeToQwertyKeyCode, KeyEvent.KEYCODE_UNKNOWN);
-
+            int[] deviceKeyCodes = new int[maxKeyCode + 1];
             for (int i = 0; i <= maxKeyCode; i++) {
-                int deviceKeyCode = device.getKeyCodeForKeyLocation(i);
-                if (deviceKeyCode != KeyEvent.KEYCODE_UNKNOWN) {
-                    deviceKeyCodeToQwertyKeyCode[deviceKeyCode] = i;
-                }
+                deviceKeyCodes[i] = device.getKeyCodeForKeyLocation(i);
             }
+            this.deviceKeyCodeToQwertyKeyCode = invert(deviceKeyCodes);
         }
 
         @TargetApi(33)
@@ -136,12 +131,33 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
         }
 
         public int getQwertyKeyCodeForDeviceKeyCode(int deviceKeyCode) {
-            if (deviceKeyCode > KeyEvent.getMaxKeyCode()) {
+            if (deviceKeyCode < 0 || deviceKeyCode >= deviceKeyCodeToQwertyKeyCode.length) {
                 return KeyEvent.KEYCODE_UNKNOWN;
             }
 
             return deviceKeyCodeToQwertyKeyCode[deviceKeyCode];
         }
+    }
+
+    /**
+     * From "keycode of this device at each QWERTY location" to "QWERTY keycode of each device keycode".
+     * Some keyboards (HONOR, Lenovo) report their own keycodes above KeyEvent.getMaxKeyCode(), such
+     * as 501 or 745. Those have no place in the table and stay unknown.
+     */
+    static int[] invert(int[] deviceKeyCodes) {
+        int[] qwertyKeyCodes = new int[deviceKeyCodes.length];
+
+        // Any unmatched keycodes are treated as unknown
+        Arrays.fill(qwertyKeyCodes, KeyEvent.KEYCODE_UNKNOWN);
+
+        for (int i = 0; i < deviceKeyCodes.length; i++) {
+            int deviceKeyCode = deviceKeyCodes[i];
+            if (deviceKeyCode != KeyEvent.KEYCODE_UNKNOWN && deviceKeyCode >= 0 &&
+                    deviceKeyCode < qwertyKeyCodes.length) {
+                qwertyKeyCodes[deviceKeyCode] = i;
+            }
+        }
+        return qwertyKeyCodes;
     }
 
     private final SparseArray<KeyboardMapping> keyboardMappings = new SparseArray<>();

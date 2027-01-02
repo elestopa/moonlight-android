@@ -2,6 +2,7 @@ package com.limelight.lunimbo.stats;
 
 import com.limelight.lunimbo.video.DecoderLoad;
 import com.limelight.lunimbo.video.FrameFlow;
+import com.limelight.lunimbo.video.SyncTrials;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,7 +57,9 @@ final class SessionVerdict {
      */
     static boolean oneFramePerRefreshWouldHelp(SessionStats.Session s) {
         return "latency".equals(s.pacing) && !s.onePerRefresh && moved(s) && !networkUneven(s) &&
-                s.sharedRefreshPercent >= SHARED_REFRESH_PERCENT;
+                s.sharedRefreshPercent >= SHARED_REFRESH_PERCENT &&
+                // Worked out with the same frames, stretch by stretch: that says more
+                (s.trials == null || !s.trials.isSmooth(SyncTrials.Mode.LATENCY));
     }
 
     /** Not offered below this: the picture would suffer more than the stutter bothers. */
@@ -186,19 +189,60 @@ final class SessionVerdict {
                 !SessionDiagnosis.pcSendsMoreAtTimes(s) && !highFpsMayHelpOnTv(s);
     }
 
+    /** Delay to win, in ms, for a higher frame rate to be worth reaching with frame generation. */
+    static final float HIGH_FPS_GAIN_MS = 5;
+
+    /**
+     * The game fell short of a high frame rate that lowers the delay on this device, by its own streams at
+     * the same resolution: on a Fire TV Stick 4K Max about 34 ms at 120 fps, and 60 at 60. Generating one
+     * frame for each real one may get there, so not if even twice as many would be too few.
+     *
+     * @return the usual delay at that frame rate and at 60, or null if it isn't known or isn't lower
+     */
+    static float[] highFpsGain(List<SessionStats.Session> history, SessionStats.Session s) {
+        if (s.fps < 90 || s.flow.sentFps <= 0 || s.flow.sentFps * 2 < s.fps * FrameFlow.FULL_RATE) {
+            return null;
+        }
+        List<Float> high = new ArrayList<>(), at60 = new ArrayList<>();
+        for (SessionStats.Session o : history) {
+            // Without the wait for the screen there is nothing to compare
+            if (o.latencyMs > 0 && o.toScreen == 1 && !delayFromFewFrames(o) && o.resolution.equals(s.resolution) &&
+                    o.codec.equals(s.codec) && o.pacing.equals(s.pacing)) {
+                if (o.fps == s.fps) {
+                    high.add(o.latencyMs);
+                } else if (o.fps >= 50 && o.fps <= 62) {
+                    at60.add(o.latencyMs);
+                }
+            }
+        }
+        if (high.size() < SAME_SESSIONS || at60.size() < SAME_SESSIONS) {
+            return null;
+        }
+        Collections.sort(high);
+        Collections.sort(at60);
+        float a = high.get(high.size() / 2), b = at60.get(at60.size() / 2);
+        return a <= b - HIGH_FPS_GAIN_MS ? new float[]{a, b} : null;
+    }
+
     /** HEVC below 1440p: on Realtek TVs it smears colours, so 60 fps alone isn't a good way back. */
     static boolean hevcBelow1440(SessionStats.Session s) {
         int[] size = parse(s.resolution);
         return s.codec.toUpperCase(Locale.ROOT).contains("HEVC") && size != null && Math.min(size[0], size[1]) < 1440;
     }
 
+    /** Going to 1080p would lose sharpness. */
+    static boolean above1080(SessionStats.Session s) {
+        int[] size = parse(s.resolution);
+        return size != null && Math.min(size[0], size[1]) > 1080;
+    }
+
     static final int SAME_SESSIONS = 3;
     /** Below this there is little to win. */
     static final float WORTH_TRYING_120_MS = 45;
 
-    /** Fire TV at 60 fps with a delay that 1080p at 120 could lower. The test decides, not this. */
-    static boolean worthTrying120(List<SessionStats.Session> history, boolean fireTv) {
-        if (!fireTv || history.isEmpty()) {
+    /** A TV at 60 fps with a delay that 1080p at 120 could lower. The test decides, not this. */
+    static boolean worthTrying120(List<SessionStats.Session> history, boolean suitable) {
+        if (!suitable || history.isEmpty()) {
             return false;
         }
         SessionStats.Session last = history.get(history.size() - 1);
@@ -214,6 +258,62 @@ final class SessionVerdict {
         }
         Collections.sort(latency);
         return latency.get(latency.size() / 2) >= WORTH_TRYING_120_MS;
+    }
+
+    /**
+     * A stream at 60 fps on an output that also has 120 Hz, with everything fine and each frame decoded
+     * before the next one is due: worth measuring at 120, for less delay and a smoother picture.
+     */
+    static boolean worthTrying120Output(SessionStats.Session s) {
+        return smoothAt60(s);
+    }
+
+    /** The same below 4K, at home: worth measuring at 4K60, for a sharper picture. */
+    static boolean worthTrying4k(SessionStats.Session s) {
+        int[] size = parse(s.resolution);
+        return smoothAt60(s) && !s.remote && !"mobile".equals(s.network) &&
+                size != null && Math.min(size[0], size[1]) < 2160;
+    }
+
+    private static boolean smoothAt60(SessionStats.Session s) {
+        return s.fps >= 50 && s.fps <= 62 && s.flow.movingSec >= KEPT_UP_SEC && !networkUneven(s) &&
+                s.lostPercent <= SessionStats.PC_FPS_MAX_LOST &&
+                s.flow.receivedFps >= s.fps * FrameFlow.FULL_RATE &&
+                s.decodeMs > 0 && s.decodeMs <= 1000f / s.fps;
+    }
+
+    /**
+     * Decoding takes this many times what a frame lasts. An Amlogic TV box took 24 ms at 60 fps in H.264
+     * (1.4 times), too little for {@link #deviceOverloaded}; a Realtek TCL that does well, 13 (0.8).
+     */
+    static final float SLOW_DECODER_FRAMES = 1.25f;
+
+    /**
+     * The decoder is slow for the frame rate, stream after stream, though it isn't falling behind. Another
+     * codec may be faster here: only the test tells. Not counting uneven networks, where frames come in
+     * bunches and wait for each other in the decoder.
+     *
+     * @return the usual decoding time in ms, or 0 if there is nothing to measure
+     */
+    static int slowDecoderMs(List<SessionStats.Session> history) {
+        if (history.isEmpty()) {
+            return 0;
+        }
+        SessionStats.Session last = history.get(history.size() - 1);
+        List<Integer> decode = new ArrayList<>();
+        for (SessionStats.Session s : history) {
+            if (s.sameContext(last) && s.pacing.equals(last.pacing) && s.decoder.equals(last.decoder) &&
+                    s.decodeMs > 0 && moved(s) && !networkUneven(s)) {
+                decode.add(s.decodeMs);
+            }
+        }
+        if (last.fps <= 0 || decode.size() < SAME_SESSIONS) {
+            return 0;
+        }
+        Collections.sort(decode);
+        // With an even number, the lower one of the middle: in doubt, say nothing
+        int usual = decode.get((decode.size() - 1) / 2);
+        return usual >= 1000f / last.fps * SLOW_DECODER_FRAMES ? usual : 0;
     }
 
     /**
