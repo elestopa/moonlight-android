@@ -4,7 +4,7 @@
 
 Each version is published in [Releases](https://github.com/elestopa/moonlight-android/releases) as `Lunimbo N` (the tag is still `diana-N`, from when it was called Diana). On a TV, Downloader code **8141310** always gets the latest one.
 
-## Next version
+## Lunimbo 607 (January 2, 2027)
 
 ### Happy 2027!
 - **Thank you for using Lunimbo.** It started as a hobby, to learn and to play at home, and finding a place on your phone or your TV is the best present.
