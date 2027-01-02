@@ -29,12 +29,13 @@ Cada versión se publica en [Releases](https://github.com/elestopa/moonlight-and
 ### Lo que está probado y lo que no
 - **Casi todo lo nuevo está comprobado solo con pruebas automáticas.** elestopa tiene unos pocos aparatos, y cada apartado dice en cuál se ha visto. Si algo va mal, manda un informe desde la app: es lo que más ayuda.
 - **Medido en un Fire TV 4K Max:** Avatar a 1080p y 120 fps con la cámara girando, 2 pasadas de 4 minutos con la 593 de Pruebas. Llegaron y se mostraron 120 fps, con 34 ms hasta la pantalla y un 0,00 % perdido. **Aun así, elestopa vio tandas de microtirones,** y esos números no las enseñan: mira el apartado siguiente.
-- **Sin probar:** esta versión en teles Realtek, y el mando y el sonido de oído en Fire TV.
+- **Medido en una tele Realtek (TCL G10):** Avatar a 1440p y 60 fps en *Equilibrado* con *Intermedio*, 2 tandas de 4 minutos con la 604 de Pruebas y otras 2 con la Estable 537, con el mismo giro de cámara. Se mostraron 59,1 y 59,0 fps (58,6 y 58,3 con la 537) y tardó 44,0 y 42,3 ms en verse (46,5 y 44,5). Es decir, igual o algo mejor; con tan pocas tandas no es una mejora demostrada.
+- **Sin probar:** esta versión en otras teles Realtek. En esa TCL y en el Fire TV, todo está medido con el ratón, no con el mando.
 
 ### Tandas de microtirones a 120 fps en pantallas de 60 Hz
 - **De dónde salen:** el PC manda 120,00 fps y el Fire TV 4K Max saca 59,94 Hz. Cada 8 o 9 segundos dejan de encajar y, durante unos segundos, la imagen avanza 1 o 3 fotogramas en vez de 2. Visto en un vídeo a cámara lenta de la tele, a 60 fps, y medido a 60 y a 120.
-- ***Movimiento parejo a 120 fps* espera ahora hasta 16 ms, antes 12.** Es una opción experimental: se enciende sola, una vez, en los Fire TV, y puedes apagarla. En los demás aparatos sigue apagada. Medido en el Fire TV 4K Max con Avatar a 1080p y 120 fps, 4 tandas de 2 minutos con el mismo giro de cámara: los pasos desiguales pasan del 30 al 3 %, y de llegar a verse en pantalla pasa de 34,2 a 36,7 ms. Con los 12 ms de antes se quedaba en el 15 %.
-- **elestopa lo ha visto fluido y sin tirones** en esa tele, en una primera prueba corta con el ratón. Sin probar en otros aparatos. A 60 fps el desfase sigue ahí.
+- ***Movimiento parejo a 120 fps* espera ahora hasta 16 ms, antes 12.** Es una opción experimental: se enciende sola, una vez, en los Fire TV, y puedes apagarla. En los demás aparatos sigue apagada. Medido en el Fire TV 4K Max con Avatar a 1080p y 120 fps, 4 tandas de 2 minutos con el mismo giro de cámara: los pasos desiguales pasan del 30 al 3 %, y de llegar a verse en pantalla pasa de 34,2 a 36,7 ms. Con los 12 ms de antes se quedaba en el 15 %. Al día siguiente, con la 604 de Pruebas y el juego limitado a 60 fps antes de generar fotogramas, otras 2 tandas dieron un 7 % y 37,3 ms: el código del vídeo es el mismo y no sabemos qué parte es del límite y cuál de la escena.
+- **elestopa lo ha visto fluido y sin tirones** en esa tele, en pruebas cortas. Sin probar en otros aparatos. A 60 fps el desfase sigue ahí.
 - **De quién es:** el fallo lo encontró elestopa jugando; el arreglo está hecho para Lunimbo.
 
 ### «No me conecta»: ayuda paso a paso

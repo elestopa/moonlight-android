@@ -29,12 +29,13 @@ Each version is published in [Releases](https://github.com/elestopa/moonlight-an
 ### What is tested and what isn't
 - **Almost everything new is only checked with automated tests.** elestopa has a few devices, and each section says which one it was seen on. If something goes wrong, send a report from the app: it is what helps most.
 - **Measured on a Fire TV 4K Max:** Avatar at 1080p and 120 fps with the camera turning, 2 runs of 4 minutes with Testing 593. 120 fps arrived and were shown, with 34 ms to the screen and 0.00% lost. **Even so, elestopa saw bursts of micro-stutter,** and those numbers don't show them: see the next section.
-- **Not tested:** this version on Realtek TVs, and the gamepad and the sound by ear on Fire TV.
+- **Measured on a Realtek TV (TCL G10):** Avatar at 1440p and 60 fps in *Balanced* with *Intermediate*, 2 runs of 4 minutes with Testing 604 and another 2 with Stable 537, with the same camera turn. It showed 59.1 and 59.0 fps (58.6 and 58.3 with 537) and took 44.0 and 42.3 ms to be seen (46.5 and 44.5). So the same or slightly better; with so few runs it isn't a proven improvement.
+- **Not tested:** this version on other Realtek TVs. On that TCL and on the Fire TV, everything was measured with the mouse, not with a gamepad.
 
 ### Bursts of micro-stutter at 120 fps on 60 Hz screens
 - **Where they come from:** the PC sends 120.00 fps and the Fire TV 4K Max refreshes at 59.94 Hz. Every 8 or 9 seconds they stop matching and, for a few seconds, the picture moves 1 or 3 frames instead of 2. Seen in a slow motion video of the TV, at 60 fps, and measured at 60 and at 120.
-- ***Even motion at 120 fps* now waits up to 16 ms, 12 before.** It is an experimental option: it turns itself on, once, on Fire TVs, and you can turn it off. On other devices it stays off. Measured on the Fire TV 4K Max with Avatar at 1080p and 120 fps, 4 runs of 2 minutes with the same camera turn: uneven steps go from 30 to 3%, and from arriving to being seen on the screen it goes from 34.2 to 36.7 ms. With the 12 ms from before it stayed at 15%.
-- **elestopa saw it smooth and without stutter** on that TV, in a first short test with the mouse. Not tried on other devices. At 60 fps the mismatch is still there.
+- ***Even motion at 120 fps* now waits up to 16 ms, 12 before.** It is an experimental option: it turns itself on, once, on Fire TVs, and you can turn it off. On other devices it stays off. Measured on the Fire TV 4K Max with Avatar at 1080p and 120 fps, 4 runs of 2 minutes with the same camera turn: uneven steps go from 30 to 3%, and from arriving to being seen on the screen it goes from 34.2 to 36.7 ms. With the 12 ms from before it stayed at 15%. The next day, with Testing 604 and the game limited to 60 fps before frame generation, another 2 runs gave 7% and 37.3 ms: the video code is the same, and we don't know how much comes from the limit and how much from the scene.
+- **elestopa saw it smooth and without stutter** on that TV, in short tests. Not tried on other devices. At 60 fps the mismatch is still there.
 - **Whose it is:** elestopa found the problem while playing; the fix is made for Lunimbo.
 
 ### "It doesn't connect": help step by step
