@@ -95,6 +95,10 @@
   "2026-12-30": {
    "count": 448,
    "uniques": 90
+  },
+  "2026-12-31": {
+   "count": 197,
+   "uniques": 62
   }
  },
  "paths": {
@@ -168,16 +172,16 @@
     "uniques": 72
    },
    {
-    "count": 37,
+    "count": 60,
     "path": "/elestopa/moonlight-android/releases/tag/diana-537",
     "title": "/releases/tag/diana-537",
-    "uniques": 21
+    "uniques": 32
    },
    {
-    "count": 36,
+    "count": 37,
     "path": "/elestopa/moonlight-android/releases",
     "title": "/releases",
-    "uniques": 26
+    "uniques": 27
    },
    {
     "count": 20,
@@ -187,27 +191,27 @@
    },
    {
     "count": 19,
+    "path": "/elestopa/moonlight-android/releases/tag/diana-475",
+    "title": "/releases/tag/diana-475",
+    "uniques": 13
+   },
+   {
+    "count": 19,
     "path": "/elestopa/moonlight-android/releases/tag/diana-263",
     "title": "/releases/tag/diana-263",
     "uniques": 11
    },
    {
-    "count": 17,
+    "count": 18,
     "path": "/elestopa/moonlight-android/releases/tag/diana-163",
     "title": "/releases/tag/diana-163",
-    "uniques": 15
+    "uniques": 16
    },
    {
-    "count": 17,
-    "path": "/elestopa/moonlight-android/releases/tag/diana-475",
-    "title": "/releases/tag/diana-475",
-    "uniques": 11
-   },
-   {
-    "count": 17,
+    "count": 16,
     "path": "/elestopa/moonlight-android/blob/moonlight-noir/README.es.md",
     "title": "/blob/moonlight-noir/README.es.md",
-    "uniques": 5
+    "uniques": 4
    },
    {
     "count": 14,
@@ -253,9 +257,9 @@
   ],
   "2026-12-28": [
    {
-    "count": 88,
+    "count": 95,
     "referrer": "github.com",
-    "uniques": 51
+    "uniques": 57
    },
    {
     "count": 31,
@@ -274,11 +278,6 @@
    },
    {
     "count": 1,
-    "referrer": "com.reddit.frontpage",
-    "uniques": 1
-   },
-   {
-    "count": 1,
     "referrer": "l.meta.ai",
     "uniques": 1
    },
@@ -289,7 +288,7 @@
    }
   ]
  },
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "views": {
   "2026-12-07": {
    "count": 0,
@@ -386,6 +385,10 @@
   "2026-12-30": {
    "count": 25,
    "uniques": 10
+  },
+  "2026-12-31": {
+   "count": 34,
+   "uniques": 17
   }
  }
 }
